@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-11-28.2">
+<meta name="lr-build" content="2026-11-28.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -2514,6 +2514,7 @@ async function pushBlob(){
   return{ok:false,conflict:false,err:new Error('El servidor no aceptó el guardado (0 filas actualizadas).')};
 }
 function saveState(){
+  try{nuUndoTrack();}catch(e){console.warn('deshacer',e);}
   /* Sin conexión no se escribe NADA, ni el navegador. La copia local es lo único que
      permite abrir offline la próxima vez: pisarla con cambios que nunca van a subir la
      convertiría en datos fantasma — el atleta vería su entreno «guardado» un día y
@@ -5691,6 +5692,63 @@ function toastUndo(msg,fn){
   t.appendChild(b);root.appendChild(t);
   setTimeout(()=>{ok=false;t.style.opacity='0';t.style.transition='opacity .3s';},6000);setTimeout(()=>t.remove(),6400);
 }
+/* DESHACER DEL PLAN DE NUTRICIÓN (pedido 2026-11-28: «eliminé por error toda una comida y solo quería quitar una
+   opción»). Pila por atleta, solo de esta sesión (no se guarda en ningún lado).
+   - coachTabNutri deja una foto del plan (_nuBase) la primera vez que se abre ese atleta; cada saveState la compara con
+     el estado actual y, si cambió, apila la foto anterior con el nombre de la acción (lo apunta el listener de captura
+     de clics/cambios de abajo). Así entra cualquier cambio del plan —borrar, mover, gramos, porciones, objetivos,
+     recetas, suplementos— sin tocar cada acción.
+   - Solo apilan las acciones de NU_UNDO_LBL; cualquier otra cosa que cambie la nutrición (p. ej. lo que baja del
+     servidor) mueve la foto sin apilar, para que «Deshacer» nunca revierta algo que el coach no hizo aquí.
+   - Si un cambio deja el plan igual que la foto de arriba (el «Deshacer» del aviso de un alimento, o volver un gramo
+     a como estaba), se saca esa foto en vez de apilar otra.
+   - activePlan no cuenta: cambiar de pestaña de plan no es una acción que deshacer.
+   Borrar una comida, una opción, un plan o un suplemento además saca el aviso con «Deshacer». */
+let _nuBase=null,_nuLastLbl='',_nuLastAct='';const NU_UNDO={};
+const NU_UNDO_LBL={'pmeal-del-do':'Eliminar comida','mopt-del-do':'Quitar opción','plan-del-do':'Eliminar plan','supp-del-ok':'Quitar suplemento',
+  'pitem-del':'Quitar alimento','pitem-add-save':'Añadir alimento','pitem-edit-save':'Editar alimento','mq-add':'Añadir alimento','mi-qty':'Cambiar cantidad',
+  'mopt-add':'Añadir opción','mopt-dup':'Duplicar opción','pmeal-add':'Añadir comida','pmeal-add-save':'Añadir comida','pmeal-dup-do':'Duplicar comida',
+  'pmeal-edit-save':'Editar comida','pmeal-move':'Mover comida','pmeal-recipe-add':'Asignar receta','pmeal-recipe-adapt':'Ajustar receta','recimport-save':'Asignar receta',
+  'pmr-add':'Editar receta','pmr-add-txt':'Editar receta','pmr-del':'Editar receta','pmr-eqv-pick':'Editar receta','pmr-fit':'Ajustar receta','pmr-q':'Editar receta','pmr-reset':'Restablecer receta','pmr-save':'Editar receta',
+  'plan-add':'Nuevo plan','plan-add-save':'Nuevo plan','plan-rename-save':'Renombrar plan','plan-auto':'Plan automático','nutri-auto-do':'Plan automático','nia-apply':'Menú con IA',
+  'plan-sets':'Ajustar planes','plan-zero-clean':'Limpiar plan','pnutri-mode':'Cambiar modo','pnutri-save':'Guardar plan','nutri-auto':'Editar objetivos','diet-apply':'Aplicar objetivos',
+  'tpl-apply-do':'Aplicar plantilla','smae-step':'Cambiar porciones','smae-set':'Cambiar porciones','smae-dist':'Distribuir porciones','smae-suggest':'Sugerir porciones',
+  'smae-meals':'Crear comidas','smae-mode-go':'Cambiar a equivalentes','smae-hide-tog':'Ocultar opción al atleta',
+  'supp-add':'Añadir suplemento','supp-pick':'Añadir suplemento','supp-step':'Cambiar suplemento','supp-dia':'Cambiar suplemento','supp-frec':'Cambiar suplemento',
+  'supp-supv':'Cambiar suplemento','supp-where':'Cambiar suplemento','supp-f':'Cambiar suplemento'};
+const NU_UNDO_AVISO={'pmeal-del-do':1,'mopt-del-do':1,'plan-del-do':1,'supp-del-ok':1};
+function nuSnap(aid){const n=athData(aid).nutrition;if(!n)return '';const c=Object.assign({},n);delete c.activePlan;return JSON.stringify(c);}
+function nuUndoBase(aid){if(_nuBase&&_nuBase.aid===aid)return;_nuBase={aid,j:nuSnap(aid),ap:(athData(aid).nutrition||{}).activePlan};}
+function nuLbl(el,k){const b=NU_UNDO_LBL[k];if(!b)return '';let nm='';
+  try{const aid=el.dataset.aid,mid=el.dataset.meal;if(aid&&mid){const m=mealById(activePlanOf(aid),mid);if(m&&m.name)nm=' «'+m.name+'»';}}catch(_){}
+  return (k==='mopt-del-do'?b+' '+((+el.dataset.k||0)+1)+' de':b)+nm;}
+function nuUndoTrack(){
+  if(!_nuBase)return;const aid=_nuBase.aid;let j;try{j=nuSnap(aid);}catch(e){return;}
+  if(!j||j===_nuBase.j)return;
+  const st=NU_UNDO[aid]=NU_UNDO[aid]||[],lbl=_nuLastLbl,act=_nuLastAct;
+  if(st.length&&st[st.length-1].j===j)st.pop();
+  else if(lbl){st.push({j:_nuBase.j,ap:_nuBase.ap,lbl});if(st.length>30)st.shift();
+    if(NU_UNDO_AVISO[act])setTimeout(()=>toastUndo(lbl,()=>nuUndo(aid)),0);}
+  _nuLastLbl='';_nuLastAct='';
+  _nuBase={aid,j,ap:(athData(aid).nutrition||{}).activePlan};}
+function nuUndo(aid){
+  const st=NU_UNDO[aid]||[],e=st.pop();if(!e){toast('No hay nada que deshacer');return;}
+  const n=JSON.parse(e.j),cur=(athData(aid).nutrition||{}).activePlan;
+  n.activePlan=(n.plans||[]).some(p=>p.id===cur)?cur:e.ap;
+  athData(aid).nutrition=n;_nuBase={aid,j:nuSnap(aid),ap:n.activePlan};
+  const root=document.getElementById('toast-root');if(root)root.querySelectorAll('.toast.undo').forEach(x=>x.remove());
+  saveState();render();toast('Deshecho: '+e.lbl);}
+function nuUndoBtn(aid){const st=NU_UNDO[aid]||[],e=st[st.length-1];
+  return e?'<button type="button" class="btn btn-g btn-sm" data-act="nu-undo" data-aid="'+aid+'" title="Deshace «'+esc(e.lbl)+'» (Ctrl+Z)'+(st.length>1?' · puedes seguir deshaciendo: '+st.length+' cambios':'')+'">↶ Deshacer <span class="tiny">'+esc(e.lbl)+'</span></button>'
+    :'<button type="button" class="btn btn-g btn-sm" disabled title="Aún no hay cambios que deshacer">↶ Deshacer</button>';}
+document.addEventListener('click',e=>{const el=e.target&&e.target.closest?e.target.closest('[data-act]'):null;if(!el||el.disabled)return;const k=el.dataset.act;if(k==='nu-undo')return;
+  const l=nuLbl(el,k);if(l){_nuLastLbl=l;_nuLastAct=k;}},true);
+document.addEventListener('change',e=>{const el=e.target;if(!el||!el.dataset||!el.dataset.change)return;const l=nuLbl(el,el.dataset.change);if(l){_nuLastLbl=l;_nuLastAct=el.dataset.change;}},true);
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.shiftKey||e.altKey||String(e.key||'').toLowerCase()!=='z'||!_nuBase)return;
+  const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+  if(document.querySelector('#modal-root > *'))return;
+  const b=document.querySelector('[data-act="nu-undo"]');if(!b)return;e.preventDefault();nuUndo(b.dataset.aid);});
 /* Marca en rojo el campo que falta o está mal (aria-invalid) y lo enfoca; se limpia al escribir. */
 function marcarCampo(id){const e=document.getElementById(id);if(!e)return;e.setAttribute('aria-invalid','true');const q=()=>{e.removeAttribute('aria-invalid');e.removeEventListener('input',q);e.removeEventListener('change',q);};e.addEventListener('input',q);e.addEventListener('change',q);try{e.focus();}catch(_){}}
 /* Píldora discreta de «estoy trayendo el resto». Existe porque la app ahora pinta en
@@ -6516,6 +6574,7 @@ document.addEventListener('click',e=>{
 });
 function busyOn(el){el.classList.add('is-busy');el.setAttribute('aria-busy','true');clearTimeout(el._busyT);el._busyT=setTimeout(()=>busyOff(el),30000);}
 function busyOff(el){clearTimeout(el._busyT);el.classList.remove('is-busy');el.removeAttribute('aria-busy');}
+ACTIONS['nu-undo']=el=>nuUndo(el.dataset.aid);
 ACTIONS['wch-range']=el=>{const w=el.closest('.wch');if(!w)return;w.dataset.r=el.dataset.r;w.querySelectorAll('.wch-seg button').forEach(b=>b.classList.toggle('on',b===el));};
 ACTIONS['fpx-kind']=el=>{
   _catKind=el.dataset.k||'';document.querySelectorAll('.fpx').forEach(b=>{b.innerHTML=fpxInner(b.dataset.for);});
@@ -7723,7 +7782,7 @@ function smaeCoachHTML(aid,ap){
     dist='<div class="tblwrap"><table class="tbl eqt eqd">'+h+'</table></div>'+(sinRec.length?'<p class="tiny u-c-orange mt8">'+I.alerta+' '+sinRec.join(', ')+': ninguna opción de ese grupo está marcada para ese tiempo de entreno, así que el atleta ve la lista entera. Márcalas en «Lista de equivalentes» o cambia de grupo.</p>':'');
   }
   const ptot=planMenuTotals(ap);
-  const distCard='<div class="card mb16"><div class="sect-h u-mb12"><h3 class="u-m0">2 · Distribuye en comidas</h3><span class="sp">'+
+  const distCard='<div class="card mb16"><div class="sect-h u-mb12"><h3 class="u-m0">2 · Distribuye en comidas</h3><span class="sp">'+nuUndoBtn(aid)+
     (cols.length?'<button class="btn btn-p btn-sm" data-act="smae-dist" data-aid="'+aid+'" title="Reparte las porciones del día en partes iguales entre las comidas (las colaciones llevan la mitad). Las comidas de entreno solo reciben grupos con opciones recomendadas para ese tiempo.">Distribuir</button>':'')+
     '<button class="btn btn-g btn-sm" data-act="pmeal-add" data-aid="'+aid+'">'+I.plus+' Añadir comida</button></span></div>'+dist+
     '<div class="grid g2 u-mt12"><div class="tiny">Lo que el atleta ve en cada comida: «2 × Cereales sin grasa» y, al tocarlo, tu lista de opciones con la cantidad que le toca. Total del plan (equivalentes + alimentos fijos): <b>'+ptot.kcal+' kcal</b> · P'+ptot.p+' C'+ptot.c+' G'+ptot.f+'.</div><div>'+suppAislLine(aid,ap,ptot)+'</div></div></div>';
@@ -7928,12 +7987,13 @@ Object.assign(ACTIONS,{
 });
 function coachTabNutri(aid){
   const n=nutriOf(aid),ap=activePlanOf(aid),ty=planType(ap.type);
+  nuUndoBase(aid);
   /* barra de planes por tipo de día */
   let chips='';
   n.plans.forEach(p=>{const t=planType(p.type);chips+='<button class="planchip'+(p.id===n.activePlan?' on':'')+'" data-act="plan-select" data-aid="'+aid+'" data-pid="'+p.id+'">'+planChipBadge(t,p)+esc(p.name)+'</button>';});
   const planBar='<div class="card mb16"><div class="sect-h u-mb12"><h3 class="u-m0">Planes por tipo de día <span class="hint">crea variantes: pesado, normal, descanso, recarga…</span></h3><span class="sp"><button class="btn btn-g btn-sm" data-act="tpl-apply-modal" data-kind="nutrition" data-aid="'+aid+'">'+I.copy+' Aplicar plantilla</button><button class="btn btn-g btn-sm" data-act="tpl-save-modal" data-kind="nutrition" data-aid="'+aid+'">Guardar como plantilla</button><button class="btn btn-p btn-sm" data-act="plan-add" data-aid="'+aid+'">'+I.plus+' Nuevo plan</button></span></div><div class="planchips">'+chips+'</div></div>';
   /* cabecera + edición del plan activo */
-  const planHead='<div class="sect-h u-mb12"><h3 class="u-m0"><span class="badge '+ty.cls+'">'+ty.lbl+'</span> '+esc(ap.name)+'</h3><span class="sp">'+(ap.mode==='eqv'?'':'<button class="btn btn-p btn-sm" data-act="nutri-auto-ask" data-aid="'+aid+'" data-pid="'+ap.id+'" title="Calcula calorías y macros (TDEE + objetivo de la fase) y arma un menú con alimentos de tu base. Editable después.">'+I.refresh+' Plan automático</button><button class="btn btn-p btn-sm" data-act="nia-ask" data-aid="'+aid+'" title="Describe el menú en tus palabras y la IA lo arma con alimentos de tu base. Revisas antes de aplicar.">'+I.food+' Armar con IA</button>')+'<button class="btn btn-g btn-sm" data-act="plan-rename" data-aid="'+aid+'" data-pid="'+ap.id+'">'+I.edit+' Renombrar</button>'+(n.plans.length>1?'<button class="btn btn-g btn-sm" data-act="plan-del" data-aid="'+aid+'" data-pid="'+ap.id+'">'+I.trash+'</button>':'')+'</span></div>';
+  const planHead='<div class="sect-h u-mb12"><h3 class="u-m0"><span class="badge '+ty.cls+'">'+ty.lbl+'</span> '+esc(ap.name)+'</h3><span class="sp">'+nuUndoBtn(aid)+(ap.mode==='eqv'?'':'<button class="btn btn-p btn-sm" data-act="nutri-auto-ask" data-aid="'+aid+'" data-pid="'+ap.id+'" title="Calcula calorías y macros (TDEE + objetivo de la fase) y arma un menú con alimentos de tu base. Editable después.">'+I.refresh+' Plan automático</button><button class="btn btn-p btn-sm" data-act="nia-ask" data-aid="'+aid+'" title="Describe el menú en tus palabras y la IA lo arma con alimentos de tu base. Revisas antes de aplicar.">'+I.food+' Armar con IA</button>')+'<button class="btn btn-g btn-sm" data-act="plan-rename" data-aid="'+aid+'" data-pid="'+ap.id+'">'+I.edit+' Renombrar</button>'+(n.plans.length>1?'<button class="btn btn-g btn-sm" data-act="plan-del" data-aid="'+aid+'" data-pid="'+ap.id+'">'+I.trash+'</button>':'')+'</span></div>';
   const seg='<div class="seg mb16"><button class="'+(ap.mode==='macros'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="macros">Macros flexibles</button><button class="'+(ap.mode==='menu'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="menu">Menú cerrado</button><button class="'+(ap.mode==='eqv'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="eqv">Equivalentes</button></div>';
   /* Auditoría 2026-11-24 (F1): estos campos solo se leían al pulsar «Guardar plan» o al cambiar de modo,
      así que añadir un alimento, cambiar gramos o tocar otro plan redibujaba la pestaña y lo escrito se
@@ -7996,7 +8056,7 @@ function coachTabNutri(aid){
     });
     const warn=(dp0.allergies||dp0.dislikes)?'<div class="notebox u-bl-orange u-m0 u-mb12 nbi">'+I.alerta+' Evita: '+esc([dp0.allergies,dp0.dislikes].filter(Boolean).join(' · '))+'</div>':'';
     menuHTML='<div class="card mb16"><datalist id="mqfoods">'+(S.foods||[]).map(fo=>'<option value="'+esc(fo.name)+'"></option>').join('')+'</datalist>'+
-      '<div class="sect-h u-mb12"><h3 class="u-m0">Menú · «'+esc(ap.name)+'»</h3><span class="sp"><button class="btn btn-g btn-sm" data-act="pmeal-recipe-pick" data-aid="'+aid+'">'+I.recipe+' Asignar receta</button><button class="btn btn-p btn-sm" data-act="pmeal-add" data-aid="'+aid+'">'+I.plus+' Añadir comida</button></span></div>'+warn+
+      '<div class="sect-h u-mb12"><h3 class="u-m0">Menú · «'+esc(ap.name)+'»</h3><span class="sp">'+nuUndoBtn(aid)+'<button class="btn btn-g btn-sm" data-act="pmeal-recipe-pick" data-aid="'+aid+'">'+I.recipe+' Asignar receta</button><button class="btn btn-p btn-sm" data-act="pmeal-add" data-aid="'+aid+'">'+I.plus+' Añadir comida</button></span></div>'+warn+
       '<div class="grid g2"><div>'+(ms||'<div class="empty"><b>Menú vacío</b>Añade la primera comida del plan.</div>')+'</div>'+
       '<div><div class="mprog"><h4 class="mg-h">Progreso del día vs objetivo</h4>'+bars+fibraDiaHTML(fibraDia(aid,(ap.meals||[]).map(micOptVista)),tgt.kcal)+optNota+macroGkgHTML(tot,tgt,kgRef)+suppAislLine(aid,ap,tot)+'<p class="tiny mt8">Cada comida muestra sus kcal y macros; las barras dicen cuánto falta o sobra en el día. Cambia los gramos en la misma fila.</p></div></div></div></div>';
   }
