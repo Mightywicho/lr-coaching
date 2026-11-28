@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-11-28.1">
+<meta name="lr-build" content="2026-11-28.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -3976,8 +3976,8 @@ function micCatLoad(ids){
   _micPend=(async()=>{
     for(let i=0;i<falta.length;i+=100){
       const ch=falta.slice(i,i+100);
-      try{const r=await supa.from('food_catalog').select('id,kcal,micros').in('id',ch);
-        if(r.error)throw r.error;ch.forEach(id=>{_micCat[id]=null;});(r.data||[]).forEach(x=>{_micCat[x.id]={kcal:+x.kcal||0,m:x.micros||{}};});}
+      try{const r=await supa.from('food_catalog').select('id,kcal,micros,fiber').in('id',ch);
+        if(r.error)throw r.error;ch.forEach(id=>{_micCat[id]=null;});(r.data||[]).forEach(x=>{_micCat[x.id]={kcal:+x.kcal||0,m:x.micros||{},fib:x.fiber==null||x.fiber===''?null:+x.fiber};});}
       catch(e){console.warn('micros del catálogo',e);ch.forEach(id=>{_micCat[id]=null;});}
     }
     _micPend=null;render();
@@ -4018,6 +4018,34 @@ function foMicBuscar(q){
    (en kcal) tiene dato de cada micro, para no llamar «bajo» a lo que solo es falta de dato. */
 /* La opción que el coach tiene abierta en el menú, AUNQUE esté vacía (Luis, 2026-11-23: al abrir una opción nueva sin
    nada, las barras del día y los micros deben bajar, no seguir contando la opción 1). */
+/* FIBRA (pedido 2026-11-28: «cuánta fibra tengo aproximadamente por comida y el total»). Es aproximada: sale del
+   catálogo (food_catalog.fiber, g por 100 g) con la misma liga (fo.catId) y la misma conversión que los micros
+   del día (micDiaPlan): por gramos, o por kcal si el alimento va por unidad. Lo no ligado o sin fibra en el
+   catálogo no suma; por eso «≈» y el total dice qué parte de las kcal tiene dato. Equivalentes: cada porción
+   aporta la fibra promedio de las opciones que el atleta ve en ese grupo (sin las ocultas por alergia/gusto). */
+function fibraEqv(e,mn,hid,r){Object.keys(e||{}).forEach(gk=>{const g=SMAE_BY[gk],n=+e[gk]||0;if(!g||!(n>0))return;const k=smaeKcal(g)*n;if(!(k>0))return;r.k+=k;
+  let s=0,c=0;smaeOpts(gk,mn,hid).L.forEach(o=>{if(!(o[2]>0))return;const cid=smaeCatId(o[0]);if(!cid)return;r.ids.push(cid);const cd=_micCat[cid];if(!cd||cd.fib==null)return;s+=cd.fib*o[2]/100;c++;});
+  if(c){r.g+=s/c*n;r.kd+=k;}});}
+function fibraComida(aid,m,hid,sinEqv){
+  const r={g:0,k:0,kd:0,ids:[]};if(!m)return r;
+  const add=(food,grams,isG,p,c,f)=>{const k=(+p||0)*4+(+c||0)*4+(+f||0)*9;if(!(k>0))return;r.k+=k;
+    const fo=_foodFind(food),cid=fo&&fo.catId;if(!cid)return;r.ids.push(cid);const cd=_micCat[cid];if(!cd||cd.fib==null)return;
+    const g=isG?(+grams||0):(cd.kcal>0?k/cd.kcal*100:0);if(!(g>0))return;r.g+=cd.fib*g/100;r.kd+=k;};
+  if(m.recipe&&Array.isArray(m.recipe.ingredients)){m.recipe.ingredients.forEach(x=>{if(x&&typeof x==='object')add(x.food,x.grams,(x.unit==='g'||!x.unit),x.p,x.c,x.f);});return r;}
+  (m.items||[]).forEach(it=>{if(it.supp)return;const fo=_foodFind(it.food);add(it.food,piQty(it),!(fo&&fo.unit==='u'),it.p,it.c,it.f);});
+  if(!sinEqv&&smaeHas(m))fibraEqv(m.eqv,m.name,hid||new Set(nutriOf(aid).eqvHide||[]),r);
+  micCatLoad(r.ids);return r;}
+/* total del día; con eqvDay (Equivalentes sin repartir) cuentan las porciones del día + lo fijo de cada comida, igual que las barras */
+function fibraDia(aid,meals,eqvDay){const hid=new Set(nutriOf(aid).eqvHide||[]),t={g:0,k:0,kd:0,ids:[]};
+  (meals||[]).forEach(m=>{const r=fibraComida(aid,m,hid,!!eqvDay);t.g+=r.g;t.k+=r.k;t.kd+=r.kd;t.ids.push(...r.ids);});
+  if(eqvDay)fibraEqv(eqvDay,undefined,hid,t);micCatLoad(t.ids);return t;}
+function fibraFmt(r){return r&&r.kd>0?'≈'+Math.round(r.g)+' g':'';}
+function fibraDiaHTML(t,kcalObj){
+  if(!t||!(t.k>0))return '';
+  const ref=kcalObj>0?Math.round(kcalObj/1000*14):0,g=Math.round(t.g),cob=Math.round(t.kd/t.k*100),pct=ref?Math.min(100,Math.round(g/ref*100)):0;
+  const nota=_micPend&&cob<100?'Cargando datos de fibra…':(cob<100?'Solo el '+cob+' % de las kcal tiene dato de fibra; lo demás no suma.':'')+(ref?(cob<100?' ':'')+'Referencia: 14 g por cada 1000 kcal del objetivo (IOM).':'');
+  return '<div class="macro-row"><div class="t"><b>Fibra</b><span>'+(t.kd>0?'≈'+g:'—')+(ref?' / '+ref:'')+' g'+(ref&&t.kd>0?' · '+(g>=ref?'<span class="u-c-green">alcanza la referencia</span>':'faltan ≈'+(ref-g)+' g'):'')+'</span></div><div class="mbar"><i style="width:'+pct+'%;background:var(--tx3)"></i></div>'+
+    (nota?'<span class="tiny">'+nota+'</span>':'')+'</div>';}
 function micOptVista(m){const k=+_moptTab[m.id]||0,o=k&&(m.opts||[])[k-1];return o||m;}
 function micDiaPlan(aid,plan){
   const rows=[],tot={},kc={},ids=[],sinLiga={};let kTot=0,kLig=0,nLig=0,nTot=0,nEqv=0;
@@ -7673,7 +7701,7 @@ function smaeCoachHTML(aid,ap){
   const dayCard='<div class="card mb16"><div class="sect-h u-mb12"><h3 class="u-m0">1 · Porciones del día <span class="hint">equivalentes SMAE · «'+esc(ap.name)+'»</span></h3><span class="sp">'+
     '<button class="btn btn-g btn-sm" data-act="smae-list" data-aid="'+aid+'" data-k="cer_sg">'+I.edit+' Lista de equivalentes</button>'+
     '<button class="btn btn-p btn-sm" data-act="smae-suggest" data-aid="'+aid+'" title="Calcula porciones con las kcal y macros objetivo de este plan">'+I.refresh+' Sugerir porciones</button></span></div>'+
-    '<div class="grid g2"><div>'+tbl+'</div><div><div class="mprog"><h4 class="mg-h">'+(fxK?'Porciones + alimentos fijos vs objetivo':'Porciones del día vs objetivo')+'</h4>'+smaeBars(dm,tgt)+macroGkgHTML(dm,tgt,mtPeso(aid))+(fxK?'<p class="tiny u-c-orange mt8">Incluye '+fxK+' kcal de alimentos fijos o recetas.</p>':'')+
+    '<div class="grid g2"><div>'+tbl+'</div><div><div class="mprog"><h4 class="mg-h">'+(fxK?'Porciones + alimentos fijos vs objetivo':'Porciones del día vs objetivo')+'</h4>'+smaeBars(dm,tgt)+fibraDiaHTML(fibraDia(aid,ms,day),tgt.kcal)+macroGkgHTML(dm,tgt,mtPeso(aid))+(fxK?'<p class="tiny u-c-orange mt8">Incluye '+fxK+' kcal de alimentos fijos o recetas.</p>':'')+
     '<p class="tiny mt8">Cada porción cuenta con el valor SMAE de su grupo. Ajusta con − / + hasta que las barras cuadren; luego repártelas en las comidas.</p></div></div></div></div>';
   /* 2 · distribuye */
   let dist='';
@@ -7687,7 +7715,7 @@ function smaeCoachHTML(aid,ap){
       h+='<tr><td><b>'+g.s+'</b></td>'+cols.map(x=>'<td class="num">'+smaeStep('data-aid="'+aid+'" data-k="'+g.k+'" data-meal="'+x.m.id+'"',+((x.m.eqv||{})[g.k])||0,g.n+' en '+x.m.name)+'</td>').join('')+
         '<td class="num'+(ok?' u-c-green':' u-c-orange')+'" title="Repartidas / del día">'+smaeN(a)+' / '+smaeN(v)+(ok?' ✓':'')+'</td></tr>';});
     if(!gs.length)h+='<tr><td colspan="'+(cols.length+2)+'" class="tiny">Primero define las porciones del día (paso 1).</td></tr>';
-    h+='</tbody><tfoot><tr><td><b>kcal</b></td>'+cols.map(x=>{const mt=mealMacros(x.m);return '<td class="num"><b>'+mt.kcal+'</b><div class="tiny">P'+Math.round(mt.p)+' C'+Math.round(mt.c)+' G'+Math.round(mt.f)+'</div>'+'</td>';}).join('')+'<td></td></tr>'+
+    h+='</tbody><tfoot><tr><td><b>kcal</b></td>'+cols.map(x=>{const mt=mealMacros(x.m);return '<td class="num"><b>'+mt.kcal+'</b><div class="tiny">P'+Math.round(mt.p)+' C'+Math.round(mt.c)+' G'+Math.round(mt.f)+'</div>'+(fibraFmt(fibraComida(aid,x.m))?'<div class="tiny">Fib '+fibraFmt(fibraComida(aid,x.m))+'</div>':'')+'</td>';}).join('')+'<td></td></tr>'+
       (cols.some(x=>mtEqvG(x.m.name))?(()=>{const pw=mtPeso(aid);return '<tr class="eqrec"><td><b>Recomendado</b><div class="tiny">'+(pw?mtPesoPie(pw):'sin peso registrado')+'</div></td>'+
         cols.map(x=>'<td class="num">'+(mtEqvRec(x.m,pw?pw.kg:0)||'<span class="tiny">—</span>')+'</td>').join('')+'<td></td></tr>';})():'')+'</tfoot>';
     /* grupos de una comida de entreno sin ninguna opción marcada para ese tiempo: el atleta ve la lista entera */
@@ -7932,7 +7960,7 @@ function coachTabNutri(aid){
     const nM=(ap.meals||[]).length,dp0=n.dietProfile||{},kgRef=mtPeso(aid);
     const bt=(act,m,ic,tl,extra)=>'<button class="btn btn-g btn-sm btn-mi" data-act="'+act+'" data-aid="'+aid+'" data-meal="'+m.id+'"'+(extra||'')+' title="'+tl+'" aria-label="'+tl+' · '+esc(m.name)+'">'+ic+'</button>';
     const mHead=(m,i,x)=>{x=x||m;const mt=mealMacros(x);
-      return '<div class="meal-h"><span>'+(x.recipe?I.recipe+' ':'')+esc(m.name)+(x.recipe?' <span class="badge">receta</span>':'')+(m.snack?' <span class="badge">colación</span>':'')+'</span><span class="tm">'+(m.time?'<span class="mh-hora">'+I.reloj+esc(m.time)+'</span>':'')+mt.kcal+' kcal · P'+mt.p+' C'+mt.c+' G'+mt.f+'</span><span class="sp">'+
+      return '<div class="meal-h"><span>'+(x.recipe?I.recipe+' ':'')+esc(m.name)+(x.recipe?' <span class="badge">receta</span>':'')+(m.snack?' <span class="badge">colación</span>':'')+'</span><span class="tm">'+(m.time?'<span class="mh-hora">'+I.reloj+esc(m.time)+'</span>':'')+mt.kcal+' kcal · P'+mt.p+' C'+mt.c+' G'+mt.f+(fibraFmt(fibraComida(aid,x))?' · Fib '+fibraFmt(fibraComida(aid,x)):'')+'</span><span class="sp">'+
         (i>0?bt('pmeal-move',m,I.up,'Subir',' data-dir="-1"'):'')+(i<nM-1?bt('pmeal-move',m,I.down,'Bajar',' data-dir="1"'):'')+
         ((m.opts||[]).length?'':'<button class="btn btn-g btn-sm" data-act="mopt-add" data-aid="'+aid+'" data-meal="'+m.id+'" title="Otra versión de esta comida con macros parecidos: el atleta elige cada día cuál come">'+I.plus+' Opción</button>')+
         bt('pmeal-dup',m,I.copy,'Duplicar o copiar a otro plan')+
@@ -7970,7 +7998,7 @@ function coachTabNutri(aid){
     menuHTML='<div class="card mb16"><datalist id="mqfoods">'+(S.foods||[]).map(fo=>'<option value="'+esc(fo.name)+'"></option>').join('')+'</datalist>'+
       '<div class="sect-h u-mb12"><h3 class="u-m0">Menú · «'+esc(ap.name)+'»</h3><span class="sp"><button class="btn btn-g btn-sm" data-act="pmeal-recipe-pick" data-aid="'+aid+'">'+I.recipe+' Asignar receta</button><button class="btn btn-p btn-sm" data-act="pmeal-add" data-aid="'+aid+'">'+I.plus+' Añadir comida</button></span></div>'+warn+
       '<div class="grid g2"><div>'+(ms||'<div class="empty"><b>Menú vacío</b>Añade la primera comida del plan.</div>')+'</div>'+
-      '<div><div class="mprog"><h4 class="mg-h">Progreso del día vs objetivo</h4>'+bars+optNota+macroGkgHTML(tot,tgt,kgRef)+suppAislLine(aid,ap,tot)+'<p class="tiny mt8">Cada comida muestra sus kcal y macros; las barras dicen cuánto falta o sobra en el día. Cambia los gramos en la misma fila.</p></div></div></div></div>';
+      '<div><div class="mprog"><h4 class="mg-h">Progreso del día vs objetivo</h4>'+bars+fibraDiaHTML(fibraDia(aid,(ap.meals||[]).map(micOptVista)),tgt.kcal)+optNota+macroGkgHTML(tot,tgt,kgRef)+suppAislLine(aid,ap,tot)+'<p class="tiny mt8">Cada comida muestra sus kcal y macros; las barras dicen cuánto falta o sobra en el día. Cambia los gramos en la misma fila.</p></div></div></div></div>';
   }
   if(ap.mode==='eqv')menuHTML=smaeCoachHTML(aid,ap);
   /* modo macros: comidas con P/C/G por comida (opcional, para precisión al marcar) */
