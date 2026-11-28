@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-11-28.3">
+<meta name="lr-build" content="2026-11-28.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -2156,7 +2156,7 @@ async function loadStateFromSupabase(){
     if(cargarCopiaLocal(error))return true; /* sin red: se abre en solo lectura */
     showBootError('No se pudieron cargar tus datos. Revisa tu conexión e intenta de nuevo.');return false;
   }
-  if(data&&data.state){S=data.state;_blobRev=(data.rev==null?0:data.rev);ensureAll(S);return true;}
+  if(data&&data.state){S=data.state;_blobRev=(data.rev==null?0:data.rev);ensureAll(S);blobMarcarAlDia();return true;}
   const meta=_supabaseUser.user_metadata||{};
   /* C1: solo un coach real bootstrapea estado nuevo */
   if(_coachUid===_supabaseUser.id&&meta.role==='coach'){
@@ -2245,6 +2245,62 @@ function stateForCloud(){
 /* ===== rutina y plan de nutrición en tabla athlete_plans (write-through con diff) ===== */
 let _planCache={};
 let _plansHydrated=false;
+/* Trabajo simultáneo (2026-11-28). Dos personas con la misma cuenta de coach —una armando una
+   rutina, otra un plan de alimentación— se borraban cambios sin enterarse, por dos huecos:
+   1) cada guardado del otro llega por realtime y hydratePlans reponía TODAS las filas desde el
+      servidor, también la que esta pestaña acababa de cambiar y aún no subía (la espera de 1,5 s
+      de saveState + la red): el cambio se revertía en silencio y la cache quedaba «al día», así
+      que ya nunca se subía;
+   2) athlete_plans se escribía con upsert ciego: si los dos editaban la misma fila, ganaba el último.
+   Ahora: lo que esta pestaña tiene pendiente NO se pisa al refrescar (planesPendientes), y cada
+   fila lleva `rev` (lo sube un trigger en el servidor en cada UPDATE, venga de la versión que venga
+   de la app): el guardado solo entra si el servidor sigue en la versión sobre la que se editó. Si
+   no, no se sube nada y se avisa con nombre de atleta y de plan (planConflictoAviso).
+   _planRev[k]   = rev del servidor sobre la que está basada la copia local de la fila k.
+   _planConflicts[k] = {rev,data} versión del servidor que chocó, a la espera de que el coach elija.
+   _planKeepPre  = lo pendiente capturado ANTES de reemplazar S entero (pullBlob / refresco completo):
+                   el blob trae rutina y plan vacíos, así que después ya no se puede saber qué era. */
+let _planRev={},_planConflicts={},_planKeepPre=null,_plansInFlight=0;
+function planLocal(a,kind){return kind==='routine'?a.routine:kind==='nutrition'?stripDiet(a.nutrition):a.forms;}
+function planPonerLocal(aid,kind,v){
+  const a=ensureAthleteEntry(aid);
+  if(kind==='routine')a.routine=v;
+  else if(kind==='nutrition'){
+    /* dietProfile es coach-only y no viaja en la fila: se conserva el que ya hubiera */
+    const dp=a.nutrition&&a.nutrition.dietProfile;
+    a.nutrition=(dp&&v&&!v.dietProfile)?Object.assign({},v,{dietProfile:dp}):v;
+  }
+  else if(kind==='forms')a.forms=Array.isArray(v)?v:[];
+}
+/* Filas que esta pestaña cambió y el servidor aún no tiene: el MISMO criterio con el que syncPlans
+   decide qué subir. conCache=true (para no pisar al refrescar) deja fuera las que nunca se leyeron
+   del servidor: sin cache no hay forma de distinguir «lo cambié» de «es la cáscara vacía que puso
+   ensurePlanShells tras reemplazar S», y conservar una cáscara sería subirla encima del plan bueno. */
+function planesPendientes(conCache,conConflictos){
+  const out={};
+  if(!_supabaseUser||_currentUserId!=='coach'||!_plansHydrated||!S)return out;
+  Object.keys(S.athletes||{}).forEach(aid=>{
+    const a=S.athletes[aid];if(!a)return;
+    ['routine','nutrition','forms'].forEach(kind=>{
+      const k=aid+':'+kind,v=planLocal(a,kind);if(!v)return;
+      if(_planConflicts[k]){if(conConflictos)out[k]={aid,kind,v:kind==='nutrition'?a.nutrition:v,j:JSON.stringify(v)};return;}
+      if(conCache&&_planCache[k]===undefined)return;
+      const j=JSON.stringify(v);
+      if(_planCache[k]===j)return;
+      if(kind==='forms'&&!v.length&&_planCache[k]===undefined)return;
+      /* v = el objeto completo (con dietProfile) para poder reponerlo tal cual */
+      out[k]={aid,kind,v:kind==='nutrition'?a.nutrition:v,j};
+    });
+  });
+  return out;
+}
+/* JSON con llaves ordenadas: jsonb reordena las llaves al guardar, así que comparar el texto de lo
+   que volvió del servidor contra el de lo que se mandó daría «distinto» siendo lo mismo. */
+function jsonEstable(v){
+  if(v===null||typeof v!=='object')return JSON.stringify(v);
+  if(Array.isArray(v))return '['+v.map(x=>x===undefined?'null':jsonEstable(x)).join(',')+']';
+  return '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+jsonEstable(v[k])).join(',')+'}';
+}
 /* ÚNICA cadena de normalizadores del estado. Antes estaba copiada en cinco sitios (carga del blob,
    bootstrap del coach, cargarCopiaLocal, refreshAllData…) y cualquier ensure nuevo había que
    acordarse de añadirlo en los cinco. El orden importa y es el de siempre: las fichas primero,
@@ -2295,18 +2351,27 @@ function ensureAthleteEntry(aid){
 }
 async function hydratePlans(){
   if(!_supabaseUser||!S)return;
+  /* lo que esta pestaña tiene sin subir no se pisa (ver «Trabajo simultáneo» arriba) */
+  const keep=_planKeepPre||planesPendientes(true,true);_planKeepPre=null;
   try{
-    const{data,error}=await supa.from('athlete_plans').select('athlete_id,kind,data');
-    if(error){_plansHydrated=false;return;}
+    const{data,error}=await supa.from('athlete_plans').select('athlete_id,kind,data,rev');
+    if(error){_plansHydrated=false;Object.keys(keep).forEach(k=>planPonerLocal(keep[k].aid,keep[k].kind,keep[k].v));return;}
     (data||[]).forEach(r=>{
-      if(!r.data)return;const a=ensureAthleteEntry(r.athlete_id);
-      if(r.kind==='routine')a.routine=r.data;
-      else if(r.kind==='nutrition')a.nutrition=r.data;
-      else if(r.kind==='forms')a.forms=Array.isArray(r.data)?r.data:[];
-      _planCache[r.athlete_id+':'+r.kind]=JSON.stringify(r.data);
+      if(!r.data)return;
+      const k=r.athlete_id+':'+r.kind;
+      if(keep[k]){
+        /* se repone lo local (S pudo haberse reemplazado) y la cache y _planRev se quedan como
+           estaban: si el servidor cambió entretanto, el próximo envío lo detecta como choque */
+        planPonerLocal(r.athlete_id,r.kind,keep[k].v);
+        if(_planConflicts[k])_planConflicts[k].rev=r.rev,_planConflicts[k].data=r.data;
+        return;
+      }
+      planPonerLocal(r.athlete_id,r.kind,r.data);
+      _planCache[k]=JSON.stringify(r.data);
+      if(r.rev!=null)_planRev[k]=r.rev;
     });
     _plansHydrated=true;
-  }catch(e){_plansHydrated=false;}
+  }catch(e){_plansHydrated=false;Object.keys(keep).forEach(k=>planPonerLocal(keep[k].aid,keep[k].kind,keep[k].v));}
 }
 async function backfillPlans(){
   /* primer arranque tras la migración: sube al servidor lo que aún viva solo en el blob */
@@ -2462,46 +2527,124 @@ async function purgeAthleteCloud(aid){
 function stripDiet(n){if(!n)return n;const c=Object.assign({},n);delete c.dietProfile;return c;}
 function syncPlans(){
   /* solo el coach escribe, solo lo que cambió, y nunca antes de una hidratación exitosa (no pisar el servidor) */
-  if(!_supabaseUser||_currentUserId!=='coach'||!_plansHydrated||!S)return;
-  /* opciones de equivalentes que cada atleta no debe ver (alergias / no le gusta): solo con el perfil ya hidratado */
-  if(_profilesHydrated)Object.keys(S.athletes||{}).forEach(aid=>{const a=S.athletes[aid];if(a&&a.nutrition)try{smaeSyncHideN(a.nutrition);}catch(e){}});
-  const rows=[],keys=[];
-  Object.keys(S.athletes||{}).forEach(aid=>{
-    const a=S.athletes[aid];if(!a)return;
-    [['routine',a.routine],['nutrition',stripDiet(a.nutrition)],['forms',a.forms]].forEach(pair=>{
-      const kind=pair[0],v=pair[1];if(!v)return;
-      const j=JSON.stringify(v),k=aid+':'+kind;
-      if(_planCache[k]===j)return;
-      /* sin cuestionarios y sin fila en el servidor: no se crea una fila vacía por cada atleta */
-      if(kind==='forms'&&!v.length&&_planCache[k]===undefined)return;
-      rows.push({coach_uid:_coachUid,athlete_id:aid,kind,data:v,updated_at:new Date().toISOString()});
-      keys.push([k,j]);
-    });
-  });
-  if(!rows.length)return;
-  supa.from('athlete_plans').upsert(rows,{onConflict:'coach_uid,athlete_id,kind'}).then(res=>{
-    if(res.error)return; /* la cache no avanza: se reintenta en el próximo saveState */
-    keys.forEach(p=>{_planCache[p[0]]=p[1];});
+  if(!_supabaseUser||_currentUserId!=='coach'||!_plansHydrated||!S)return Promise.resolve();
+  /* opciones de equivalentes que cada atleta no debe ver (alergias / no le gusta): solo con el perfil ya hidratado (dentro de la vuelta, abajo) */
+  /* Una sola cola para todos los envíos de planes: dos envíos de la misma fila en paralelo
+     llevarían la misma rev y el segundo chocaría contra el primero (contra uno mismo). Si ya hay
+     una vuelta esperando turno, no se encola otra: esa vuelta lee lo pendiente al ARRANCAR, así
+     que ya incluye este cambio. */
+  if(_planColaEspera)return _planCola;
+  _planColaEspera=true;
+  return planEnCola(async()=>{
+    _planColaEspera=false;
+    if(!_supabaseUser||_currentUserId!=='coach'||!_plansHydrated||!S)return;
+    if(_profilesHydrated)Object.keys(S.athletes||{}).forEach(aid=>{const a=S.athletes[aid];if(a&&a.nutrition)try{smaeSyncHideN(a.nutrition);}catch(e){}});
+    const pend=planesPendientes(false,false);
+    const ks=Object.keys(pend);
+    for(let i=0;i<ks.length;i++){
+      const p=pend[ks[i]];
+      /* lo que se manda es la versión sin dietProfile (j), no el objeto completo */
+      try{await pushPlanRow(Object.assign({k:ks[i]},p,{v:JSON.parse(p.j)}));}catch(e){} /* si falla, la cache no avanza: se reintenta en el próximo saveState */
+    }
   });
 }
+let _planCola=Promise.resolve(),_planColaEspera=false;
+function planEnCola(fn){
+  _plansInFlight++;
+  const p=_planCola.then(fn);
+  _planCola=p.catch(()=>{}).finally(()=>{_plansInFlight--;});
+  return p;
+}
+/* Sube UNA fila con candado de versión. {ok} | {ok:false,conflict:true} | {ok:false,err} */
+async function pushPlanRow(p){
+  const k=p.k,ids={coach_uid:_coachUid,athlete_id:p.aid,kind:p.kind};
+  const row={data:p.v,updated_at:new Date().toISOString()};
+  const listo=rev=>{_planCache[k]=p.j;if(rev!=null)_planRev[k]=rev;delete _planConflicts[k];planConflictoAviso();return{ok:true};};
+  for(let intento=0;intento<2;intento++){
+    const mine=_planRev[k];
+    let res;
+    if(mine==null){
+      res=await supa.from('athlete_plans').insert(Object.assign({},ids,row)).select('rev');
+      if(!res.error)return listo(res.data&&res.data[0]&&res.data[0].rev);
+      if(res.error.code!=='23505')return{ok:false,err:res.error};  /* 23505 = ya existe: se mira abajo */
+    }else{
+      res=await supa.from('athlete_plans').update(row).match(ids).eq('rev',mine).select('rev');
+      if(res.error)return{ok:false,err:res.error};
+      if(res.data&&res.data.length)return listo(res.data[0].rev);
+    }
+    /* 0 filas o ya existía: ¿qué hay en el servidor? */
+    const chk=await supa.from('athlete_plans').select('rev,data').match(ids).maybeSingle();
+    if(chk.error)return{ok:false,err:chk.error};
+    if(!chk.data){delete _planRev[k];continue;}                 /* la fila ya no está: se crea */
+    const srv=jsonEstable(chk.data.data);
+    /* no es choque si el servidor tiene justo lo que esta pestaña leyó por última vez (la rev se
+       movió por un guardado idéntico, o se perdió) o justo lo que se quiere mandar */
+    if(srv===jsonEstable(p.v)){_planRev[k]=chk.data.rev;return listo(chk.data.rev);}
+    let base=null;try{base=_planCache[k]!==undefined?jsonEstable(JSON.parse(_planCache[k])):null;}catch(e){}
+    if(base!==null&&srv===base){_planRev[k]=chk.data.rev;continue;}  /* reintenta con la rev buena */
+    _planConflicts[k]={rev:chk.data.rev,data:chk.data.data};
+    planConflictoAviso();
+    return{ok:false,conflict:true};
+  }
+  return{ok:false,err:new Error('El servidor no aceptó el guardado.')};
+}
+const PLAN_NOMBRE={routine:'la rutina',nutrition:'el plan de alimentación',forms:'los cuestionarios'};
+function planConflictoAviso(){
+  const ks=Object.keys(_planConflicts);
+  const viejo=document.getElementById('planConflictBanner');
+  if(!ks.length){if(viejo)viejo.remove();return;}
+  const filas=ks.map(k=>{
+    const i=k.lastIndexOf(':'),aid=k.slice(0,i),kind=k.slice(i+1);
+    const nom=esc((userById(aid)||{}).name||'este atleta');
+    return '<div style="margin-top:8px">'+PLAN_NOMBRE[kind]+' de <b>'+nom+'</b>'+
+      '<button onclick="lrPlanSuya(\''+esc(k)+'\')" style="'+BTN_CSS+'">Usar la del otro dispositivo</button>'+
+      '<button onclick="lrPlanMia(\''+esc(k)+'\')" style="'+BTN_CSS+';background:transparent;color:inherit;border:1px solid currentColor">Guardar la mía encima</button></div>';
+  }).join('');
+  bottomBanner('planConflictBanner','warn',116,
+    '<b>Otro dispositivo cambió esto mientras tú lo editabas.</b> Para no borrar su trabajo, tu versión todavía no se subió. Elige con cuál te quedas:'+filas);
+}
+window.lrPlanSuya=function(k){
+  const c=_planConflicts[k];if(!c)return planConflictoAviso();
+  const i=k.lastIndexOf(':');
+  planPonerLocal(k.slice(0,i),k.slice(i+1),c.data);
+  _planCache[k]=JSON.stringify(c.data);_planRev[k]=c.rev;delete _planConflicts[k];
+  planConflictoAviso();render();toast('Listo: tienes la versión del otro dispositivo');
+};
+window.lrPlanMia=function(k){
+  const c=_planConflicts[k];if(!c)return planConflictoAviso();
+  /* se toma como base la versión del servidor que se vio: si cambia OTRA vez antes de llegar, vuelve a avisar */
+  _planRev[k]=c.rev;delete _planConflicts[k];
+  planConflictoAviso();
+  syncPlans().then(()=>{if(!_planConflicts[k])toast('Guardado: quedó tu versión');});
+};
 /* Guardado del blob con candado optimista (s50).
    Antes era un upsert ciego: subía el blob entero SIN mirar si alguien más lo había
    cambiado, así que la última ventana en guardar borraba lo de la otra en silencio (es
    exactamente como se perdieron los links de video de la s49). Ahora el update lleva
    `.eq('rev', el_que_leí)`: si otra sesión ya guardó, afecta 0 filas y no se pisa nada. */
+/* _blobSent = JSON del blob tal como lo tiene el servidor (lo último que se subió o se leyó).
+   Antes se subía el blob en CADA saveState, aunque el cambio fuera solo de una rutina o un plan
+   (que van aparte, por athlete_plans): con dos personas trabajando a la vez, cada clic de una
+   subía la rev y al siguiente clic de la otra le saltaba «Otro dispositivo guardó cambios» por
+   nada (2026-11-28). Ahora solo se sube si de verdad cambió, y el aviso queda para choques reales
+   (los dos tocando plantillas, biblioteca o ajustes). */
+let _blobSent=null;
+function blobMarcarAlDia(){try{_blobSent=JSON.stringify(stateForCloud());}catch(e){_blobSent=null;}}
 async function pushBlob(){
-  const payload={state:stateForCloud(),updated_at:new Date().toISOString(),last_writer:CLIENT_ID};
+  const st=stateForCloud(),js=JSON.stringify(st);
+  if(_blobRev!==null&&js===_blobSent)return{ok:true};   /* nada nuevo en el blob */
+  const payload={state:st,updated_at:new Date().toISOString(),last_writer:CLIENT_ID};
   if(_blobRev===null){
     /* todavía no hay fila: coach recién dado de alta. Insert, no update. */
     const res=await supa.from('app_state').insert(Object.assign({user_id:_coachUid,rev:1},payload)).select('rev');
     if(res.error)return{ok:false,conflict:false,err:res.error};
-    _blobRev=1;return{ok:true};
+    _blobRev=1;_blobSent=js;return{ok:true};
   }
   const mine=_blobRev;
   const res=await supa.from('app_state').update(Object.assign({rev:mine+1},payload))
     .eq('user_id',_coachUid).eq('rev',mine).select('rev');
   if(res.error)return{ok:false,conflict:false,err:res.error};
-  if(res.data&&res.data.length){_blobRev=res.data[0].rev;return{ok:true};}
+  if(res.data&&res.data.length){_blobRev=res.data[0].rev;_blobSent=js;return{ok:true};}
   /* 0 filas puede ser conflicto real O algo raro (RLS, red). Se relee el rev antes de
      acusar de conflicto: decirle «otro dispositivo guardó» cuando en realidad falló la
      red haría que el coach desconfíe del aviso justo cuando más importa que lo lea. */
@@ -2593,8 +2736,8 @@ function blobConflict(){
   try{console.warn('saveState(): conflicto de versión del blob (rev local '+_blobRev+')');}catch(_){}
   _saveDirty=true; /* no se guardó nada: la pestaña sigue sucia y no debe recargarse sola */
   bottomBanner('blobConflictBanner','warn',12,
-    '<b>Otro dispositivo guardó cambios después que tú.</b> Para no borrar su trabajo, lo que hiciste aquí <b>no</b> se subió. '+
-    'Trae la versión buena y vuelve a hacer tu cambio.'+
+    '<b>Otro dispositivo guardó cambios después que tú.</b> Para no borrar su trabajo, lo que cambiaste aquí en plantillas, biblioteca o ajustes <b>no</b> se subió '+
+    '(las rutinas y los planes de alimentación van aparte y esos sí). Trae la versión buena y vuelve a hacer ese cambio.'+
     '<button onclick="lrPullBlob()" style="'+BTN_CSS+'">Traer la versión del servidor</button>');
 }
 /* Traer el blob del servidor y quedarse con él. Descarta lo local a propósito: fusionar
@@ -2606,20 +2749,29 @@ async function pullBlob(){
   try{res=await supa.from('app_state').select('state,rev').eq('user_id',_coachUid).maybeSingle();}
   catch(e){toast('No pude traer la versión del servidor','err');return false;}
   if(res.error||!res.data||!res.data.state){toast('No pude traer la versión del servidor','err');return false;}
-  S=res.data.state;_blobRev=(res.data.rev==null?0:res.data.rev);
-  ensureAll(S);
-  _planCache={};   /* el diff de syncPlans se mide contra el estado anterior: con S nuevo, el cache viejo miente */
   /* toma el MISMO candado que runRefresh: dos hidrataciones en paralelo sobre el mismo S
      es la carrera que borró perfiles en la s33. Los eventos que lleguen entretanto se
-     acumulan en _refreshAgain y se atienden en una sola pasada al soltarlo. */
+     acumulan en _refreshAgain y se atienden en una sola pasada al soltarlo.
+     Se mira ANTES de reemplazar S (2026-11-28): antes se miraba después, y si había un
+     refresco en curso la función salía con S ya cambiado por el blob —rutinas y planes
+     vacíos— y sin rehidratar nada. */
   if(_refreshing){toast('Ya estoy actualizando, espera un momento');return false;}
   _refreshing=true;
-  try{await refreshAllData();}catch(e){}   /* logs, planes, biblioteca y alimentos vuelven de sus tablas */
+  try{
+    /* lo pendiente de rutinas/planes se captura ANTES de reemplazar S: el blob los trae vacíos */
+    if(!_planKeepPre)_planKeepPre=planesPendientes(true,true);
+    S=res.data.state;_blobRev=(res.data.rev==null?0:res.data.rev);
+    ensureAll(S);
+    _planCache={};   /* el diff de syncPlans se mide contra el estado anterior: con S nuevo, el cache viejo miente */
+    await refreshAllData();   /* logs, planes, biblioteca y alimentos vuelven de sus tablas */
+  }catch(e){}
   finally{_refreshing=false;}
   if(_refreshAgain){_refreshAgain=false;liveRefresh();}
   clearTimeout(_savePending);_savePending=null;_saveDirty=false;_saveInFlight=false;
+  blobMarcarAlDia();
   ['blobConflictBanner','saveErrBanner','blobNewBanner'].forEach(id=>{const b=document.getElementById(id);if(b)b.remove();});
   render();
+  try{syncPlans();}catch(e){}   /* lo de rutinas/planes que se conservó sin subir: que suba ya */
   toast('Datos actualizados desde el servidor');
   return true;
 }
@@ -3414,13 +3566,19 @@ async function refreshAllData(only){
   if(!_supabaseUser||!S)return;
   /* `only` = Set de tablas que cambiaron. Sin él es refresco completo (arranque/reconexión). */
   const full=!only||!only.size;
+  let _blobLeido=false;
   if(full){
     /* recarga segura del blob (sin la rama de bootstrap, para no pisar estado ante un fallo) */
-    try{const{data,error}=await supa.from('app_state').select('state').eq('user_id',_coachUid).maybeSingle();
+    try{const{data,error}=await supa.from('app_state').select('state,rev').eq('user_id',_coachUid).maybeSingle();
       /* biblioteca y alimentos ya viven en tabla: se conservan al recargar el blob, o ensureLibrary/
          ensureFoods los verían vacíos y sembrarían los de fábrica encima de los buenos. */
       const _keepLib=_libHydrated&&S?S.library:null,_keepFoods=_foodsHydrated&&S?S.foods:null;
-      if(!error&&data&&data.state){S=data.state;
+      /* rutinas y planes sin subir: se capturan antes de reemplazar S (el blob los trae vacíos) y
+         hydratePlans los repone. pullBlob ya los capturó si viene de ahí. */
+      if(!error&&data&&data.state&&!_planKeepPre)_planKeepPre=planesPendientes(true,true);
+      if(!error&&data&&data.state){S=data.state;_blobLeido=true;
+        /* S ahora ES el blob del servidor: la rev que se reclama al guardar tiene que ser la suya */
+        if(data.rev!=null)_blobRev=data.rev;
         if(_keepLib)S.library=_keepLib;if(_keepFoods)S.foods=_keepFoods;
         ensureAll(S);ensureBrand(S);applyBrand(BRAND_DEFAULT);}}catch(e){}
     await buildAthleteUidMaps();
@@ -3428,6 +3586,7 @@ async function refreshAllData(only){
   const names=Object.keys(_HYDRATORS).filter(t=>full||only.has(t));
   /* en paralelo: son SELECT independientes sobre tablas distintas, no en cadena de 13 await */
   await Promise.all(names.map(t=>{try{return _HYDRATORS[t]();}catch(e){return Promise.resolve();}}));
+  if(full&&_blobLeido&&_currentUserId==='coach')blobMarcarAlDia();
 }
 function liveRender(){
   /* no redibujar si el usuario está escribiendo en un formulario (salvo el chat, que ya se preserva) */
@@ -6129,6 +6288,7 @@ async function serverBuild(){
 /* Recargar solo cuando no cueste nada. Ante la duda, banner en vez de recarga. */
 function safeToReload(){
   if(_saveInFlight||_saveDirty||_savePending)return false; /* guardado sin confirmar */
+  if(_plansInFlight||Object.keys(_planConflicts).length)return false; /* rutina/plan subiendo o con choque sin resolver */
   if(typeof WDRAFT!=='undefined'&&WDRAFT&&WDRAFT.touched)return false; /* entreno a medias del atleta */
   const mr=document.getElementById('modal-root');
   if(mr&&mr.innerHTML)return false;                        /* modal abierto: se perdería lo escrito */
@@ -8475,18 +8635,20 @@ function indRefrescar(aid,exId,abrirWid){
 }
 /* Sube YA la fila de la rutina de este atleta, sin pasar por saveState: es un toque que el coach
    espera ver confirmado, y saveState espera 1,5 s y syncPlans calla los fallos. Una cola para que
-   dos toques seguidos lleguen en orden (cada envío lleva la rutina tal como esté al salir). */
-let _indCola=Promise.resolve();
+   dos toques seguidos lleguen en orden (cada envío lleva la rutina tal como esté al salir).
+   Desde 2026-11-28 usa la MISMA cola y el mismo candado de versión que syncPlans: con colas
+   separadas, este envío y el de saveState podían salir a la vez con la misma rev y chocar entre sí. */
 function indGuardar(aid){
-  const run=async()=>{
+  return planEnCola(async()=>{
     if(_offlineMode)throw new Error('Sin conexión');
     if(!_supabaseUser||_currentUserId!=='coach'||!_plansHydrated)throw new Error('Rutinas aún sin cargar del servidor');
+    const k=aid+':routine';
+    if(_planConflicts[k])throw new Error('Otro dispositivo cambió esta rutina: elige versión en el aviso de abajo');
     const v=athData(aid).routine,j=JSON.stringify(v);
-    const res=await supa.from('athlete_plans').upsert([{coach_uid:_coachUid,athlete_id:aid,kind:'routine',data:v,updated_at:new Date().toISOString()}],{onConflict:'coach_uid,athlete_id,kind'});
-    if(res.error)throw res.error;
-    _planCache[aid+':routine']=j;
-  };
-  const p=_indCola.then(run);_indCola=p.catch(()=>{});return p;
+    if(_planCache[k]===j)return;   /* ya está en el servidor */
+    const r=await pushPlanRow({k,aid,kind:'routine',v,j});
+    if(!r.ok)throw r.err||new Error('Otro dispositivo cambió esta rutina: elige versión en el aviso de abajo');
+  });
 }
 function indAplicar(aid,exId,wid,cambio,abrirNota){
   if(_offlineMode){avisoOffline();return;}
@@ -8503,7 +8665,9 @@ function indAplicar(aid,exId,wid,cambio,abrirNota){
     /* se deshace solo si nadie la volvió a tocar mientras tanto */
     const e2=indExDe(aid,exId);
     if(e2&&JSON.stringify(e2.ind||null)===puesto){if(antes)e2.ind=antes;else delete e2.ind;espejoLocalPronto();indRefrescar(aid,exId,null);}
-    if(_offlineMode)avisoOffline();else{authFail(err);toast('No se guardó la indicación. Revisa tu conexión y vuelve a tocarla.','err');}
+    if(_offlineMode)avisoOffline();
+    else if(_planConflicts[aid+':routine'])toast('No se guardó: otro dispositivo cambió esta rutina. Elige versión en el aviso de abajo.','err');
+    else{authFail(err);toast('No se guardó la indicación. Revisa tu conexión y vuelve a tocarla.','err');}
   });
 }
 /* Lo que ve el atleta: arriba del ejercicio en su sesión, y como etiqueta en «Mi rutina». */
