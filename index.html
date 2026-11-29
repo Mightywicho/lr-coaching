@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-11-28.4">
+<meta name="lr-build" content="2026-11-29.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -2540,6 +2540,19 @@ function syncPlans(){
     if(!_supabaseUser||_currentUserId!=='coach'||!_plansHydrated||!S)return;
     if(_profilesHydrated)Object.keys(S.athletes||{}).forEach(aid=>{const a=S.athletes[aid];if(a&&a.nutrition)try{smaeSyncHideN(a.nutrition);}catch(e){}});
     const pend=planesPendientes(false,false);
+    /* Segunda red (incidente 2026-11-28): vaciar la rutina o el plan de UN atleta puede ser una
+       edición real; vaciar los de varios en la misma vuelta no lo es nunca, es una cáscara
+       subiendo encima del dato bueno. Esas filas no se suben y se avisa. */
+    const vaciados=Object.keys(pend).filter(k=>{
+      const p=pend[k];if(p.kind==='forms'||_planCache[k]===undefined)return false;
+      let antes=null;try{antes=JSON.parse(_planCache[k]);}catch(e){return false;}
+      return planVacio(p.kind,JSON.parse(p.j))&&!planVacio(p.kind,antes);
+    });
+    if(vaciados.length>=2){
+      vaciados.forEach(k=>delete pend[k]);
+      console.error('[syncPlans] bloqueado: '+vaciados.length+' rutinas/planes iban a subirse vacíos',vaciados);
+      if(Date.now()-_planVaciadoTs>60000){_planVaciadoTs=Date.now();toast('No guardé '+vaciados.length+' rutinas o planes que se iban a borrar. Recarga la página.','err');}
+    }
     const ks=Object.keys(pend);
     for(let i=0;i<ks.length;i++){
       const p=pend[ks[i]];
@@ -2548,7 +2561,14 @@ function syncPlans(){
     }
   });
 }
-let _planCola=Promise.resolve(),_planColaEspera=false;
+let _planCola=Promise.resolve(),_planColaEspera=false,_planVaciadoTs=0;
+/* ¿La rutina / el plan no tiene nada? (lo mismo que deja ensurePlanShells) */
+function planVacio(kind,v){
+  if(!v||typeof v!=='object')return true;
+  if(kind==='routine')return !(v.days||[]).some(d=>d&&(((d.exercises||[]).length)||((d.bloques||[]).length)));
+  if(kind==='nutrition')return !(v.plans||[]).some(p=>p&&(((p.meals||[]).length)||(+p.kcal>0)||(+p.protein>0)))&&!((v.supplements||[]).length);
+  return false;
+}
 function planEnCola(fn){
   _plansInFlight++;
   const p=_planCola.then(fn);
@@ -2761,6 +2781,7 @@ async function pullBlob(){
     /* lo pendiente de rutinas/planes se captura ANTES de reemplazar S: el blob los trae vacíos */
     if(!_planKeepPre)_planKeepPre=planesPendientes(true,true);
     S=res.data.state;_blobRev=(res.data.rev==null?0:res.data.rev);
+    _plansHydrated=false;   /* S trae cáscaras vacías hasta que hydratePlans vuelva: nada se sube antes (incidente 2026-11-28) */
     ensureAll(S);
     _planCache={};   /* el diff de syncPlans se mide contra el estado anterior: con S nuevo, el cache viejo miente */
     await refreshAllData();   /* logs, planes, biblioteca y alimentos vuelven de sus tablas */
@@ -3577,6 +3598,11 @@ async function refreshAllData(only){
          hydratePlans los repone. pullBlob ya los capturó si viene de ahí. */
       if(!error&&data&&data.state&&!_planKeepPre)_planKeepPre=planesPendientes(true,true);
       if(!error&&data&&data.state){S=data.state;_blobLeido=true;
+        /* INCIDENTE 2026-11-28 13:12: aquí S se queda con rutinas y planes VACÍOS (cáscaras de
+           ensurePlanShells) hasta que hydratePlans vuelve del servidor. _plansHydrated seguía en
+           true, así que un saveState que cayera en ese hueco subía las cáscaras encima de las
+           rutinas y planes buenos de TODOS los atletas a la vez. Sin hidratar, syncPlans no escribe. */
+        if(_currentUserId==='coach')_plansHydrated=false;
         /* S ahora ES el blob del servidor: la rev que se reclama al guardar tiene que ser la suya */
         if(data.rev!=null)_blobRev=data.rev;
         if(_keepLib)S.library=_keepLib;if(_keepFoods)S.foods=_keepFoods;
