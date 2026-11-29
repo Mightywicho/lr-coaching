@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-11-29.1">
+<meta name="lr-build" content="2026-11-29.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -317,6 +317,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .planchip{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:var(--r-pill);border:1px solid var(--line2);background:var(--card2);color:var(--tx);font-size:var(--fs-3);cursor:pointer;font-weight:600}
 .planchip.on{border-color:var(--tx2);box-shadow:0 0 0 1px var(--tx2) inset;color:var(--tx)}
 .planchip .badge{pointer-events:none}
+/* tiempos de comida: al añadir se marcan varios, así que el marcado lleva palomita además del borde */
+.mtchips .planchip.on::before{content:"✓";font-weight:700;margin-right:-2px}
 .refblock>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;font-family:var(--font-d);font-weight:700;font-size:var(--fs-5)}
 .refblock>summary::-webkit-details-marker{display:none}
 .refblock>summary::before{content:'▸';color:var(--tx2);font-size:var(--fs-2)}
@@ -7722,15 +7724,34 @@ function mtSugerido(ap){const ms=ap.meals||[],us=ms.map(m=>String(m.name||'').tr
 /* Nombres para los repartos automáticos de N comidas («Repartir objetivo en N», «Crear N comidas»). */
 function mtPorN(N){return({1:['Comida'],2:['Desayuno','Comida'],3:['Desayuno','Comida','Cena'],4:['Desayuno','Colación AM','Comida','Cena'],5:['Desayuno','Colación AM','Comida','Colación PM','Cena'],6:['Desayuno','Colación AM','Comida','Colación PM','Cena','Antes de dormir']})[N]||Array.from({length:N},(x,i)=>'Comida '+(i+1));}
 /* Cuerpo del modal de añadir/editar tiempo. conSnack=false en el modo macros por comida: ahí cada comida
-   lleva sus P/C/G a mano y la casilla de colación no cambiaría nada. */
-function mtModalBody(name,time,snack,conSnack,pw){const i=mtIdx(name);_mtPw=pw||null;
-  return '<label id="mt_l">Tiempo de comida</label><div class="planchips mtchips" role="group" aria-labelledby="mt_l">'+MEAL_TIEMPOS.map((t,j)=>'<button type="button" class="planchip'+(j===i?' on':'')+'" data-act="mt-pick" data-k="'+j+'" aria-pressed="'+(j===i)+'">'+esc(t.n)+'</button>').join('')+'</div>'+
-    '<div class="frow2 mt12"><div><label for="m_name">Nombre</label><input id="m_name" value="'+esc(name||'')+'" maxlength="40" autocomplete="off" data-live="mt-name" placeholder="O escribe uno: Antes de dormir"></div>'+
-    '<div><label for="m_time">Hora o referencia (opcional)</label><input id="m_time" value="'+esc(time||'')+'" maxlength="40" autocomplete="off" placeholder="07:30 · 45 min antes de entrenar"></div></div>'+
-    (conSnack?'<label class="chkl"><input type="checkbox" id="m_snack"'+(snack?' checked':'')+'> Es colación: lleva la mitad que una comida al repartir el objetivo</label>':'')+
+   lleva sus P/C/G a mano y la casilla de colación no cambiaría nada.
+   have (solo al AÑADIR, 2026-11-29, pedido de Luis: «añadir múltiples comidas, no solo una y repetir el proceso»):
+   nombres en minúsculas de los tiempos que el plan ya tiene. Con él los chips se marcan VARIOS a la vez y se crean
+   juntos en el orden de MEAL_TIEMPOS; el campo de nombre pasa a ser «otro tiempo» extra. Con 2 o más, la hora y
+   la casilla de colación se ocultan (la hora es de cada comida: se pone luego con el lápiz; colación sale del chip). */
+let _mtMulti=false,_mtHave=[];
+function mtModalBody(name,time,snack,conSnack,pw,have){const i=mtIdx(name);_mtPw=pw||null;_mtMulti=Array.isArray(have);_mtHave=have||[];
+  const nm=_mtMulti&&i>=0?'':(name||'');
+  return '<label id="mt_l">'+(_mtMulti?'Tiempos de comida':'Tiempo de comida')+'</label>'+(_mtMulti?'<p class="tiny u-mb8">Marca uno o varios: se crean juntos, en el orden del día.</p>':'')+
+    '<div class="planchips mtchips" role="group" aria-labelledby="mt_l">'+MEAL_TIEMPOS.map((t,j)=>'<button type="button" class="planchip'+(j===i?' on':'')+'" data-act="mt-pick" data-k="'+j+'" aria-pressed="'+(j===i)+'">'+esc(t.n)+'</button>').join('')+'</div>'+
+    '<div class="frow2 mt12"><div><label for="m_name">'+(_mtMulti?'Otro tiempo (opcional)':'Nombre')+'</label><input id="m_name" value="'+esc(nm)+'" maxlength="40" autocomplete="off" data-live="mt-name" placeholder="'+(_mtMulti?'Escribe uno propio: Antes de dormir':'O escribe uno: Antes de dormir')+'"></div>'+
+    '<div id="mt_one_t"><label for="m_time">Hora o referencia (opcional)</label><input id="m_time" value="'+esc(time||'')+'" maxlength="40" autocomplete="off" placeholder="07:30 · 45 min antes de entrenar"></div></div>'+
+    (conSnack?'<label class="chkl" id="mt_one_s"><input type="checkbox" id="m_snack"'+(snack?' checked':'')+'> Es colación: lleva la mitad que una comida al repartir el objetivo</label>':'')+
+    (_mtMulti?'<p class="tiny mt8" id="mt_sum" hidden></p>':'')+
     /* la guía va al final: arriba de los campos los empujaba mientras el coach escribía el nombre */
     '<div id="mt_ref">'+mtRefHTML(name,_mtPw)+'</div>';}
-function mtChipsSync(){const i=mtIdx(val('m_name'));document.querySelectorAll('.mtchips .planchip').forEach(b=>{const on=+b.dataset.k===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+/* Tiempos marcados al añadir: chips en orden del día + el nombre escrito (si coincide con un chip, con su nombre). */
+function mtSel(){const ns=[],add=n=>{if(n&&!ns.some(x=>x.toLowerCase()===n.toLowerCase()))ns.push(n);};
+  document.querySelectorAll('.mtchips .planchip.on').forEach(b=>{const t=MEAL_TIEMPOS[+b.dataset.k];if(t)add(t.n);});
+  const c=val('m_name'),k=mtIdx(c);add(k>=0?MEAL_TIEMPOS[k].n:c);return ns;}
+function mtMultiSync(){const ns=mtSel(),one=ns.length<=1;
+  ['mt_one_t','mt_one_s'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=one?'':'none';});
+  const s=document.getElementById('mt_sum');
+  if(s){s.hidden=one;if(!one)s.innerHTML='Se crean '+ns.length+': '+ns.map(n=>'<b>'+esc(n)+'</b>'+(_mtHave.indexOf(n.toLowerCase())>=0?' <span class="u-c-orange">(ya está en el plan)</span>':'')).join(', ')+'. La hora de cada una se pone después con el lápiz.';}
+  const rf=document.getElementById('mt_ref');
+  if(rf)rf.innerHTML=one?mtRefHTML(ns[0]||'',_mtPw):ns.map(n=>mtRefHTML(n,_mtPw).replace('>Ref: ','>'+esc(n)+' · Ref: ')).join('');
+  const b=document.querySelector('[data-act="pmeal-add-save"]');if(b)b.textContent=one?'Añadir':'Añadir '+ns.length+' comidas';}
+function mtChipsSync(){if(_mtMulti){mtMultiSync();return;}const i=mtIdx(val('m_name'));document.querySelectorAll('.mtchips .planchip').forEach(b=>{const on=+b.dataset.k===i;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
   const rf=document.getElementById('mt_ref');if(rf)rf.innerHTML=mtRefHTML(val('m_name'),_mtPw);}
 function mtLeer(){const name=val('m_name');if(!name){toast('Elige un tiempo o escribe el nombre de la comida','err','m_name');return null;}
   const sn=document.getElementById('m_snack');return{name,time:val('m_time'),snack:sn?sn.checked:null};}
@@ -9460,19 +9481,24 @@ Object.assign(ACTIONS,{
      aceptó el toque de más a cambio de que nazca con nombre (2026-11-22). En menú el foco sigue yendo al
      buscador de la comida nueva. nofocus: en el teléfono el teclado taparía los chips. */
   'pmeal-add':el=>{const ap=activePlanOf(el.dataset.aid),sug=mtSugerido(ap);
-    openModal('Nuevo tiempo de comida',mtModalBody(sug,'',mtSnack(sug),ap.mode!=='macros',mtPeso(el.dataset.aid)),'<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="pmeal-add-save" data-aid="'+el.dataset.aid+'">Añadir</button>',{nofocus:true});},
-  'pmeal-add-save':el=>{const r=mtLeer();if(!r)return;const ap=activePlanOf(el.dataset.aid);ap.meals=ap.meals||[];
-    const m={id:uid(),name:r.name,time:r.time,items:[]};
+    openModal('Nuevos tiempos de comida',mtModalBody(sug,'',mtSnack(sug),ap.mode!=='macros',mtPeso(el.dataset.aid),(ap.meals||[]).map(m=>String(m.name||'').trim().toLowerCase())),'<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="pmeal-add-save" data-aid="'+el.dataset.aid+'">Añadir</button>',{nofocus:true});},
+  'pmeal-add-save':el=>{const ns=mtSel();if(!ns.length){toast('Marca al menos un tiempo o escribe el nombre de la comida','err','m_name');return;}
+    const ap=activePlanOf(el.dataset.aid),one=ns.length===1,sn=document.getElementById('m_snack'),nuevas=[];ap.meals=ap.meals||[];
     /* Modo macros: antes cada comida nueva llevaba objetivo ÷ «Comidas al día» aunque ya hubiera más tiempos
        que ese número (4 en el campo y 6 tiempos = 150 % del día). Ahora «Comidas al día» sube sola si se
-       rebasa, y la comida nueva lleva su parte pero nunca más de lo que aún queda del objetivo del día. */
-    if(ap.mode==='macros'){const N=Math.max(ap.meals.length+1,ap.mealsPerDay||4);ap.mealsPerDay=N;
-      const us={p:0,c:0,f:0};ap.meals.forEach(x=>{const t=mealMacros(x);us.p+=+t.p||0;us.c+=+t.c||0;us.f+=+t.f||0;});
-      const pt=(obj,u)=>Math.round(Math.max(0,Math.min(obj/N,obj-u)));m.p=pt(+ap.protein||0,us.p);m.c=pt(+ap.carbs||0,us.c);m.f=pt(+ap.fat||0,us.f);}
-    else{if(r.snack)m.snack=true;if(ap.mode==='eqv')m.eqv={};}
-    ap.meals.push(m);saveState();closeModal();render();
-    const q=document.getElementById('mq_'+m.id);if(q){q.scrollIntoView({block:'center'});q.focus();}},
-  'mt-pick':el=>{const t=MEAL_TIEMPOS[+el.dataset.k],n=document.getElementById('m_name');if(!t||!n)return;n.value=t.n;n.removeAttribute('aria-invalid');
+       rebasa, y la comida nueva lleva su parte pero nunca más de lo que aún queda del objetivo del día.
+       N se fija una vez con TODAS las nuevas: al añadir 6 de golpe con «4 al día» cada una lleva 1/6, no 1/4,1/4,1/4,1/4,0,0. */
+    const N=Math.max(ap.meals.length+ns.length,ap.mealsPerDay||4);if(ap.mode==='macros')ap.mealsPerDay=N;
+    ns.forEach(name=>{const m={id:uid(),name:name,time:one?val('m_time'):'',items:[]};
+      if(ap.mode==='macros'){const us={p:0,c:0,f:0};ap.meals.forEach(x=>{const t=mealMacros(x);us.p+=+t.p||0;us.c+=+t.c||0;us.f+=+t.f||0;});
+        const pt=(obj,u)=>Math.round(Math.max(0,Math.min(obj/N,obj-u)));m.p=pt(+ap.protein||0,us.p);m.c=pt(+ap.carbs||0,us.c);m.f=pt(+ap.fat||0,us.f);}
+      else{if((one&&sn)?sn.checked:mtSnack(name))m.snack=true;if(ap.mode==='eqv')m.eqv={};}
+      ap.meals.push(m);nuevas.push(m);});
+    saveState();closeModal();render();if(!one)toast(ns.length+' comidas añadidas');
+    const q=document.getElementById('mq_'+nuevas[0].id);if(q){q.scrollIntoView({block:'center'});q.focus();}},
+  'mt-pick':el=>{if(_mtMulti){const on=!el.classList.contains('on');el.classList.toggle('on',on);el.setAttribute('aria-pressed',on);
+      const ns=mtSel(),sn=document.getElementById('m_snack');if(sn&&ns.length===1)sn.checked=mtSnack(ns[0]);mtMultiSync();return;}
+    const t=MEAL_TIEMPOS[+el.dataset.k],n=document.getElementById('m_name');if(!t||!n)return;n.value=t.n;n.removeAttribute('aria-invalid');
     const sn=document.getElementById('m_snack');if(sn)sn.checked=!!t.snack;mtChipsSync();},
   'pmeal-recipe-pick':el=>{const aid=el.dataset.aid;_recPickTo=el.dataset.to?{aid:aid,mid:el.dataset.to}:null;if(!RECIPES.length){openModal('Asignar receta','<p>Tu recetario está vacío. Importa el recetario base o crea una receta desde la vista <b>Recetario</b> y vuelve a intentarlo.</p>','<button class="btn btn-p" data-act="modal-close">Entendido</button>');return;}openModal('Asignar receta al plan','<p class="tiny mb8">Se añade como una comida del menú con sus macros. <b>Tal cual</b> usa las cantidades originales; <b>Adaptar</b> escala toda la receta (solo si está marcada «Escalable») para acercarse a lo que toca en esta comida: lo que le falta al plan repartido entre las comidas que quedan. Arriba salen las que mejor encajan. Ya asignada, la puedes editar con ✎.</p><input class="u-w100 u-mb12" id="recpick_q" placeholder="Buscar receta por nombre o ingrediente…" data-live="recpick-q" data-aid="'+aid+'"><div id="recpick_list">'+recPickList(aid,'')+'</div>','<button class="btn btn-g" data-act="modal-close">Cerrar</button>');},
   'pmeal-recipe-add':el=>{const aid=el.dataset.aid,r=recById(el.dataset.rec);if(!r){toast('Receta no encontrada','err');return;}const p=activePlanOf(aid);p.meals=p.meals||[];const m=r.macros||{};recPickPut(aid,p,{id:uid(),name:r.name,time:r.time||'',p:+m.p||0,c:+m.c||0,f:+m.g||0,recipe:{rid:r.id,name:r.name,kcal:recKcal(r),time:r.time||'',ingredients:Array.isArray(r.ingredients)?r.ingredients:[],steps:Array.isArray(r.steps)?r.steps:[],txtMac:r.txtMac||null}});saveState();closeModal();render();toast('«'+r.name+'» añadida al plan');},
