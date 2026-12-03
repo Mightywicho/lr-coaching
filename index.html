@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-03.6">
+<meta name="lr-build" content="2026-12-03.7">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -15027,7 +15027,7 @@ function compFwBlock(aid,k){
   return '<div class="cmp-fw"><h4 class="mg-h">Semana de pelea <span class="hint">del '+fmtDate(f.d7)+' al pesaje · '+esc(k.tp.lbl.toLowerCase())+' entre pesaje y pelea</span></h4>'+
     '<div class="supp-seg" role="group" aria-label="Punto de partida">'+Object.keys(COMP_FW_PRE).map(x=>'<button class="'+(preKey===x?'on':'')+'" aria-pressed="'+(preKey===x)+'" data-act="fw-pre" data-aid="'+aid+'" data-k="'+x+'">'+COMP_FW_PRE[x].lbl+'</button>').join('')+'</div>'+
     '<div class="supp-clin fw-lev" role="group" aria-label="Palancas">'+Object.keys(COMP_FW_LEV).map(x=>'<button class="'+(f.on[x]?'on':'')+'" aria-pressed="'+!!f.on[x]+'" data-act="fw-lev" data-aid="'+aid+'" data-k="'+x+'">'+COMP_FW_LEV[x]+'</button>').join('')+'</div>'+
-    '<div class="cmp-top mt8"><div><p class="cmp-big">'+(f.over>0?'−'+fx2(f.w0-f.lim)+' kg <span>en la última semana ('+f.over.toFixed(1)+' % sobre el límite)</span>':'0 kg <span>ya está en el límite</span>')+'</p>'+
+    '<div class="cmp-top mt8"><div><p class="cmp-big">'+(f.over>0?'−'+fx2(f.w0-f.lim)+' kg <span>en la última semana ('+((f.w0-f.lim)/f.lim*100).toFixed(1)+' % sobre el límite)</span>':'0 kg <span>ya está en el límite</span>')+'</p>'+
     '<p class="tiny">'+(f.est?'Estimado: su tendencia hoy '+fx2(k.cur)+' kg'+(k.okR&&!k.prov?' llevada al '+fmtDate(f.d7)+' con su ritmo':' (aún sin ritmo para proyectar)'):'Su tendencia al '+fmtDate(f.d7)+': '+fx2(f.w0)+' kg')+'</p></div>'+
     '<span class="rt-pill" style="--c:'+col+'"><i>'+f.ic+'</i>'+f.txt+'</span></div>'+
     '<p class="pg-sub">'+esc(f.why)+'</p>'+bar+gauge+
