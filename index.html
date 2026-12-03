@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-03.9">
+<meta name="lr-build" content="2026-12-03.10">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -499,6 +499,12 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .cmp-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin:12px 0 4px}
 .cmp-kv>div{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .cmp-fw{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.cmp-urg{margin-top:12px;padding:12px;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--bg2)}
+.cmp-urg p{margin:0 0 8px}
+.fw-sug{margin-top:12px;padding:12px;border:1px solid var(--line2);border-radius:var(--r-s)}
+.fw-sug ul{margin:4px 0 0;padding-left:20px}
+.fw-dec{margin-top:8px;font-size:var(--fs-3)}
+.fw-dos{margin-top:8px}
 .fw-lev{margin-top:8px}
 .fw-bar{display:flex;height:40px;border-radius:var(--r-s);overflow:hidden;background:var(--bg2);margin-top:12px}
 .fw-bar>div{display:flex;align-items:center;justify-content:center;font-size:var(--fs-2);font-weight:500;color:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;min-width:0}
@@ -5715,7 +5721,7 @@ function revNovedadesCalc(aid){
   if(cmp&&cmp.est&&cmp.dias>=0){
     const cTxt=(cmp.over>0?'+':'')+cmp.over.toFixed(1)+' kg para dar '+fx2(cmp.lim)+' · '+(cmp.dias<14?plural(cmp.dias,'día','días'):(cmp.dias/7).toFixed(1)+' sem');
     chips.push({cls:cmp.est.cls==='green'?'':'orange',k:'cat',txt:cTxt+(cmp.est.cls==='green'?'':' · '+cmp.est.txt.toLowerCase())});
-    if(cmp.est.cls==='red'&&cmp.ult&&nuevo(cmp.ult.date,'c:'+cmp.ult.date))items.push({key:'c:'+cmp.ult.date,date:cmp.ult.date,k:'cat',cls:'orange',urg:1,txt:'Ritmo arriesgado para dar '+fx2(cmp.lim)+' kg el '+fmtDate(cmp.c.fecha)+': necesita '+cmp.needPct.toFixed(2)+' %/sem'});
+    if(cmp.est.cls==='red'&&cmp.ult&&nuevo(cmp.ult.date,'c:'+cmp.ult.date))items.push({key:'c:'+cmp.ult.date,date:cmp.ult.date,k:'cat',cls:'orange',urg:1,txt:cmp.urg?'Corte de urgencia: a su ritmo de 7 días no llega a dar '+fx2(cmp.lim)+' kg el '+fmtDate(cmp.c.fecha):'Ritmo arriesgado para dar '+fx2(cmp.lim)+' kg el '+fmtDate(cmp.c.fecha)+': necesita '+cmp.needPct.toFixed(2)+' %/sem'});
   }
   const unread=chatUnread(aid,'coach');if(unread)chips.push({cls:'',txt:plural(unread,'mensaje','mensajes')});
   const dias=rv.ult?Math.max(0,daysBetweenISO(rv.ult,t)):null;
@@ -9362,8 +9368,25 @@ Object.assign(ACTIONS,{
   'ath-del-ask':el=>confirmModal('Eliminar atleta','Se borrará el atleta y todos sus registros. Esta acción no se puede deshacer.','ath-del-do','data-aid="'+el.dataset.aid+'"'),
   'ath-del-do':el=>{const aid=el.dataset.aid;S.users=S.users.filter(u=>u.id!==aid);delete S.athletes[aid];delete _planCache[aid+':routine'];delete _planCache[aid+':nutrition'];purgeAthleteCloud(aid);saveState();closeModal();toast('Atleta eliminado');nav('coach-dash');},
   'fw-abrir':el=>{_compFwAbierto[el.dataset.aid]=1;render();},
-  'fw-lev':el=>compFwSave(el.dataset.aid,c=>{const on=Object.assign({},compFwOn(c)),k=el.dataset.k;if(on[k])delete on[k];else on[k]=1;c.fw=Object.assign({},c.fw,{on});}),
-  'fw-pre':el=>{const pr=COMP_FW_PRE[el.dataset.k];if(!pr)return;compFwSave(el.dataset.aid,c=>{c.fw=Object.assign({},c.fw,{on:Object.assign({},pr.on)});});},
+  'fw-lev':el=>compFwSave(el.dataset.aid,c=>{const on=Object.assign({},compFwOn(c)),k=el.dataset.k;if(k==='liq')on.liq=on.liq===0?1:0;else if(on[k])delete on[k];else on[k]=1;const fw=Object.assign({},c.fw,{on});if(k==='wl')delete fw.wlDec;c.fw=fw;}),
+  'fw-pre':el=>{const pr=COMP_FW_PRE[el.dataset.k];if(!pr)return;compFwSave(el.dataset.aid,c=>{const fw=Object.assign({},c.fw,{on:Object.assign({},pr.on)});delete fw.wlDec;c.fw=fw;});},
+  'cmp-urg':el=>{compFwSave(el.dataset.aid,c=>{c.urg=el.dataset.v==='1';});toast(el.dataset.v==='1'?'Corte de urgencia: proyecta con su ritmo real':'Se proyecta con el plan');},
+  'fw-dosis':el=>{
+    const aid=el.dataset.aid,c=athData(aid).profile.comp;if(!c)return;
+    const g=id=>{if(!val(id))return null;const v=num(id);return(v>=0&&v<=800)?v:NaN;};
+    const chog=g('fwd_chog'),fibg=g('fwd_fibg'),chod=val('fwd_chod'),fibd=val('fwd_fibd'),wl=val('fwd_wl'),ron=+val('fwd_ron')||2;
+    if(Number.isNaN(chog)){toast('Los carbos van de 0 a 800 g al día','err','fwd_chog');return;}
+    if(Number.isNaN(fibg)||fibg>60){toast('La fibra va de 0 a 60 g al día','err','fwd_fibg');return;}
+    const malF=d=>d&&(d>=c.fecha||d<addDaysISO(c.fecha,-21));
+    if(malF(chod)){toast('Los carbos tienen que empezar antes del pesaje (máximo 21 días antes)','err','fwd_chod');return;}
+    if(malF(fibd)){toast('La fibra tiene que empezar antes del pesaje (máximo 21 días antes)','err','fwd_fibd');return;}
+    _compFwDosAb[aid]=1;
+    compFwSave(aid,c=>{const on=Object.assign({},compFwOn(c)),fw=Object.assign({},c.fw);
+      fw.cho={g:chog,desde:chod||null};fw.fib={g:fibg,desde:fibd||null};fw.sud={rondas:Math.min(3,Math.max(1,ron))};
+      if(wl==='si'){on.wl=1;delete fw.wlDec;}else if(wl==='dec'){delete on.wl;fw.wlDec=1;}else{delete on.wl;delete fw.wlDec;}
+      fw.on=on;c.fw=fw;});
+    toast('Dosis guardadas');
+  },
   'fw-cerrar':el=>{
     const chk=id=>{const e=document.getElementById(id),t=e?e.value.trim():'';if(!t)return null;const v=num(id);return(v>=25&&v<=300)?v:NaN;};
     const pes=chk('fw_pes'),pel=chk('fw_pel');
@@ -9397,7 +9420,7 @@ Object.assign(ACTIONS,{
     /* fw (plan de semana de pelea) e hist (cortes cerrados) viven en la misma clave: se conservan */
     const compOld=p.comp||{};
     if(compNuevo===null){if(compOld.hist&&compOld.hist.length)p.comp={hist:compOld.hist};else delete p.comp;}
-    else if(compNuevo){p.comp=Object.assign({},compNuevo);if(compOld.fw)p.comp.fw=compOld.fw;if(compOld.hist)p.comp.hist=compOld.hist;}
+    else if(compNuevo){p.comp=Object.assign({},compNuevo);if(compOld.fw)p.comp.fw=compOld.fw;if(compOld.hist)p.comp.hist=compOld.hist;if(compOld.urg!=null&&compNuevo.fecha===compOld.fecha)p.comp.urg=compOld.urg;}
     }
     p.category=val('f_cat');p.heightCm=num('f_h');p.sex=val('f_sex')||'M';p.age=num('f_age')||null;p.bodyFat=num('f_bf')||null;p.goal=val('f_goal');p.notes=val('f_notes');p.memStart=val('f_mstart')||p.memStart;p.memEnd=val('f_mend')||null;p.inactive=val('f_mact')==='inactivo';if(document.getElementById('f_service'))p.service=val('f_service')||p.service||'ambos';if(document.getElementById('f_inj')){p.training=p.training||{};p.training.injuries=val('f_inj');p.training.dislikes=val('f_exdis');p.training.likes=val('f_exlike');}
     const u=userById(aid);if(u)u.tag=p.goal;
@@ -14883,8 +14906,11 @@ function compCalc(aid){
   const st=weightStats(aid,28),okR=!!(st&&st.ok);
   /* con menos de 2 semanas de pesajes, el ritmo lleva el agua y el glucógeno del arranque del déficit:
      se muestra, pero no se proyecta (M., muay thai: −2,4 kg/sem en su primera semana) */
-  const prov=okR&&daysBetweenISO(w[0].date,ult.date)<14;
-  const proj=okR&&!prov&&dias>0?cur+st.kgWk*wks:null;
+  /* corte de urgencia (2026-12-03, L. R.): el plan fijo no aplica; se proyecta con la recta de sus pesajes
+     de los últimos 7 días, que se recalcula sola con cada pesaje (si se frena, la proyección también) */
+  const r7=compRate7(w,ult.date,cur),urg=c.urg===true&&!!r7;
+  const prov=!urg&&okR&&daysBetweenISO(w[0].date,ult.date)<14;
+  const proj=dias>0?(urg?(compFwTend(w,ult.date)||cur)-r7.kgDia*Math.max(0,daysBetweenISO(ult.date,c.fecha)):(okR&&!prov?cur+st.kgWk*wks:null)):null;
   let est;
   if(dias<0)est={cls:'mut',txt:'Pesaje pasado',why:'La fecha del pesaje ya pasó. Pon la de su próxima competencia o borra los datos en «Perfil y notas del coach».'};
   else if(cur<=meta)est={cls:'green',txt:'Ya está en rango',why:'Su tendencia ya cabe en lo que puede bajar con agua. Toca mantener y planear la semana del pesaje.'};
@@ -14897,7 +14923,36 @@ function compCalc(aid){
   }
   if(prov)est.why+=' Su ritmo sale de menos de 2 semanas de pesajes y todavía incluye agua del arranque, por eso aún no se proyecta.';
   if(overPct>15&&dias>56)est.why+=' Está más de 15 % arriba: la guía sugiere no pasar de 12-15 % sobre la categoría fuera del campamento.';
-  return Object.assign(base,{cur,over,overPct,wks,need,needPct,st,okR,prov,proj,est,w,ult});
+  if(urg&&dias>=0&&cur>meta){
+    const ok=proj!=null&&proj<=meta;
+    est={cls:ok?'orange':'red',txt:ok?'Urgencia: llega':'Urgencia: no llega',why:'Corte de urgencia: se proyecta con su ritmo de los últimos 7 días, no con el plan. '+(proj==null?'':ok?'A ese ritmo llegaría a '+fx2(proj)+' kg el día del pesaje, dentro de lo que puede bajar con agua.':'A ese ritmo se quedaría '+(proj-meta).toFixed(1)+' kg por encima de lo que puede bajar con agua.')+(r7.pct>COMP_RITMO.max?' Va a −'+r7.pct.toFixed(1)+' %/sem, más rápido que el 0.5-1 % de la guía: sirve para una urgencia, no como plan, y casi seguro se frena.':'')+' Se recalcula con cada pesaje.'};
+  }
+  /* sugerir urgencia (Luis confirma): pocas semanas y un ritmo, necesario o real, por encima de lo que pide la guía */
+  const sugUrg=c.urg==null&&!!r7&&dias>=0&&dias<=28&&cur>meta&&(needPct>COMP_RITMO.max||r7.pct>COMP_RITMO.max);
+  return Object.assign(base,{cur,over,overPct,wks,need,needPct,st,okR,prov,proj,est,w,ult,r7,urg,sugUrg,urgSinDatos:c.urg===true&&!r7});
+}
+/* ritmo de los últimos 7 días: recta de 3+ pesajes que abarquen 3+ días; kgDia>0 = bajando */
+function compRate7(w,iso,cur){
+  const a=w.filter(x=>x&&x.kg!=null&&x.date<=iso&&x.date>=addDaysISO(iso,-6));
+  if(a.length<3||daysBetweenISO(a[0].date,a[a.length-1].date)<3)return null;
+  const xs=a.map(x=>daysBetweenISO(a[0].date,x.date)),mx=xs.reduce((s,v)=>s+v,0)/xs.length,my=a.reduce((s,x)=>s+(+x.kg),0)/a.length;
+  let sxy=0,sxx=0;a.forEach((x,i)=>{sxy+=(xs[i]-mx)*(+x.kg-my);sxx+=(xs[i]-mx)**2;});
+  if(!sxx)return null;
+  const kgDia=Math.max(0,-sxy/sxx);
+  return{kgDia,kgWk:kgDia*7,pct:kgDia*7/cur*100,n:a.length};
+}
+function compUrgHTML(aid,k){
+  if(k.dias<0)return'';
+  const b=(v,cls,t)=>'<button class="'+cls+'" data-act="cmp-urg" data-aid="'+aid+'" data-v="'+v+'">'+t+'</button>';
+  if(k.sugUrg){
+    const por=k.r7.pct>COMP_RITMO.max?'lleva −'+k.r7.pct.toFixed(1)+' %/sem en sus últimos 7 días':'necesita −'+k.needPct.toFixed(1)+' %/sem';
+    return '<div class="cmp-urg"><p><b>¿Es un corte de urgencia?</b> Faltan '+k.dias+' días y '+por+', más de lo que da un plan fijo. En urgencia la proyección usa su ritmo real de los últimos 7 días y no el del plan.</p>'+
+      '<div class="u-dflex u-gap8 u-wrap">'+b(1,'btn btn-p btn-sm','Sí, proyectar con lo real')+b(0,'btn btn-g btn-sm','No, sigue el plan')+'</div></div>';
+  }
+  if(k.urg)return '<p class="tiny mt8"><b>Corte de urgencia</b> · su ritmo de los últimos 7 días: −'+k.r7.kgWk.toFixed(2)+' kg/sem (−'+k.r7.pct.toFixed(1)+' %), '+k.r7.n+' pesajes. '+b(0,'exlink','Volver al plan fijo')+'</p>';
+  if(k.urgSinDatos)return '<p class="tiny mt8"><b>Corte de urgencia</b> · faltan pesajes: se necesitan 3 en los últimos 7 días. Mientras, se usa el ritmo del plan. '+b(0,'exlink','Volver al plan fijo')+'</p>';
+  if(k.c.urg===false&&k.dias<=28)return '<p class="tiny mt8">'+b(1,'exlink','Tratar como corte de urgencia')+'</p>';
+  return'';
 }
 function compSvg(aid,k){
   /* el lienzo crece con la pantalla: la tarjeta va a todo el ancho y con 560 el texto salía a ~20 px en escritorio */
@@ -14946,13 +15001,23 @@ function compSvg(aid,k){
      el límite 6,7 % a 72 h, 5,7 % a 48 h y 4,4 % a 24 h (datos de pesajes de la UFC).
    · Sodio: sin cifra; no bajar de 2,3 g/día. Post-pesaje: suero 1-1,5 L/h con 50-90 mmol/L de sodio, carbos
      ≤60 g/h, 8-12 g/kg si vació glucógeno o 4-7 si el recorte fue leve, reponer 125-150 % del agua. */
-const COMP_FW_LEV={fib:'Fibra <10 g',cho:'Carbos bajos',na:'Sodio 2.3 g',wl:'Water loading',sud:'Sudor supervisado'};
+const COMP_FW_LEV={fib:'Fibra baja',cho:'Carbos bajos',na:'Sodio 2.3 g',liq:'Líquidos el día antes',wl:'Water loading',sud:'Baño + momia'};
 const COMP_FW_PRE={dieta:{lbl:'Solo dieta',on:{}},suave:{lbl:'Suave',on:{fib:1,na:1,sud:1}},issn:{lbl:'Completo ISSN',on:{fib:1,cho:1,na:1,wl:1,sud:1}}};
 const COMP_FW_WIN={h4:{opt:[0,3],gly:1},h12:{opt:[2,4],gly:1},h24:{opt:[3,5],gly:1.5},h36:{opt:[4,6],gly:1.5}};
 const COMP_FW_CTL={4:6.7,5:5.7,6:4.4};
 const COMP_FW_DSEM=['dom','lun','mar','mié','jue','vie','sáb'];
-let _compFwAbierto={};
+/* baño a 37.8-39.5 °C 20 min + 40 min envuelto: ~1 % por ronda (Connor 2020, dos estudios en MMA, 2 rondas ≈ 2 %) */
+const COMP_FW_RONDA=[0.75,1.25];
+let _compFwAbierto={},_compFwDosAb={};
 function compFwOn(c){const f=c.fw&&c.fw.on;return f?f:COMP_FW_PRE.suave.on;}
+/* «Líquidos el día antes» cuenta salvo que se apague (los planes guardados antes de dic-03 ya lo daban por hecho) */
+function compLevOn(on,x){return x==='liq'?on.liq!==0:!!on[x];}
+/* dosis exactas (2026-12-03): sin dato, las de siempre: carbos 2-3 g/kg desde el D-5, fibra <10 g desde el D-4, 2 rondas */
+function compFwDos(c){
+  const f=c.fw||{},cho=f.cho||{},fib=f.fib||{},has=v=>v!=null&&v!==''&&!isNaN(+v);
+  return{choG:has(cho.g)?+cho.g:null,choD:cho.desde||addDaysISO(c.fecha,-5),fibG:has(fib.g)?+fib.g:10,fibD:fib.desde||addDaysISO(c.fecha,-4),
+    wlDec:!!f.wlDec,rondas:Math.min(3,Math.max(1,+((f.sud||{}).rondas)||2))};
+}
 /* media de los pesajes de los 7 días que terminan en iso (la misma «tendencia» que usa compCalc) */
 /* peso «de tendencia» en iso: con 3+ pesajes en sus 7 días previos, la recta de esos pesajes evaluada en iso;
    la media de 7 días va ~medio kilo atrasada cuando baja rápido (L. R., dic-03: media 72,8 vs hoy 72,05) */
@@ -14964,48 +15029,80 @@ function compFwTend(w,iso){
   let sxy=0,sxx=0;a.forEach((x,i)=>{sxy+=(xs[i]-mx)*(+x.kg-mean);sxx+=(xs[i]-mx)**2;});
   return sxx?mean-(sxy/sxx)*mx:mean;
 }
-/* ritmo para proyectar: el real cuando ya es fiable (2+ semanas); antes, el que pide su plan o su fase,
-   porque el de la primera semana trae agua y glucógeno del arranque del déficit */
+/* ritmo para proyectar: en corte de urgencia, el de sus últimos 7 días; si no, el real cuando ya es fiable
+   (2+ semanas); antes, el que pide su plan o su fase, porque el de la primera semana trae agua y glucógeno */
 function compFwRate(aid,k){
+  if(k.urg&&k.r7)return{pct:k.r7.pct,src:'urg'};
   if(k.okR&&!k.prov&&k.st.pctWk<0)return{pct:-k.st.pctWk,src:'real'};
   let t=null;try{t=targetRateFor(aid);}catch(e){}
   if(t&&t.dir<0&&isFinite(t.lo)&&isFinite(t.hi))return{pct:-(t.lo+t.hi)/2,src:t.src==='plan'?'plan':'fase'};
   return{pct:0,src:null};
 }
+/* Cada palanca da un rango [cifra baja, cifra alta] en % del peso del D-7; el pesaje esperado sale como rango.
+   El baño se detiene al llegar al límite. Lo que pasa del tope de la guía se calcula igual y se marca. */
 function compFwCalc(aid,k){
   const c=k.c,win=COMP_FW_WIN[c.tipo];if(!win||k.sinPeso)return null;
-  const on=compFwOn(c),d7=addDaysISO(c.fecha,-7),hoy=todayISO();
+  const on=compFwOn(c),ds=compFwDos(c),d7=addDaysISO(c.fecha,-7),hoy=todayISO();
   const rate=compFwRate(aid,k),base=compFwTend(k.w,k.ult.date)||k.cur;
   let w0=hoy>=d7?compFwTend(k.w,d7):null,est=false;
   if(w0==null){est=true;const dd=Math.max(0,daysBetweenISO(k.ult.date,d7));w0=base*(1-rate.pct/100*dd/7);}
-  const pct=v=>v*w0/100,lim=k.lim;
-  const over=Math.max(0,(w0-lim)/w0*100);
+  const pct=v=>v*w0/100,lim=k.lim,over=Math.max(0,(w0-lim)/w0*100);
   const diet=Math.min(rate.pct,1);
+  const choDias=Math.max(0,daysBetweenISO(ds.choD,c.fecha)),choGkg=ds.choG!=null?ds.choG/w0:2.5;
+  let cho=[0,0];
+  if(on.cho&&choGkg<=3){const fa=Math.min(1,choDias/3);cho=(choGkg<=1?[1.5,2]:[1,2]).map(v=>Math.min(v*fa,win.gly<1.5?1:v*fa));}
+  const fibDias=Math.max(0,daysBetweenISO(ds.fibD,c.fecha));
+  let fib=[0,0];
+  if(on.fib&&ds.fibG<=15){const fa=Math.min(1,fibDias/4)*(ds.fibG<=10?1:0.5);fib=[0.4*fa,0.74*fa];}
+  const liq=compLevOn(on,'liq'),orina=!liq?[0,0]:on.wl?[3.0,3.2]:[2.4,2.4];
+  const sudCap=on.sud?COMP_FW_RONDA.map(v=>v*ds.rondas):[0,0];
+  const wPreBest=w0-pct(diet+fib[1]+cho[1]+orina[1]),wPreWorst=w0-pct(diet+fib[0]+cho[0]+orina[0]);
+  const fin=(wp,s)=>wp>lim?Math.max(lim,wp-pct(s)):wp;
+  const pesLo=fin(wPreBest,sudCap[1]),pesHi=fin(wPreWorst,sudCap[0]);
+  const need=wp=>Math.max(0,(wp-lim)/w0*100);
+  const sudMid=Math.min((need(wPreBest)+need(wPreWorst))/2,(sudCap[0]+sudCap[1])/2);
   const cap=k.mar,opt=[Math.min(win.opt[0],cap),Math.min(win.opt[1],cap)];
-  let resto=over;const take=v=>{const t=Math.min(resto,v);resto-=t;return t;};
-  const dt=take(diet),fib=take(on.fib?0.6:0),gly=take(on.cho?win.gly:0),agua=resto;
-  const orina=Math.min(agua,on.wl?3.2:2.4),sud=agua-orina;
-  let cls='green',ic='✓',txt='Cierra',why='El agua que le queda está dentro de lo que la guía considera óptimo para su tipo de pesaje.';
-  if(over<=0){txt='Sin corte';why='Su tendencia ya está en el límite: basta con mantener y no hace falta ninguna palanca.';}
-  else if(agua>cap+0.05){cls='red';ic='!';txt='No cierra';why='Le quedarían '+agua.toFixed(1)+' % de agua por perder y el tope para su pesaje es '+cap+' %. Prende más palancas, empieza antes o habla de subir de categoría.';}
-  else if(sud>0.01&&!on.sud){cls='red';ic='!';txt='Falta sudor';why='Faltan '+fx2(pct(sud))+' kg que solo salen sudando y esa palanca está apagada.';}
-  else if(agua>opt[1]+0.05){cls='orange';ic='≈';txt='Cierra justo';why='El agua pasa del rango óptimo ('+opt[0]+'-'+opt[1]+' %): prende otra palanca o aprieta la dieta antes del D-7.';}
-  return {on,d7,w0,est,base,rate,lim,over,diet:dt,fib,gly,agua,orina,sud,cap,opt,cls,ic,txt,why,pct,win};
+  const aguaMax=orina[1]+Math.min(need(wPreWorst),sudCap[1]),aguaMid=(orina[0]+orina[1])/2+sudMid;
+  const fuera=over>0&&aguaMax>cap+0.05;
+  let cls='green',ic='✓',txt='Cierra',why;
+  if(over<=0){txt='Sin corte';why='Su peso al D-7 ya está en el límite: basta con mantener y no hace falta ninguna palanca.';}
+  else if(pesHi<=lim+0.05)why='Aun con la cifra baja de cada palanca llega al límite'+(need(wPreWorst)>0.01?', con el baño cubriendo lo último.':' sin necesidad de sudar.');
+  else if(pesLo<=lim+0.05){cls='orange';ic='≈';txt='Cierra justo';why='Con la cifra alta de cada palanca llega; con la baja quedaría '+fx2(pesHi-lim)+' kg arriba. Síguelo con los pesajes de la semana y ten lista otra palanca.';}
+  else{cls='red';ic='!';txt='No cierra';why='Aun con la cifra alta de cada palanca quedaría '+fx2(pesLo-lim)+'-'+fx2(pesHi-lim)+' kg arriba. Prende otra palanca, empieza antes o habla de subir de categoría.';}
+  if(fuera)why+=' El agua a perder (hasta '+aguaMax.toFixed(1)+' %) pasa el tope de '+cap+' % de la guía para su pesaje: se puede, pero con más riesgo para su rendimiento y su salud, y siempre supervisado.';
+  return {on,ds,d7,w0,est,base,rate,lim,over,diet,fib,cho,orina,liq,sudCap,sudMid,wPreBest,wPreWorst,pesLo,pesHi,aguaMax,aguaMid,fuera,cap,opt,cls,ic,txt,why,pct,win};
+}
+function compFwRng(f,r){const a=f.pct(r[0]),b=f.pct(r[1]);return Math.abs(b-a)<0.05?fx2(a)+' kg':fx2(a)+'-'+fx2(b)+' kg';}
+/* qué más se puede prender cuando con la cifra baja no cierra (siempre lo que más rinde y menos riesgo primero) */
+function compFwSug(f,c){
+  if(f.over<=0||f.pesHi<=f.lim+0.05)return'';
+  const it=[],d4=addDaysISO(c.fecha,-4),hoy=todayISO();
+  if(!f.on.cho)it.push('Carbos ≤50 g/día desde el '+fmtDate(d4)+': '+compFwRng(f,[1.5,2]));
+  if(!f.on.fib)it.push('Fibra <10 g/día desde el '+fmtDate(d4)+': '+compFwRng(f,[0.4,0.74]));
+  if(!f.liq)it.push('Líquidos a 15 ml/kg el día antes: '+compFwRng(f,[2.4,2.4]));
+  if(!f.on.wl&&f.liq)it.push('Water loading: '+compFwRng(f,[0.6,0.8])+(hoy<=d4?'. Decídelo a más tardar la mañana del '+fmtDate(d4)+': son 3 días de carga y el 4.º poca agua.':'. Ya no da tiempo: la carga dura 3 días y tenía que empezar el '+fmtDate(d4)+'.'));
+  if(f.on.sud&&f.ds.rondas<3)it.push('Una ronda más de baño + momia: '+compFwRng(f,COMP_FW_RONDA));
+  if(!f.on.sud)it.push('Baño + momia el día antes, 2 rondas: '+compFwRng(f,COMP_FW_RONDA.map(v=>v*2)));
+  it.push('Ropa de plástico + cardio: último recurso y sin cifra fiable; solo supervisado.');
+  return '<div class="fw-sug"><b>Qué puedes activar</b><ul>'+it.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>';
 }
 function compFwCal(aid,k,f){
-  const ml=v=>(f.w0*v/1000).toFixed(1)+' L',hoy=todayISO(),on=f.on,rows=[];
+  const ml=v=>(f.w0*v/1000).toFixed(1)+' L',hoy=todayISO(),on=f.on,ds=f.ds,rows=[];
   const real=iso=>{const a=k.w.filter(x=>x.date===iso);return a.length?+a[a.length-1].kg:null;};
+  const ramp=(desde,iso,n)=>Math.min(1,Math.max(0,daysBetweenISO(desde,iso)/n));
+  const fibM=(f.fib[0]+f.fib[1])/2,choM=(f.cho[0]+f.cho[1])/2;
   for(let i=0;i<8;i++){
     const iso=addDaysISO(f.d7,i),[y,m,dd]=iso.split('-').map(Number),dow=COMP_FW_DSEM[new Date(y,m-1,dd).getDay()];
-    const exp=i===7?f.w0-f.pct(f.diet+f.fib+f.gly+Math.min(f.on.sud?f.agua:f.orina,f.cap)):f.w0-f.pct(f.diet)*i/7-f.pct(f.fib)*Math.min(1,Math.max(0,(i-3)/4))-f.pct(f.gly)*Math.min(1,Math.max(0,(i-2)/5));
+    const exp=i===7?f.pesHi:f.w0-f.pct(f.diet)*i/7-f.pct(fibM)*ramp(ds.fibD,iso,4)-f.pct(choM)*ramp(ds.choD,iso,3);
     const mx=COMP_FW_CTL[i]?f.lim*(1+COMP_FW_CTL[i]/100):null,r=real(iso);
-    const rc=r==null?'':(r<=exp+0.3?'ok':'bad');
-    const cho=i===7?'—':(on.cho&&i>=2?'2-3 g/kg':'3-4 g/kg');
-    const fb=i===7?'—':(on.fib&&i>=3?'<10 g':'habitual');
-    const liq=i===7?'tras pesaje':i===6?ml(15)+' (15 ml/kg)':(on.wl&&i>=3)?ml(100)+' (100 ml/kg)':'habitual';
+    const rc=r==null?'':(r<=(i===7?f.lim:exp)+(i===7?0.05:0.3)?'ok':'bad');
+    const cho=i===7?'—':(on.cho&&iso>=ds.choD?(ds.choG!=null?Math.round(ds.choG)+' g':'2-3 g/kg'):'3-4 g/kg');
+    const fb=i===7?'—':(on.fib&&iso>=ds.fibD?'<'+ds.fibG+' g':'habitual');
+    const liq=i===7?'tras pesaje':i===6?(f.liq?ml(15)+' (15 ml/kg)':'habitual'):i>=3&&on.wl?ml(100)+' (100 ml/kg)':i>=3&&ds.wlDec?'por decidir':'habitual';
     const na=i===7?'—':(on.na&&i>=5?'2.3 g, no menos':'habitual');
+    const esp=i===7?(Math.abs(f.pesHi-f.pesLo)<0.05?fx2(f.pesLo):fx2(f.pesLo)+'-'+fx2(f.pesHi))+(f.pesHi>f.lim+0.05?' <span class="tiny">hasta '+fx2(f.pesHi-f.lim)+' arriba</span>':''):fx2(exp)+(i===6&&on.sud?' <span class="tiny">+ baño ×'+ds.rondas+' en la noche</span>':'');
     rows.push('<tr'+(iso===hoy?' class="hl"':'')+'><td class="exname">'+dow+' '+dd+(i===7?' · pesaje':' <span class="tiny">D-'+(7-i)+'</span>')+'</td>'+
-      '<td class="num'+(i===7&&exp>f.lim+0.05?' bad-r':'')+'">'+fx2(exp)+(i===7&&exp>f.lim+0.05?' <span class="tiny">'+fx2(exp-f.lim)+' arriba</span>':'')+(i===6&&f.sud>0.01&&f.on.sud?' <span class="tiny">− '+fx2(f.pct(f.sud))+' sudor</span>':'')+'</td>'+
+      '<td class="num'+(i===7&&f.pesLo>f.lim+0.05?' bad-r':'')+'">'+esp+'</td>'+
       '<td class="num '+rc+'">'+(r==null?'—':fx2(r))+'</td>'+
       '<td class="num">'+(mx?fx2(mx)+' <span class="tiny">'+(7-i)*24+' h</span>':'—')+'</td>'+
       '<td>'+cho+'</td><td>'+fb+'</td><td>'+liq+'</td><td>'+na+'</td></tr>');
@@ -15017,6 +15114,18 @@ function compFwHist(c){
   const baj=h.w0&&h.pesaje?h.w0-h.pesaje:null,rec=h.pesaje&&h.pelea?h.pelea-h.pesaje:null;
   const lev=Object.keys(COMP_FW_LEV).filter(x=>h.on&&h.on[x]).map(x=>COMP_FW_LEV[x].toLowerCase()).join(', ')||'solo dieta';
   return '<p class="tiny mt8"><b>Su último corte ('+fmtDate(h.fecha)+'):</b> '+(baj!=null?'bajó '+fx2(baj)+' kg en la semana ('+(baj/h.w0*100).toFixed(1)+' %)':'sin peso del pesaje')+(h.plan!=null?' de '+fx2(h.plan)+' kg planeados':'')+(rec!=null?'; recuperó '+fx2(rec)+' kg para la pelea':'')+' · '+esc(lev)+(h.nota?' · '+esc(h.nota):'')+'</p>';
+}
+function compFwDosHTML(aid,f){
+  const ds=f.ds,wl=f.on.wl?'si':ds.wlDec?'dec':'no',o=(v,cur,t)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+t+'</option>';
+  return '<details class="rt-how fw-dos"'+(_compFwDosAb[aid]?' open':'')+'><summary>Ajustar dosis</summary>'+
+    '<div class="frow4 mt8"><div><label for="fwd_chog">Carbos (g/día)</label><input id="fwd_chog" type="number" step="5" min="0" placeholder="2-3 g/kg" value="'+(ds.choG!=null?ds.choG:'')+'"></div>'+
+    '<div><label for="fwd_chod">Carbos desde</label><input id="fwd_chod" type="date" value="'+esc(ds.choD)+'"></div>'+
+    '<div><label for="fwd_fibg">Fibra (menos de g/día)</label><input id="fwd_fibg" type="number" step="1" min="0" value="'+ds.fibG+'"></div>'+
+    '<div><label for="fwd_fibd">Fibra desde</label><input id="fwd_fibd" type="date" value="'+esc(ds.fibD)+'"></div></div>'+
+    '<div class="frow2"><div><label for="fwd_wl">Water loading</label><select id="fwd_wl">'+o('no',wl,'No')+o('si',wl,'Sí')+o('dec',wl,'Lo decido según el pesaje')+'</select></div>'+
+    '<div><label for="fwd_ron">Baño + momia el día antes</label><select id="fwd_ron">'+[1,2,3].map(n=>o(String(n),String(ds.rondas),n+(n===1?' ronda':' rondas'))).join('')+'</select></div></div>'+
+    '<p class="tiny">Cada dosis cuenta solo con su palanca prendida arriba. Una ronda: 20 min en agua a 37.8-39.5 °C y 40 min envuelto en un cuarto tibio.</p>'+
+    '<div class="u-tr"><button class="btn btn-p btn-sm" data-act="fw-dosis" data-aid="'+aid+'">Guardar dosis</button></div></details>';
 }
 function compFwBlock(aid,k){
   const c=k.c,hoy=todayISO();
@@ -15033,30 +15142,39 @@ function compFwBlock(aid,k){
   }
   if(k.dias>21&&!_compFwAbierto[aid])return '<div class="cmp-fw"><button class="btn btn-g btn-sm" data-act="fw-abrir" data-aid="'+aid+'">Planear semana de pelea</button><span class="tiny"> Se abre sola 21 días antes del pesaje.</span>'+compFwHist(c)+'</div>';
   const f=compFwCalc(aid,k);if(!f)return'';
-  const preKey=Object.keys(COMP_FW_PRE).find(p=>Object.keys(COMP_FW_LEV).every(x=>!!COMP_FW_PRE[p].on[x]===!!f.on[x]));
+  const preKey=f.ds.wlDec?null:Object.keys(COMP_FW_PRE).find(p=>Object.keys(COMP_FW_LEV).every(x=>compLevOn(COMP_FW_PRE[p].on,x)===compLevOn(f.on,x)));
   const col={green:WCOL.green,orange:WCOL.orange,red:WCOL.red}[f.cls];
-  const seg=[['Dieta ('+({real:'su ritmo',plan:'su plan',fase:'su fase'}[f.rate.src]||'sin ritmo')+')',f.diet,WCOL.blue],['Fibra',f.fib,'#c6c6cc'],['Glucógeno',f.gly,'#a3a3ab'],['Agua por orina',f.orina,'#808088'],['Sudor',f.sud,f.cls==='red'?WCOL.red:WCOL.orange]].filter(s=>s[1]>0.001);
-  const tot=f.over||1;
-  const bar=f.over>0?'<div class="fw-bar" role="img" aria-label="Reparto de '+fx2(f.w0-f.lim)+' kg: '+seg.map(s=>s[0]+' '+f.pct(s[1]).toFixed(2)+' kg').join(', ')+'">'+seg.map(s=>'<div style="flex-basis:'+(s[1]/tot*100).toFixed(1)+'%;background:'+s[2]+'">'+(s[1]/tot>0.14?f.pct(s[1]).toFixed(2)+' kg':'')+'</div>').join('')+'</div>'+
-    '<div class="fw-leg">'+seg.map(s=>'<span><i style="background:'+s[2]+'"></i>'+s[0]+'<b>'+f.pct(s[1]).toFixed(2)+' kg · '+s[1].toFixed(1)+' %</b></span>').join('')+'</div>':'';
-  const M=Math.max(8,f.agua+1),p=v=>(v/M*100).toFixed(1);
-  const gauge=f.over>0?'<p class="tiny mt8">Agua a perder: <b>'+f.agua.toFixed(1)+' %</b> frente al tope de sudor para su pesaje</p><div class="fw-gauge"><div class="o" style="left:'+p(f.opt[0])+'%;width:'+p(f.opt[1]-f.opt[0])+'%"></div><div class="f" style="width:'+p(f.agua)+'%;background:var(--tx3)"></div><div class="c" style="left:'+p(f.cap)+'%"></div><span class="t" style="left:'+p(f.cap)+'%;top:-24px">tope '+f.cap+' %</span><span class="t" style="left:'+p((f.opt[0]+f.opt[1])/2)+'%;top:16px">óptimo '+f.opt[0]+'-'+f.opt[1]+' %</span></div>':'';
-  const choR=f.on.cho?[8,12]:[4,7],aguaKg=f.pct(f.agua);
+  const mid=r=>(r[0]+r[1])/2,gap=Math.max(0,(mid([f.pesLo,f.pesHi])-f.lim)/f.w0*100);
+  const srcTxt={urg:'su ritmo de 7 días',real:'su ritmo',plan:'su plan',fase:'su fase'}[f.rate.src]||'sin ritmo';
+  const seg=[['Dieta ('+srcTxt+')',f.diet,WCOL.blue,fx2(f.pct(f.diet))+' kg'],['Fibra',mid(f.fib),'#c6c6cc',compFwRng(f,f.fib)],['Glucógeno',mid(f.cho),'#a3a3ab',compFwRng(f,f.cho)],['Agua por orina',mid(f.orina),'#808088',compFwRng(f,f.orina)],['Sudor (baño)',f.sudMid,f.fuera?'var(--pink)':WCOL.orange,'~'+fx2(f.pct(f.sudMid))+' kg de '+compFwRng(f,f.sudCap)+' posibles'],['Sin cubrir',gap,'var(--pink)',fx2(Math.max(0,f.pesLo-f.lim))+'-'+fx2(f.pesHi-f.lim)+' kg']].filter(s=>s[1]>0.001);
+  const tot=Math.max(f.over,seg.reduce((s,x)=>s+x[1],0))||1;
+  const bar=f.over>0?'<div class="fw-bar" role="img" aria-label="Reparto de '+fx2(f.w0-f.lim)+' kg: '+seg.map(s=>s[0]+' '+s[3]).join(', ')+'">'+seg.map(s=>'<div style="flex-basis:'+(s[1]/tot*100).toFixed(1)+'%;background:'+s[2]+'">'+(s[1]/tot>0.14?f.pct(s[1]).toFixed(1)+' kg':'')+'</div>').join('')+'</div>'+
+    '<div class="fw-leg">'+seg.map(s=>'<span><i style="background:'+s[2]+'"></i>'+s[0]+'<b>'+s[3]+'</b></span>').join('')+'</div>':'';
+  const M=Math.max(8,f.aguaMax+1),p=v=>(v/M*100).toFixed(1);
+  const gauge=f.over>0?'<p class="tiny mt8">Agua a perder: <b>~'+f.aguaMid.toFixed(1)+' %</b>'+(f.aguaMax-f.aguaMid>0.05?' (hasta '+f.aguaMax.toFixed(1)+' %)':'')+' frente al tope de sudor para su pesaje</p><div class="fw-gauge"><div class="o" style="left:'+p(f.opt[0])+'%;width:'+p(f.opt[1]-f.opt[0])+'%"></div><div class="f" style="width:'+p(f.aguaMid)+'%;background:'+(f.fuera?'var(--pink)':'var(--tx3)')+'"></div><div class="c" style="left:'+p(f.cap)+'%"></div><span class="t" style="left:'+p(f.cap)+'%;top:-24px">tope '+f.cap+' %</span><span class="t" style="left:'+p((f.opt[0]+f.opt[1])/2)+'%;top:16px">óptimo '+f.opt[0]+'-'+f.opt[1]+' %</span></div>':'';
+  const choR=f.on.cho?[8,12]:[4,7],aguaKg=f.pct(f.aguaMid);
+  const pesTxt=Math.abs(f.pesHi-f.pesLo)<0.05?fx2(f.pesLo):fx2(f.pesLo)+'-'+fx2(f.pesHi);
+  const d4=addDaysISO(c.fecha,-4);
+  const wlDec=f.ds.wlDec&&!f.on.wl?'<p class="fw-dec"><b>Water loading por decidir.</b> Si lo activas suma '+compFwRng(f,[0.6,0.8])+'. '+(hoy<=d4?'Decídelo con el pesaje del '+fmtDate(f.d7)+' o, a más tardar, la mañana del '+fmtDate(d4)+': son 3 días tomando ~'+(f.w0*0.1).toFixed(1)+' L al día y el 4.º ~'+(f.w0*0.015).toFixed(1)+' L. Avísale con tiempo para que tenga el agua lista.':'Ya no da tiempo: la carga tenía que empezar el '+fmtDate(d4)+'.')+'</p>':'';
+  const levLbl=x=>x==='wl'&&f.ds.wlDec&&!f.on.wl?'Water loading · por decidir':COMP_FW_LEV[x];
   return '<div class="cmp-fw"><h4 class="mg-h">Semana de pelea <span class="hint">del '+fmtDate(f.d7)+' al pesaje · '+esc(k.tp.lbl.toLowerCase())+' entre pesaje y pelea</span></h4>'+
     '<div class="supp-seg" role="group" aria-label="Punto de partida">'+Object.keys(COMP_FW_PRE).map(x=>'<button class="'+(preKey===x?'on':'')+'" aria-pressed="'+(preKey===x)+'" data-act="fw-pre" data-aid="'+aid+'" data-k="'+x+'">'+COMP_FW_PRE[x].lbl+'</button>').join('')+'</div>'+
-    '<div class="supp-clin fw-lev" role="group" aria-label="Palancas">'+Object.keys(COMP_FW_LEV).map(x=>'<button class="'+(f.on[x]?'on':'')+'" aria-pressed="'+!!f.on[x]+'" data-act="fw-lev" data-aid="'+aid+'" data-k="'+x+'">'+COMP_FW_LEV[x]+'</button>').join('')+'</div>'+
-    '<div class="cmp-top mt8"><div><p class="cmp-big">'+(f.over>0?'−'+fx2(f.w0-f.lim)+' kg <span>en la última semana ('+((f.w0-f.lim)/f.lim*100).toFixed(1)+' % sobre el límite)</span>':'0 kg <span>ya está en el límite</span>')+'</p>'+
-    '<p class="tiny">'+(f.est?'Hoy ~'+fx2(f.base)+' kg por la línea de sus pesajes; '+(f.rate.pct?'al ritmo '+({real:'que lleva',plan:'que pide su plan',fase:'de su fase'}[f.rate.src])+' (−'+f.rate.pct.toFixed(2)+' %/sem) llegaría a '+fx2(f.w0)+' kg el '+fmtDate(f.d7)+'. Se recalcula con cada pesaje.':'sin ritmo de dieta, se asume que no baja más hasta el '+fmtDate(f.d7)+'.'):'Su peso al '+fmtDate(f.d7)+' por la línea de sus pesajes: '+fx2(f.w0)+' kg')+'</p></div>'+
+    '<div class="supp-clin fw-lev" role="group" aria-label="Palancas">'+Object.keys(COMP_FW_LEV).map(x=>{const v=compLevOn(f.on,x);return'<button class="'+(v?'on':'')+'" aria-pressed="'+v+'" data-act="fw-lev" data-aid="'+aid+'" data-k="'+x+'">'+levLbl(x)+'</button>';}).join('')+'</div>'+
+    compFwDosHTML(aid,f)+
+    '<div class="cmp-top mt8"><div><p class="cmp-big">'+(f.over>0?pesTxt+' kg <span>esperado el día del pesaje (límite '+fx2(f.lim)+')</span>':'0 kg <span>ya está en el límite</span>')+'</p>'+
+    '<p class="tiny">'+(f.over>0?'Tiene que bajar '+fx2(f.w0-f.lim)+' kg desde el '+fmtDate(f.d7)+' ('+((f.w0-f.lim)/f.lim*100).toFixed(1)+' % sobre el límite). ':'')+(f.est?'Hoy ~'+fx2(f.base)+' kg por la línea de sus pesajes; '+(f.rate.pct?'al ritmo '+({urg:'de sus últimos 7 días',real:'que lleva',plan:'que pide su plan',fase:'de su fase'}[f.rate.src])+' (−'+f.rate.pct.toFixed(1)+' %/sem) llegaría a '+fx2(f.w0)+' kg el '+fmtDate(f.d7)+'. Se recalcula con cada pesaje.':'sin ritmo de dieta, se asume que no baja más hasta el '+fmtDate(f.d7)+'.'):'Su peso al '+fmtDate(f.d7)+' por la línea de sus pesajes: '+fx2(f.w0)+' kg.')+'</p></div>'+
     '<span class="rt-pill" style="--c:'+col+'"><i>'+f.ic+'</i>'+f.txt+'</span></div>'+
-    '<p class="pg-sub">'+esc(f.why)+'</p>'+bar+gauge+
-    (f.over>0?'<div class="cmp-kv"><div><span>Agua total</span><b>'+aguaKg.toFixed(2)+' kg</b></div><div><span>Por orina</span><b>'+f.pct(f.orina).toFixed(2)+' kg</b></div><div><span>Por sudor</span><b>'+(f.sud>0.01?f.pct(f.sud).toFixed(2)+' kg':'nada')+'</b></div><div><span>Reponer tras pesaje</span><b>'+(aguaKg*1.25).toFixed(1)+'-'+(aguaKg*1.5).toFixed(1)+' L</b></div></div>':'')+
+    '<p class="pg-sub">'+esc(f.why)+'</p>'+wlDec+bar+gauge+compFwSug(f,c)+
+    (f.over>0?'<div class="cmp-kv"><div><span>Agua total</span><b>~'+aguaKg.toFixed(1)+' kg</b></div><div><span>Por orina</span><b>'+compFwRng(f,f.orina)+'</b></div><div><span>Por sudor</span><b>'+(f.sudMid>0.01?'~'+fx2(f.pct(f.sudMid))+' kg':'nada')+'</b></div><div><span>Reponer tras pesaje</span><b>'+(aguaKg*1.25).toFixed(1)+'-'+(aguaKg*1.5).toFixed(1)+' L</b></div></div>':'')+
     compFwCal(aid,k,f)+
-    '<p class="tiny mt8">«Real» es su pesaje de ese día: verde si va igual o mejor que lo esperado (±0.3 kg), ámbar si va atrasado. Durante el water loading la báscula puede subir un poco: avísale.</p>'+
+    '<p class="tiny mt8">«Esperado» usa la cifra media de cada palanca; el día del pesaje va el rango completo. «Real» es su pesaje de ese día: verde si va igual o mejor que lo esperado (±0.3 kg), ámbar si va atrasado. Durante el water loading la báscula puede subir un poco: avísale.</p>'+
     '<div class="fw-post"><b>Después del pesaje</b><ul><li>Primero suero oral: 1-1.5 L/h con 50-90 mmol/L de sodio, hasta reponer '+(f.over>0?(aguaKg*1.25).toFixed(1)+'-'+(aguaKg*1.5).toFixed(1)+' L':'lo perdido')+'.</li>'+
     '<li>Luego carbos rápidos, hasta 60 g/h; en total '+choR[0]+'-'+choR[1]+' g/kg ('+Math.round(f.lim*choR[0])+'-'+Math.round(f.lim*choR[1])+' g) '+(f.on.cho?'porque vació glucógeno':'porque el recorte de carbos fue leve')+'.</li>'+
     '<li>Fibra baja hasta la pelea.'+(c.tipo==='h4'?' Con menos de 4 h casi no da tiempo de recuperar: mientras menos agua pierda, mejor.':'')+'</li></ul></div>'+
     compFwHist(c)+
-    '<details class="rt-how"><summary>De dónde salen los números de la semana de pelea</summary><p class="tiny"><b>De estudios:</b> fibra &lt;10 g/día por 4 días bajó 0.4-0.74 % en 19 hombres (la guía resume «1-2 %», aquí se usa 0.6 %); carbos de 2-3 g/kg desde 3 a 7 días antes: 1-2 % por el agua del glucógeno (1.5 %; 1 % si hay menos de 12 h para recuperar, porque no conviene vaciarlo del todo); restringir líquidos a 15 ml/kg el día previo: −2.4 %, y −3.2 % con water loading de 100 ml/kg los 3 días anteriores (Reid). <b>De la experiencia de los autores, no de ensayos:</b> el tope de sudor por tipo de pesaje y su rango óptimo, y los máximos sobre el límite de 6.7 % a 72 h, 5.7 % a 48 h y 4.4 % a 24 h. El sodio no baja peso en la cuenta; la guía pide no bajar de 2.3 g/día. «Dieta» es su ritmo real cuando ya lleva 2 semanas de pesajes; antes, el que pide su plan de nutrición (el de la primera semana trae agua y glucógeno del arranque). En la semana de pelea se cuenta hasta 1 %. El sudor queda como cifra: el protocolo (baño, sauna, momia) es en persona y supervisado. Postura ISSN 2025 sobre corte de peso en combate (Ricci et al.).</p></details>'+
+    '<details class="rt-how"><summary>De dónde salen los números de la semana de pelea</summary><p class="tiny"><b>Cómo se calcula:</b> el peso del D-7 sale de la línea de sus pesajes; si todavía no llega ese día, se proyecta con '+(f.rate.src==='urg'?'su ritmo de los últimos 7 días (corte de urgencia)':'su ritmo real si ya lleva 2 semanas de pesajes, o con el de su plan')+'. Cada palanca da una cifra baja y una alta, y de ahí sale el rango del pesaje. El baño se detiene al llegar al límite. En la semana de pelea la dieta cuenta hasta 1 %. '+
+    '<b>De estudios:</b> carbos de 3 g/kg o menos con entrenamiento por 3 días o más: 1-2 % por el agua del glucógeno (ISSN 2025); con 1 g/kg o menos (unos 50-70 g) se toma la parte alta, 1.5-2 % (estimación nuestra: ningún estudio compara dosis); con menos de 12 h para recuperar, no más de 1 %. Fibra de menos de 10 g/día por 4 días: 0.4-0.74 % en 19 hombres (la ISSN resume «1-2 %»; aquí se usa lo medido). Líquidos a 15 ml/kg el día antes: −2.4 %; con water loading de 100 ml/kg los 3 días previos, 0.6-0.8 % más (Reale 2018, 21 atletas, electrolitos en rango y sin perder rendimiento). Baño de 20 min a 37.8-39.5 °C y 40 min envuelto: ~1 % por ronda, 2 % con 2 rondas (Connor 2020, dos estudios en MMA, tras 24 h sin carbos, fibra ni líquidos); aquí 0.75-1.25 % por ronda. '+
+    '<b>De la experiencia de los autores, no de ensayos:</b> el tope de sudor por tipo de pesaje y su rango óptimo, y los máximos sobre el límite de 6.7 % a 72 h, 5.7 % a 48 h y 4.4 % a 24 h. Lo que pasa del tope se calcula igual y se marca en rosa. El sodio no baja peso en la cuenta; la guía pide no bajar de 2.3 g/día. Ropa + cardio no lleva cifra. Postura ISSN 2025 sobre corte de peso en combate (Ricci et al.).</p></details>'+
     '</div>';
 }
 function compFwSave(aid,fn){const p=athData(aid).profile;if(!p.comp)return;p.comp=Object.assign({},p.comp);fn(p.comp);saveState();render();}
@@ -15066,7 +15184,7 @@ function compCard(aid){
   const head='<h3>Distancia a la categoría <span class="hint">solo tú lo ves · pesaje '+fmtDateFull(k.c.fecha)+'</span></h3>';
   if(k.sinPeso)return'<div class="card mb16 cmp">'+head+'<div class="empty"><b>Sin pesajes</b>Con su primer pesaje sale cuánto le falta para dar '+fx2(k.lim)+' kg.</div></div>';
   const pill={green:['✓',WCOL.green],orange:['≈',WCOL.orange],red:['!',WCOL.red],mut:['·',WCOL.tx3]}[k.est.cls];
-  const lleva=k.okR?sg(k.st.kgWk)+' kg/sem ('+sg(k.st.pctWk)+' %)'+(k.prov?' · provisional':''):'aún sin tendencia (faltan '+rateFalta(k.st||{nPts:k.w.length,spanDays:0})+')';
+  const lleva=k.urg?'−'+k.r7.kgWk.toFixed(2)+' kg/sem (−'+k.r7.pct.toFixed(1)+' %) · 7 días':k.okR?sg(k.st.kgWk)+' kg/sem ('+sg(k.st.pctWk)+' %)'+(k.prov?' · provisional':''):'aún sin tendencia (faltan '+rateFalta(k.st||{nPts:k.w.length,spanDays:0})+')';
   const kv=[
     ['Faltan',k.dias<0?'—':(k.dias<14?k.dias+' día'+(k.dias===1?'':'s'):(k.dias/7).toFixed(1)+' semanas')],
     ['Meta con dieta',fx2(k.meta)+' kg'],
@@ -15080,7 +15198,7 @@ function compCard(aid){
     '<p class="tiny">Tendencia '+fx2(k.cur)+' kg · '+esc(tp)+'</p></div>'+
     '<span class="rt-pill" style="--c:'+pill[1]+'"><i>'+pill[0]+'</i>'+k.est.txt+'</span></div>'+
     '<div class="cmp-kv">'+kv.map(x=>'<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>'+
-    '<p class="pg-sub">'+esc(k.est.why)+'</p>'+
+    '<p class="pg-sub">'+esc(k.est.why)+'</p>'+compUrgHTML(aid,k)+
     (k.dias<0?'':'<div class="chart-wrap mt8">'+compSvg(aid,k)+'</div>')+
     '<details class="rt-how"><summary>De dónde salen los números</summary><p class="tiny">«Meta con dieta» es el límite más lo que puede bajar con agua: el tope de pérdida por sudor que da la postura de la ISSN 2025 sobre corte de peso en combate según las horas entre pesaje y pelea (menos de 4 h: 0-3 %; 4 a 12 h: 2-4 %; 12 a 24 h: 3-5 %; 24 a 36 h: 4-6 %). El agua del glucógeno (1-2 % más) queda como colchón y no se cuenta. «Necesita» reparte lo que falta hasta esa meta entre las semanas al pesaje. Ritmo: la guía pide 0.5-1 % por semana; a 0.7 %/sem se conserva mejor la masa magra (Garthe 2011). Verde hasta 0.7 %, ámbar hasta 1 % y rosa por encima. El margen se puede cambiar a mano en el perfil.</p></details>'+compFwBlock(aid,k)+
     '</div>';
