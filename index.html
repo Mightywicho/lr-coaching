@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-03.1">
+<meta name="lr-build" content="2026-12-03.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -14821,7 +14821,8 @@ function compCalc(aid){
   return Object.assign(base,{cur,over,overPct,wks,need,needPct,st,okR,prov,proj,est,w,ult});
 }
 function compSvg(aid,k){
-  const nar=window.innerWidth<600,W=nar?360:560,H=nar?230:220,pl=6,pr=46,pt=14,pb=26;
+  /* el lienzo crece con la pantalla: la tarjeta va a todo el ancho y con 560 el texto salía a ~20 px en escritorio */
+  const vw=window.innerWidth,nar=vw<600,W=nar?360:vw>1300?900:vw>1000?740:560,H=nar?230:240,pl=6,pr=46,pt=14,pb=26;
   const desde=addDaysISO(todayISO(),-56),w=k.w.filter(x=>x.date>=desde),pts=w.length?w:k.w.slice(-1);
   const t=pts.map(p=>Date.parse(p.date)),t0=t[0],tw=Date.parse(k.c.fecha),t1=Math.max(tw,t[t.length-1])+WCH_DAY;
   const avg=pts.map((p,i)=>{let s=0,n=0;for(let j=i;j>=0&&t[i]-t[j]<7*WCH_DAY;j--){s+=pts[j].kg;n++;}return s/n;});
