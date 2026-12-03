@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-03.3">
+<meta name="lr-build" content="2026-12-03.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -241,6 +241,7 @@ input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 .pn-pes{flex:0 0 150px;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;font-size:var(--fs-3);color:var(--tx2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pn-pes svg{flex:none;width:56px;height:20px}
 .pn-pes .badge{font-variant-numeric:tabular-nums}
+.badge.cmp-rosa{color:#f2557a;background:rgba(242,85,122,.12);border-color:rgba(242,85,122,.45)}
 @media(max-width:1400px){.pn-ult{display:none}}
 @media(max-width:1100px){.pn-pes{flex-basis:104px}.pn-pes svg{display:none}}
 @media(max-width:700px){
@@ -7018,7 +7019,8 @@ function pnPeso(aid){
   const cmp=compCalc(aid);
   let txt='',tt='';
   if(cmp&&cmp.est&&cmp.dias>=0){
-    const cl={green:'green',orange:'orange',red:'red'}[cmp.est.cls]||'';
+    /* rosa y no .badge.red: el --red de la app es ámbar; rosa = «muy rápido», como en compCard y la tasa */
+    const cl={green:'green',orange:'orange',red:'cmp-rosa'}[cmp.est.cls]||'';
     txt='<span class="badge '+cl+'">'+(cmp.over>0?'+':'')+cmp.over.toFixed(1)+' kg</span>';
     tt=(cmp.over>0?'+':'')+cmp.over.toFixed(1)+' kg sobre '+fx2(cmp.lim)+' kg, pesaje el '+fmtDate(cmp.c.fecha)+' · '+cmp.est.txt;
   }else if(w.length){
