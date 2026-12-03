@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-03.2">
+<meta name="lr-build" content="2026-12-03.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -238,12 +238,16 @@ input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 .pn-acts{flex:0 0 132px;display:flex;gap:8px;justify-content:flex-end;align-items:center}
 .pn-go{display:none;flex:none;color:var(--tx3)}
 .pn-vacio{border:0;border-radius:0}
+.pn-pes{flex:0 0 150px;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;font-size:var(--fs-3);color:var(--tx2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pn-pes svg{flex:none;width:56px;height:20px}
+.pn-pes .badge{font-variant-numeric:tabular-nums}
 @media(max-width:1400px){.pn-ult{display:none}}
+@media(max-width:1100px){.pn-pes{flex-basis:104px}.pn-pes svg{display:none}}
 @media(max-width:700px){
   .pn-bar input{max-width:none}
   .pn-bar .seg{width:100%}
   .pn-bar .seg button{flex:1 1 auto;padding:6px 8px}
-  .pn-g .pn-h,.pn-acts,.pn-seg{display:none}
+  .pn-g .pn-h,.pn-acts,.pn-seg,.pn-pes{display:none}
   .pn-row{display:grid;grid-template-columns:32px minmax(0,1fr) auto 16px;gap:0 12px;padding:10px 14px}
   .pn-av{grid-row:1/span 2}
   .pn-nm{grid-column:2}
@@ -5681,6 +5685,15 @@ function revNovedadesCalc(aid){
   if(nN)chips.push({cls:'',txt:plural(nN,'día','días')+' de nutrición'});
   const fqs=items.filter(x=>x.k==='fatiga'),fqAlta=fqs.find(x=>x.urg);if(fqs.length)chips.push({cls:fqAlta?'red':fqs[0].cls,txt:fqAlta?'Fatiga alta en un check-in':plural(fqs.length,'check-in','check-ins')+' de fatiga'});
   const wst=weightWeeksStatus(aid).cur;if(wst&&!wst.recomp)chips.push({cls:'orange',k:'est',n:wst.n,txt:'Peso estancado · '+wst.n+' sem'});
+  /* Distancia a la categoría (compCard). Con ritmo arriesgado pide una decisión (ajustar el plan o
+     cambiar de categoría): sube a «Esperan una decisión tuya» cuando llega un pesaje que no has
+     revisado, y al marcarlo revisado baja hasta el siguiente pesaje que siga en rosa. */
+  const cmp=compCalc(aid);
+  if(cmp&&cmp.est&&cmp.dias>=0){
+    const cTxt=(cmp.over>0?'+':'')+cmp.over.toFixed(1)+' kg para dar '+fx2(cmp.lim)+' · '+(cmp.dias<14?plural(cmp.dias,'día','días'):(cmp.dias/7).toFixed(1)+' sem');
+    chips.push({cls:cmp.est.cls==='green'?'':'orange',k:'cat',txt:cTxt+(cmp.est.cls==='green'?'':' · '+cmp.est.txt.toLowerCase())});
+    if(cmp.est.cls==='red'&&cmp.ult&&nuevo(cmp.ult.date,'c:'+cmp.ult.date))items.push({key:'c:'+cmp.ult.date,date:cmp.ult.date,k:'cat',cls:'orange',urg:1,txt:'Ritmo arriesgado para dar '+fx2(cmp.lim)+' kg el '+fmtDate(cmp.c.fecha)+': necesita '+cmp.needPct.toFixed(2)+' %/sem'});
+  }
   const unread=chatUnread(aid,'coach');if(unread)chips.push({cls:'',txt:plural(unread,'mensaje','mensajes')});
   const dias=rv.ult?Math.max(0,daysBetweenISO(rv.ult,t)):null;
   const nivel=items.some(x=>x.rg)?'riesgo':items.some(x=>x.urg)?'decision':(dias==null||dias>=rv.cada)?'toca':(items.length||unread)?'novedades':'aldia';
@@ -6997,6 +7010,33 @@ function pnUltTxt(aid){
   const d=Math.max(0,daysBetweenISO(l,todayISO()));
   return d===0?'Registró hoy':d===1?'Registró ayer':'Registró el '+fmtDate(l);
 }
+/* Peso en la fila (2026-12-03): mini tendencia de 4 semanas (media de 7 días, como la gráfica de
+   evolución) y, al lado, la distancia a la categoría si compite o el ritmo semanal si no. Sin pesajes
+   en 4 semanas queda vacía: la mitad de los atletas no se pesa y un «sin datos» en cada fila sería ruido. */
+function pnPeso(aid){
+  const desde=addDaysISO(todayISO(),-28),w=(athData(aid).logs.weight||[]).filter(x=>x&&x.date>=desde&&x.kg!=null).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const cmp=compCalc(aid);
+  let txt='',tt='';
+  if(cmp&&cmp.est&&cmp.dias>=0){
+    const cl={green:'green',orange:'orange',red:'red'}[cmp.est.cls]||'';
+    txt='<span class="badge '+cl+'">'+(cmp.over>0?'+':'')+cmp.over.toFixed(1)+' kg</span>';
+    tt=(cmp.over>0?'+':'')+cmp.over.toFixed(1)+' kg sobre '+fx2(cmp.lim)+' kg, pesaje el '+fmtDate(cmp.c.fecha)+' · '+cmp.est.txt;
+  }else if(w.length){
+    const st=weightStats(aid,28);
+    if(st&&st.ok){txt=(st.kgWk>0.004?'+':st.kgWk<-0.004?'−':'')+Math.abs(st.kgWk).toFixed(2)+' kg/sem';tt='Ritmo de las últimas 4 semanas: '+txt+' ('+(st.pctWk>0?'+':'')+st.pctWk+' %/sem)';}
+    else{txt='<span class="u-c-tx3">sin tendencia</span>';tt='Aún sin tendencia: '+rateFalta(st||{nPts:w.length,spanDays:0})+' de pesajes';}
+  }
+  if(!txt&&!w.length)return '<span class="pn-pes"></span>';
+  let sp='';
+  if(w.length>=2){
+    const t=w.map(x=>Date.parse(x.date)),t0=Date.parse(desde),t1=Date.parse(todayISO());
+    const avg=w.map((x,i)=>{let s=0,n=0;for(let j=i;j>=0&&t[i]-t[j]<7*WCH_DAY;j--){s+=+w[j].kg;n++;}return s/n;});
+    let mn=Math.min(...avg),mx=Math.max(...avg);if(mx-mn<0.6){const m=(mx+mn)/2;mn=m-0.3;mx=m+0.3;}
+    const X=ms=>2+(ms-t0)/(t1-t0)*52,Y=v=>2+(mx-v)/(mx-mn)*16;
+    sp='<svg viewBox="0 0 56 20" aria-hidden="true"><path d="'+avg.map((v,i)=>(i?'L':'M')+X(t[i]).toFixed(1)+','+Y(v).toFixed(1)).join('')+'" fill="none" stroke="var(--blue)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+X(t[t.length-1]).toFixed(1)+'" cy="'+Y(avg[avg.length-1]).toFixed(1)+'" r="2.2" fill="var(--blue)"/></svg>';
+  }
+  return '<span class="pn-pes" title="'+esc(tt||'Peso de las últimas 4 semanas')+'">'+sp+txt+'</span>';
+}
 function pnEntrenos(aid,etq){
   if(!svcOf(aid).tr)return '<span class="pn-ent pn-nu">'+(etq?'Solo nutrición':'')+'</span>';
   const w=weekWorkouts(aid);if(!w.total)return '<span class="pn-ent">Sin rutina</span>';
@@ -7030,7 +7070,7 @@ function pnFila(a,nv,g,etq){
   return '<div class="pn-row" data-n="'+esc(normTxt(a.name))+'" '+ir+'>'+
     '<span class="pn-av" aria-hidden="true">'+esc(a.initials)+'</span>'+
     '<button type="button" class="pn-nm" '+ir+'><b>'+esc(a.name)+'</b>'+(un?'<span class="cdot" title="Mensajes sin leer">'+un+'</span>':'')+tag+'</button>'+
-    (g==='inact'?'<span class="pn-why">Marcado como inactivo</span><span class="pn-ent"></span>':pnMotivo(nv,g)+pnEntrenos(aid,etq))+
+    (g==='inact'?'<span class="pn-why">Marcado como inactivo</span><span class="pn-ent"></span>':pnMotivo(nv,g)+pnPeso(aid)+pnEntrenos(aid,etq))+
     '<span class="pn-ult">'+pnUltTxt(aid)+'</span><span class="pn-acts">'+btn+ok+'</span>'+PN_GO+'</div>';
 }
 /* Cada grupo es un plegable de los que ya recuerdan su estado (clase pleg + id fijo). «cerrado»
