@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-11-29.2">
+<meta name="lr-build" content="2026-12-03.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -488,6 +488,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .wk-adh span{width:24px;flex:none;text-align:center;font-size:var(--fs-1);color:var(--tx3);font-variant-numeric:tabular-nums}
 .wk-adh span.hi{color:var(--green)}.wk-adh span.lo{color:var(--orange)}
 .pg-note{margin-top:8px;padding:8px 11px;border-radius:var(--r-s);background:var(--purple-12);border:1px solid var(--purple-35);font-size:var(--fs-3);color:var(--tx)}
+.cmp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cmp-big{font-family:var(--font-d);font-size:var(--fs-8);font-weight:700;line-height:1.15;color:var(--tx);margin:0 0 2px}
+.cmp-big span{font-size:var(--fs-4);font-weight:500;color:var(--tx2)}
+.cmp-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin:12px 0 4px}
+.cmp-kv>div{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-s);padding:8px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.cmp-kv span{font-size:var(--fs-2);color:var(--tx3)}.cmp-kv b{font-size:var(--fs-4);color:var(--tx);font-variant-numeric:tabular-nums}
+.wch-leg i.cmp-pj{background:repeating-linear-gradient(90deg,#8f9cff 0 2px,transparent 2px 6px)}
 .wks.few{opacity:.55}
 .wk-axis{display:flex;justify-content:space-between;font-size:var(--fs-1);color:var(--tx3);margin-top:4px;max-width:calc(28px*16)}
 .wk-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:var(--fs-2);color:var(--tx3)}
@@ -2412,7 +2419,7 @@ function ensureProfileShells(st){
 /* separa el perfil en lo que el atleta puede ver (shared) y las notas internas del coach (private) */
 function splitProfile(p){
   const shared={},priv={};
-  Object.keys(p||{}).forEach(k=>{if(k==='notes'||k==='training'||k==='datosOk'||k==='datosPedidos'||k==='revision')priv[k]=p[k];else shared[k]=p[k];});
+  Object.keys(p||{}).forEach(k=>{if(k==='notes'||k==='training'||k==='datosOk'||k==='datosPedidos'||k==='revision'||k==='comp')priv[k]=p[k];else shared[k]=p[k];});
   return{shared:shared,priv:priv};
 }
 /* la identidad del atleta viaja dentro de shared (bajo _u) para que cada atleta solo lea la suya vía RLS */
@@ -7195,13 +7202,17 @@ function coachTabResumen(aid){
     '<div class="stat"><div class="k">Adherencia · esta semana</div><div class="v">'+(adh!=null?adh+'<small> / 5</small>':'—')+'</div><div class="sub">nutrición · desde el lunes</div></div></div>'+
     vacios+drCard(aid)+(sv.tr?coachSwapsCard(aid):'')+
     (feed?'<div class="sect-h"><h2>Comentarios recientes del atleta</h2></div>'+feed+'<div class="mb16"></div>':'')+
-    progressCard(aid,false)+((_sinTasa&&_sinGraf)?'':weightTrendCard(aid)+
+    progressCard(aid,false)+compCard(aid)+((_sinTasa&&_sinGraf)?'':weightTrendCard(aid)+
     '<div class="card mb16"><h3>Evolución del peso corporal <span class="hint">'+d.logs.weight.length+' registros</span></h3>'+svgWeight(pts,{stalls:weightWeeksStatus(aid).stalls,goal:d.profile.goalWeight})+'</div>')+
     secPleg('plc-perfil','Perfil y notas del coach','','categoría, objetivo, plan, acceso y notas internas','<div>'+
     '<div class="frow2"><div><label>Categoría</label><input id="f_cat" value="'+esc(d.profile.category)+'"></div><div><label>Altura (cm)</label><input id="f_h" type="number" value="'+esc(d.profile.heightCm)+'"></div></div>'+
     '<div class="frow4"><div><label>Peso actual (kg)</label><input id="f_w" type="number" step="0.1" value="'+esc(lw?lw.kg:'')+'"></div><div><label>Sexo</label><select id="f_sex"><option value="M"'+(d.profile.sex!=='F'?' selected':'')+'>Hombre</option><option value="F"'+(d.profile.sex==='F'?' selected':'')+'>Mujer</option></select></div><div><label>Edad (años)</label><input id="f_age" type="number" value="'+esc(d.profile.age||'')+'"></div><div><label>% grasa (opcional)</label><input id="f_bf" type="number" step="0.1" value="'+esc(d.profile.bodyFat||'')+'"></div></div>'+
     '<p class="tiny" style="margin:-6px 0 12px">'+(lw?('Último peso: <b>'+lw.kg+' kg</b> · '+fmtDateFull(lw.date)+(lw.fromProfile?' (capturado por ti)':' (registrado por el atleta)')+'. Si lo cambias se guarda como el pesaje de hoy.'):'Sin peso registrado. Al capturarlo se usa en el Dietocálculo y en la guía de macros.')+'</p>'+
     '<div class="frow3"><div><label>Objetivo actual</label><input id="f_goal" value="'+esc(d.profile.goal)+'"></div><div><label>Peso meta (kg, opcional)</label><input id="f_gw" type="number" step="0.1" value="'+esc(d.profile.goalWeight||'')+'"></div><div><label>Modo de asesoría</label><select id="f_service">'+['ambos','entrenamiento','nutricion'].map(k=>'<option value="'+k+'"'+((d.profile.service||'ambos')===k?' selected':'')+'>'+SERVICES[k].lbl+'</option>').join('')+'</select></div></div>'+
+    (function(){const c=d.profile.comp||{};return'<div class="frow"><label>Competencia (deportes de combate)</label><p class="tiny" style="margin:0 0 6px">Solo si tiene que dar un peso en una fecha. Lo ves solo tú. Déjalo vacío si no compite.</p></div>'+
+      '<div class="frow4"><div><label>Límite de la categoría (kg)</label><input id="f_clim" type="number" step="0.1" value="'+esc(c.lim||'')+'"></div><div><label>Fecha del pesaje</label><input id="f_cfecha" type="date" value="'+esc(c.fecha||'')+'"></div>'+
+      '<div><label>Pesaje antes de pelear</label><select id="f_ctipo"><option value="">Elige…</option>'+Object.keys(COMP_PESAJE).map(k=>'<option value="'+k+'"'+(c.tipo===k?' selected':'')+'>'+COMP_PESAJE[k].lbl+' ('+COMP_PESAJE[k].ej+')</option>').join('')+'</select></div>'+
+      '<div><label>Margen de corte (%)</label><input id="f_cmar" type="number" step="0.5" min="0" max="10" placeholder="según el pesaje" value="'+esc(c.mar!=null?c.mar:'')+'"></div></div>';})()+
     '<div class="frow3"><div><label>Inicio del plan</label><input id="f_mstart" type="date" value="'+esc(d.profile.memStart||'')+'"></div><div><label>Fin del plan</label><input id="f_mend" type="date" value="'+esc(d.profile.memEnd||'')+'"></div><div><label>Estado</label><select id="f_mact"><option value="activo"'+(!d.profile.inactive?' selected':'')+'>Activo</option><option value="inactivo"'+(d.profile.inactive?' selected':'')+'>Inactivo</option></select></div></div>'+
     '<p class="tiny" style="margin:-6px 0 14px">'+(function(){const st=athStatus(aid);return'<span class="badge '+st.cls+'">'+st.lbl+'</span>'+(st.hint?' '+esc(st.hint)+' · ':' ');})()+'<button class="exlink" data-act="mem-renew" data-aid="'+aid+'">Renovar +4 semanas</button></p>'+
     accesoAtletaHTML(aid)+
@@ -9293,7 +9304,22 @@ Object.assign(ACTIONS,{
     if(hasW&&document.getElementById('f_w').value.trim()&&(!fw||fw<25||fw>300)){toast('El peso debe estar entre 25 y 300 kg','err','f_w');return;}
     const gwEl=document.getElementById('f_gw'),gw=gwEl?num('f_gw'):0;
     if(gwEl&&gwEl.value.trim()&&(!gw||gw<25||gw>300)){toast('El peso meta debe estar entre 25 y 300 kg','err','f_gw');return;}
+    /* competencia (compCard): todo vacío = no compite y se borra; si hay algo, límite, fecha y tipo son obligatorios */
+    let compNuevo;
+    if(document.getElementById('f_clim')){
+      const cl=val('f_clim').trim(),cf=val('f_cfecha'),ct=val('f_ctipo'),cm=val('f_cmar').trim();
+      if(!cl&&!cf&&!ct&&!cm)compNuevo=null;
+      else{
+        const lim=num('f_clim');
+        if(!lim||lim<25||lim>300){toast('El límite de la categoría debe estar entre 25 y 300 kg','err','f_clim');return;}
+        if(!cf){toast('Falta la fecha del pesaje','err','f_cfecha');return;}
+        if(!COMP_PESAJE[ct]){toast('Elige cuánto tiempo hay entre el pesaje y la pelea','err','f_ctipo');return;}
+        if(cm&&!(+cm>=0&&+cm<=10)){toast('El margen de corte debe estar entre 0 y 10 %','err','f_cmar');return;}
+        compNuevo={lim,fecha:cf,tipo:ct,mar:cm?+cm:null};
+      }
     if(gwEl)p.goalWeight=gw||null;
+    if(compNuevo===null)delete p.comp;else if(compNuevo)p.comp=compNuevo;
+    }
     p.category=val('f_cat');p.heightCm=num('f_h');p.sex=val('f_sex')||'M';p.age=num('f_age')||null;p.bodyFat=num('f_bf')||null;p.goal=val('f_goal');p.notes=val('f_notes');p.memStart=val('f_mstart')||p.memStart;p.memEnd=val('f_mend')||null;p.inactive=val('f_mact')==='inactivo';if(document.getElementById('f_service'))p.service=val('f_service')||p.service||'ambos';if(document.getElementById('f_inj')){p.training=p.training||{};p.training.injuries=val('f_inj');p.training.dislikes=val('f_exdis');p.training.likes=val('f_exlike');}
     const u=userById(aid);if(u)u.tag=p.goal;
     /* solo se estampa un pesaje nuevo si el número CAMBIÓ: si no, cada «Guardar perfil» metería el peso
@@ -14743,6 +14769,111 @@ function progressCard(aid,forAth){
     if(forAth&&etaISO)goal='<div class="pg-goal">'+svgGoalPath(aid,gw,r.now,etaISO)+'<p class="pg-sub">Llevas el <b>'+Math.round(prog)+' %</b> del camino y faltan <b>'+k(falta)+' kg</b>. '+eta+'</p></div>';
   }
   return '<div class="card mb16 pg"><h3>'+(forAth?'Tu progreso':'Progreso del peso')+'</h3>'+lines+goal+weightRecordsRow(aid)+'</div>';
+}
+/* ===== DISTANCIA A LA CATEGORÍA (2026-12-03, pedido de Luis: solo coach, para monitoreo y consulta) =====
+   Para atletas de combate que tienen que dar un peso en una fecha. Se guarda en profile.comp
+   {lim, fecha, tipo, mar}, clave PRIVADA en splitProfile: el atleta no la lee (RLS de athlete_profiles
+   solo le deja la fila shared). El campo «Categoría» del perfil NO sirve para esto: guarda el deporte.
+   Umbrales de la postura oficial de la ISSN 2025 sobre corte de peso en combate (Ricci et al.,
+   JISSN 22:2467909, apartado 5.4.7.1): pérdida por sudor según las horas entre pesaje y pelea. Se usa el
+   tope de cada rango como margen y el agua del glucógeno (1-2 %) queda de colchón, no se cuenta.
+   Ritmo: la ISSN pide 0,5-1 %/sem en el campamento; Garthe 2011 (IJSNEM 21:97) vio que a 0,7 %/sem se
+   gana masa magra y a ~1 %/sem no. Por eso verde ≤0,7, ámbar ≤1 y rosa por encima. */
+const COMP_PESAJE={
+  h4:{lbl:'Menos de 4 h',ej:'jiu-jitsu, lucha y casi todo el amateur',rng:'0-3 %',sudor:3},
+  h12:{lbl:'De 4 a 12 h',ej:'muay thai amateur, boxeo olímpico',rng:'2-4 %',sudor:4},
+  h24:{lbl:'De 12 a 24 h',ej:'pesaje la víspera',rng:'3-5 %',sudor:5},
+  h36:{lbl:'De 24 a 36 h',ej:'boxeo, muay thai y MMA profesional',rng:'4-6 %',sudor:6}
+};
+const COMP_RITMO={ok:0.7,max:1.0};
+function compMargen(c){
+  if(c&&c.mar!=null&&c.mar!==''&&!isNaN(+c.mar))return +c.mar;
+  const t=COMP_PESAJE[c&&c.tipo];return t?t.sudor:0;
+}
+function compCalc(aid){
+  const d=athData(aid),c=d.profile.comp;
+  if(!c||!(+c.lim>0)||!c.fecha)return null;
+  const lim=+c.lim,mar=compMargen(c),meta=lim*(1+mar/100),hoy=todayISO();
+  const dias=daysBetweenISO(hoy,c.fecha),r=weightRecords(aid);
+  const base={c,lim,mar,meta,dias,tp:COMP_PESAJE[c.tipo]||null};
+  if(!r)return Object.assign(base,{sinPeso:true});
+  /* «tendencia» = media de los pesajes de la última semana, la misma que muestra la gráfica de evolución */
+  const w=d.logs.weight.slice().sort((a,b)=>a.date<b.date?-1:1),ult=w[w.length-1];
+  const cur=r.now,over=cur-lim,overPct=over/lim*100,wks=Math.max(dias,1)/7;
+  const need=Math.max(cur-meta,0)/wks,needPct=need/cur*100;
+  const st=weightStats(aid,28),okR=!!(st&&st.ok);
+  /* con menos de 2 semanas de pesajes, el ritmo lleva el agua y el glucógeno del arranque del déficit:
+     se muestra, pero no se proyecta (M., muay thai: −2,4 kg/sem en su primera semana) */
+  const prov=okR&&daysBetweenISO(w[0].date,ult.date)<14;
+  const proj=okR&&!prov&&dias>0?cur+st.kgWk*wks:null;
+  let est;
+  if(dias<0)est={cls:'mut',txt:'Pesaje pasado',why:'La fecha del pesaje ya pasó. Pon la de su próxima competencia o borra los datos en «Perfil y notas del coach».'};
+  else if(cur<=meta)est={cls:'green',txt:'Ya está en rango',why:'Su tendencia ya cabe en lo que puede bajar con agua. Toca mantener y planear la semana del pesaje.'};
+  else if(needPct<=COMP_RITMO.ok)est={cls:'green',txt:'Llega con margen',why:'Le basta un ritmo que protege la masa magra y le sobra espacio para una o dos semanas malas.'};
+  else if(needPct<=COMP_RITMO.max)est={cls:'orange',txt:'Llega justo',why:'Está dentro de lo que recomienda la guía, pero sin margen para semanas malas. Vigila la adherencia cada semana.'};
+  else est={cls:'red',txt:'Ritmo arriesgado',why:'Tendría que bajar más de 1 % por semana, más rápido de lo que recomienda la guía: empieza a costar músculo y rendimiento. Ajusta el plan o habla de subir de categoría.'};
+  if(dias>=0&&proj!=null&&cur>meta){
+    if(proj<=meta)est.why+=' A su ritmo actual sí llega.';
+    else est.why+=' A su ritmo actual no llega: se quedaría '+(proj-meta).toFixed(1)+' kg por encima de lo que puede bajar con agua.';
+  }
+  if(prov)est.why+=' Su ritmo sale de menos de 2 semanas de pesajes y todavía incluye agua del arranque, por eso aún no se proyecta.';
+  if(overPct>15&&dias>56)est.why+=' Está más de 15 % arriba: la guía sugiere no pasar de 12-15 % sobre la categoría fuera del campamento.';
+  return Object.assign(base,{cur,over,overPct,wks,need,needPct,st,okR,prov,proj,est,w,ult});
+}
+function compSvg(aid,k){
+  const nar=window.innerWidth<600,W=nar?360:560,H=nar?230:220,pl=6,pr=46,pt=14,pb=26;
+  const desde=addDaysISO(todayISO(),-56),w=k.w.filter(x=>x.date>=desde),pts=w.length?w:k.w.slice(-1);
+  const t=pts.map(p=>Date.parse(p.date)),t0=t[0],tw=Date.parse(k.c.fecha),t1=Math.max(tw,t[t.length-1])+WCH_DAY;
+  const avg=pts.map((p,i)=>{let s=0,n=0;for(let j=i;j>=0&&t[i]-t[j]<7*WCH_DAY;j--){s+=pts[j].kg;n++;}return s/n;});
+  let ys=pts.map(p=>+p.kg).concat([k.lim,k.meta]);if(k.proj!=null&&k.proj>k.lim-3)ys.push(k.proj);
+  let mn=Math.min(...ys),mx=Math.max(...ys);const step=wchNiceStep(mx-mn);mn=Math.floor(mn/step-0.3)*step;mx=Math.ceil(mx/step+0.1)*step;
+  const X=ms=>pl+(ms-t0)/(t1-t0)*(W-pl-pr),Y=v=>pt+(mx-v)/(mx-mn)*(H-pt-pb),ax='font-size="10.5" fill="'+WCOL.tx3+'"';
+  const lab=(x,y,s,a)=>wchT(x,y,s,(a||'')+' paint-order="stroke" stroke="'+WCOL.card+'" stroke-width="4"');
+  let g='';
+  for(let v=mn;v<=mx+step/2;v+=step){const y=Y(v).toFixed(1);g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="'+WCOL.grid+'"/>'+wchT(W-pr+8,+y+3.5,v.toFixed(step<1?1:0),ax);}
+  /* banda: lo que puede bajar con agua según su tipo de pesaje */
+  g+='<rect x="'+pl+'" y="'+Y(k.meta).toFixed(1)+'" width="'+(W-pl-pr)+'" height="'+(Y(k.lim)-Y(k.meta)).toFixed(1)+'" fill="'+WCOL.orange+'" fill-opacity=".14"/>';
+  g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(k.lim).toFixed(1)+'" y2="'+Y(k.lim).toFixed(1)+'" stroke="'+WCOL.tx+'" stroke-width="1.5"/>';
+  g+=lab(pl+4,Y(k.lim)+14,'Límite '+fx2(k.lim)+' kg','font-size="11" font-weight="600" fill="'+WCOL.tx+'"');
+  if(k.mar>0)g+=lab(pl+4,Y(k.meta)-5,'Corte con agua hasta '+k.mar+' %','font-size="10.5" fill="'+WCOL.orange+'"');
+  const xw=X(tw);
+  g+='<line x1="'+xw.toFixed(1)+'" x2="'+xw.toFixed(1)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="'+WCOL.tx2+'" stroke-dasharray="2 3"/>'+
+    lab(xw-5,pt+10,'Pesaje '+fmtDate(k.c.fecha),'text-anchor="end" font-size="11" font-weight="600" fill="'+WCOL.tx+'"');
+  const li=pts.length-1,cx=X(t[li]),cy=Y(avg[li]);
+  if(k.cur>k.meta&&k.dias>0)g+='<path d="M'+cx.toFixed(1)+','+cy.toFixed(1)+'L'+xw.toFixed(1)+','+Y(k.meta).toFixed(1)+'" stroke="'+WCOL.tx3+'" stroke-width="1.5" stroke-dasharray="6 5" fill="none"/>';
+  if(k.proj!=null){const py=Math.min(Y(k.proj),H-pb-2);
+    g+='<path d="M'+cx.toFixed(1)+','+cy.toFixed(1)+'L'+xw.toFixed(1)+','+py.toFixed(1)+'" stroke="'+WCOL.blue+'" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round" fill="none"/>';}
+  pts.forEach((p,i)=>{g+='<circle cx="'+X(t[i]).toFixed(1)+'" cy="'+Y(p.kg).toFixed(1)+'" r="2.1" fill="'+WCOL.tx3+'" fill-opacity=".45"/>';});
+  g+='<path d="'+avg.map((v,i)=>(i?'L':'M')+X(t[i]).toFixed(1)+','+Y(v).toFixed(1)).join('')+'" fill="none" stroke="'+WCOL.blue+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+
+    '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="4.5" fill="'+WCOL.blue+'" stroke="'+WCOL.card+'" stroke-width="2.5"/>';
+  g+=wchT(pl,H-6,fmtDate(pts[0].date),ax)+wchT(W-pr,H-6,fmtDate(addDaysISO(k.c.fecha,1)),'text-anchor="end" '+ax);
+  return '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Peso frente al límite de '+fx2(k.lim)+' kg, pesaje el '+fmtDate(k.c.fecha)+'">'+g+'</svg>'+
+    '<div class="wch-leg wch-cap"><span><i class="l" style="background:'+WCOL.blue+'"></i>Media 7 días</span><span><i class="l f"></i>Lo que necesita</span>'+(k.proj!=null?'<span><i class="l cmp-pj"></i>A su ritmo actual</span>':'')+'</div>';
+}
+function compCard(aid){
+  const k=compCalc(aid);if(!k)return'';
+  const t=v=>Math.abs(v).toFixed(1),sg=v=>(v>0.04?'+':v<-0.04?'−':'')+t(v);
+  const head='<h3>Distancia a la categoría <span class="hint">solo tú lo ves · pesaje '+fmtDateFull(k.c.fecha)+'</span></h3>';
+  if(k.sinPeso)return'<div class="card mb16 cmp">'+head+'<div class="empty"><b>Sin pesajes</b>Con su primer pesaje sale cuánto le falta para dar '+fx2(k.lim)+' kg.</div></div>';
+  const pill={green:['✓',WCOL.green],orange:['≈',WCOL.orange],red:['!',WCOL.red],mut:['·',WCOL.tx3]}[k.est.cls];
+  const lleva=k.okR?sg(k.st.kgWk)+' kg/sem ('+sg(k.st.pctWk)+' %)'+(k.prov?' · provisional':''):'aún sin tendencia (faltan '+rateFalta(k.st||{nPts:k.w.length,spanDays:0})+')';
+  const kv=[
+    ['Faltan',k.dias<0?'—':(k.dias<14?k.dias+' día'+(k.dias===1?'':'s'):(k.dias/7).toFixed(1)+' semanas')],
+    ['Meta con dieta',fx2(k.meta)+' kg'],
+    ['Necesita',k.cur<=k.meta?'nada más':'−'+k.need.toFixed(2)+' kg/sem ('+k.needPct.toFixed(2)+' %)'],
+    ['Lleva',lleva],
+    ['Proyección al pesaje',k.proj!=null?fx2(k.proj)+' kg':k.prov?'cuando lleve 2 semanas':'sin dato']
+  ];
+  const tp=k.tp?k.tp.lbl.toLowerCase()+' entre pesaje y pelea ('+k.tp.ej+')':'tipo de pesaje sin elegir';
+  return '<div class="card mb16 cmp">'+head+
+    '<div class="cmp-top"><div><p class="cmp-big">'+sg(k.over)+' kg <span>'+(k.over>=0?'sobre':'bajo')+' el límite de '+fx2(k.lim)+' kg ('+t(k.overPct)+' %)</span></p>'+
+    '<p class="tiny">Tendencia '+fx2(k.cur)+' kg · '+esc(tp)+'</p></div>'+
+    '<span class="rt-pill" style="--c:'+pill[1]+'"><i>'+pill[0]+'</i>'+k.est.txt+'</span></div>'+
+    '<div class="cmp-kv">'+kv.map(x=>'<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>'+
+    '<p class="pg-sub">'+esc(k.est.why)+'</p>'+
+    (k.dias<0?'':'<div class="chart-wrap mt8">'+compSvg(aid,k)+'</div>')+
+    '<details class="rt-how"><summary>De dónde salen los números</summary><p class="tiny">«Meta con dieta» es el límite más lo que puede bajar con agua: el tope de pérdida por sudor que da la postura de la ISSN 2025 sobre corte de peso en combate según las horas entre pesaje y pelea (menos de 4 h: 0-3 %; 4 a 12 h: 2-4 %; 12 a 24 h: 3-5 %; 24 a 36 h: 4-6 %). El agua del glucógeno (1-2 % más) queda como colchón y no se cuenta. «Necesita» reparte lo que falta hasta esa meta entre las semanas al pesaje. Ritmo: la guía pide 0,5-1 % por semana; a 0,7 %/sem se conserva mejor la masa magra (Garthe 2011). Verde hasta 0,7 %, ámbar hasta 1 % y rosa por encima. El margen se puede cambiar a mano en el perfil.</p></details>'+
+    '</div>';
 }
 function weightTrendCard(aid){
   const d=athData(aid),p=d.profile,lw=lastWeight(aid);
