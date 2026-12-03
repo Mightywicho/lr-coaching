@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-03.5">
+<meta name="lr-build" content="2026-12-03.6">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -15038,7 +15038,7 @@ function compFwBlock(aid,k){
     '<li>Luego carbos rápidos, hasta 60 g/h; en total '+choR[0]+'-'+choR[1]+' g/kg ('+Math.round(f.lim*choR[0])+'-'+Math.round(f.lim*choR[1])+' g) '+(f.on.cho?'porque vació glucógeno':'porque el recorte de carbos fue leve')+'.</li>'+
     '<li>Fibra baja hasta la pelea.'+(c.tipo==='h4'?' Con menos de 4 h casi no da tiempo de recuperar: mientras menos agua pierda, mejor.':'')+'</li></ul></div>'+
     compFwHist(c)+
-    '<details class="rt-how"><summary>De dónde salen estos números</summary><p class="tiny"><b>De estudios:</b> fibra &lt;10 g/día por 4 días bajó 0,4-0,74 % en 19 hombres (la guía resume «1-2 %», aquí se usa 0,6 %); carbos de 2-3 g/kg desde 3 a 7 días antes: 1-2 % por el agua del glucógeno (1,5 %; 1 % si hay menos de 12 h para recuperar, porque no conviene vaciarlo del todo); restringir líquidos a 15 ml/kg el día previo: −2,4 %, y −3,2 % con water loading de 100 ml/kg los 3 días anteriores (Reid). <b>De la experiencia de los autores, no de ensayos:</b> el tope de sudor por tipo de pesaje y su rango óptimo, y los máximos sobre el límite de 6,7 % a 72 h, 5,7 % a 48 h y 4,4 % a 24 h. El sodio no baja peso en la cuenta; la guía pide no bajar de 2,3 g/día. «Dieta» es su ritmo de las últimas 4 semanas, hasta 1 %. El sudor queda como cifra: el protocolo (baño, sauna, momia) es en persona y supervisado. Postura ISSN 2025 sobre corte de peso en combate (Ricci et al.).</p></details>'+
+    '<details class="rt-how"><summary>De dónde salen los números de la semana de pelea</summary><p class="tiny"><b>De estudios:</b> fibra &lt;10 g/día por 4 días bajó 0,4-0,74 % en 19 hombres (la guía resume «1-2 %», aquí se usa 0,6 %); carbos de 2-3 g/kg desde 3 a 7 días antes: 1-2 % por el agua del glucógeno (1,5 %; 1 % si hay menos de 12 h para recuperar, porque no conviene vaciarlo del todo); restringir líquidos a 15 ml/kg el día previo: −2,4 %, y −3,2 % con water loading de 100 ml/kg los 3 días anteriores (Reid). <b>De la experiencia de los autores, no de ensayos:</b> el tope de sudor por tipo de pesaje y su rango óptimo, y los máximos sobre el límite de 6,7 % a 72 h, 5,7 % a 48 h y 4,4 % a 24 h. El sodio no baja peso en la cuenta; la guía pide no bajar de 2,3 g/día. «Dieta» es su ritmo de las últimas 4 semanas, hasta 1 %. El sudor queda como cifra: el protocolo (baño, sauna, momia) es en persona y supervisado. Postura ISSN 2025 sobre corte de peso en combate (Ricci et al.).</p></details>'+
     '</div>';
 }
 function compFwSave(aid,fn){const p=athData(aid).profile;if(!p.comp)return;p.comp=Object.assign({},p.comp);fn(p.comp);saveState();render();}
