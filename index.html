@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-03.11">
+<meta name="lr-build" content="2026-12-07.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -479,7 +479,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .pg-bar i{display:block;height:100%;border-radius:var(--r-xs);background:var(--blue)}
 .wk-box{margin-top:6px}
 .wk-diag{font-size:var(--fs-3);color:var(--tx2);line-height:1.5;margin-bottom:10px}
-.wk-warn{color:var(--orange)}.wk-ok{color:var(--green)}
+.wk-warn{color:var(--orange)}.wk-ok{color:var(--green)}.wk-bad{color:var(--pink)}
+.wv-sw[data-v="tabla"] .wv-barras,.wv-sw[data-v="barras"] .wv-tabla{display:none}
+.wv-tbl{min-width:600px}
+.wm-list{list-style:none;margin:10px 0 0;padding:0}
+.wm-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:var(--fs-3)}
 .wk-row{display:flex;gap:4px;flex-wrap:wrap}
 .wks{width:24px;height:24px;border-radius:var(--r-xs);display:inline-flex;align-items:center;justify-content:center;font-size:var(--fs-3);font-weight:700;font-style:normal;flex:none;background:var(--bg2);color:var(--tx3);border:1px solid var(--line)}
 .wks.ok{background:var(--green-16);color:var(--green);border-color:var(--green-35)}
@@ -2454,7 +2458,7 @@ function ensureProfileShells(st){
 /* separa el perfil en lo que el atleta puede ver (shared) y las notas internas del coach (private) */
 function splitProfile(p){
   const shared={},priv={};
-  Object.keys(p||{}).forEach(k=>{if(k==='notes'||k==='training'||k==='datosOk'||k==='datosPedidos'||k==='revision'||k==='comp')priv[k]=p[k];else shared[k]=p[k];});
+  Object.keys(p||{}).forEach(k=>{if(k==='notes'||k==='training'||k==='datosOk'||k==='datosPedidos'||k==='revision'||k==='comp'||k==='wmarks')priv[k]=p[k];else shared[k]=p[k];});
   return{shared:shared,priv:priv};
 }
 /* la identidad del atleta viaja dentro de shared (bajo _u) para que cada atleta solo lea la suya vía RLS */
@@ -5715,7 +5719,7 @@ function revNovedadesCalc(aid){
     chips.push({cls:'',txt:plural(wNew.length,'pesaje','pesajes')+(dl!=null?' · '+(dl>0?'+':dl<0?'−':'')+String(Math.abs(dl))+' kg':'')});}
   if(nN)chips.push({cls:'',txt:plural(nN,'día','días')+' de nutrición'});
   const fqs=items.filter(x=>x.k==='fatiga'),fqAlta=fqs.find(x=>x.urg);if(fqs.length)chips.push({cls:fqAlta?'red':fqs[0].cls,txt:fqAlta?'Fatiga alta en un check-in':plural(fqs.length,'check-in','check-ins')+' de fatiga'});
-  const wst=weightWeeksStatus(aid).cur;if(wst&&!wst.recomp)chips.push({cls:'orange',k:'est',n:wst.n,txt:'Peso estancado · '+wst.n+' sem'});
+  const wst=weightWeeksStatus(aid).cur,wvd=weightVerdict(aid);if(wvd.est==='estancado'&&!wvd.recomp&&!(wst&&wst.recomp))chips.push({cls:'orange',k:'est',n:wst?wst.n:STALL_WEEKS,txt:'Peso estancado'+(wst?' · '+wst.n+' sem':'')});
   /* Distancia a la categoría (compCard). Con ritmo arriesgado pide una decisión (ajustar el plan o
      cambiar de categoría): sube a «Esperan una decisión tuya» cuando llega un pesaje que no has
      revisado, y al marcarlo revisado baja hasta el siguiente pesaje que siga en rosa. */
@@ -6136,7 +6140,7 @@ function svgWeight(points,opts){
     box.classList.add('hov');g.style.display='';
     g.querySelector('line').setAttribute('x1',p[0]);g.querySelector('line').setAttribute('x2',p[0]);
     g.querySelector('circle').setAttribute('cx',p[0]);g.querySelector('circle').setAttribute('cy',p[1]);
-    tp.innerHTML='<b>'+fmtDateFull(p[3])+'</b><span>Pesaje <em>'+fx2(p[4])+' kg</em></span><span>Media 7 días <em>'+fx2(p[5])+' kg</em></span>';
+    tp.innerHTML='<b>'+fmtDateFull(p[3])+'</b><span>Pesaje <em>'+fx2(p[4])+' kg</em></span><span>'+(svg.dataset.lbl||'Media 7 días')+' <em>'+fx2(p[5])+' kg</em></span>'+(p[6]?'<span class="wk-warn">Salto probable de agua</span>':'');
     tp.style.display='block';
     const px=+p[0]/vw*rc.width,tw=tp.offsetWidth;
     tp.style.left=Math.min(rc.width-tw,Math.max(0,px-tw/2))+'px';
@@ -6817,6 +6821,20 @@ function busyOn(el){el.classList.add('is-busy');el.setAttribute('aria-busy','tru
 function busyOff(el){clearTimeout(el._busyT);el.classList.remove('is-busy');el.removeAttribute('aria-busy');}
 ACTIONS['nu-undo']=el=>nuUndo(el.dataset.aid);
 ACTIONS['wch-range']=el=>{const w=el.closest('.wch');if(!w)return;w.dataset.r=el.dataset.r;w.querySelectorAll('.wch-seg button').forEach(b=>b.classList.toggle('on',b===el));};
+/* Semana a semana: tabla con margen o barras de 16 semanas (weightTrendCard) */
+ACTIONS['wv-vista']=el=>{const w=el.closest('.wv-sw');if(!w)return;w.dataset.v=el.dataset.v;w.querySelectorAll('.wv-seg button').forEach(b=>b.classList.toggle('on',b===el));};
+/* Notas de contexto en la gráfica de peso (solo coach, perfil privado) */
+ACTIONS['wm-add']=el=>{
+  const aid=el.dataset.aid,p=athData(aid).profile,date=val('wm_date'),t=val('wm_t'),txt=val('wm_txt').trim().slice(0,60);
+  if(!date||date>todayISO()){toast('Elige una fecha de hoy o anterior','err','wm_date');return;}
+  p.wmarks=(Array.isArray(p.wmarks)?p.wmarks:[]).concat([{id:uid(),date:date,t:WMARK_T[t]?t:'otro',txt:txt}]).slice(-60);
+  saveState();render();const d=document.querySelector('details.wm');if(d)d.open=true;toast('Nota añadida a la gráfica');
+};
+ACTIONS['wm-del']=el=>{
+  const aid=el.dataset.aid,p=athData(aid).profile,old=(Array.isArray(p.wmarks)?p.wmarks:[]).slice();
+  p.wmarks=old.filter(m=>m.id!==el.dataset.id);saveState();render();const d=document.querySelector('details.wm');if(d)d.open=true;
+  toastUndo('Nota borrada',()=>{p.wmarks=old;saveState();render();});
+};
 ACTIONS['fpx-kind']=el=>{
   _catKind=el.dataset.k||'';document.querySelectorAll('.fpx').forEach(b=>{b.innerHTML=fpxInner(b.dataset.for);});
   const inp=document.getElementById(el.dataset.for);if(!inp)return;
@@ -7056,9 +7074,10 @@ function pnPeso(aid){
     txt='<i class="st-dot" style="--c:'+cl+'" aria-hidden="true"></i>'+(cmp.over>0?'+':'')+cmp.over.toFixed(1)+' kg';
     tt=(cmp.over>0?'+':'')+cmp.over.toFixed(1)+' kg sobre '+fx2(cmp.lim)+' kg, pesaje '+(cmp.aprox?'en ':'el ')+compFechaTxt(cmp.c0)+' · '+cmp.est.txt;
   }else if(w.length){
-    const st=weightStats(aid,28);
-    if(st&&st.ok){txt=(st.kgWk>0.004?'+':st.kgWk<-0.004?'−':'')+Math.abs(st.kgWk).toFixed(2)+' kg/sem';tt='Ritmo de las últimas 4 semanas: '+txt+' ('+(st.pctWk>0?'+':'')+st.pctWk+' %/sem)';}
-    else{txt='<span class="u-c-tx3">sin tendencia</span>';tt='Aún sin tendencia: '+rateFalta(st||{nPts:w.length,spanDays:0})+' de pesajes';}
+    /* 2026-12-07: mismo ritmo que la ficha (3 semanas con margen) */
+    const v=weightVerdict(aid);
+    if(v.pct!=null){txt=(v.kgWk>0.004?'+':v.kgWk<-0.004?'−':'')+Math.abs(v.kgWk).toFixed(2)+' kg/sem';tt='Ritmo de las últimas 3 semanas: '+txt+' ('+rtPct(v.pct)+' ± '+v.hw.toFixed(2)+' %/sem) · '+WV_EST[v.est][1];}
+    else{txt='<span class="u-c-tx3">sin tendencia</span>';tt='Aún sin tendencia: faltan '+v.falta;}
   }
   if(!txt&&!w.length)return '<span class="pn-pes"></span>';
   let sp='';
@@ -10888,8 +10907,13 @@ function weighReminder(aid){
   const t=todayISO(),dow=(new Date(t+'T12:00:00').getDay()+6)%7;   /* 0 = lunes */
   if(dow<2)return'';
   const from=weekStartISO(t),n=(athData(aid).logs.weight||[]).filter(w=>w&&w.date>=from&&w.date<=t).length;
-  if(n>=2)return'';
-  return '<div class="notebox mb16 u-bl-orange u-dflex u-gap12 u-aic u-wrap"><div style="flex:1;min-width:200px"><b>'+(n?'Esta semana llevas 1 pesaje.':'Esta semana aún no te has pesado.')+'</b> Pésate al menos 3 días por semana, al despertar y en ayunas: así tu tendencia es fiable aunque un día salga raro.</div><button class="btn btn-g btn-sm" data-act="acc-open" data-acc="acc-peso">Registrar peso</button></div>';
+  /* 2026-12-07 (fase 4): bajando de peso la meta son 4 pesajes por semana; con menos, el margen del ritmo es
+     más grande que la diferencia entre avanzar y estancarse. Mié 2, jue 3, vie-dom 4. Fuera de pérdida, como antes. */
+  const perd=targetRateAt(aid,t).dir<0,meta=perd?4:2;
+  if(n>=Math.min(meta,dow))return'';
+  const msg=perd?'<b>Esta semana llevas '+n+' de 4 pesajes.</b> Mientras bajas de peso, pésate al menos 4 mañanas por semana, al despertar y en ayunas: con menos, tu coach no puede distinguir si avanzas o si es agua.':
+    '<b>'+(n?'Esta semana llevas 1 pesaje.':'Esta semana aún no te has pesado.')+'</b> Pésate al menos 3 días por semana, al despertar y en ayunas: así tu tendencia es fiable aunque un día salga raro.';
+  return '<div class="notebox mb16 u-bl-orange u-dflex u-gap12 u-aic u-wrap"><div style="flex:1;min-width:200px">'+msg+'</div><button class="btn btn-g btn-sm" data-act="acc-open" data-acc="acc-peso">Registrar peso</button></div>';
 }
 /* Botón/insignia de cambio de ejercicio en las vistas del atleta */
 function swapRowUI(e,dayId){
@@ -14595,10 +14619,12 @@ function rateVerdict(tgt,pctWk,kgWk){
 const RT_COL={ok:WCOL.green,slow:WCOL.orange,off:WCOL.orange,rev:WCOL.red,fast:WCOL.red};
 const rtPct=v=>(v>0.004?'+':v<-0.004?'−':'')+Math.abs(v).toFixed(2);
 function rtStep(span,n,steps){return (steps||[.1,.2,.25,.5,1,2,5]).find(s=>s>=span/n)||10;}
-function svgRateRule(tgt,pct,weeks,col){
-  const nar=window.innerWidth<600,W=nar?360:560,H=96,pl=18,pr=18,ty=48;
+function svgRateRule(tgt,pct,weeks,col,mg){
+  /* mg (2026-12-07): {hw: margen al 90 %, thr: umbral de estancamiento} */
+  const hasT=!!(mg&&mg.thr!=null&&tgt.dir),nar=window.innerWidth<600,W=nar?360:560,H=hasT?114:96,pl=18,pr=18,ty=48;
   const prev=weeks.filter(w=>w.pct!=null).slice(-4);
   const vals=[tgt.lo,tgt.hi,0,pct].concat(prev.map(w=>w.pct));
+  if(mg&&mg.hw!=null)vals.push(pct-mg.hw,pct+mg.hw);if(hasT)vals.push(tgt.dir*mg.thr);
   let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(.2,(hi-lo)*.12);lo-=pad;hi+=pad;
   const s=rtStep(hi-lo,5,[.1,.2,.25,.5,1,2]),X=v=>pl+(v-lo)/(hi-lo)*(W-pl-pr),ax='font-size="10.5" fill="'+WCOL.tx3+'"';
   let g='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+ty+'" y2="'+ty+'" stroke="'+WCOL.zero+'" stroke-width="2" stroke-linecap="round"/>'+
@@ -14608,12 +14634,14 @@ function svgRateRule(tgt,pct,weeks,col){
       wchT(x,ty+27,z?'0 %':(v>0?'+':'−')+(+Math.abs(v).toFixed(2)),'text-anchor="middle" '+ax);}
   const izq=tgt.dir<0?'← baja más rápido':'← baja',der=tgt.dir>0?'sube más rápido →':'sube →';
   g+=wchT(pl,ty+44,izq,ax)+wchT(W-pr,ty+44,der,'text-anchor="end" '+ax);
+  if(hasT){const u=X(tgt.dir*mg.thr).toFixed(1);g+='<line x1="'+u+'" x2="'+u+'" y1="'+(ty-13)+'" y2="'+(ty+13)+'" stroke="'+WCOL.orange+'" stroke-width="1.5" stroke-dasharray="3 3"/>'+wchT(u,ty+62,'umbral '+rtPct(tgt.dir*mg.thr),'text-anchor="middle" '+ax);}
+  if(mg&&mg.hw!=null)g+='<line x1="'+X(pct-mg.hw).toFixed(1)+'" x2="'+X(pct+mg.hw).toFixed(1)+'" y1="'+ty+'" y2="'+ty+'" stroke="'+col+'" stroke-width="6" stroke-linecap="round" stroke-opacity=".5"><title>Margen al 90 %: '+rtPct(pct-mg.hw)+' a '+rtPct(pct+mg.hw)+' %/sem</title></line>';
   prev.forEach(w=>{g+='<circle cx="'+X(w.pct).toFixed(1)+'" cy="'+ty+'" r="4" fill="'+WCOL.tx3+'" fill-opacity=".45"><title>Sem. '+fmtDate(w.week)+': '+rtPct(w.pct)+' %</title></circle>';});
   const cx=X(pct),lx=Math.max(pl+30,Math.min(W-pr-30,cx));
   g+='<circle cx="'+cx.toFixed(1)+'" cy="'+ty+'" r="8" fill="'+col+'" stroke="'+WCOL.card+'" stroke-width="3"/>'+
     wchT(lx,ty-17,rtPct(pct)+' %/sem','text-anchor="middle" font-size="12.5" font-weight="700" fill="'+WCOL.tx+'"');
   return '<div class="rt-rule"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Ritmo actual '+rtPct(pct)+' % por semana; objetivo entre '+rtPct(tgt.lo)+' y '+rtPct(tgt.hi)+'">'+g+'</svg></div>'+
-    '<div class="wch-leg wch-cap"><span><i class="bz"></i>Zona objetivo</span><span><i class="d" style="background:'+col+';opacity:1"></i>Ahora</span>'+(prev.length?'<span><i class="d"></i>Últimas '+prev.length+' semanas</span>':'')+'</div>';
+    '<div class="wch-leg wch-cap"><span><i class="bz"></i>Zona objetivo</span><span><i class="d" style="background:'+col+';opacity:1"></i>Ahora'+(mg&&mg.hw!=null?' (barra: margen 90 %)':'')+'</span>'+(hasT?'<span><i class="l" style="background:'+WCOL.orange+'"></i>Umbral de estancamiento</span>':'')+(prev.length?'<span><i class="d"></i>'+(prev.length===1?'Semana anterior':'Últimas '+prev.length+' semanas')+'</span>':'')+'</div>';
 }
 function svgRateBars(ws,max){
   const nar=window.innerWidth<600,wk=ws.weeks.slice(-(nar?Math.min(12,max||16):(max||16)));
@@ -14711,6 +14739,8 @@ function targetRateAt(aid,iso){
 }
 /* Umbral de estancamiento acordado con el coach: 3+ semanas seguidas avanzando < 0,2 %/sem
    hacia el objetivo. En mantenimiento no existe «estancarse», así que no cuenta.
+   2026-12-07: el umbral es relativo (stallThr: 40 % del ritmo objetivo, mín. 0.1) y la ventana cuenta como
+   estancada solo si todo su margen al 90 % queda por debajo. STALL_PCT queda solo como referencia histórica.
    Se mide con la RECTA de los pesajes de 3 semanas, no media contra media: el ruido de una
    media semanal (±0,2 %) es del tamaño del umbral, y una semana de suerte rompía una racha
    que a ojo era un estancamiento clarísimo. */
@@ -14726,7 +14756,7 @@ function weightWeeksStatus(aid){
     if(!prev){weeks.push({week:w.week,avg:w.avg,n:w.n,st:'start'});return;}
     const pct=+((w.avg-prev.avg)/prev.avg*100).toFixed(2),delta=+(w.avg-prev.avg).toFixed(2);
     const tgt=targetRateAt(aid,w.week),v=rateVerdict(tgt,pct,delta);
-    const slow=tgt.dir!==0&&tgt.dir*pct<STALL_PCT;
+    const slow=tgt.dir!==0&&tgt.dir*pct<stallThr(tgt);
     let st=v.cls==='green'?'ok':v.cls==='red'?'fast':'slow';
     if(tgt.dir!==0&&tgt.dir*pct<-0.05)st='rev';
     if(tgt.dir===0&&st==='slow')st='off';
@@ -14737,14 +14767,15 @@ function weightWeeksStatus(aid){
   weeks.forEach(w=>{w.adh=adhIn(w.week,addDaysISO(w.week,6));});
   const all=(athData(aid).logs.weight||[]).filter(x=>x&&x.date&&x.kg!=null);
   /* %/sem de la recta de los pesajes entre a y b (incluidos); null si hay pocos o no cubren el tramo */
+  /* desde 2026-12-07 devuelve también el margen al 90 % (ver weightVerdict) */
   const slopePct=(a,b,minN)=>{const pts=all.filter(x=>x.date>=a&&x.date<=b);if(pts.length<minN)return null;
     const t0=Date.parse(a),xs=pts.map(x=>(Date.parse(x.date)-t0)/864e5),ys=pts.map(x=>+x.kg);
     if(Math.max(...xs)-Math.min(...xs)<(daysBetweenISO(a,b)*0.6))return null;
-    const mx=_mean(xs),my=_mean(ys);let n=0,d=0;xs.forEach((x,i)=>{n+=(x-mx)*(ys[i]-my);d+=(x-mx)*(x-mx);});
-    return d?(n/d*7)/my*100:null;};
+    const o=wvOls(xs,ys);if(!o)return null;const k7=7/o.my*100;return{pct:o.b*k7,hw:wvT90(o.n-2)*o.se*k7};};
   /* ventana de 3 semanas que termina en cada semana: lenta si avanza < 0,2 %/sem hacia el objetivo */
   const win=weeks.map(w=>{if(w.st==='none'||w.st==='start')return false;const tgt=w.tgt;if(!tgt||tgt.dir===0)return false;
-    const sp=slopePct(addDaysISO(w.week,-14),addDaysISO(w.week,6),6);return sp!=null&&tgt.dir*sp<STALL_PCT;});
+    /* estancada solo si TODO el margen queda por debajo del umbral (avanza menos con 90 % de seguridad) */
+    const sp=slopePct(addDaysISO(w.week,-14),addDaysISO(w.week,6),6);return !!sp&&Math.max(tgt.dir*(sp.pct-sp.hw),tgt.dir*(sp.pct+sp.hw))<stallThr(tgt);});
   const stalls=[];
   for(let i=0;i<weeks.length;i++){if(!win[i])continue;let j=i;while(j+1<weeks.length&&win[j+1])j++;
     const cov=weeks.slice(Math.max(0,i-(STALL_WEEKS-1)),j+1).filter(w=>w.st!=='none');
@@ -14760,7 +14791,7 @@ function weightWeeksStatus(aid){
   const cur=last&&lastW&&last.to===addDaysISO(lastW.week,6)?last:null;
   /* aviso previo: las 2 últimas semanas ya van lentas, pero aún no suman 3 */
   let curRun=0;
-  if(!cur&&lastW&&lastW.tgt&&lastW.tgt.dir!==0){const sp=slopePct(addDaysISO(lastW.week,-7),addDaysISO(lastW.week,6),4);if(sp!=null&&lastW.tgt.dir*sp<STALL_PCT)curRun=STALL_WEEKS-1;}
+  if(!cur&&lastW&&lastW.tgt&&lastW.tgt.dir!==0){const sp=slopePct(addDaysISO(lastW.week,-7),addDaysISO(lastW.week,6),4);if(sp&&lastW.tgt.dir*sp.pct<stallThr(lastW.tgt))curRun=STALL_WEEKS-1;}
   return {weeks,stalls,curRun,cur};
 }
 /* Cintura entre dos fechas: primera y última medida del tramo (con 3 semanas de margen antes,
@@ -14782,14 +14813,175 @@ function stallAdvice(z){
   if(z.adh<3.5)return ' Adherencia baja ('+a+'/5): primero revisar el cumplimiento antes de tocar el plan.';
   return ' Adherencia media ('+a+'/5): conviene revisar ambas cosas.';
 }
+/* ===== VEREDICTO DEL PESO CON MARGEN (2026-12-07, propuesta aprobada por Luis: todas las fases,
+   umbral relativo, 90 %) =====
+   El peso de un día a otro se mueve 0.2-1.3 % sin que cambie nada (medido en la BD con 7 atletas) y casi
+   todos se pesan 3-4 días por semana: con eso la recta de 3 semanas tiene un margen de ±0.3-0.6 %/sem,
+   más grande que el umbral. Cada ritmo lleva su margen (90 %) y el veredicto solo afirma lo que el margen
+   permite. Estancado = avanza menos del 40 % del ritmo objetivo (mín. 0.1 %/sem) con 90 % de seguridad.
+   Bases: error típico (Hopkins 2000), IC + cambio mínimo (Swinton 2018), agua/glucógeno (Kreitzman 1992). */
+const WV_DAYS=21,WV_MIN_PTS=4,WV_MIN_SPAN=7,STALL_REL=0.4,STALL_MIN=0.1,WV_MG_OK=0.2;
+const WV_T90=[6.31,2.92,2.35,2.13,2.02,1.94,1.89,1.86,1.83,1.81,1.80,1.78,1.77,1.76,1.75];
+function wvT90(df){return df<1?99:(WV_T90[Math.min(df,15)-1]||1.7);}
+function wvMed(a){const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):0;}
+/* recta de mínimos cuadrados: pendiente (kg/día), su error estándar y el ruido (desviación a la recta) */
+function wvOls(xs,ys){
+  const n=xs.length;if(n<3)return null;const mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxx=0,sxy=0;
+  xs.forEach((x,i)=>{sxx+=(x-mx)*(x-mx);sxy+=(x-mx)*(ys[i]-my);});if(!sxx||!my)return null;
+  const b=sxy/sxx;let sse=0;xs.forEach((x,i)=>{const e=ys[i]-my-b*(x-mx);sse+=e*e;});const sd=Math.sqrt(sse/(n-2));
+  return{b,a:my-b*mx,se:sd/Math.sqrt(sxx),s:sd,n,mx,my,sxx};
+}
+/* umbral de estancamiento de un objetivo: 40 % de su ritmo (centro de la zona), mínimo 0.1 %/sem; null en mantenimiento */
+function stallThr(tgt){if(!tgt||!tgt.dir)return null;return Math.max(STALL_MIN,+(STALL_REL*Math.abs((tgt.lo+tgt.hi)/2)).toFixed(2));}
+const WV_EST={avanza:['✓','Avanza','green'],estancado:['≈','Estancado','orange'],contra:['↺','En contra del objetivo','red'],rapido:['!','Demasiado rápido','red'],nose:['?','Aún no se sabe','mut'],estable:['✓','Estable','green'],mueve:['≈','Se está moviendo','orange']};
+function weightVerdict(aid,endISO){
+  endISO=endISO||todayISO();const from=addDaysISO(endISO,-(WV_DAYS-1));
+  const W=(athData(aid).logs.weight||[]).filter(x=>x&&x.date&&x.date>=from&&x.date<=endISO&&x.kg!=null&&+x.kg>0).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const tgt=targetRateAt(aid,endISO),thr=stallThr(tgt),span=W.length>1?daysBetweenISO(W[0].date,W[W.length-1].date):0;
+  const r={n:W.length,span,tgt,thr,from,to:endISO,pts:W,out:{},nOut:0,f:+(W.length*7/WV_DAYS).toFixed(1),est:'nose',pct:null};
+  if(W.length<WV_MIN_PTS||span<WV_MIN_SPAN){const fp=Math.max(0,WV_MIN_PTS-W.length),fd=Math.max(0,WV_MIN_SPAN-span),q=[];
+    if(fp)q.push(fp+' pesaje'+(fp===1?'':'s')+' más');if(fd)q.push('que cubran '+fd+' día'+(fd===1?'':'s')+' más');r.falta=q.join(' y ');return r;}
+  const t0=Date.parse(from),xs=W.map(x=>(Date.parse(x.date)-t0)/864e5),ys=W.map(x=>+x.kg),o=wvOls(xs,ys);
+  if(!o){r.falta='pesajes en días distintos';return r;}
+  const k7=7/o.my*100;
+  r.fit=o;r.t0=t0;r.kgWk=+(o.b*7).toFixed(2);r.pct=+(o.b*k7).toFixed(2);r.hw=+(wvT90(o.n-2)*o.se*k7).toFixed(2);
+  r.noiseKg=+o.s.toFixed(2);r.noise=+(o.s/o.my*100).toFixed(2);
+  /* pendiente robusta (Theil-Sen: mediana de las pendientes entre cada par de pesajes) */
+  const sl=[];for(let i=0;i<xs.length;i++)for(let j=i+1;j<xs.length;j++)if(xs[j]!==xs[i])sl.push((ys[j]-ys[i])/(xs[j]-xs[i]));
+  const rb=wvMed(sl),ra=wvMed(ys.map((y,i)=>y-rb*xs[i]));r.rob=+(rb*k7).toFixed(2);r.disagree=Math.abs(r.pct-r.rob)>Math.max(0.15,r.hw/2);
+  /* saltos: residuo frente a la recta robusta > 2.5 veces su dispersión robusta y > 0.8 % del peso. Se marcan, no se quitan. */
+  const res=ys.map((y,i)=>y-(ra+rb*xs[i])),sr=Math.max(1.4826*wvMed(res.map(Math.abs)),0.002*o.my);
+  W.forEach((x,i)=>{if(Math.abs(res[i])>2.5*sr&&Math.abs(res[i])>0.008*o.my){r.out[x.date]=res[i]>0?1:-1;r.nOut++;}});
+  const lo=r.pct-r.hw,hi=r.pct+r.hw;
+  if(!tgt.dir){const zl=Math.min(tgt.lo,-0.25),zh=Math.max(tgt.hi,0.25);r.est=lo>=zl&&hi<=zh?'estable':(hi<zl||lo>zh)?'mueve':'nose';}
+  else{const pl=tgt.dir>0?lo:-hi,ph=tgt.dir>0?hi:-lo,fast=tgt.dir>0?lo>tgt.hi:hi<tgt.lo;
+    r.pLo=pl;r.pHi=ph;r.est=ph<0?'contra':ph<thr?'estancado':fast?'rapido':pl>=thr?'avanza':'nose';}
+  /* semanas de datos para un margen de ±0.2 %/sem con su frecuencia actual y pesándose a diario */
+  const need=f=>Math.max(1,Math.ceil(Math.pow(1.645*r.noise*Math.sqrt(12)/(Math.sqrt(f)*WV_MG_OK),2/3)));
+  r.need=need(Math.min(7,Math.max(1,r.f)));r.needDaily=need(7);
+  const wc=tgt.dir<0?waistChange(aid,from,endISO):null;r.waist=wc;r.recomp=!!(wc&&wc.delta<=-1);
+  const nut=(athData(aid).logs.nutrition||[]).filter(x=>x&&x.date>=from&&x.date<=endISO&&x.adherence!=null);
+  r.adh=nut.length?nut.reduce((q,x)=>q+(+x.adherence),0)/nut.length:null;
+  return r;
+}
+/* el veredicto en palabras (lo que el coach lee primero) */
+function wvTexto(v){
+  const s=x=>rtPct(x),thr=v.thr!=null?v.thr.toFixed(2):'';
+  if(v.pct==null)return 'Faltan '+v.falta+' en las últimas 3 semanas para calcular el ritmo.';
+  let t;
+  if(v.est==='avanza')t='Con 90 % de seguridad avanza más de '+thr+' %/sem hacia el objetivo.';
+  else if(v.est==='estancado')t='Con 90 % de seguridad avanza menos de '+thr+' %/sem (el 40 % del ritmo objetivo).'+(v.recomp?' Pero la cintura bajó '+Math.abs(v.waist.delta).toFixed(1)+' cm: probable recomposición.':'');
+  else if(v.est==='contra')t='Con 90 % de seguridad va en sentido contrario al objetivo.';
+  else if(v.est==='rapido')t='Con 90 % de seguridad va más rápido que la zona objetivo ('+s(v.tgt.lo)+' a '+s(v.tgt.hi)+' %/sem).';
+  else if(v.est==='estable')t='Se mueve menos de 0.25 %/sem, como busca el mantenimiento.';
+  else if(v.est==='mueve')t='Se sale de ±0.25 %/sem en mantenimiento.';
+  else{
+    const lean=!v.tgt.dir?'':v.tgt.dir*v.pct<0?' Lo más probable: va en contra.':v.tgt.dir*v.pct<v.thr?' Lo más probable: va lento.':' Lo más probable: avanza.';
+    t=!v.tgt.dir?'El margen (±'+v.hw.toFixed(2)+' %/sem) no deja decir si está dentro de ±0.25 %/sem. Con '+String(v.f)+' pesajes por semana harían falta unas '+v.need+' semanas de datos; pesándose a diario, unas '+v.needDaily+'.':(v.hw<=WV_MG_OK?'El ritmo está cerca del umbral de '+thr+' %/sem: una o dos semanas más lo aclaran.':
+      'El margen es más grande que la diferencia entre avanzar y estancarse. Con '+String(v.f)+' pesajes por semana harían falta unas '+v.need+' semanas de datos para saberlo; pesándose a diario, unas '+v.needDaily+'.')+lean;
+  }
+  if(v.disagree)t+=' La pendiente robusta ('+s(v.rob)+' %/sem) no coincide: pocos pesajes raros mueven la recta.';
+  if(v.nOut)t+=' '+v.nOut+' pesaje'+(v.nOut>1?'s':'')+' marcado'+(v.nOut>1?'s':'')+' como salto probable de agua (sal, carbohidratos, ciclo).';
+  return t;
+}
+/* Notas de contexto en la gráfica (fase 3): las del coach (perfil privado) + cada cambio del ritmo del plan */
+const WMARK_T={recarga:'Recarga de carbohidratos',fuera:'Comida fuera o salada',viaje:'Viaje',enfermo:'Enfermedad',entreno:'Cambio de entreno',otro:'Otro'};
+function wmarksOf(aid){
+  const p=athData(aid).profile,out=(Array.isArray(p.wmarks)?p.wmarks:[]).filter(m=>m&&m.date).map(m=>({date:m.date,lbl:(WMARK_T[m.t]||'Nota')+(m.txt?': '+m.txt:''),man:true}));
+  const rl=(p.rateLog||[]).filter(x=>x&&x.date&&x.pct!=null);
+  rl.forEach((x,i)=>{if(i&&+rl[i-1].pct!==+x.pct)out.push({date:x.date,lbl:'Plan '+rtPct(+rl[i-1].pct)+' → '+rtPct(+x.pct)+' %/sem',auto:true});});
+  return out.sort((a,b)=>a.date<b.date?-1:1);
+}
+function wmarksHTML(aid){
+  const p=athData(aid).profile,man=(Array.isArray(p.wmarks)?p.wmarks:[]).filter(m=>m&&m.date).slice().sort((a,b)=>a.date<b.date?1:-1),hoy=todayISO();
+  return '<details class="rt-how wm"><summary>Notas en la gráfica'+(man.length?' ('+man.length+')':'')+'</summary>'+
+    '<p class="tiny">Marca lo que explica un salto de peso: recarga, comida fuera, viaje, enfermedad. Solo tú las ves. Los cambios del ritmo del plan se marcan solos.</p>'+
+    '<div class="frow3"><div><label for="wm_date">Fecha</label><input id="wm_date" type="date" max="'+hoy+'" value="'+hoy+'"></div>'+
+    '<div><label for="wm_t">Qué pasó</label><select id="wm_t">'+Object.keys(WMARK_T).map(k=>'<option value="'+k+'">'+WMARK_T[k]+'</option>').join('')+'</select></div>'+
+    '<div><label for="wm_txt">Detalle (opcional)</label><input id="wm_txt" maxlength="60" placeholder="ej. boda, 2 días"></div></div>'+
+    '<button class="btn btn-g btn-sm" data-act="wm-add" data-aid="'+esc(aid)+'">Añadir nota</button>'+
+    (man.length?'<ul class="wm-list">'+man.map(m=>'<li><span>'+fmtDate(m.date)+' · '+esc((WMARK_T[m.t]||'Nota')+(m.txt?': '+m.txt:''))+'</span><button class="btn btn-g btn-sm" data-act="wm-del" data-aid="'+esc(aid)+'" data-id="'+esc(m.id)+'" aria-label="Borrar nota del '+fmtDate(m.date)+'">Borrar</button></li>').join('')+'</ul>':'')+
+    '</details>';
+}
+/* Gráfica del coach (fase 2): 8 semanas con pesajes, saltos, tendencia local (recta móvil de ±5 días, sin el
+   retraso de una media de 7 días), media de cada semana, abanico de la recta de 3 semanas, camino del plan y notas. */
+function svgPesoCoach(aid,v){
+  const hoy=todayISO(),desde=addDaysISO(hoy,-55);
+  const pts=(athData(aid).logs.weight||[]).filter(x=>x&&x.date&&x.date>=desde&&x.date<=hoy&&x.kg!=null&&+x.kg>0).map(x=>({d:x.date,kg:+x.kg,t:Date.parse(x.date)})).sort((a,b)=>a.t-b.t);
+  if(pts.length<2)return '<div class="empty"><b>Aún no hay suficientes datos</b>Se necesitan 2 pesajes en las últimas 8 semanas para la gráfica.</div>';
+  const nar=window.innerWidth<600,W=nar?360:560,H=nar?250:230,padL=6,padR=46,padT=24,padB=26,iw=W-padL-padR,ih=H-padT-padB,bot=padT+ih;
+  const D=WCH_DAY,t0=pts[0].t,t1=Math.max(Date.parse(hoy)+D,pts[pts.length-1].t+D);
+  /* tendencia: recta local ponderada (tricúbica) con los pesajes a ±5 días; sin 3 vecinos, no se inventa */
+  const tr=[];for(let t=t0;t<=pts[pts.length-1].t;t+=D){const nb=pts.filter(p=>Math.abs(p.t-t)<=5*D);if(nb.length<3)continue;
+    let sw=0,sx=0,sy=0,sxx=0,sxy=0;nb.forEach(p=>{const x=(p.t-t)/D,u=Math.abs(x)/6,w=Math.pow(1-u*u*u,3);sw+=w;sx+=w*x;sy+=w*p.kg;sxx+=w*x*x;sxy+=w*x*p.kg;});
+    const den=sw*sxx-sx*sx,b=Math.abs(den)<1e-9?0:(sw*sxy-sx*sy)/den;tr.push([t,(sy-b*sx)/sw]);}
+  const trAt=t=>{const e=tr.find(q=>Math.abs(q[0]-t)<D/2);return e?e[1]:null;};
+  const tgt=v.tgt||{},o=v.fit,mid=tgt.dir?(tgt.lo+tgt.hi)/2:0;
+  let plan=null,fan=null;
+  if(o){const xa=(Date.parse(v.pts[0].date)-v.t0)/D,xb=(Date.parse(v.pts[v.pts.length-1].date)-v.t0)/D,t90=wvT90(o.n-2);
+    fan=[];for(let k=0;k<=16;k++){const x=xa+(xb-xa)*k/16,f=o.a+o.b*x,e=t90*o.s*Math.sqrt(1/o.n+(x-o.mx)*(x-o.mx)/o.sxx);fan.push([v.t0+x*D,f-e,f+e]);}
+    if(tgt.dir){const y0=o.a+o.b*xa,ta=v.t0+xa*D;plan=[[ta,y0],[t1,y0*(1+mid/100*(t1-ta)/(7*D))]];}}
+  let vals=pts.map(p=>p.kg).concat(tr.map(q=>q[1]));if(fan)fan.forEach(f=>{vals.push(f[1],f[2]);});if(plan)vals.push(plan[1][1]);
+  let min=Math.min(...vals),max=Math.max(...vals);if(max-min<.6){const m=(max+min)/2;min=m-.3;max=m+.3;}
+  const step=wchNiceStep(max-min);min=Math.floor(min/step+1e-9)*step;max=Math.ceil(max/step-1e-9)*step;
+  const X=t=>padL+(t-t0)/(t1-t0)*iw,Y=y=>padT+ih-(y-min)/(max-min)*ih,ax='font-size="10.5" fill="'+WCOL.tx3+'"',dec=step<1?1:0;
+  let g='';
+  for(let y=min;y<=max+step/2;y+=step){const yy=Y(y).toFixed(1);g+='<line x1="'+padL+'" y1="'+yy+'" x2="'+(W-padR)+'" y2="'+yy+'" stroke="'+WCOL.grid+'"/>'+wchT(W-padR+8,+yy+3.5,y.toFixed(dec),ax);}
+  /* semanas: banda alterna + media de la semana */
+  const wks={};pts.forEach(p=>{const k=weekStartISO(p.d);(wks[k]=wks[k]||[]).push(p.kg);});
+  Object.keys(wks).sort().forEach((k,i)=>{const a=Math.max(Date.parse(k),t0),b=Math.min(Date.parse(k)+7*D,t1),m=wks[k].reduce((q,x)=>q+x,0)/wks[k].length;
+    if(i%2)g+='<rect x="'+X(a).toFixed(1)+'" y="'+padT+'" width="'+(X(b)-X(a)).toFixed(1)+'" height="'+ih+'" fill="'+WCOL.grid+'" fill-opacity=".55"/>';
+    g+='<line x1="'+(X(a)+3).toFixed(1)+'" x2="'+(X(b)-3).toFixed(1)+'" y1="'+Y(m).toFixed(1)+'" y2="'+Y(m).toFixed(1)+'" stroke="'+WCOL.tx2+'" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"><title>Media de la semana del '+fmtDate(k)+': '+fx2(m)+' kg ('+wks[k].length+' pesajes)</title></line>';});
+  if(fan)g+='<path d="M'+fan.map(f=>X(f[0]).toFixed(1)+','+Y(f[2]).toFixed(1)).join('L')+'L'+fan.slice().reverse().map(f=>X(f[0]).toFixed(1)+','+Y(f[1]).toFixed(1)).join('L')+'Z" fill="'+WCOL.blue+'" fill-opacity=".16"/>';
+  if(plan)g+='<line x1="'+X(plan[0][0]).toFixed(1)+'" y1="'+Y(plan[0][1]).toFixed(1)+'" x2="'+X(plan[1][0]).toFixed(1)+'" y2="'+Y(plan[1][1]).toFixed(1)+'" stroke="'+WCOL.tx2+'" stroke-opacity=".7" stroke-width="1.5" stroke-dasharray="5 4"/>'+
+    wchT(X(plan[1][0])-2,Y(plan[1][1])+(mid<0?14:-7),'plan','text-anchor="end" '+ax+' paint-order="stroke" stroke="'+WCOL.card+'" stroke-width="3"');
+  /* notas de contexto: línea vertical + etiqueta arriba (se salta la etiqueta si choca con la anterior) */
+  let lastX=-99;wmarksOf(aid).filter(m=>{const t=Date.parse(m.date);return t>=t0&&t<t1;}).forEach(m=>{const x=X(Date.parse(m.date)+D/2);
+    g+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+(padT-4)+'" y2="'+bot+'" stroke="'+(m.auto?WCOL.blue:WCOL.purple)+'" stroke-opacity=".6" stroke-dasharray="2 3"><title>'+esc(fmtDate(m.date)+' · '+m.lbl)+'</title></line>';
+    if(x-lastX>78){const lb=m.lbl.length>16?m.lbl.slice(0,15)+'…':m.lbl;g+=wchT(Math.min(W-padR-2,Math.max(padL+2,x)),12,esc(lb),'text-anchor="'+(x>W-padR-60?'end':x<padL+60?'start':'middle')+'" font-size="10.5" fill="'+WCOL.tx2+'"');lastX=x;}});
+  let line='';tr.forEach((q,i)=>{const gap=i&&q[0]-tr[i-1][0]>D*1.5;line+=(i&&!gap?'L':'M')+X(q[0]+D/2).toFixed(1)+','+Y(q[1]).toFixed(1);});
+  g+='<path d="'+line+'" fill="none" stroke="'+WCOL.blue+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  pts.forEach(p=>{const sal=v.out&&v.out[p.d];g+='<circle cx="'+X(p.t+D/2).toFixed(1)+'" cy="'+Y(p.kg).toFixed(1)+'" r="'+(sal?4.2:2.8)+'" fill="'+(sal?WCOL.orange:WCOL.tx3)+'"'+(sal?' stroke="'+WCOL.card+'" stroke-width="2"':' fill-opacity=".75"')+'/>';});
+  [0,.5,1].forEach((k,i)=>{const t=t0+(t1-D-t0)*k;g+=wchT(X(t+D/2),H-6,fmtDate(new Date(t).toISOString().slice(0,10)),'text-anchor="'+(i===0?'start':i===2?'end':'middle')+'" '+ax);});
+  const dp=pts.map(p=>{const tv=trAt(p.t),y=tv!=null?tv:p.kg;return X(p.t+D/2).toFixed(1)+'|'+Y(y).toFixed(1)+'|'+Y(y).toFixed(1)+'|'+p.d+'|'+p.kg+'|'+y.toFixed(2)+'|'+(v.out&&v.out[p.d]?1:'');}).join(';');
+  const hayM=wmarksOf(aid).some(m=>{const t=Date.parse(m.date);return t>=t0&&t<t1;});
+  return '<div class="wch-box"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" data-p="'+dp+'" data-lbl="Tendencia" role="img" aria-label="Peso de las últimas 8 semanas: '+pts.length+' pesajes con tendencia y camino del plan">'+g+
+    '<g class="wch-cur" style="display:none"><line y1="'+padT+'" y2="'+bot+'" stroke="'+WCOL.tx3+'" stroke-width="1"/><circle r="5" fill="'+WCOL.blue+'" stroke="'+WCOL.card+'" stroke-width="2.5"/></g></svg><div class="wch-tip"></div>'+
+    '<div class="wch-leg wch-cap"><span><i class="d"></i>Pesaje</span>'+(v.nOut?'<span><i class="d" style="background:'+WCOL.orange+';opacity:1"></i>Salto probable de agua</span>':'')+'<span><i class="l" style="background:'+WCOL.blue+'"></i>Tendencia</span><span><i class="l" style="background:'+WCOL.tx2+'"></i>Media de la semana</span>'+
+    (fan?'<span><i class="bz" style="background:'+WCOL.blue+';opacity:.3"></i>Recta de 3 semanas y su margen</span>':'')+(plan?'<span><i class="l" style="background:repeating-linear-gradient(90deg,'+WCOL.tx2+' 0 4px,transparent 4px 7px)"></i>Camino del plan</span>':'')+(hayM?'<span><i class="l" style="background:'+WCOL.purple+'"></i>Nota</span>':'')+'</div></div>';
+}
+/* Semana a semana con margen (fase 2): una diferencia menor que su margen es ruido */
+function wvTabla(aid,ws,v){
+  const all=ws.weeks;if(!all.length)return '<p class="tiny">Aún no hay semanas con pesajes.</p>';
+  const logs=(athData(aid).logs.weight||[]).filter(x=>x&&x.date&&x.kg!=null&&+x.kg>0),sig=v&&v.noise!=null?Math.max(0.2,v.noise):0.6;
+  const idx=[];for(let i=all.length-1;i>=0&&idx.length<6;i--)idx.push(i);
+  const hasAdh=idx.some(i=>all[i].adh!=null);
+  const rows=idx.map(i=>{const w=all[i],fin=addDaysISO(w.week,6);
+    if(w.st==='none')return '<tr><td>'+fmtDate(w.week)+'</td><td class="num">0</td><td colspan="'+(hasAdh?6:5)+'" class="u-c-tx3">Sin pesajes</td></tr>';
+    const kg=logs.filter(x=>x.date>=w.week&&x.date<=fin).map(x=>+x.kg),p=all[i-1];
+    let cam='—',mg='—',lec='<span class="u-c-tx3">Primera semana o hueco antes</span>';
+    if(w.pct!=null&&p&&p.n){const m=1.645*sig*Math.sqrt(1/w.n+1/p.n),dir=w.tgt?w.tgt.dir:0;
+      cam=rtPct(w.delta)+' kg ('+rtPct(w.pct)+' %)';mg='±'+m.toFixed(2)+' %';
+      lec=Math.abs(w.pct)<m?'<span class="u-c-tx3">Dentro del ruido</span>':!dir?'<span class="wk-warn">Se movió</span>':Math.sign(w.pct)===dir?'<span class="wk-ok">Hacia el objetivo</span>':'<span class="wk-bad">En contra del objetivo</span>';}
+    return '<tr><td>'+fmtDate(w.week)+'</td><td class="num">'+w.n+(w.n<3?' <span class="u-c-tx3">(pocos)</span>':'')+'</td><td class="num">'+fx2(w.avg)+' kg</td><td class="num">'+(kg.length?fx2(Math.min(...kg))+' – '+fx2(Math.max(...kg)):'—')+'</td><td class="num">'+cam+'</td><td class="num">'+mg+'</td><td>'+lec+'</td>'+(hasAdh?'<td class="num">'+(w.adh!=null?w.adh.toFixed(1)+' / 5':'—')+'</td>':'')+'</tr>';});
+  return '<div class="tblwrap"><table class="tbl wv-tbl"><thead><tr><th>Semana del</th><th>Pesajes</th><th>Media</th><th>Mín – máx</th><th>Cambio</th><th>Margen</th><th>Lectura</th>'+(hasAdh?'<th>Adherencia</th>':'')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'+
+    '<p class="tiny mt8">Margen al 90 % con el ruido de este atleta (±'+sig.toFixed(2)+' % por pesaje). Semanas de lunes a domingo.</p>';
+}
 const WK_ST={ok:['✓','En ritmo'],slow:['≈','Lento'],rev:['↺','En contra del objetivo'],fast:['!','Demasiado rápido'],off:['≈','Fuera de mantenimiento'],none:['·','Sin pesajes'],start:['·','Primera semana']};
 /* Diagnóstico de estancamiento en una frase, lo primero que el coach debe leer.
    (Antes vivía dentro de weightWeekStrip, la tira de cuadritos ✓ ≈ ↺ que sustituyeron las barras.) */
-function weightDiag(ws,max){
+function weightDiag(ws,max,v){
   const wk=ws.weeks.slice(-(max||16));
   let diag;
   const ok=wk.filter(w=>w.st==='ok').length,judged=wk.filter(w=>w.st!=='none'&&w.st!=='start').length;
-  if(ws.cur)diag='<b class="wk-warn">Estancado '+ws.cur.n+' semanas</b> desde el '+fmtDate(ws.cur.from)+': avanza menos de 0,2 %/sem hacia el objetivo.'+stallAdvice(ws.cur);
+  if(v){
+    /* 2026-12-07: manda el veredicto con margen (weightVerdict); la racha de semanas sale de ws.cur */
+    const e=WV_EST[v.est],cls={green:'wk-ok',orange:'wk-warn',red:'wk-bad'}[e[2]]||'';
+    diag='<b'+(cls?' class="'+cls+'"':'')+'>'+e[1]+'</b>'+(v.pct!=null?' · '+rtPct(v.pct)+' ± '+v.hw.toFixed(2)+' %/sem en 3 semanas ('+v.n+' pesajes)':'')+'. '+wvTexto(v);
+    if(v.est==='estancado'&&!v.recomp)diag+=(ws.cur?' Lleva '+ws.cur.n+' semanas así, desde el '+fmtDate(ws.cur.from)+'.':'')+stallAdvice({recomp:false,adh:v.adh});
+    else if(v.est!=='contra'&&ws.curRun===STALL_WEEKS-1)diag+=' Ojo: las 2 últimas semanas van lentas.';
+  }
+  else if(ws.cur)diag='<b class="wk-warn">Estancado '+ws.cur.n+' semanas</b> desde el '+fmtDate(ws.cur.from)+': avanza menos del 40 % del ritmo objetivo.'+stallAdvice(ws.cur);
   else if(ws.curRun===STALL_WEEKS-1){const l2=ws.weeks.slice(-2).filter(w=>w.adh!=null);diag='<b class="wk-warn">Ojo:</b> '+ws.curRun+' semanas lentas seguidas; una más y cuenta como estancamiento.'+(l2.length?' Adherencia de esas semanas: '+(l2.reduce((q,w)=>q+w.adh,0)/l2.length).toFixed(1)+'/5.':'');}
   else diag='<b class="wk-ok">Sin estancamiento ahora.</b>';
   const prevSt=ws.stalls.filter(x=>x!==ws.cur);
@@ -15234,27 +15426,31 @@ function compCard(aid){
 }
 function weightTrendCard(aid){
   const d=athData(aid),p=d.profile,lw=lastWeight(aid);
-  const st=weightStats(aid,28);
-  if(!st||!lw)return '<div class="card mb16"><h3>Tasa de cambio de peso</h3><div class="empty"><b>Faltan pesajes</b>Se necesitan al menos 2 registros de peso para calcular la tasa.</div></div>';
-  if(!st.ok)return '<div class="card mb16"><h3>Tasa de cambio de peso</h3><div class="empty"><b>Aún sin tendencia</b>Hay '+st.nPts+' pesaje'+(st.nPts===1?'':'s')+' en '+st.spanDays+' día'+(st.spanDays===1?'':'s')+'; con tan pocos pesa más el vaivén diario de agua que el cambio real. Se necesitan al menos '+RATE_MIN_PTS+' pesajes en '+RATE_MIN_DAYS+' días (faltan '+rateFalta(st)+').</div></div>';
-  const cur=lw.kg, tgt=targetRateFor(aid), v=rateVerdict(tgt,st.pctWk,st.kgWk), ws=weightWeeksStatus(aid);
-  const tkgLo=+(cur*tgt.lo/100).toFixed(2), tkgHi=+(cur*tgt.hi/100).toFixed(2);
-  const sign=n=>(n>0?'+':'')+n;
+  if(!lw)return '<div class="card mb16"><h3>Tasa de cambio de peso</h3><div class="empty"><b>Faltan pesajes</b>Se necesitan pesajes para calcular la tasa.</div></div>';
+  /* 2026-12-07: ritmo de las últimas 3 semanas con margen al 90 % (weightVerdict), gráfica de 8 semanas,
+     semana a semana con margen y notas de contexto. Antes: regresión de 28 días sin margen. */
+  const v=weightVerdict(aid),ws=weightWeeksStatus(aid),tgt=v.tgt;
+  const barras=svgRateBars(ws,16),vista=(v.f<3.5||!barras)?'tabla':'barras';
+  const semana='<h4 class="mg-h u-mt16">Semana a semana</h4>'+
+    (barras?'<div class="wv-sw" data-v="'+vista+'"><div class="seg wv-seg u-mb8">'+[['tabla','Tabla con margen'],['barras','Barras 16 semanas']].map(b=>'<button class="'+(b[0]===vista?'on':'')+'" data-act="wv-vista" data-v="'+b[0]+'">'+b[1]+'</button>').join('')+'</div>'+
+      '<div class="wv-tabla">'+wvTabla(aid,ws,v)+'</div><div class="wv-barras">'+barras+'</div></div>':wvTabla(aid,ws,v));
+  const graf='<h4 class="mg-h u-mt16">Últimas 8 semanas</h4>'+svgPesoCoach(aid,v);
+  const como='<details class="rt-how"><summary>Cómo se calcula</summary><p class="tiny">El ritmo es la recta de los pesajes de los últimos 21 días, con su margen al 90 %: el rango donde casi seguro está el ritmo real, dado lo que se mueve el peso de este atleta de un día a otro (agua, sal, glucógeno, ciclo). Estancado: con 90 % de seguridad avanza menos del 40 % del ritmo objetivo (mínimo 0.1 %/sem). «Aún no se sabe»: el margen no deja decidir; se resuelve con más pesajes (4 o más por semana). La pendiente robusta es la mediana de las pendientes entre cada par de pesajes, para que un pesaje raro no la mueva. Un salto se marca cuando un pesaje se aleja de la recta más de 2.5 veces lo normal para ese atleta y más de 0.8 % del peso. La tendencia de la gráfica es una recta local de ±5 días. La zona objetivo deriva de '+(tgt.src==='plan'?'el ritmo fijado en el plan de nutrición':'la fase «'+esc(phaseName(p.phase))+'» (fija un ritmo en Nutrición para afinarlo)')+'.</p></details>';
+  if(v.pct==null)return '<div class="card mb16"><h3>Tasa de cambio de peso</h3><div class="empty"><b>Aún sin tendencia</b>Hay '+v.n+' pesaje'+(v.n===1?'':'s')+' en las últimas 3 semanas; con tan pocos pesa más el vaivén diario de agua que el cambio real. Faltan '+esc(v.falta)+'.</div>'+graf+semana+wmarksHTML(aid)+como+'</div>';
+  const e=WV_EST[v.est],col={green:WCOL.green,orange:WCOL.orange,red:WCOL.red,mut:WCOL.tx3}[e[2]];
+  const sign=n=>(n>0?'+':'')+n,cur=lw.kg,tkgLo=+(cur*tgt.lo/100).toFixed(2),tkgHi=+(cur*tgt.hi/100).toFixed(2);
   const bandTxt=tgt.dir===0?'estable (±0.25 %/sem)':(sign(tgt.lo)+' a '+sign(tgt.hi)+' %/sem ('+sign(tkgLo)+' a '+sign(tkgHi)+' kg/sem)');
-  const fuenteTxt=tgt.src==='plan'?'el déficit/superávit fijado en el plan de nutrición':'la fase «'+phaseName(p.phase)+'» (fija un objetivo en Nutrición para afinarlo)';
-  /* el veredicto va con ícono y texto, nunca solo con color */
-  const pill={green:['✓','En objetivo',WCOL.green],orange:['≈','Ajustar',WCOL.orange],red:['!','Atención',WCOL.red]}[v.cls]||['·','Sin datos',WCOL.tx3];
-  const verbo=Math.abs(st.kgWk)<0.05?'Peso estable':(st.kgWk<0?'Bajando ':'Subiendo ')+Math.abs(st.kgWk).toFixed(2)+' kg/sem';
-  const sug=v.cls!=='green'?'<p class="tiny mt8"><b style="color:var(--'+(v.cls==='red'?'red':'orange')+')">Sugerencia:</b> '+(tgt.dir<0?(v.cls==='red'?'sube ~100-150 kcal para frenar la bajada y proteger la masa magra.':'baja ~100-150 kcal o sube pasos para reactivar la pérdida.'):(v.cls==='red'?'recorta ~100-150 kcal para limitar la grasa ganada.':'añade ~100-150 kcal para asegurar el estímulo de crecimiento.'))+'</p>':'';
-  return '<div class="card mb16"><div class="sect-h u-m0 u-mb12"><h3 class="u-m0">Tasa de cambio de peso <span class="hint">tendencia de los últimos '+st.spanDays+' días · '+st.nPts+' pesajes</span></h3></div>'+
-    '<div class="rt-head"><div><p class="rt-say"><b>'+verbo+'</b> ('+sign(st.pctWk)+' %/sem). '+esc(v.txt)+'.</p>'+
-    '<p class="tiny">'+(tgt.src==='plan'?'Objetivo del plan':'Objetivo de la fase')+': '+bandTxt+' · si sigue así, '+sign(+(st.kgWk*4).toFixed(1))+' kg en 4 semanas</p></div>'+
-    '<span class="rt-pill" style="--c:'+pill[2]+'"><i>'+pill[0]+'</i>'+pill[1]+'</span></div>'+
-    svgRateRule(tgt,st.pctWk,ws.weeks,pill[2])+sug+
-    '<h4 class="mg-h u-mt16">¿Va bien semana a semana? <span class="hint">media semanal vs la anterior, con el objetivo que tenía cada semana</span></h4>'+
-    weightDiag(ws,16)+svgRateBars(ws,16)+
-    '<details class="rt-how"><summary>Cómo se calcula</summary><p class="tiny">El ritmo actual sale de una regresión lineal de los pesajes de los últimos 28 días (no del último pesaje suelto), así filtra el ruido diario de agua y glucógeno. La zona objetivo deriva de '+esc(fuenteTxt)+'. Cada barra compara la media de esa semana con la de la anterior; las barras tenues son semanas con menos de 3 pesajes. Estancamiento: 3 o más semanas seguidas avanzando menos de 0.2 %/sem hacia el objetivo.</p></details>'+
-    '</div>';
+  const verbo=Math.abs(v.kgWk)<0.05?'Peso estable':(v.kgWk<0?'Bajando ':'Subiendo ')+Math.abs(v.kgWk).toFixed(2)+' kg/sem';
+  /* sugerencia de calorías solo cuando el veredicto es seguro y la adherencia no explica el problema */
+  const malo=v.est==='rapido'||(((v.est==='estancado'&&!v.recomp)||v.est==='contra')&&(v.adh==null||v.adh>=3.5));
+  const sug=malo&&tgt.dir?'<p class="tiny mt8"><b style="color:'+col+'">Sugerencia:</b> '+(tgt.dir<0?(v.est==='rapido'?'sube ~100-150 kcal para frenar la bajada y proteger la masa magra.':'baja ~100-150 kcal o sube pasos para reactivar la pérdida.'):(v.est==='rapido'?'recorta ~100-150 kcal para limitar la grasa ganada.':'añade ~100-150 kcal para asegurar el estímulo de crecimiento.'))+'</p>':'';
+  return '<div class="card mb16"><div class="sect-h u-m0 u-mb12"><h3 class="u-m0">Tasa de cambio de peso <span class="hint">últimas 3 semanas · '+v.n+' pesajes · margen 90 %</span></h3></div>'+
+    '<div class="rt-head"><div><p class="rt-say"><b>'+verbo+'</b> ('+rtPct(v.pct)+' ± '+v.hw.toFixed(2)+' %/sem).</p>'+
+    '<p class="tiny">'+(tgt.src==='plan'?'Objetivo del plan':'Objetivo de la fase')+': '+bandTxt+(tgt.dir?' · umbral de estancamiento '+v.thr.toFixed(2)+' %/sem':'')+' · ruido de este atleta ±'+v.noiseKg.toFixed(2)+' kg</p></div>'+
+    '<span class="rt-pill" style="--c:'+col+'"><i>'+e[0]+'</i>'+e[1]+'</span></div>'+
+    svgRateRule(tgt,v.pct,ws.weeks,col,{hw:v.hw,thr:v.thr})+sug+
+    '<h4 class="mg-h u-mt16">¿Avanza o se estancó?</h4>'+weightDiag(ws,16,v)+
+    graf+semana+wmarksHTML(aid)+como+'</div>';
 }
 /* ===== RESUMEN DE BLOQUE (para cerrar fase/bloque y comparar) ===== */
 function blockSummary(aid,startISO,endISO){
