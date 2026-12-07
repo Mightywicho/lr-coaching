@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-07.1">
+<meta name="lr-build" content="2026-12-07.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -14885,7 +14885,8 @@ function wvTexto(v){
   return t;
 }
 /* Notas de contexto en la gráfica (fase 3): las del coach (perfil privado) + cada cambio del ritmo del plan */
-const WMARK_T={recarga:'Recarga de carbohidratos',fuera:'Comida fuera o salada',viaje:'Viaje',enfermo:'Enfermedad',entreno:'Cambio de entreno',otro:'Otro'};
+/* regla (2026-12-07, opción «a» de Luis): día 1 del sangrado, lo anota el coach; la atleta no registra nada nuevo */
+const WMARK_T={recarga:'Recarga de carbohidratos',fuera:'Comida fuera o salada',viaje:'Viaje',enfermo:'Enfermedad',regla:'Regla (día 1)',entreno:'Cambio de entreno',otro:'Otro'};
 function wmarksOf(aid){
   const p=athData(aid).profile,out=(Array.isArray(p.wmarks)?p.wmarks:[]).filter(m=>m&&m.date).map(m=>({date:m.date,lbl:(WMARK_T[m.t]||'Nota')+(m.txt?': '+m.txt:''),man:true}));
   const rl=(p.rateLog||[]).filter(x=>x&&x.date&&x.pct!=null);
@@ -14895,7 +14896,7 @@ function wmarksOf(aid){
 function wmarksHTML(aid){
   const p=athData(aid).profile,man=(Array.isArray(p.wmarks)?p.wmarks:[]).filter(m=>m&&m.date).slice().sort((a,b)=>a.date<b.date?1:-1),hoy=todayISO();
   return '<details class="rt-how wm"><summary>Notas en la gráfica'+(man.length?' ('+man.length+')':'')+'</summary>'+
-    '<p class="tiny">Marca lo que explica un salto de peso: recarga, comida fuera, viaje, enfermedad. Solo tú las ves. Los cambios del ritmo del plan se marcan solos.</p>'+
+    '<p class="tiny">Marca lo que explica un salto de peso: recarga, comida fuera, viaje, enfermedad, día 1 de la regla (el agua suele subir esos días). Solo tú las ves. Los cambios del ritmo del plan se marcan solos.</p>'+
     '<div class="frow3"><div><label for="wm_date">Fecha</label><input id="wm_date" type="date" max="'+hoy+'" value="'+hoy+'"></div>'+
     '<div><label for="wm_t">Qué pasó</label><select id="wm_t">'+Object.keys(WMARK_T).map(k=>'<option value="'+k+'">'+WMARK_T[k]+'</option>').join('')+'</select></div>'+
     '<div><label for="wm_txt">Detalle (opcional)</label><input id="wm_txt" maxlength="60" placeholder="ej. boda, 2 días"></div></div>'+
