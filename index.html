@@ -1096,12 +1096,12 @@ input.meta-in.old{border-style:dashed}
   body.kbd-open .content{padding-bottom:24px}
 }
 @media(max-width:560px){.g3,.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}}
-/* ---- Barra de abajo en teléfono: más delgada, se esconde al bajar y se puede colapsar (2026-10-04) ----
+/* ---- Barra de abajo en teléfono: más delgada y se esconde al bajar (2026-10-04) ----
    Medía ~115 px (nombres en dos líneas). Ahora ~60 px con nombres en una línea. body.nav-hide la
-   esconde mientras se hace scroll hacia abajo (navScrollWatch) y body.nav-col la deja colapsada a
-   petición (pestaña .nav-tab, preferencia en localStorage). Al esconderse con translateY(100%) la
-   pestaña, que cuelga encima de la barra, queda asomada en el borde inferior para volver a abrirla. */
-.nav-tab{display:none}
+   esconde mientras se hace scroll hacia abajo (navScrollWatch) y vuelve al subir o al llegar al final.
+   Rediseño 2026-12 (lo eligió Luis para quitar ruido): se quitó la pestaña «˅» (.nav-tab) que la dejaba
+   colapsada a petición. Colgaba encima de la barra y tapaba contenido aun translúcida; esconderse al
+   bajar ya libera la pantalla cuando hace falta. */
 @media(max-width:920px){
   .sidebar{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
   .nav-item{padding:6px 2px;gap:2px;font-size:var(--fs-1);min-width:0}
@@ -1111,21 +1111,11 @@ input.meta-in.old{border-style:dashed}
      a ser un botón más de la fila */
   .side-foot{display:contents}
   .side-foot .side-user{display:none}
-  /* en iPhone deja asomar la franja de la rayita de inicio, para que la pestaña no quede encima del gesto */
-  body.nav-hide .sidebar,body.nav-col .sidebar{transform:translateY(calc(100% - env(safe-area-inset-bottom,0px)))}
-  .nav-tab{display:flex;align-items:center;justify-content:center;position:absolute;right:12px;top:-26px;width:44px;height:26px;
-    background:var(--bg2);border:1px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;color:var(--tx2)}
-  .nav-tab svg{transition:transform .18s}
-  body.nav-hide .nav-tab svg,body.nav-col .nav-tab svg{transform:rotate(180deg)}
-  /* Con la barra escondida la pestaña flota sobre el contenido (tapaba «No pude entrenar» en Hoy):
-     más baja y translúcida para que se lea lo de debajo; recupera su cuerpo al tocarla. */
-  body.nav-hide .nav-tab,body.nav-col .nav-tab{height:20px;top:-20px;width:40px;opacity:.6;transition:opacity .18s}
-  body.nav-hide .nav-tab:active,body.nav-col .nav-tab:active{opacity:1}
-  body.kbd-open .nav-tab{display:none}
+  /* en iPhone deja asomar la franja de la rayita de inicio, para no quedar encima del gesto */
+  body.nav-hide .sidebar{transform:translateY(calc(100% - env(safe-area-inset-bottom,0px)))}
 }
 @media(min-width:701px){
-  body.nav-hide .shell.coach .sidebar,body.nav-col .shell.coach .sidebar{transform:none}
-  .shell.coach .nav-tab{display:none}
+  body.nav-hide .shell.coach .sidebar{transform:none}
   .shell.coach .side-foot{display:block}
   .shell.coach .side-foot .side-user{display:flex}
 }
@@ -1792,7 +1782,6 @@ html[data-theme="light"] .seg button.on{background:#fff}
   .shell:not(.coach) .nav-item{color:var(--tx3);background:none!important;border-radius:0;font-weight:500}
   .shell:not(.coach) .nav-item.on{color:var(--tx);font-weight:600}
   .shell:not(.coach) .nav-item.on::before{content:"";position:absolute;top:-5px;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--volt)}
-  .nav-tab{background:var(--nav-bg)}
   .topbar{border-bottom:0}
   .topbar h1{font-size:30px}
 }
@@ -1810,6 +1799,44 @@ html[data-theme="light"] .nav-item.on{background:var(--card2)}
 .hx-coach-t{font-size:var(--fs-5);line-height:1.45}
 .hx-coach-t b{font-size:var(--fs-2);color:var(--tx2)}
 .hx-coach-t u{color:var(--volt-tx)}
+/* Un solo bloque del coach: mensaje sin leer + indicación de la semana como dos partes de la misma cita. */
+.hx-coach-t{gap:0;flex:1}
+.hx-cm{display:flex;flex-direction:column;gap:2px}
+.hx-cm[data-act]{cursor:pointer}
+.hx-cm+.hx-cm{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+/* Sesión: leyenda de una vez y menú «⋯» por ejercicio. */
+.wl-ley{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:0 0 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.wl-ley p{margin:0;flex:1}
+.wl-ley .btn{flex-shrink:0}
+.wlog-top{gap:8px;justify-content:flex-start}
+.wlog-top>.exdone,.wlog-top>.exmenu{margin-left:auto}
+.wlog-top>.exdone+.exmenu{margin-left:0}
+.exmenu{position:relative;flex-shrink:0}
+.exmenu>summary{list-style:none;display:flex;align-items:center;justify-content:center;width:36px;height:32px;border-radius:var(--r-s);color:var(--tx2);font-size:20px;line-height:1;cursor:pointer;letter-spacing:1px}
+.exmenu>summary::-webkit-details-marker{display:none}
+.exmenu>summary:hover,.exmenu[open]>summary{background:var(--card2);color:var(--tx)}
+.exmenu-l{position:absolute;right:0;top:calc(100% + 4px);z-index:30;min-width:230px;background:var(--card);border:1px solid var(--line2);border-radius:var(--r);box-shadow:0 10px 30px rgba(0,0,0,.35);padding:4px;display:flex;flex-direction:column}
+.exmenu-l button{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border:0;background:transparent;color:var(--tx);font:inherit;font-size:var(--fs-4);font-weight:600;text-align:left;border-radius:var(--r-s);cursor:pointer}
+.exmenu-l button svg{width:16px;height:16px;flex-shrink:0;color:var(--tx2)}
+.exmenu-l button span{display:flex;flex-direction:column}
+.exmenu-l small{font-size:var(--fs-2);font-weight:400;color:var(--tx2)}
+.exmenu-l button:hover,.exmenu-l button:focus-visible{background:var(--card2)}
+/* Comidas: chip único de plan, comidas plegadas, macros en corto y cierre al final. */
+.dx-planchip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:3px 8px 3px 3px;border:1px solid var(--line2);border-radius:var(--r-pill);background:var(--card);color:var(--tx);font:inherit;font-size:var(--fs-3);font-weight:600;vertical-align:middle}
+.dx-planchip.static{padding-right:10px}
+.dx-planchip .badge{margin:0}
+.dx-pc-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button.dx-planchip{cursor:pointer}
+button.dx-planchip:hover{border-color:var(--volt-40)}
+.dx-planchip .chev{flex-shrink:0;color:var(--tx2)}
+.dx-sh .dx-macs{display:block;margin-top:3px;font-family:var(--font-b);font-size:var(--fs-2);font-weight:500;color:var(--tx2);font-variant-numeric:tabular-nums}
+.dx-sec.fold .dx-sh{border-bottom:0;cursor:pointer}
+.dx-sec.fold{margin-bottom:8px}
+.dx-chev{display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin-right:-8px;border:0;background:transparent;color:var(--tx2);border-radius:var(--r-s);cursor:pointer;flex-shrink:0}
+.dx-chev[aria-expanded="true"] svg{transform:rotate(180deg)}
+.dx-chev:hover{background:var(--card2);color:var(--tx)}
+.dx-cierre-ya{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 2px 18px}
+html[data-theme="light"] .exmenu-l{box-shadow:0 10px 30px rgba(0,0,0,.12)}
 .hx-nut,.card.hx-nut{padding:18px}
 .hx-ring circle{stroke-width:7}
 .hx-ring-t b{font-size:30px;font-weight:700}
@@ -1913,7 +1940,7 @@ html[data-theme="light"] .nav-item.on{background:var(--card2)}
 .hx-sec .hx-sec-n{order:2}
 .hx-sec::after{order:1}
 #restT.fin .rt-t b{font-size:var(--fs-6)}
-body.nav-hide #restT,body.nav-col #restT{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+body.nav-hide #restT{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 /* registro de series: sin flechitas de número (comen el ancho donde va el peso) */
 .setrow input{-moz-appearance:textfield;appearance:textfield;padding-left:4px;padding-right:4px}
 .setrow input::-webkit-outer-spin-button,.setrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
@@ -5313,6 +5340,9 @@ function dxFijo(s){return !!(s&&s.meal&&(((s.meal.items||[]).length)||s.meal.rec
 /* Auditoría 2026-11-24 (F4): una comida del plan SIN nada (menú vacío, o macros en 0) daba objetivo 0: «Objetivo ≈
    P 0 · C 0 · G 0» en Hoy y «La cumplí sin detallar» sumaba 0 kcal. Ahora esa comida toma lo que le falta al objetivo
    del día después de las comidas que sí traen algo, repartido entre las vacías (las colaciones, media parte). */
+/* Macros de una comida en corto (rediseño 2026-12): «P 35 g · C 55 g · G 15 g». La frase larga («35 g de
+   proteína, 55 g de carbos y 15 g de grasa») se repetía en cada comida y era lo más largo de la pantalla. */
+function dxMacCorto(m){return 'P '+dxN(m.p)+' g · C '+dxN(m.c)+' g · G '+dxN(m.f)+' g';}
 function dxTarget(p,s){
   if(s.meal){const mm=mealMacros(s.meal);if(mm.kcal>0||dxFijo(s))return mm;return dxResto(p,s);}
   const sh=planMealShare(p);return{p:sh.p,c:sh.c,f:sh.f,kcal:Math.round(sh.p*4+sh.c*4+sh.f*9)};}
@@ -6731,9 +6761,9 @@ let _htmlSide=null,_htmlTop=null,_htmlBody=null;
 /* Menú lateral del coach colapsado (solo íconos). Sin preferencia guardada: colapsado si la
    pantalla mide menos de 1100 px (iPad), expandido en computadora. */
 const LS_SIDE='lrc_side_col_v1';
-/* Barra de abajo (teléfono): colapsada a petición y escondida mientras se baja. */
-const LS_NAVCOL='lrc_nav_col_v1';
-try{if(localStorage.getItem(LS_NAVCOL)==='1')document.body.classList.add('nav-col');}catch(e){}
+/* Barra de abajo (teléfono): escondida mientras se baja. La preferencia «colapsada» de la pestaña que se quitó
+   en el rediseño 2026-12 se borra aquí, para que nadie se quede con la barra escondida sin forma de sacarla. */
+try{localStorage.removeItem('lrc_nav_col_v1');}catch(e){}
 (function navScrollWatch(){
   let lastY=window.scrollY||0;
   const mq=window.matchMedia?window.matchMedia('(max-width:920px)'):null;
@@ -6791,7 +6821,6 @@ function renderUnsafe(){
   if(u.role!=='coach'){const mi=navMasItems(u),onM=mi.some(it=>route.view===it.v),bM=mi.reduce((s,it)=>s+(+it.badge||0),0);
     navHTML+='<button type="button" class="nav-item nav-mas'+(onM?' on':'')+'" title="Más" data-act="nav-mas" aria-haspopup="dialog">'+I.mas+'<span class="lbl">Más</span>'+(bM?'<span class="navbadge">'+bM+'</span>':'')+'</button>';}
   const sideHTML='<div class="brand"><div class="brand-mark">'+LOGO_MARK+'</div><div class="brand-name"><span class="u-dblock" role="img" aria-label="Mighty">'+LOGO_WORD+'</span><small>Entrenamiento · Nutrición</small></div></div>'+
-    '<button type="button" class="nav-tab" data-act="nav-tab" aria-label="Mostrar u ocultar la barra" title="Mostrar / ocultar la barra"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>'+
     (u.role==='coach'?'<button type="button" class="side-tog" data-act="side-tog" title="Colapsar / expandir el menú"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span class="lbl">Colapsar menú</span></button>':'')+navHTML+
     '<div class="side-foot"><div class="side-user">'+ava(u)+'<span class="who"><b>'+esc(u.name)+'</b><span>'+(u.role==='coach'?'Coach':'Atleta')+'</span></span></div><button class="nav-item'+(u.role!=='coach'?' nav-mas-i':'')+'" data-act="logout">'+I.logout+'<span class="lbl">Salir</span></button></div>';
   const topHTML=(page.back?'<button class="btn btn-g btn-ic" data-act="nav" data-view="'+page.back.v+'" data-params=\''+JSON.stringify(page.back.p||{})+'\'>'+I.back+'</button>':'')+'<div><h1>'+page.title+'</h1>'+(page.crumb?'<div class="crumb">'+page.crumb+'</div>':'')+'</div><div class="top-actions">'+(page.actions||'')+'</div>';
@@ -7065,8 +7094,6 @@ const ACTIONS={
   'nav-mas-go':el=>{closeModal();document.body.classList.remove('nav-hide');nav(el.dataset.view,{});},
   'nav-mas-salir':()=>{closeModal();ACTIONS.logout();},
   /* pestaña de la barra de abajo: si está escondida por scroll solo la muestra; si no, alterna colapsada */
-  'nav-tab':()=>{const b=document.body;if(b.classList.contains('nav-hide')&&!b.classList.contains('nav-col')){b.classList.remove('nav-hide');return;}
-    const col=!b.classList.contains('nav-col');b.classList.toggle('nav-col',col);b.classList.remove('nav-hide');try{localStorage.setItem(LS_NAVCOL,col?'1':'0');}catch(e){}},
   'side-tog':()=>{const col=!sideColapsada();try{localStorage.setItem(LS_SIDE,col?'1':'0');}catch(e){}const sh=document.querySelector('.shell');if(sh)sh.classList.toggle('side-col',col);},
   'chat-send':el=>{const aid=el.dataset.aid,from=el.dataset.from,inp=document.getElementById('chat_input');if(!inp)return;const txt=inp.value.trim();if(!txt)return;const m={id:uid(),from,text:txt,ts:Date.now(),read:false};chatOf(aid).push(m);syncChatAdd(aid,m);saveStateCola();render();const i2=document.getElementById('chat_input');if(i2)i2.focus();},
   'modal-close':()=>closeModal(),
@@ -7130,11 +7157,23 @@ ACTIONS['fpx-fav']=el=>{
   toast(on?'Añadido a favoritos':'Quitado de favoritos');
   if(document.getElementById('dxa_tabs')&&_dxTab==='fav')dxaShow();
 };
+/* Fila de «Registro rápido» → su formulario en una hoja (rediseño 2026-12). Al guardar, la acción de
+   siempre repinta «Hoy» y cierra la hoja (ver hxRegCerrar en weight-save, steps-save y measures-save). */
+ACTIONS['hx-reg']=el=>{const ses=getSession();if(!ses)return;const r=hxRegInner(ses.userId,el.dataset.k);if(!r)return;
+  openModal(r.t,r.h,'<button class="btn btn-g" data-act="modal-close">Cerrar</button>',{cls:'hxreg'});};
+function hxRegCerrar(){if(document.querySelector('#modal-root .hxreg'))closeModal();}
 ACTIONS['acc-open']=el=>{const dt=document.getElementById(el.dataset.acc);if(!dt)return;dt.open=true;dt.scrollIntoView({behavior:'smooth',block:'start'});const i=dt.querySelector('input');if(i)setTimeout(()=>{try{i.focus();}catch(e){}},350);};
 /* Acciones del diario de comidas («Comidas», 2026-11-03). data-d = fecha del día que se está viendo. */
 Object.assign(ACTIONS,{
   /* El círculo es el atajo de «Como estaba» (o «Cumplí aprox.» sin contenido del coach); con la comida ya
      respondida, quita la respuesta. Ambos pasan por dxStSet para que mealsDone y mealSt no se desfasen. */
+  'dx-fold':el=>{const k=el.dataset.k;if(!k)return;_dxAbiertas[k]=!_dxAbiertas[k];render();},
+  'dx-cierre-ya':()=>{_dxCierreYa=true;render();setTimeout(()=>{const c=document.querySelector('.dx-close');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});},40);},
+  'dx-plan-menu':el=>{const aid=el.dataset.aid,np=nutriOf(aid),cur=dxPlanFor(aid,todayISO());
+    openModal('¿Qué día te toca hoy?','<p class="muted mb8">Cambia tu plan de comidas solo por hoy.</p>'+np.plans.map(p=>{const t=planType(p.type),on=p.id===cur.id,tg=dxTgt(p);
+      return '<button class="userbtn u-mb8'+(on?' on':'')+'" data-act="dx-plan-set" data-aid="'+aid+'" data-pid="'+p.id+'" aria-pressed="'+on+'"><span class="who"><b>'+planChipBadge(t,p)+esc(p.name)+'</b><span>'+(tg.kcal?tg.kcal+' kcal · P '+dxN(tg.p)+' g':'sin objetivos aún')+'</span></span><span class="arr">'+(on?I.check:'→')+'</span></button>';}).join(''),
+      '<button class="btn btn-g" data-act="modal-close">Cerrar</button>');},
+  'dx-plan-set':el=>{closeModal();ACTIONS['ath-plan-pick'](el);},
   'dx-toggle':el=>{const aid=getSession().userId,iso=el.dataset.d||todayISO(),sid=el.dataset.sid,s=dxSlots(dxPlanFor(aid,iso)).find(x=>x.id===sid);if(!s)return;
     const e=nutriEntryFor(aid,iso);dxStSet(aid,iso,sid,dxResp(s,e,dxLogsOf(aid,iso))?'':(dxFijo(s)?'ok':'aprox'));render();},
   'ns-reg':el=>{const aid=getSession().userId,wk=el.dataset.wk,c=document.getElementById('ns_frase'),p={reg:el.dataset.v};
@@ -11064,12 +11103,47 @@ function hxNutriCard(aid){
   if(!s)return card+'<div class="hx-next"><div class="h"><span class="dx-k">Comidas de hoy</span></div><div>Ya marcaste todas tus comidas. Cierra el día con tu calificación y un comentario para tu coach.</div><div class="hx-btns"><button class="btn btn-g" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Cerrar el día</button></div></div>';
   const fijo=dxFijo(s),e=nutriEntryFor(aid,iso);let que='',kc=0;
   if(fijo){const mh=mealHoy(s.meal,e&&e.swaps);kc=mealMacros(mh).kcal;que=mh.recipe?'<div class="hx-rec">'+recFotoHTML(mh.recipe.rid,'card')+'<div><b>'+esc(mh.recipe.name||s.name)+'</b><div class="hx-items">'+(mh.recipe.ingredients||[]).map(x=>{const q=dxIngQ(x);return '<span>'+esc(q[0])+(q[1]?' <i>'+esc(q[1])+'</i>':'')+'</span>';}).join('')+'</div></div></div>':(smaeHas(mh)?'<div>'+esc(smaeSummary(mh))+'</div>':'')+'<div class="hx-items">'+(mh.items||[]).map(it=>'<span>'+esc(it.food)+(it.qty?' <i>'+esc(it.qty)+'</i>':'')+'</span>').join('')+'</div>';que=dxOptHint(s.meal,mh)+que;}
-  else{const tt=dxTarget(n,s);kc=tt.kcal;que='Te toca ≈ '+dxN(tt.p)+' g de proteína, '+dxN(tt.c)+' g de carbos y '+dxN(tt.f)+' g de grasa.';}
+  else{const tt=dxTarget(n,s);kc=tt.kcal;que='<span title="Proteína, carbohidratos y grasa">Te toca ≈ '+dxMacCorto(tt)+'</span>';}
   const pr=dxProyeccion(aid);
   return card+'<div class="hx-next"><div class="h"><span class="dx-k">Sigue · '+esc(s.name)+'</span><span class="tiny">'+(fijo?'':'≈ ')+kc+' kcal</span></div>'+(s.time?'<div class="dx-hora">'+I.reloj+esc(s.time)+'</div>':'')+'<div>'+que+'</div>'+
     '<div class="hx-q">¿Cómo te fue con esta comida?</div>'+dxRespHTML(s,iso,fijo,true)+
     (fijo?'':'<button class="hx-lnk hx-add" data-act="dx-add-open" data-sid="'+esc(s.id)+'" data-d="'+iso+'">'+I.plus+' Prefiero anotar lo que comí</button>')+
     (pr?dxProyTxt(pr):'')+'</div>';
+}
+/* Formularios de «Registro rápido» (rediseño 2026-12). Antes vivían dentro de los desplegables de «Hoy»;
+   el HTML es el mismo, con los mismos ids y acciones, solo que ahora se abre en una hoja por fila. */
+function hxRegInner(aid,k){
+  const d=athData(aid),hoyISO=todayISO();
+  if(k==='peso'){const todayW=d.logs.weight.find(w=>w.date===hoyISO),lw=lastWeight(aid);
+    return{t:'Peso de hoy',h:'<label class="u-dblock u-mb8" for="w_today">Peso corporal <span class="hint u-ml8">al despertar, en ayunas'+(weightUnitForAid(aid)==='lb'?' · en kg':'')+'</span></label><div class="u-dflex u-gap12 u-mb16"><input id="w_today" type="number" inputmode="decimal" step="0.1" placeholder="'+(lw?lw.kg:'kg')+'" value="'+(todayW?todayW.kg:'')+'"><button class="btn btn-p" data-act="weight-save">Guardar</button></div><button class="btn btn-g btn-sm" data-act="weight-back">Días anteriores</button>'};}
+  if(k==='pasos'){const todayS=(d.logs.steps||[]).find(x=>x.date===hoyISO),ls=lastSteps(aid);
+    return{t:'Pasos de hoy',h:'<label class="u-dblock u-mb8" for="s_today">Pasos <span class="hint u-ml8">total del día</span></label><div class="u-dflex u-gap12"><input id="s_today" type="number" inputmode="numeric" step="100" min="0" placeholder="'+(ls?ls.steps:'pasos')+'" value="'+(todayS?todayS.steps:'')+'"><button class="btn btn-p" data-act="steps-save">Guardar</button></div><p class="tiny mt8">Copia el total de tu móvil, reloj o pulsera. Sirve para valorar tu actividad diaria.</p><button class="btn btn-g btn-sm mt8" data-act="steps-back">Días anteriores</button>'};}
+  if(k==='medidas'){const todayM=measureLogs(aid).find(m=>m.date===hoyISO),lm=lastMeasure(aid);
+    return{t:'Medidas corporales',h:'<p class="tiny mb16">Mídete relajado y por la mañana. Ideal 1×/mes, con la misma cinta y en el mismo punto. Deja en blanco lo que no midas.</p>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px">'+
+      MEASURE_SET.map(ms=>'<div><label class="u-dblock u-mb8" for="ms_'+ms[0]+'">'+ms[1]+' <span class="hint">cm</span></label><input id="ms_'+ms[0]+'" type="number" inputmode="decimal" step="0.1" min="0" placeholder="'+(lm&&lm[ms[0]]!=null?lm[ms[0]]:'cm')+'" value="'+(todayM&&todayM[ms[0]]!=null?todayM[ms[0]]:'')+'"></div>').join('')+
+      '</div><button class="btn btn-p mt16 u-w100" data-act="measures-save">'+I.check+' Guardar medidas</button>'+
+      (lm?'<p class="tiny mt8">Último registro: '+fmtDate(lm.date)+'</p>':'')};}
+  if(k==='fatiga'){
+    const pf=fatiguePending(aid),last=fatigueLast(aid),wks=fqWeeksOpen(aid),prevW=wks.length>1?wks[1]:null;
+    const faltaPrev=prevW&&!fatigueLogs(aid).some(e=>e.week===prevW);
+    return{t:'Check-in semanal de fatiga',h:'<div class="u-dflex u-gap12 u-aic u-wrap">'+
+      (pf?'<span class="badge orange">Pendiente esta semana</span><p class="muted" style="flex:1;min-width:160px">Tu coach lo usa para decidir si subir, mantener o bajar tus series.</p>':
+        '<span class="badge green">Completado · '+(last?last.gs+'/25':'')+'</span><p class="muted" style="flex:1;min-width:160px">Puedes actualizarlo si algo cambió esta semana.</p>')+
+      '<button class="btn '+(pf?'btn-p':'btn-g')+'" data-act="fq-open">'+(pf?'Responder ahora':'Actualizar respuestas')+'</button></div>'+
+      (faltaPrev?'<div class="notebox mt8 u-bl-orange"><b>Te falta el de la semana pasada (S'+prevW+').</b> Todavía puedes responderlo: se guarda en esa semana, no en esta. <button class="btn btn-g btn-sm u-mt8" data-act="fq-open" data-week="'+prevW+'">Responder la S'+prevW+'</button></div>':'')};}
+  if(k==='forms')return{t:'Cuestionarios de tu coach',h:athFormsInner(aid)};
+  return null;
+}
+/* Lo que salió de «Tu semana» en Hoy (rediseño 2026-12) y vive ahora en Progreso: promedio de kcal y
+   proteína de la semana y volumen en rango. Mismos cálculos que tenían en Hoy. */
+function athSemanaStats(aid){
+  const sv=svcOf(aid),n=athPlanOf(aid),out=[];
+  if(sv.nu&&!planSinObjetivos(n)){const sm=dxSemana(aid),tg=dxTgt(n);
+    out.push('<div class="stat statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="k">Kcal promedio · semana</div><div class="v">'+(sm?sm.kcal:'—')+'</div><div class="sub">'+(sm?sm.n+' día'+(sm.n>1?'s':'')+' · objetivo '+tg.kcal:'sin días registrados aún')+'</div></div>');
+    out.push('<div class="stat statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="k">Proteína promedio · semana</div><div class="v">'+(sm?sm.p+'<small> g</small>':'—')+'</div><div class="sub">objetivo '+dxN(tg.p)+' g</div></div>');}
+  if(sv.tr){const vg=athVolGlance(aid);if(vg.total)out.push('<div class="stat statlink" data-act="nav" data-view="ath-rutina" data-params=\'{}\'><div class="k">Volumen en rango</div><div class="v">'+vg.inRange+'<small> / '+vg.total+' grupos</small></div><div class="sub">'+(vg.inRange===vg.total?'todo en rango ✓':vg.flagged.length+' fuera de rango')+'</div></div>');}
+  return out.length?'<div class="grid '+(out.length>=3?'g3':'g2')+' mb16">'+out.join('')+'</div>':'';
 }
 /* Tira lun-dom de «Hoy». Lee logs.workouts por FECHA: si en un día hay una hecha y una falta, manda la hecha. */
 function hxSemanaTira(aid,hoyISO){
@@ -11113,9 +11187,13 @@ VIEWS['ath-hoy']=function(u){
   /* Arriba de todo, lo que el coach le dice (maqueta 2026-11-03): el mensaje del chat sin leer más reciente
      (toca → Mensajes, que en el teléfono ya no está en la barra) y la indicación de la semana o la nota del plan. */
   const _sinLeer=chatOf(aid).filter(m=>m.from==='coach'&&!m.read).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
-  const hxCoach=(et,txt,extra)=>'<div class="hx-coach"'+(extra||'')+'><span class="hx-coach-av" aria-hidden="true">LR</span><span class="hx-coach-t"><b>'+et+'</b><span>'+txt+'</span></span></div>';
-  const coachnote=(_sinLeer?hxCoach('Mensaje de tu coach · '+esc(fmtChatDay(_sinLeer.ts).toLowerCase())+' '+fmtTime(_sinLeer.ts),esc(String(_sinLeer.text||'').slice(0,160))+(String(_sinLeer.text||'').length>160?'…':'')+' <u>Responder</u>',' role="button" tabindex="0" data-act="nav" data-view="ath-chat"'):'')+
-    ((sv.tr&&d.routine.weekNote)?hxCoach('Tu coach · esta semana',esc(d.routine.weekNote)):((!sv.tr&&notaAtleta(n.notes))?hxCoach('Nota de tu coach',esc(notaAtleta(n.notes))):''));
+  /* Un solo bloque del coach (rediseño 2026-12): el mensaje sin leer y la indicación de la semana (o la
+     nota del plan) iban en dos tarjetas iguales una sobre otra. Ahora son dos partes de la misma cita;
+     solo la del mensaje lleva a Mensajes. */
+  const hxParte=(et,txt,extra)=>'<span class="hx-cm"'+(extra||'')+'><b>'+et+'</b><span>'+txt+'</span></span>';
+  const _cmMsg=_sinLeer?hxParte('Mensaje de tu coach · '+esc(fmtChatDay(_sinLeer.ts).toLowerCase())+' '+fmtTime(_sinLeer.ts),esc(String(_sinLeer.text||'').slice(0,160))+(String(_sinLeer.text||'').length>160?'…':'')+' <u>Responder</u>',' role="button" tabindex="0" data-act="nav" data-view="ath-chat"'):'';
+  const _cmNota=(sv.tr&&d.routine.weekNote)?hxParte('Tu coach · esta semana',esc(d.routine.weekNote)):((!sv.tr&&notaAtleta(n.notes))?hxParte('Nota de tu coach',esc(notaAtleta(n.notes))):'');
+  const coachnote=(_cmMsg||_cmNota)?'<div class="hx-coach"><span class="hx-coach-av" aria-hidden="true">LR</span><span class="hx-coach-t">'+_cmMsg+_cmNota+'</span></div>':'';
 
   /* Entreno de hoy, compacto como la maqueta: la sesión que toca con «Empezar» y lo demás plegado en «Hacer otro día». */
   let entrenoUI='';
@@ -11137,66 +11215,40 @@ VIEWS['ath-hoy']=function(u){
   }
   const entreno=sv.tr?'<div class="card mb16"><div class="hx-top"><h3>Entreno de hoy</h3><span class="tiny">'+(wp.total?wp.done+' de '+wp.total+' esta semana':esc(d.routine.name||''))+'</span></div>'+entrenoUI+'</div>':'';
 
-  /* REGISTRO RÁPIDO: cada cuadrito abre su formulario. Sustituye a la lista de «Pendiente hoy» y a los acordeones
-     de nutrición: lo pendiente se pinta en naranja aquí mismo. */
+  /* REGISTRO RÁPIDO (rediseño 2026-12): una lista, y cada fila abre SU formulario en una hoja.
+     Antes había además una sección «Registros» al final con desplegables (Peso y pasos, Medidas,
+     Fatiga, Cuestionarios) que repetía lo mismo: la fila «Peso de hoy» abría el desplegable de abajo.
+     Ahora todo vive aquí; los formularios salen de hxRegInner y se guardan con las mismas acciones de
+     siempre (weight-save, steps-save, measures-save, fq-open, form-open), así que no cambia ningún dato.
+     `cuenta`: entra en el «x de y» de la cabecera. Medidas (1×/mes) y cuestionarios al día no cuentan:
+     no son tareas de hoy. */
   const tile=(attrs,k,v,s,cls)=>'<button class="hx-tile'+(cls?' '+cls:'')+'" '+attrs+'><span class="k">'+k+'</span><span class="v">'+v+'</span>'+(s?'<span class="s">'+s+'</span>':'')+'</button>';
   const rate=d.logs.weight.length?weeklyRate(aid,3):null,lw=lastWeight(aid),ls=lastSteps(aid);
-  const tiles=[];
-  tiles.push(tile('data-act="acc-open" data-acc="acc-peso"','Peso de hoy',todayW?todayW.kg+' <small>kg</small>':(lw?'<small>último</small> '+lw.kg+' <small>kg</small>':'Anotar'),
-    todayW?'anotado hoy':'en ayunas, al despertar',todayW?'':'soft')); /* el ritmo kg/sem ya sale en «Tu semana» (A5, 2026-11-24) */
-  tiles.push(tile('data-act="acc-open" data-acc="acc-peso"','Pasos de hoy',todayS?String(todayS.steps):'Anotar',ls&&!todayS?'último '+ls.steps:'',todayS?'':'soft'));
-  if(sv.nu){const sc=suppAthCard(aid);if(sc&&sc.tot)tiles.push(tile('data-act="nav" data-view="ath-nutri" data-params=\'{}\'','Suplementos',sc.n+' <small>de '+sc.tot+'</small>',sc.n<sc.tot?'toca para marcarlos':'todos tomados',''));}
-  if(sv.tr&&fatiguePending(aid))tiles.push(tile('data-act="acc-open" data-acc="acc-fatiga"','Pendiente','Check-in de fatiga','1 min · tu coach ajusta tus series con él','pend'));
-  formsPending(aid).forEach(f=>tiles.push(tile('data-act="form-open" data-fid="'+esc(f.id)+'"','Pendiente',esc(f.title),'cuestionario de tu coach','pend')));
-  if(fotoPend(aid))tiles.push(tile('data-act="foto-subir" data-aid="'+aid+'"','Pendiente','Fotos de progreso','frente, lado y espalda · te las pide tu coach','pend'));
-  /* Cuántos de los registros de hoy ya están: peso, pasos y suplementos completos cuentan como hechos;
-     lo pendiente (fatiga, cuestionarios, fotos) cuenta como por hacer. */
-  const _hechos=(todayW?1:0)+(todayS?1:0)+((sv.nu&&(function(){const sc=suppAthCard(aid);return sc&&sc.tot&&sc.n>=sc.tot;})())?1:0);
-  const tilesUI='<div class="hx-sec">Registro rápido<span class="hx-sec-n">'+_hechos+' de '+tiles.length+'</span></div><div class="hx-tiles">'+tiles.join('')+'</div>';
+  const tiles=[];let _hechos=0,_cuenta=0;
+  const fila=(html,cuenta,hecho)=>{tiles.push(html);if(cuenta){_cuenta++;if(hecho)_hechos++;}};
+  fila(tile('data-act="hx-reg" data-k="peso"','Peso de hoy',todayW?todayW.kg+' <small>kg</small>':(lw?'<small>último</small> '+lw.kg+' <small>kg</small>':'Anotar'),
+    todayW?'anotado hoy':'en ayunas, al despertar',todayW?'':'soft'),true,!!todayW);
+  fila(tile('data-act="hx-reg" data-k="pasos"','Pasos de hoy',todayS?String(todayS.steps):'Anotar',ls&&!todayS?'último '+ls.steps:'',todayS?'':'soft'),true,!!todayS);
+  if(sv.nu){const sc=suppAthCard(aid);if(sc&&sc.tot)fila(tile('data-act="nav" data-view="ath-nutri" data-params=\'{}\'','Suplementos',sc.n+' <small>de '+sc.tot+'</small>',sc.n<sc.tot?'toca para marcarlos':'todos tomados',''),true,sc.n>=sc.tot);}
+  if(sv.tr){
+    const pf=fatiguePending(aid),last=fatigueLast(aid),wks=fqWeeksOpen(aid),prevW=wks.length>1?wks[1]:null;
+    const faltaPrev=!!(prevW&&!fatigueLogs(aid).some(e=>e.week===prevW));
+    if(pf||faltaPrev)fila(tile((pf&&!faltaPrev)?'data-act="fq-open"':'data-act="hx-reg" data-k="fatiga"','Pendiente','Check-in de fatiga',
+      pf?'1 min · tu coach ajusta tus series con él':'te falta el de la semana pasada (S'+prevW+')','pend'),true,false);
+    else fila(tile('data-act="fq-open"','Check-in de fatiga',last?last.gs+'<small> /25</small>':'Hecho','esta semana · toca para actualizar',''),true,true);
+  }
+  formsPending(aid).forEach(f=>fila(tile('data-act="form-open" data-fid="'+esc(f.id)+'"','Pendiente',esc(f.title),'cuestionario de tu coach','pend'),true,false));
+  if(fotoPend(aid))fila(tile('data-act="foto-subir" data-aid="'+aid+'"','Pendiente','Fotos de progreso','frente, lado y espalda · te las pide tu coach','pend'),true,false);
+  const _lm=lastMeasure(aid);
+  fila(tile('data-act="hx-reg" data-k="medidas"','Medidas corporales',_lm?'<small>'+fmtDate(_lm.date)+'</small>':'Anotar','1×/mes · opcional',_lm?'':'soft'),false);
+  if(athFormsInner(aid)&&!formsPending(aid).length)fila(tile('data-act="hx-reg" data-k="forms"','Cuestionarios de tu coach','<small>al día</small>','tus respuestas anteriores',''),false);
+  const tilesUI='<div class="hx-sec">Registro rápido'+(_cuenta?'<span class="hx-sec-n">'+_hechos+' de '+_cuenta+'</span>':'')+'</div><div class="hx-tiles">'+tiles.join('')+'</div>';
 
-  /* TU SEMANA */
-  const stats=[];
-  if(sv.tr){const ww=weekWorkouts(aid),pend=weekPendInfo(aid,ww);
-    stats.push('<div class="stat statlink" data-act="nav" data-view="ath-prog" data-params=\'{}\'><div class="k">Entrenos</div><div class="v">'+ww.done+'<small> / '+ww.total+'</small></div><div class="sub"><span class="'+pend.cls+'">'+pend.txt+'</span></div></div>');}
-  if(sv.nu&&!planSinObjetivos(n)){const sm=dxSemana(aid),tg=dxTgt(n);
-    stats.push('<div class="stat statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="k">Kcal promedio</div><div class="v">'+(sm?sm.kcal:'—')+'</div><div class="sub">'+(sm?sm.n+' día'+(sm.n>1?'s':'')+' · objetivo '+tg.kcal:'sin días registrados aún')+'</div></div>');
-    stats.push('<div class="stat statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="k">Proteína promedio</div><div class="v">'+(sm?sm.p+'<small> g</small>':'—')+'</div><div class="sub">objetivo '+dxN(tg.p)+' g</div></div>');}
-  if(d.logs.weight.length){const rcls=rate&&rate.delta>0?'up':(rate&&rate.delta<0?'down':'');
-    stats.push('<div class="stat statlink" data-act="nav" data-view="ath-prog" data-params=\'{}\'><div class="k">Ritmo de peso</div><div class="v '+rcls+'">'+(rate?(rate.delta>0?'+':'')+rate.delta.toFixed(2)+'<small> kg/sem</small>':'—')+'</div><div class="sub">'+(rate?(rate.pct>0?'+':'')+rate.pct.toFixed(2)+'% de tu peso/sem':'necesita 2 semanas con ≥3 pesajes')+'</div></div>');}
-  if(sv.tr){const vg=athVolGlance(aid);if(vg.total)stats.push('<div class="stat statlink" data-act="nav" data-view="ath-rutina" data-params=\'{}\'><div class="k">Volumen en rango</div><div class="v">'+vg.inRange+'<small> / '+vg.total+' grupos</small></div><div class="sub">'+(vg.inRange===vg.total?'todo en rango ✓':vg.flagged.length+' fuera de rango')+'</div></div>');}
-  /* Desde 2 cifras, siempre 2 columnas: en el teléfono 3-4 columnas dejaban los números aplastados. */
-  const statStrip=stats.length?'<div class="hx-sec">Tu semana</div><div class="grid g2 hx-week mb16">'+stats.join('')+'</div>':'';
-
-  /* data-keep: lo tecleado sobrevive a render(). El aviso «en kg» solo si captura sus cargas en lb. */
-  const pesoPasosInner='<label class="u-dblock u-mb8">Peso corporal de hoy <span class="hint u-ml8">opcional · al despertar, en ayunas'+(weightUnitForAid(aid)==='lb'?' · en kg':'')+'</span></label><div class="u-dflex u-gap12 u-mb20"><input id="w_today" data-keep="w_today" type="number" step="0.1" placeholder="'+(lastWeight(aid)?lastWeight(aid).kg:'kg')+'" value="'+(todayW?todayW.kg:'')+'"><button class="btn btn-p" data-act="weight-save">Guardar</button></div><button class="btn btn-g btn-sm" style="margin:-8px 0 18px" data-act="weight-back">Días anteriores</button>'+
-    '<label class="u-dblock u-mb8">Pasos de hoy <span class="hint u-ml8">opcional · total del día</span></label><div class="u-dflex u-gap12"><input id="s_today" data-keep="s_today" type="number" step="100" min="0" placeholder="'+(lastSteps(aid)?lastSteps(aid).steps:'pasos')+'" value="'+(todayS?todayS.steps:'')+'"><button class="btn btn-p" data-act="steps-save">Guardar</button></div><p class="tiny mt8">Copia el total de tu móvil, reloj o pulsera. Sirve para valorar tu actividad diaria.</p><button class="btn btn-g btn-sm mt8" data-act="steps-back">Días anteriores</button>';
-
-  const todayM=measureLogs(aid).find(m=>m.date===hoyISO);
-  const lm=lastMeasure(aid);
-  const measuresInner='<p class="tiny mb16">Mídete relajado y por la mañana. Ideal 1×/mes, con la misma cinta y en el mismo punto. Deja en blanco lo que no midas.</p>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px">'+
-    MEASURE_SET.map(ms=>'<div><label class="u-dblock u-mb8">'+ms[1]+' <span class="hint">cm</span></label><input id="ms_'+ms[0]+'" data-keep="ms_'+ms[0]+'" type="number" step="0.1" min="0" placeholder="'+(lm&&lm[ms[0]]!=null?lm[ms[0]]:'cm')+'" value="'+(todayM&&todayM[ms[0]]!=null?todayM[ms[0]]:'')+'"></div>').join('')+
-    '</div><button class="btn btn-p mt16 u-w100" data-act="measures-save">'+I.check+' Guardar medidas</button>'+
-    (lm?'<p class="tiny mt8">Último registro: '+fmtDate(lm.date)+'</p>':'');
-
-  const fatInner=sv.tr?(function(){
-    const pf=fatiguePending(aid),last=fatigueLast(aid);
-    /* La semana pasada sin responder se dice AQUÍ y con su propio botón. */
-    const wks=fqWeeksOpen(aid),prevW=wks.length>1?wks[1]:null;
-    const faltaPrev=prevW&&!fatigueLogs(aid).some(e=>e.week===prevW);
-    return '<div class="u-dflex u-gap12 u-aic u-wrap">'+
-    (pf?'<span class="badge orange">Pendiente esta semana</span><p class="muted" style="flex:1;min-width:160px">Tu coach lo usa para decidir si subir, mantener o bajar tus series.</p>':
-      '<span class="badge green">Completado · '+(last?last.gs+'/25':'')+'</span><p class="muted" style="flex:1;min-width:160px">Puedes actualizarlo si algo cambió esta semana.</p>')+
-    '<button class="btn '+(pf?'btn-p':'btn-g')+'" data-act="fq-open">'+(pf?'Responder ahora':'Actualizar respuestas')+'</button></div>'+
-    (faltaPrev?'<div class="notebox mt8 u-bl-orange"><b>Te falta el de la semana pasada (S'+prevW+').</b> Todavía puedes responderlo: se guarda en esa semana, no en esta. <button class="btn btn-g btn-sm u-mt8" data-act="fq-open" data-week="'+prevW+'">Responder la S'+prevW+'</button></div>':'');
-  })():'';
-
-  const accs=[];
-  accs.push(acc('acc-peso','<span class="acc-ic">'+I.bascula+'</span>Peso y pasos','opcional',pesoPasosInner,false));
-  accs.push(acc('acc-medidas','<span class="acc-ic">'+I.regla+'</span>Medidas corporales','1×/mes · opcional',measuresInner,false));
-  if(sv.tr)accs.push(acc('acc-fatiga','<span class="acc-ic">'+I.pulso+'</span>Check-in semanal de fatiga','1×/semana',fatInner,false));
-  const formsInner=athFormsInner(aid),fPend=formsPending(aid).length;
-  if(formsInner)accs.push(acc('acc-forms','<span class="acc-ic">'+I.lista+'</span>Cuestionarios de tu coach',fPend?fPend+' pendiente'+(fPend>1?'s':''):'al día',formsInner,false));
+  /* TU SEMANA (rediseño 2026-12): solo el ritmo de peso. Entrenos ya lo dicen la tira de días y el
+     «x de y» de «Entreno de hoy»; kcal/proteína promedio y volumen en rango se fueron a Progreso
+     (athSemanaStats), que es adonde llevaban esas tarjetas al tocarlas. */
+  const statStrip=d.logs.weight.length?(function(){const rcls=rate&&rate.delta>0?'up':(rate&&rate.delta<0?'down':'');
+    return '<div class="hx-sec">Tu semana</div><div class="grid g2 hx-week mb16"><div class="stat statlink" data-act="nav" data-view="ath-prog" data-params=\'{}\'><div class="k">Ritmo de peso</div><div class="v '+rcls+'">'+(rate?(rate.delta>0?'+':'')+rate.delta.toFixed(2)+'<small> kg/sem</small>':'—')+'</div><div class="sub">'+(rate?(rate.pct>0?'+':'')+rate.pct.toFixed(2)+'% de tu peso/sem':'necesita 2 semanas con ≥3 pesajes')+'</div></div></div>';})():'';
 
   /* Cabecera (maqueta): fecha · tipo de día del plan de comidas (toca → Comidas, donde se cambia) y el botón de
      Mensajes con punto rojo si hay algo sin leer: en el teléfono Mensajes ya no está en la barra. */
@@ -11204,7 +11256,7 @@ VIEWS['ath-hoy']=function(u){
   const hxCrumb=fmtDateFull(hoyISO)+(_ty?' · <button type="button" class="hx-tipo" data-act="nav" data-view="ath-nutri" title="Cambiar el tipo de día en Comidas"><span class="badge '+_ty.cls+'">'+_ty.lbl+'</span></button>':'');
   const hxChat='<button type="button" class="btn btn-g btn-ic hx-chat" data-act="nav" data-view="ath-chat" aria-label="Mensajes de tu coach'+(_un?' · '+_un+' sin leer':'')+'" title="Mensajes">'+ICON_CHAT+(_un?'<span class="hx-dot" aria-hidden="true"></span>':'')+'</button>';
   return{title:'Hoy',crumb:hxCrumb,actions:hxChat,
-    body:coachnote+wdUI+(sv.nu?hxNutriCard(aid)+nsAthCard(aid,true):'')+entreno+weighReminder(aid)+tilesUI+statStrip+'<div class="hx-sec">Registros</div>'+accs.join('')};
+    body:coachnote+wdUI+(sv.nu?hxNutriCard(aid)+nsAthCard(aid,true):'')+entreno+weighReminder(aid)+tilesUI+statStrip};
 };
 /* Recordatorio de pesaje: de miércoles a domingo, si la semana lleva menos de 2 pesajes.
    Con 1 pesaje la media semanal es un dato suelto y el semáforo del coach pierde fiabilidad. */
@@ -11722,6 +11774,13 @@ async function pantallaEncendida(){
 }
 function pantallaSoltar(){try{if(_wakeL)_wakeL.release();}catch(e){}_wakeL=null;}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&route&&route.view==='ath-wlog')pantallaEncendida();});
+/* Leyenda de la sesión: vista una vez = guardada en este dispositivo. _wlogLey la reabre desde el «?». */
+const LS_WLOG_LEY='lrc_wlog_ley_v1';
+var _wlogLey=false;
+function wlogLeyVer(){if(_wlogLey)return true;try{return localStorage.getItem(LS_WLOG_LEY)!=='1';}catch(e){return true;}}
+/* El menú «⋯» es un <details>: se cierra solo al tocar fuera o con Esc (si no, quedaba abierto encima). */
+document.addEventListener('click',ev=>{document.querySelectorAll('details.exmenu[open]').forEach(dd=>{if(!dd.contains(ev.target))dd.removeAttribute('open');});});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')document.querySelectorAll('details.exmenu[open]').forEach(dd=>dd.removeAttribute('open'));});
 VIEWS['ath-wlog']=function(u){
   if(!svcOf(u.id).tr)return VIEWS['ath-hoy'](u);
   const aid=u.id,d=athData(aid),rt=routineForAthlete(aid);
@@ -11805,7 +11864,10 @@ VIEWS['ath-wlog']=function(u){
       }
     });
     let lastTxt='';
-    if(lref)lastTxt='<div class="last">Última sesión: '+lref.sets.map(s=>s?dispW(s.w||0,unit)+'×'+(s.r||0)+(s.rir!=null?' @'+s.rir:''):'—').join(' · ')+' ('+fmtDate(lref.date)+')</div>';
+    /* «Última: 30 nov» (rediseño 2026-12). Las cargas de la vez pasada ya salen en gris dentro de cada
+       serie (es lo que ✓ copia), así que repetirlas aquí en una línea larga era leer lo mismo dos veces.
+       El detalle sigue en el title, por si alguien lo quiere de un vistazo con el ratón. */
+    if(lref)lastTxt='<div class="last" title="'+esc(lref.sets.map(s=>s?dispW(s.w||0,unit)+'×'+(s.r||0)+(s.rir!=null?' @'+s.rir:''):'—').join(' · '))+'">Última: '+fmtDate(lref.date)+'</div>';
     const lib=e.libId?libById(e.libId):null;
     const nameH=lib?'<button class="exlink" style="font-family:var(--font-d);font-size:var(--fs-4);font-weight:600" data-act="lib-open" data-lib="'+lib.id+'">'+esc(e.name)+'</button>'+(lib.video?' <span class="u-c-blue" title="Ver video"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span>':''):'<b>'+esc(e.name)+'</b>';
     const exDone=!!(WDRAFT.done&&WDRAFT.done[e.id]);
@@ -11814,11 +11876,21 @@ VIEWS['ath-wlog']=function(u){
     /* «No puedo hacerlo» (swap) y «No lo hice» son dos cosas distintas y van juntas a propósito:
        la primera pide un sustituto AHORA, la segunda reporta lo que ya no pasó. Si el atleta
        ya marcó el ejercicio como no hecho, ofrecerle un swap sería ruido: se oculta. */
-    const swapUI=exSk?'':swapRowUI(e,day.id);
+    /* Menú «⋯» por ejercicio (rediseño 2026-12). Cada ejercicio llevaba a la vista tres botones
+       («Marcar hecho», «No puedo hacerlo», «✕ No lo hice») que casi nunca se usan y que, repetidos en
+       ocho ejercicios, eran lo que más ruido metía en la sesión. Ahora viven en el menú; lo que SÍ se
+       queda a la vista es el estado: «✓ Hecho» (un toque lo deshace), el aviso del cambio de ejercicio
+       y el de «No lo hiciste», los dos con su «Deshacer». */
+    const swapUI=(exSk||!e._swap)?'':swapRowUI(e,day.id);
     const skUI=exSk
       ?'<div class="skipbadge'+(exSk.k==='partial'?' half':'')+'">'+(exSk.k==='partial'?'½':'✕')+'<span>'+(exSk.k==='partial'?'Lo dejaste a medias':'No lo hiciste')+' · '+esc(skipLbl(exSk.why))+'</span><button class="u" data-act="wlog-exskip-undo" data-ex="'+e.id+'">Deshacer</button></div>'+(exSk.cm?'<div class="tiny u-mt4">«'+esc(exSk.cm)+'»</div>':'')
-      :'<button class="skipbtn" data-act="wlog-exskip-ask" data-ex="'+e.id+'">✕ No lo hice</button>';
-    const headBtn=exSk?'':'<button class="exdone'+(exDone?' on':'')+'" data-act="wlog-done" data-ex="'+e.id+'">'+(exDone?I.check+'Hecho':'Marcar hecho')+'</button>';
+      :'';
+    const menuItems=exSk?'':
+      (exDone?'':'<button type="button" data-act="wlog-done" data-ex="'+e.id+'">'+I.check+'<span>Marcar hecho<small>sin anotar las series</small></span></button>')+
+      (e._swap?'':'<button type="button" data-act="swap-ask" data-ex="'+e.id+'" data-day="'+day.id+'">'+I.swap+'<span>No puedo hacerlo<small>cámbialo por otro</small></span></button>')+
+      '<button type="button" data-act="wlog-exskip-ask" data-ex="'+e.id+'">✕<span>No lo hice<small>o lo dejé a medias</small></span></button>';
+    const exMenu=menuItems?'<details class="exmenu"><summary aria-label="Más opciones de '+esc(e.name)+'">⋯</summary><div class="exmenu-l">'+menuItems+'</div></details>':'';
+    const headBtn=exSk?'':((exDone?'<button class="exdone on" data-act="wlog-done" data-ex="'+e.id+'" title="Toca para desmarcar">'+I.check+'Hecho</button>':'')+exMenu);
     const posH=multi?'<span class="grpchip">'+gr.grp+(gi+1)+'</span>':'';
     /* En biserie el descanso va al final del grupo, no entre ejercicios: decirlo aquí evita que
        el atleta descanse donde no toca y convierta la biserie en dos series normales. */
@@ -11840,7 +11912,9 @@ VIEWS['ath-wlog']=function(u){
   });
   /* Los bloques cuentan igual que un ejercicio: hechos, o «no lo hice». */
   bqDe(day).forEach(b=>{const r=(WDRAFT.bq||{})[b.id];if(r&&r.sk)nSkip++;else if(bqRegHecho(r))nDone++;});
-  const legend='<p class="sklegend" style="padding:0 0 12px">Al terminar cada serie toca <b>✓</b>: si no escribiste nada, se anota lo mismo que la vez pasada (lo que ves en gris) y arranca tu descanso. El botón <b>○</b> marca lo que no hiciste: <b>1 toque</b> = no la hice · <b>2 toques</b> = no la terminé.</p>';
+  /* La explicación de ✓/○ sale solo hasta que el atleta toca «Entendido» (rediseño 2026-12): la tercera
+     vez que la lee ya es ruido. El «?» de la cabecera la vuelve a mostrar. */
+  const legend=wlogLeyVer()?'<div class="sklegend wl-ley"><p>Al terminar cada serie toca <b>✓</b>: si no escribiste nada, se anota lo mismo que la vez pasada (lo que ves en gris) y arranca tu descanso. El botón <b>○</b> marca lo que no hiciste: <b>1 toque</b> = no la hice · <b>2 toques</b> = no la terminé. En <b>⋯</b> están «Marcar hecho», «No puedo hacerlo» y «No lo hice».</p><button type="button" class="btn btn-g btn-sm" data-act="wlog-ley-ok">Entendido</button></div>':'';
   /* Unidad de peso: la elige el atleta, vive en athlete_settings (no en el blob) y aplica
      a todo lo que ve de sus cargas de entreno. Un toque re-pinta con la conversión ya aplicada. */
   const unitToggle='<div class="u-dflex u-aic u-gap8 u-m0 u-mb16"><span class="tiny muted">Unidad de las cargas</span>'+
@@ -11852,6 +11926,7 @@ VIEWS['ath-wlog']=function(u){
   const planUI=(WDRAFT&&WDRAFT.planNote)?'<div id="planNoteBox" class="coachnote" style="margin-bottom:14px;display:flex;align-items:flex-start;gap:6px"><div class="u-f1"><b>Tu plan cambió</b>'+esc(WDRAFT.planNote)+'. Lo que tenías anotado sigue donde estaba.</div><button class="notex" data-act="wlog-plannote-ok" aria-label="Cerrar aviso">&times;</button></div>':'';
   const editUI=(WDRAFT&&WDRAFT.editing)?'<div class="coachnote u-bl-blue u-mb16"><b class="u-c-blue">Estás corrigiendo tu registro '+(_edPast?'del '+fmtDateFull(WDRAFT.date):'de hoy')+'</b>Estos son los datos que ya guardaste. Cambia lo que haga falta y pulsa «Guardar cambios»: se actualiza esta misma sesión, no se crea otra'+(_edPast?', y se queda con su fecha original ('+fmtDate(WDRAFT.date)+'). Tu coach verá que la corregiste.':'.')+'</div>':'';
   return{title:esc(day.name),crumb:esc(d.routine.name)+(d.routine.weekNote?' · '+esc(d.routine.weekNote):''),back:{v:'ath-hoy'},
+    actions:(day.exercises.length&&!wlogLeyVer())?'<button class="btn btn-g btn-sm" data-act="wlog-ley" aria-label="Cómo se anotan las series" title="Cómo se anotan las series">?</button>':'',
     body:planUI+editUI+(day.exercises.length?unitToggle+legend:'')+bqAtletaSec(day,'antes')+blocks+bqAtletaSec(day,'despues')+
     '<div class="card"><h3>Cierre de la sesión</h3><div class="frow2"><div><label>RPE de la sesión (1-10)</label><input id="wl_rpe" type="number" min="1" max="10" placeholder="8" data-wl="rpe" value="'+esc(WDRAFT.rpe||'')+'"></div><div><label>Duración (min)</label><input id="wl_min" type="number" min="10" max="300" placeholder="75" data-wl="dur" value="'+esc(WDRAFT.dur||'')+'"></div></div><div class="frow"><label>Comentario para tu coach</label><textarea id="wl_comment" rows="4" placeholder="Sensaciones, molestias, PRs…" data-wl="comment">'+esc(WDRAFT.comment||'')+'</textarea></div>'+
     '<p class="tiny u-m0 u-mt4">Puedes guardar marcando «Hecho» aunque no anotes las series.</p></div>'+
@@ -12005,6 +12080,8 @@ function nsAplicar(aid,delta,wk){
     n.ajustes=(n.ajustes||[]).filter(a=>a!==aj);saveState();render();});
 }
 /* «Comidas» (antes «Mi nutrición»): el diario del día. Ver el comentario de DX_DIAS para el modelo. */
+/* Comidas abiertas a mano (clave «fecha|comida») y «Calificar el día ahora»: solo de esta sesión de la app. */
+var _dxAbiertas={},_dxCierreYa=false;
 VIEWS['ath-nutri']=function(u){
   if(!svcOf(u.id).nu)return VIEWS['ath-hoy'](u);
   const aid=u.id,d=athData(aid),np=nutriOf(aid),hoy=todayISO(),min=isoPlus(hoy,-DX_DIAS);
@@ -12018,8 +12095,14 @@ VIEWS['ath-nutri']=function(u){
   const dayLbl=(esHoy?'Hoy · ':iso===isoPlus(hoy,-1)?'Ayer · ':'')+fmtDateFull(iso);
   const dayNav='<div class="dx-day">'+navB(iso>min?isoPlus(iso,-1):null,'Día anterior','‹')+'<b>'+dayLbl+'</b>'+navB(iso<hoy?isoPlus(iso,1):null,'Día siguiente','›')+'</div>';
 
-  let dayPick='';
-  if(esHoy&&np.plans.length>1){let chips='';np.plans.forEach(p=>{const t=planType(p.type);chips+='<button class="planchip'+(p.id===n.id?' on':'')+'" data-act="ath-plan-pick" data-aid="'+aid+'" data-pid="'+p.id+'">'+planChipBadge(t,p)+esc(p.name)+'</button>';});dayPick='<div class="mb16"><label class="tiny u-dblock u-mb8">¿Qué día te toca hoy?</label><div class="planchips">'+chips+'</div></div>';}
+  /* Tipo de día + plan en UN chip (rediseño 2026-12). Antes la cabecera decía «Día normal · Plan A» y, debajo,
+     otra fila de chips «¿Qué día te toca hoy?» con los mismos nombres. Ahora el chip de la cabecera es el
+     selector: si hay más de un plan, tocarlo abre la lista (dx-plan-menu); si no, solo informa. */
+  const _nm=String(n.name||'').trim();
+  const chipIn='<span class="badge '+ty.cls+'">'+ty.lbl+'</span>'+(_nm&&_nm.toLowerCase()!==String(ty.lbl).toLowerCase()?'<span class="dx-pc-n">'+esc(_nm)+'</span>':'');
+  const planChip=(esHoy&&np.plans.length>1)
+    ?'<button type="button" class="dx-planchip" data-act="dx-plan-menu" data-aid="'+aid+'" aria-haspopup="dialog" title="Cambiar el plan de hoy">'+chipIn+'<svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'
+    :'<span class="dx-planchip static">'+chipIn+'</span>';
 
   /* RESUMEN: Objetivo − Comido = Restan */
   let sum='';
@@ -12054,7 +12137,7 @@ VIEWS['ath-nutri']=function(u){
       rows=ochips+rows;
     }else{
       const tt=dxTarget(n,s);kc=sl.length?extraK:(st&&st.kcal>0?st.kcal:tt.kcal);
-      if(tt.kcal>0)rows='<div class="dx-obj">Te toca ≈ '+tt.kcal+' kcal: '+dxN(tt.p)+' g de proteína, '+dxN(tt.c)+' g de carbos y '+dxN(tt.f)+' g de grasa</div>';
+      if(tt.kcal>0)rows='<div class="dx-obj" title="Proteína, carbohidratos y grasa">Te toca ≈ '+tt.kcal+' kcal · '+dxMacCorto(tt)+'</div>';
     }
     rows+=sl.map(l=>dxLogRow(l,fijo)).join('');
     const ckSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
@@ -12074,7 +12157,19 @@ VIEWS['ath-nutri']=function(u){
       if(k==='aprox'){const tt=dxTarget(n,s);extra='<div class="dx-kc"><label for="dxk_'+esc(s.id)+'">¿Cuántas kcal fueron, más o menos? <span class="tiny">Opcional</span></label><input id="dxk_'+esc(s.id)+'" type="number" inputmode="numeric" min="0" max="5000" step="50" value="'+(st&&st.kcal>0?st.kcal:'')+'" placeholder="≈ '+tt.kcal+'" data-change="dx-kcal" data-sid="'+esc(s.id)+'" data-d="'+iso+'"></div>';}
       ft='<div class="dx-stl"><span class="badge'+(k==='salte'?'':k==='cambio'?' orange':' green')+'">'+(k==='salte'?'':I.check+' ')+DX_RESP[k]+'</span><button class="hx-lnk" data-act="dx-st" data-sid="'+esc(s.id)+'" data-d="'+iso+'" data-v="">Cambiar respuesta</button></div>'+extra+(k==='salte'?'':'<div class="dx-ft">'+add+'</div>');
     }
-    secs+='<section class="dx-sec'+(next?' next':'')+(salt?' skip':'')+'"><div class="dx-sh">'+ck+'<h3>'+esc(s.name)+(next?'<span class="dx-sigue">Sigue</span>':'')+(s.time?'<small class="dx-hora">'+I.reloj+esc(s.time)+'</small>':'')+'</h3><span class="k'+(hecha?'':' pend')+'">'+(salt?'Saltada':(!fijo&&!sl.length?'≈ ':'')+kc+' kcal')+'</span></div>'+rows+ft+'</section>';
+    /* Macros en corto bajo el nombre: los del menú (más lo añadido) o los de lo anotado. Una comida sin menú y
+       sin nada anotado ya los dice en su línea «Te toca ≈», así que no se repiten en la cabecera. */
+    let mm=null;
+    if(fijo){const pm0=mealMacros(mealHoy(s.meal,sw));mm={p:pm0.p,c:pm0.c,f:pm0.f};sl.forEach(l=>{mm.p+=+l.p||0;mm.c+=+l.c||0;mm.f+=+l.f||0;});}
+    else if(sl.length){mm={p:0,c:0,f:0};sl.forEach(l=>{mm.p+=+l.p||0;mm.c+=+l.c||0;mm.f+=+l.f||0;});}
+    const macsH=(mm&&!salt&&(mm.p||mm.c||mm.f))?'<small class="dx-macs" title="Proteína, carbohidratos y grasa">'+dxMacCorto(mm)+'</small>':'';
+    /* Plegado (rediseño 2026-12): hoy solo la comida que sigue va abierta, con sus botones; las demás quedan en
+       una línea con su círculo (que sigue marcándolas de un toque) y se abren tocando la fila. Antes las cuatro o
+       cinco comidas llevaban a la vez su menú y sus botones de respuesta, y la que tocaba no destacaba.
+       Los días pasados van abiertos: ahí se entra a corregir, no a seguir el día. */
+    const fkey=iso+'|'+s.id,plegable=esHoy&&!next,abierta=!plegable||!!_dxAbiertas[fkey];
+    const chev=plegable?'<button type="button" class="dx-chev" data-act="dx-fold" data-k="'+esc(fkey)+'" aria-expanded="'+abierta+'" aria-label="'+(abierta?'Plegar ':'Ver ')+esc(s.name)+'"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>':'';
+    secs+='<section class="dx-sec'+(next?' next':'')+(salt?' skip':'')+(abierta?'':' fold')+'"><div class="dx-sh"'+(plegable?' data-act="dx-fold" data-k="'+esc(fkey)+'"':'')+'>'+ck+'<h3>'+esc(s.name)+(next?'<span class="dx-sigue">Sigue</span>':'')+(s.time?'<small class="dx-hora">'+I.reloj+esc(s.time)+'</small>':'')+macsH+'</h3><span class="k'+(hecha?'':' pend')+'">'+(salt?'Saltada':(!fijo&&!sl.length?'≈ ':'')+kc+' kcal')+'</span>'+chev+'</div>'+(abierta?rows+ft:'')+'</section>';
   });
   /* Registros viejos sin comida, o de una comida que el coach quitó del plan: no se pierden. */
   const otros=logs.filter(l=>ids.indexOf(l.slot)<0);
@@ -12091,7 +12186,12 @@ VIEWS['ath-nutri']=function(u){
      aparece cuando hay texto nuevo (data-live dx-cmt), así ya no hay dos botones que parezcan hacer lo mismo. */
   const adh=e&&e.adherence!=null?Math.round(e.adherence):null,man=!!(e&&e.adhManual);
   const cmtGuardado=(e&&e.comment)||'',cmtBorr=Object.prototype.hasOwnProperty.call(KEEP,'dx_cmt_'+iso)?String(KEEP['dx_cmt_'+iso]):cmtGuardado;
-  const close='<section class="card dx-close mb16"><h3>'+(esHoy?'Cerrar el día':'Calificación de ese día')+'</h3>'+
+  /* «Cerrar el día» solo al final (rediseño 2026-12): a media mañana la tarjeta con cinco números y un comentario
+     era ruido debajo de las comidas. Sale cuando ya respondiste todas, desde las 20:00, si ya calificaste o
+     comentaste, en días pasados, o si la pides antes con «Calificar el día ahora». */
+  const todasResp=primera,cierreVisible=!esHoy||todasResp||new Date().getHours()>=20||man||!!cmtGuardado.trim()||_dxCierreYa;
+  const close=!cierreVisible?'<div class="dx-cierre-ya"><button type="button" class="hx-lnk" data-act="dx-cierre-ya">Calificar el día ahora</button><span class="tiny">o cuando termines tus comidas</span></div>':
+    '<section class="card dx-close mb16"><h3>'+(esHoy?'Cerrar el día':'Calificación de ese día')+'</h3>'+
     '<p class="tiny">'+(man?'Guardaste '+adh+' de 5. Tu coach la ve. Puedes cambiarla tocando otro número.':adh!=null?'Con lo que marcaste van '+adh+' de 5. Si no te cuadra, toca otro número y queda guardado.':'¿Qué tanto seguiste tu plan? Toca un número y queda guardado: 1 = casi nada, 5 = todo.')+'</p>'+
     '<div class="dx-adh" role="group" aria-label="Qué tanto seguiste tu plan">'+[1,2,3,4,5].map(v=>'<button class="'+(adh===v?'on'+(man?'':' auto'):'')+'" aria-pressed="'+(adh===v&&man)+'" data-act="dx-adh" data-v="'+v+'" data-d="'+iso+'">'+v+'</button>').join('')+'</div>'+
     (man?'<button class="hx-lnk" data-act="dx-adh-auto" data-d="'+iso+'">Que la calcule la app</button>':'')+
@@ -12109,9 +12209,8 @@ VIEWS['ath-nutri']=function(u){
   d.logs.nutrition.filter(nutriHasData).slice().reverse().slice(0,7).forEach(x=>{hist+='<div class="logitem"><div class="lh">'+adhBadge(x.adherence)+'<b>Cómo te fue</b><span class="dt">'+fmtDateFull(x.date)+'</span></div>'+(x.comment?'<div class="cm">'+esc(x.comment)+'</div>':'')+'</div>';});
   const histUI='<details class="acc" id="dx-hist"><summary>Tus últimos registros<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></summary><div class="acc-body">'+(hist||'<div class="empty"><b>Sin registros aún</b>Cierra tu primer día y aquí verás tu historial.</div>')+'</div></details>';
 
-  const _nm=String(n.name||'').trim();
-  return{title:'Comidas',crumb:'<span class="badge '+ty.cls+'">'+ty.lbl+'</span>'+(_nm&&_nm.toLowerCase()!==String(ty.lbl).toLowerCase()?' '+esc(_nm):''),actions:superBtn,
-    body:'<div class="dx">'+dayNav+dayPick+(pz?pzAthBanner(pz):'')+nota+pasado+sum+(esHoy?nsAthCard(aid,false):'')+copyDay+tools+secs+supp+close+histUI+'</div>'};
+  return{title:'Comidas',crumb:planChip,actions:superBtn,
+    body:'<div class="dx">'+dayNav+(pz?pzAthBanner(pz):'')+nota+pasado+sum+(esHoy?nsAthCard(aid,false):'')+copyDay+tools+secs+supp+close+histUI+'</div>'};
 };
 
 /* Antes solo existía con entrenamiento y un atleta de solo nutrición no tenía dónde ver su peso
@@ -12527,6 +12626,7 @@ VIEWS['ath-prog']=function(u){
     '<div class="stat"><div class="k">Pasos · media semana actual</div><div class="v">'+(curS?Math.round(curS.avg).toLocaleString('es-MX'):'—')+'</div><div class="sub">'+(curS?curS.n+' día'+(curS.n===1?'':'s')+' registrados':'registra tus pasos en «Hoy»')+'</div></div>'+
     (tr?'<div class="stat"><div class="k">Entrenos · semana actual</div><div class="v">'+wkw.done+'<small> / '+wkw.total+'</small></div><div class="sub"><span class="'+pend.cls+'">'+pend.txt+'</span></div></div>':'')+
     '<div class="stat"><div class="k">Plan de comidas · esta semana</div><div class="v">'+(adh!=null?adh+'<small> / 5</small>':'—')+'</div><div class="sub">desde el lunes</div></div></div>'+
+    athSemanaStats(aid)+
     progressCard(aid,true)+
     fotoCardAth(aid)+
     '<div class="card"><h3>Peso corporal <span class="hint">'+d.logs.weight.length+' registros</span></h3>'+svgWeight(wpts,{goal:d.profile.goalWeight})+wwTable+'</div>'+
@@ -12657,6 +12757,8 @@ Object.assign(ACTIONS,{
   'wunit-set':async el=>{await setMyWeightUnit(el.dataset.u);},
   'tema-set':el=>{if(window.temaFijar)window.temaFijar(el.dataset.v);render();},
   'wlog-delset':el=>{const a=WDRAFT.sets[el.dataset.ex];a.splice(parseInt(el.dataset.idx,10),1);retechSets(wdraftExOf(el.dataset.ex),a);wdraftTouch();render();},
+  'wlog-ley-ok':()=>{_wlogLey=false;try{localStorage.setItem(LS_WLOG_LEY,'1');}catch(e){}render();},
+  'wlog-ley':()=>{_wlogLey=true;render();},
   'wlog-done':el=>{
     WDRAFT.done=WDRAFT.done||{};
     const on=!WDRAFT.done[el.dataset.ex];
@@ -12886,7 +12988,7 @@ Object.assign(ACTIONS,{
     keepClear('w_today'); /* ya está guardado: si no se suelta, se repintaría encima del dato bueno */
     saveStateCola();
     toast('Peso guardado: '+kg+' kg');
-    render();
+    hxRegCerrar();render();
   },
   'steps-save':async()=>{
     const u=userById(getSession().userId),d=athData(u.id);
@@ -12899,7 +13001,7 @@ Object.assign(ACTIONS,{
     const auid=_athleteUidByAppId[u.id];
     if(auid&&_supabaseUser){const day=todayISO();outboxAdd('steps','steps_logs',day,'athlete_uid,date',{athlete_uid:auid,coach_uid:_coachUid,date:day,steps:st},{date:day,steps:st});}
     keepClear('s_today');
-    saveStateCola();toast('Pasos guardados: '+st.toLocaleString('es-MX'));render();
+    saveStateCola();toast('Pasos guardados: '+st.toLocaleString('es-MX'));hxRegCerrar();render();
   },
   /* Peso de días pasados: mismo patrón que los pasos. Ventana de 6 días atrás (hoy se registra
      arriba); un campo vacío NO borra lo ya registrado. Cada día es su propia fila de la cola. */
@@ -12994,7 +13096,7 @@ Object.assign(ACTIONS,{
     const auid=_athleteUidByAppId[u.id];
     if(auid&&_supabaseUser)outboxAdd('measure','measurement_logs',m.date,'athlete_uid,date',{athlete_uid:auid,coach_uid:_coachUid,date:m.date,data:m},m);
     keepClearPrefix('ms_'); /* las 10 casillas de una vez */
-    saveStateCola();toast('Medidas guardadas');render();
+    saveStateCola();toast('Medidas guardadas');hxRegCerrar();render();
   },
   'meal-del':el=>{
     const u=userById(getSession().userId),d=athData(u.id);
