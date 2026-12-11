@@ -33,7 +33,7 @@
 /* Sube este número cuando cambien PRECACHE o la estrategia. No hace falta
    tocarlo en cada deploy de index.html: el HTML no se versiona por aquí, se
    revalida solo en cada apertura (ver cacheLuegoRed). */
-const SW_VERSION = 'v6'; /* v6: íconos nuevos de Mighty */
+const SW_VERSION = 'v7'; /* v7: tipografía Archivo (rediseño 2026-12) en lugar de Sora + Inter */
 const CACHE_SHELL = 'lrc-shell-' + SW_VERSION;  /* archivos propios */
 const CACHE_DEPS  = 'lrc-deps-'  + SW_VERSION;  /* CDN y fuentes */
 const VIGENTES = [CACHE_SHELL, CACHE_DEPS];
@@ -70,7 +70,7 @@ const PRECACHE = [
 const DEPS_PRECACHE = [
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
-  'https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap'
+  'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap'
 ];
 
 /* Orígenes externos que la app necesita para arrancar. Cualquier otro se deja

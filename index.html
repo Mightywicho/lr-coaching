@@ -22,6 +22,26 @@
 <meta name="twitter:title" content="Mighty · Entrenamiento y nutrición">
 <meta name="twitter:description" content="Diseña rutinas, asigna volumen, planifica macros y monitorea el progreso de tus atletas.">
 <meta name="twitter:image" content="og-image.png">
+<script>
+/* ===== Tema claro / oscuro (rediseño 2026-12) =====
+   Va en <head> y ANTES de pintar: si esperara al script grande, la app abriría en negro y
+   saltaría a blanco medio segundo después. «sistema» sigue al teléfono (y cambia en vivo si
+   el teléfono pasa a modo noche); «oscuro»/«claro» los fija el usuario desde su Perfil o
+   Configuración. La preferencia es por dispositivo (localStorage), no viaja al servidor. */
+(function(){
+  var KEY='lrc_theme_v1',mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: light)'):null;
+  function pref(){try{return localStorage.getItem(KEY)||'sistema';}catch(e){return 'sistema';}}
+  function aplicar(){
+    var p=pref(),t=p==='claro'?'light':p==='oscuro'?'dark':(mq&&mq.matches?'light':'dark');
+    document.documentElement.setAttribute('data-theme',t);
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='light'?'#f3f3ef':'#000000');
+  }
+  window.temaPref=pref;
+  window.temaFijar=function(v){try{if(v==='sistema')localStorage.removeItem(KEY);else localStorage.setItem(KEY,v);}catch(e){}aplicar();};
+  aplicar();
+  if(mq){try{mq.addEventListener('change',aplicar);}catch(e){try{mq.addListener(aplicar);}catch(e2){}}}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Las fuentes NO deben bloquear el arranque. Este <link> va antes de los <script>,
@@ -31,8 +51,8 @@
      media="print" hace que el navegador la baje sin bloquear nada; al llegar se pasa a
      media="all" y se aplica. Mientras tanto se ve la tipografía del sistema, que es lo
      mismo que ya pasaba con display=swap. -->
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet" media="print" onload="this.media='all';this.onload=null">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet"></noscript>
 <script>
 /* ===== PWA: registro del service worker =====
    Va en su PROPIO <script> y antes de los CDN a propósito. supabase-js entra abajo como
@@ -117,7 +137,7 @@ a{color:var(--blue);text-decoration:none}
 
 /* Utilidades (fase 4, 2026-11-05): reemplazan estilos en línea fijos. Usan la escala (márgenes de 4 en 4,
    colores con significado). Llevan !important para conservar la prioridad que tenía el style="". */
-.u-m0{margin:0!important}.u-aic{align-items:center!important}.u-bl-blue{border-left-color:var(--blue)!important}.u-bl-green{border-left-color:var(--green)!important}.u-bl-orange{border-left-color:var(--orange)!important}.u-bl-red{border-left-color:var(--red)!important}.u-bl-volt{border-left-color:var(--volt)!important}.u-c-blue{color:var(--blue)!important}.u-c-green{color:var(--green)!important}.u-c-orange{color:var(--orange)!important}.u-c-purple{color:var(--purple)!important}.u-c-red{color:var(--red)!important}.u-c-tx{color:var(--tx)!important}.u-c-tx2{color:var(--tx2)!important}.u-c-tx3{color:var(--tx3)!important}.u-c-volt{color:var(--volt)!important}.u-col{flex-direction:column!important}.u-dblock{display:block!important}.u-dflex{display:flex!important}.u-f1{flex:1!important}.u-fs1{font-size:var(--fs-1)!important}.u-fs3{font-size:var(--fs-3)!important}.u-fs4{font-size:var(--fs-4)!important}.u-fs5{font-size:var(--fs-5)!important}.u-fs6{font-size:var(--fs-6)!important}.u-fs7{font-size:var(--fs-7)!important}.u-fw6{font-weight:600!important}.u-fw7{font-weight:700!important}.u-gap12{gap:12px!important}.u-gap16{gap:16px!important}.u-gap20{gap:20px!important}.u-gap8{gap:8px!important}.u-jcc{justify-content:center!important}.u-jce{justify-content:flex-end!important}.u-jcsb{justify-content:space-between!important}.u-mb12{margin-bottom:12px!important}.u-mb16{margin-bottom:16px!important}.u-mb20{margin-bottom:20px!important}.u-mb4{margin-bottom:4px!important}.u-mb8{margin-bottom:8px!important}.u-minw0{min-width:0!important}.u-minwa{min-width:auto!important}.u-ml8{margin-left:8px!important}.u-mlauto{margin-left:auto!important}.u-mr8{margin-right:8px!important}.u-mt0{margin-top:0px!important}.u-mt12{margin-top:12px!important}.u-mt16{margin-top:16px!important}.u-mt20{margin-top:20px!important}.u-mt4{margin-top:4px!important}.u-mt8{margin-top:8px!important}.u-nowrap{white-space:nowrap!important}.u-ptr{cursor:pointer!important}.u-span{grid-column:1/-1!important}.u-tc{text-align:center!important}.u-tl{text-align:left!important}.u-tr{text-align:right!important}.u-w100{width:100%!important}.u-w110{width:110px!important}.u-w130{width:130px!important}.u-w140{width:140px!important}.u-w56{width:56px!important}.u-w60{width:60px!important}.u-w64{width:64px!important}.u-w70{width:70px!important}.u-w80{width:80px!important}.u-wrap{flex-wrap:wrap!important}
+.u-m0{margin:0!important}.u-aic{align-items:center!important}.u-bl-blue{border-left-color:var(--blue)!important}.u-bl-green{border-left-color:var(--green)!important}.u-bl-orange{border-left-color:var(--orange)!important}.u-bl-red{border-left-color:var(--red)!important}.u-bl-volt{border-left-color:var(--volt)!important}.u-c-blue{color:var(--blue)!important}.u-c-green{color:var(--green)!important}.u-c-orange{color:var(--orange)!important}.u-c-purple{color:var(--purple)!important}.u-c-red{color:var(--red)!important}.u-c-tx{color:var(--tx)!important}.u-c-tx2{color:var(--tx2)!important}.u-c-tx3{color:var(--tx3)!important}.u-c-volt{color:var(--volt-tx)!important}.u-col{flex-direction:column!important}.u-dblock{display:block!important}.u-dflex{display:flex!important}.u-f1{flex:1!important}.u-fs1{font-size:var(--fs-1)!important}.u-fs3{font-size:var(--fs-3)!important}.u-fs4{font-size:var(--fs-4)!important}.u-fs5{font-size:var(--fs-5)!important}.u-fs6{font-size:var(--fs-6)!important}.u-fs7{font-size:var(--fs-7)!important}.u-fw6{font-weight:600!important}.u-fw7{font-weight:700!important}.u-gap12{gap:12px!important}.u-gap16{gap:16px!important}.u-gap20{gap:20px!important}.u-gap8{gap:8px!important}.u-jcc{justify-content:center!important}.u-jce{justify-content:flex-end!important}.u-jcsb{justify-content:space-between!important}.u-mb12{margin-bottom:12px!important}.u-mb16{margin-bottom:16px!important}.u-mb20{margin-bottom:20px!important}.u-mb4{margin-bottom:4px!important}.u-mb8{margin-bottom:8px!important}.u-minw0{min-width:0!important}.u-minwa{min-width:auto!important}.u-ml8{margin-left:8px!important}.u-mlauto{margin-left:auto!important}.u-mr8{margin-right:8px!important}.u-mt0{margin-top:0px!important}.u-mt12{margin-top:12px!important}.u-mt16{margin-top:16px!important}.u-mt20{margin-top:20px!important}.u-mt4{margin-top:4px!important}.u-mt8{margin-top:8px!important}.u-nowrap{white-space:nowrap!important}.u-ptr{cursor:pointer!important}.u-span{grid-column:1/-1!important}.u-tc{text-align:center!important}.u-tl{text-align:left!important}.u-tr{text-align:right!important}.u-w100{width:100%!important}.u-w110{width:110px!important}.u-w130{width:130px!important}.u-w140{width:140px!important}.u-w56{width:56px!important}.u-w60{width:60px!important}.u-w64{width:64px!important}.u-w70{width:70px!important}.u-w80{width:80px!important}.u-wrap{flex-wrap:wrap!important}
 /* ---------- scrollbar ---------- */
 ::-webkit-scrollbar{width:10px;height:10px}
 ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:var(--r-xs);border:2px solid var(--bg)}
@@ -132,7 +152,7 @@ a{color:var(--blue);text-decoration:none}
 .btn-g:hover{border-color:var(--tx3)}
 .btn-d{background:var(--danger-12);color:var(--red);border:1px solid var(--danger-30)}
 /* contorno de marca: otra acción importante cuando ya hay un botón lleno a la vista (regla 3, fase 3) */
-.btn-o{background:transparent;color:var(--volt);border:1px solid var(--volt);--spin:var(--volt)}.btn-o:hover{background:var(--volt-08)}
+.btn-o{background:transparent;color:var(--volt-tx);border:1px solid var(--volt);--spin:var(--volt)}.btn-o:hover{background:var(--volt-08)}
 .btn-sm{padding:5px 11px;font-size:var(--fs-3);border-radius:var(--r-s)}
 .btn-ic{padding:7px;border-radius:var(--r-s);line-height:0}
 .btn[disabled],.btn:disabled{opacity:.45;cursor:not-allowed}
@@ -415,19 +435,19 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .setrow .del{color:var(--tx3);line-height:0;padding:6px;border-radius:var(--r-xs)}
 .setrow .del:hover{color:var(--red);background:var(--danger-08)}
 .subrow{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:start;padding:0 16px 9px}
-.subrow .sl{font-size:var(--fs-1);font-weight:700;color:var(--volt);letter-spacing:0;line-height:1.25;padding-top:9px}
+.subrow .sl{font-size:var(--fs-1);font-weight:700;color:var(--volt-tx);letter-spacing:0;line-height:1.25;padding-top:9px}
 .subrow .subs{display:flex;flex-wrap:wrap;gap:6px}
 .subcell{display:flex;align-items:center;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-s);padding:3px 7px}
 .subcell>span{font-size:var(--fs-1);font-weight:700;color:var(--tx3);min-width:15px}
 .subcell input{width:58px;padding:6px 6px;text-align:center;font-variant-numeric:tabular-nums}
-.techchip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:var(--r-pill);font-size:var(--fs-1);font-weight:700;background:var(--volt-12);color:var(--volt);vertical-align:2px}
-.grpchip{display:inline-block;margin-right:5px;padding:1px 7px;border-radius:var(--r-pill);font-size:var(--fs-1);font-weight:700;background:var(--volt-16);color:var(--volt)}
+.techchip{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:var(--r-pill);font-size:var(--fs-1);font-weight:700;background:var(--volt-12);color:var(--volt-tx);vertical-align:2px}
+.grpchip{display:inline-block;margin-right:5px;padding:1px 7px;border-radius:var(--r-pill);font-size:var(--fs-1);font-weight:700;background:var(--volt-16);color:var(--volt-tx)}
 .bigrp{border:1.5px solid var(--volt-22);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
-.bigrp-h{padding:9px 15px;font-size:var(--fs-1);font-weight:700;letter-spacing:0;color:var(--volt);background:var(--volt-08)}
+.bigrp-h{padding:9px 15px;font-size:var(--fs-1);font-weight:700;letter-spacing:0;color:var(--volt-tx);background:var(--volt-08)}
 .bigrp .wlog-ex{margin:9px;border-radius:var(--r)}
 .techhint{font-size:var(--fs-2);color:var(--tx2);margin-top:3px;line-height:1.4}
 .techhow{margin-top:5px;font-size:var(--fs-2);color:var(--tx2);line-height:1.45}
-.techhow summary{cursor:pointer;font-weight:700;color:var(--volt);font-size:var(--fs-2);list-style-position:inside}
+.techhow summary{cursor:pointer;font-weight:700;color:var(--volt-tx);font-size:var(--fs-2);list-style-position:inside}
 .techhow ol{margin:5px 0 2px;padding-left:20px}
 .techhow li{margin:2px 0}
 /* Indicaciones técnicas del coach en la vista del atleta: antes iban pegadas al final de la
@@ -438,7 +458,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
    ejercicio y su indicación en una tira angosta. Cada fila pasa a tarjeta: nombre e
    indicación a todo lo ancho y los números en una línea debajo, con su etiqueta. */
 @media(max-width:560px){.rtbl thead{display:none}table.rtbl,.rtbl tbody{display:block;min-width:0}.rtbl tr{display:flex;flex-wrap:wrap;gap:6px 14px;padding:12px 14px;border-bottom:1px solid var(--line)}.rtbl tr:last-child{border-bottom:none}.rtbl td{padding:0;border:none;min-width:0}.rtbl td:nth-child(1){flex:0 0 22px}.rtbl td:nth-child(2){flex:1 1 calc(100% - 36px)}.rtbl td:nth-child(3){margin-left:36px}.rtbl td[data-l]{font-size:var(--fs-3);white-space:nowrap}.rtbl td[data-l]::before{content:attr(data-l) ' ';font-size:var(--fs-1);letter-spacing:0;color:var(--tx3)}}
-.addset{margin:4px 16px 12px;font-size:var(--fs-3);color:var(--volt);font-weight:600;padding:5px 8px;border-radius:var(--r-xs)}
+.addset{margin:4px 16px 12px;font-size:var(--fs-3);color:var(--volt-tx);font-weight:600;padding:5px 8px;border-radius:var(--r-xs)}
 .addset:hover{background:var(--volt-08)}
 .sethead{display:grid;grid-template-columns:54px 1fr 1fr 1fr 36px;gap:8px;padding:8px 16px 0;font-size:var(--fs-1);letter-spacing:0;color:var(--tx3);font-weight:600}
 /* Barra de cierre al final del scroll: estuvo pegada al fondo, pero flotando le comía
@@ -618,7 +638,7 @@ button.revchip-btn{cursor:pointer;font-family:inherit;line-height:inherit;backgr
 
 /* ---------- athlete "Hoy": foco, resumen, pendientes, acordeones ---------- */
 .hero{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line2);border-radius:var(--r);padding:20px;margin-bottom:16px}
-.hero-h{display:flex;align-items:center;gap:8px;font-family:var(--font-d);font-size:var(--fs-3);font-weight:600;letter-spacing:0;color:var(--volt);margin-bottom:4px}
+.hero-h{display:flex;align-items:center;gap:8px;font-family:var(--font-d);font-size:var(--fs-3);font-weight:600;letter-spacing:0;color:var(--volt-tx);margin-bottom:4px}
 .hero-sub{color:var(--tx2);font-size:var(--fs-3);margin-bottom:14px}
 /* progreso de la semana de entrenamiento (s61) */
 .wkp{background:var(--card2);border:1px solid var(--line2);border-radius:var(--r-s);padding:11px 13px;margin-bottom:14px}
@@ -774,7 +794,7 @@ label.fm-opt{display:inline-flex;margin:0;text-transform:none;letter-spacing:0;f
 /* ---------- toast ---------- */
 #toast-root{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
 .toast{background:var(--card2);border:1px solid var(--volt);color:var(--tx);padding:11px 20px;border-radius:var(--r);font-weight:600;font-size:var(--fs-3);box-shadow:var(--shadow);animation:pop .2s;display:flex;gap:8px;align-items:center}
-.toast svg{color:var(--volt)}
+.toast svg{color:var(--volt-tx)}
 .toast-undo{margin-left:6px;min-height:36px;padding:0 12px;border-radius:var(--r);border:1px solid var(--line2);background:transparent;color:var(--tx);font:inherit;font-weight:600;cursor:pointer}
 .toast-undo:focus-visible{outline:2px solid var(--volt);outline-offset:2px}
 .toast.err{border-color:var(--red)}
@@ -913,7 +933,7 @@ label.fm-opt{display:inline-flex;margin:0;text-transform:none;letter-spacing:0;f
 .chkgrid label{display:flex;align-items:center;gap:8px;font-size:var(--fs-3);font-weight:500;color:var(--tx2);text-transform:none;letter-spacing:0;margin:0;cursor:pointer}
 .chkgrid input{width:auto;accent-color:var(--volt)}
 .exlink{background:none;padding:0;font:inherit;font-weight:600;color:var(--tx);text-align:left;border-bottom:1px dashed var(--tx3);cursor:pointer}
-.exlink:hover{color:var(--volt);border-color:var(--volt)}
+.exlink:hover{color:var(--volt-tx);border-color:var(--volt)}
 .mini-chip{font-size:var(--fs-1);font-weight:700;padding:1px 7px;border-radius:var(--r-pill);background:var(--card2);border:1px solid var(--line2);color:var(--tx2);white-space:nowrap;vertical-align:1px}
 .musrow{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:var(--fs-3)}
 .musrow .mn{color:var(--tx2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -947,9 +967,9 @@ label.fm-opt{display:inline-flex;margin:0;text-transform:none;letter-spacing:0;f
 .covrow .gn{width:128px;font-size:var(--fs-3);font-weight:600;color:var(--tx2);flex:none}
 .covrow .chip{cursor:help}
 .setpm{width:20px;height:20px;border-radius:var(--r-xs);background:var(--bg2);border:1px solid var(--line2);color:var(--tx2);font-weight:700;line-height:0;font-size:var(--fs-3);padding:0;vertical-align:1px}
-.setpm:hover{border-color:var(--volt);color:var(--volt)}
+.setpm:hover{border-color:var(--volt);color:var(--volt-tx)}
 .wkcell{font-variant-numeric:tabular-nums;color:var(--tx2)}
-.wkcell.chg{color:var(--volt);font-weight:700}
+.wkcell.chg{color:var(--volt-tx);font-weight:700}
 .setpill{display:inline-block;font-size:var(--fs-2);font-weight:600;padding:2px 7px;margin:2px 3px 2px 0;border-radius:var(--r-xs);background:var(--bg2);border:1px solid var(--line2);color:var(--tx2)}
 /* Indicación rápida por ejercicio: grupo de botones del coach en Registros y su aviso en la sesión del atleta */
 .indgrp{display:flex;flex-wrap:wrap;gap:4px;min-width:220px;max-width:280px}
@@ -968,11 +988,11 @@ label.fm-opt{display:inline-flex;margin:0;text-transform:none;letter-spacing:0;f
 .indnota-ed .row{display:flex;gap:4px}
 .indnota-ed input{flex:1;min-width:0;padding:5px 8px;font-size:var(--fs-2)}
 .indmeta{padding:9px 16px;background:var(--volt-12);border-bottom:1px solid var(--volt-22);font-size:var(--fs-3);line-height:1.4}
-.indmeta .k{color:var(--volt);font-weight:600}
+.indmeta .k{color:var(--volt-tx);font-weight:600}
 .indmeta b{color:var(--tx);font-weight:700}
 .indmeta .why{font-size:var(--fs-2);color:var(--tx2);margin-top:1px}
 .indmeta .cm{margin-top:3px;white-space:pre-line;overflow-wrap:anywhere}
-.indtag{display:inline-block;margin-bottom:4px;padding:2px 8px;border-radius:var(--r-pill);font-size:var(--fs-1);font-weight:700;background:var(--volt-12);color:var(--volt)}
+.indtag{display:inline-block;margin-bottom:4px;padding:2px 8px;border-radius:var(--r-pill);font-size:var(--fs-1);font-weight:700;background:var(--volt-12);color:var(--volt-tx)}
 .setpill small{color:var(--tx3);font-weight:600}
 .delta-pill{font-size:var(--fs-1);font-weight:700;padding:1px 8px;border-radius:var(--r-pill)}
 .delta-pill.up{background:var(--green-12);color:var(--green)}
@@ -983,7 +1003,7 @@ label.fm-opt{display:inline-flex;margin:0;text-transform:none;letter-spacing:0;f
 .dcell.zero b{color:var(--tx3);font-weight:500}
 .chip.green{background:var(--green-12);border-color:var(--green-35);color:var(--green)}
 .chip.orange{background:var(--orange-12);border-color:var(--orange-35);color:var(--orange)}
-.chip.volt{background:var(--volt-12);border-color:var(--volt-40);color:var(--volt)}
+.chip.volt{background:var(--volt-12);border-color:var(--volt-40);color:var(--volt-tx)}
 .prog-mini{font-size:var(--fs-1);color:var(--tx3);margin-top:1px}
 td.sesion-total{background:var(--bg2);font-weight:700}
 td.sesion-total.hot{color:var(--orange)}
@@ -991,7 +1011,7 @@ td.sesion-total.hot{color:var(--orange)}
 .ctx-bar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .ctx-bar .fld{flex:1;min-width:150px}
 .prio-sel{padding:5px 8px;font-size:var(--fs-3);font-weight:600;border-radius:var(--r-s);width:auto;min-width:118px}
-.prio-sel[data-p="1"]{border-color:var(--volt-50);color:var(--volt)}
+.prio-sel[data-p="1"]{border-color:var(--volt-50);color:var(--volt-tx)}
 .prio-sel[data-p="2"]{border-color:var(--blue-50);color:var(--blue)}
 .prio-sel[data-p="3"]{border-color:var(--orange-50);color:var(--orange)}
 .volbar{height:8px;border-radius:var(--r-xs);background:var(--bg2);position:relative;overflow:hidden;min-width:80px}
@@ -1022,14 +1042,14 @@ input.meta-in.old{border-style:dashed}
 .pchip{background:var(--bg);border:1px solid var(--line2);border-radius:var(--r-s);padding:5px 4px;display:grid;grid-template-columns:auto 1fr auto auto;gap:2px 4px;align-items:center}
 .pchip.drag{opacity:.45}
 .pchip .pname{all:unset;cursor:pointer;font-weight:600;font-size:var(--fs-3);line-height:1.2;padding:3px 0;min-height:24px;display:flex;align-items:center;overflow-wrap:anywhere}
-.pchip .pname:hover{color:var(--volt)}
+.pchip .pname:hover{color:var(--volt-tx)}
 .pchip .pname:focus-visible,.parr:focus-visible{outline:2px solid var(--volt);outline-offset:2px;border-radius:var(--r-xs)}
 .pchip input.meta-in{width:46px;padding:4px 2px;font-size:var(--fs-3)}
 .parr{all:unset;cursor:pointer;width:20px;height:26px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-xs);color:var(--tx3);font-size:var(--fs-5);line-height:1}
 .parr:hover{background:var(--bg2);color:var(--tx)}
 .parr.off{cursor:default}
 .pchip .pmeta{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;font-size:var(--fs-1);color:var(--tx3)}
-.pst.green{color:var(--green)}.pst.orange{color:var(--orange)}.pst.red{color:var(--red)}.pst.volt{color:var(--volt)}
+.pst.green{color:var(--green)}.pst.orange{color:var(--orange)}.pst.red{color:var(--red)}.pst.volt{color:var(--volt-tx)}
 .pchip.p0 .pname,.pchip.pu .pname{color:var(--tx3);font-weight:500}
 .pchip.pu .pname{color:var(--tx2)}
 @media(hover:hover){.parr{opacity:.35}.pchip:hover .parr{opacity:1}}
@@ -1203,7 +1223,7 @@ input.meta-in.old{border-style:dashed}
 /* ===== Reporte de progreso ===== */
 .report-sheet{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:22px}
 .report-sheet .rep-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:18px}
-.report-sheet .rep-brand{font-family:var(--font-d);font-weight:600;font-size:var(--fs-5);color:var(--volt);letter-spacing:.02em}
+.report-sheet .rep-brand{font-family:var(--font-d);font-weight:600;font-size:var(--fs-5);color:var(--volt-tx);letter-spacing:.02em}
 .report-sheet .rep-sect{margin:22px 0 6px}
 .report-sheet .rep-sect h3{font-size:var(--fs-5);margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .report-sheet .rep-sect h3::before{content:"";width:4px;height:16px;background:var(--volt);border-radius:2px;display:inline-block}
@@ -1250,7 +1270,7 @@ input.meta-in.old{border-style:dashed}
 .supp-l{display:block;font-size:var(--fs-1);letter-spacing:0;color:var(--tx3);font-weight:600;margin-bottom:4px}
 .supp-step{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:var(--r-s);overflow:hidden;background:var(--card2);vertical-align:middle}
 .supp-step button{width:38px;height:38px;font-size:var(--fs-6);font-weight:600;color:var(--tx);background:none;border:0;cursor:pointer}
-.supp-step button:hover{background:var(--volt-12);color:var(--volt)}
+.supp-step button:hover{background:var(--volt-12);color:var(--volt-tx)}
 .supp-step input{width:72px;height:38px;text-align:center;border:0;border-radius:0;border-left:1px solid var(--line2);border-right:1px solid var(--line2);background:transparent;padding:0;margin:0;font-weight:600;font-variant-numeric:tabular-nums}
 .supp-seg{display:inline-flex;flex-wrap:wrap;gap:4px}
 .supp-seg button{font-size:var(--fs-3);padding:8px 10px;border-radius:var(--r-s);border:1px solid var(--line2);color:var(--tx2);background:none;cursor:pointer}
@@ -1339,7 +1359,7 @@ input.meta-in.old{border-style:dashed}
 .dx-sec{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;overflow:hidden}
 /* comida que sigue: tinte de marca en la cabecera + chip «Sigue» (el borde rojo completo parecía alerta) */
 .dx-sec.next .dx-sh{background:var(--volt-08)}
-.dx-sigue{display:inline-block;margin-left:8px;vertical-align:2px;font-family:var(--font-b);font-size:var(--fs-2);font-weight:600;padding:2px 8px;border-radius:var(--r-pill);background:var(--volt-16);color:var(--volt)}
+.dx-sigue{display:inline-block;margin-left:8px;vertical-align:2px;font-family:var(--font-b);font-size:var(--fs-2);font-weight:600;padding:2px 8px;border-radius:var(--r-pill);background:var(--volt-16);color:var(--volt-tx)}
 .dx-hero{display:flex;align-items:baseline;gap:8px;margin-top:4px}
 .dx-hero b{font-family:var(--font-d);font-size:34px;font-weight:700;line-height:1.1}
 .dx-hero span{font-size:var(--fs-4);color:var(--tx2)}
@@ -1546,7 +1566,7 @@ input.meta-in.old{border-style:dashed}
 .mb12{margin-bottom:12px}
 .hx-coach{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
 .hx-coach[data-act]{cursor:pointer;border-color:var(--line2)}
-.hx-coach-av{width:32px;height:32px;border-radius:50%;background:var(--volt-16);color:var(--volt);font-weight:700;font-size:var(--fs-3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hx-coach-av{width:32px;height:32px;border-radius:50%;background:var(--volt-16);color:var(--volt-tx);font-weight:700;font-size:var(--fs-3);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .hx-coach-t{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-4)}
 .hx-coach-t b{font-size:var(--fs-2);font-weight:600;color:var(--tx2);letter-spacing:0}
 .hx-coach-t u{color:var(--blue);text-decoration:none;font-weight:600;white-space:nowrap}
@@ -1630,7 +1650,7 @@ input.meta-in.old{border-style:dashed}
 .bq-lbl{display:block;font-size:var(--fs-2);font-weight:600;color:var(--tx2);margin:0 0 5px}
 .bq-segs{display:flex;gap:var(--sp-2);flex-wrap:wrap}
 .bq-seg{flex:1 1 140px;min-height:44px;padding:0 var(--sp-3);border:1px solid var(--line2);border-radius:var(--r-s);background:var(--card2);color:var(--tx2);font-size:var(--fs-3);font-weight:600}
-.bq-seg.on{background:var(--volt-16);border-color:var(--volt);color:var(--volt)}
+.bq-seg.on{background:var(--volt-16);border-color:var(--volt);color:var(--volt-tx)}
 .bq-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-3);align-items:end;margin-bottom:var(--sp-4)}
 .bq-g4.bq-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bq-tbl{border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden;margin-bottom:var(--sp-4)}
@@ -1646,7 +1666,7 @@ input.meta-in.old{border-style:dashed}
 .c-act{display:flex;justify-content:flex-end}
 .c-act button{padding:var(--sp-3) var(--sp-2);color:var(--tx3);line-height:0;border-radius:var(--r-xs)}
 .c-act button:hover{color:var(--tx);background:var(--card2)}
-.bq-addrow{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:44px;padding:0 var(--sp-4);border-top:1px dashed var(--line2);color:var(--volt);font-size:var(--fs-3);font-weight:600}
+.bq-addrow{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:44px;padding:0 var(--sp-4);border-top:1px dashed var(--line2);color:var(--volt-tx);font-size:var(--fs-3);font-weight:600}
 .bq-chk{display:flex;align-items:center;gap:var(--sp-2);min-height:44px;margin:var(--sp-2) 0 0;font-size:var(--fs-3);font-weight:500;color:var(--tx2)}
 .bq-chk input{width:18px;height:18px;min-height:0;flex:0 0 auto;accent-color:var(--volt)}
 @media(max-width:700px){
@@ -1686,6 +1706,228 @@ input.meta-in.old{border-style:dashed}
 .bq-rut-i{padding:var(--sp-3) 0}
 .bq-rut-i+.bq-rut-i{border-top:1px solid var(--line)}
 .bq-rut-i b{display:block;margin-top:var(--sp-1);font-size:var(--fs-3)}
+
+/* =====================================================================================
+   REDISEÑO 2026-12 (Luis pidió una revisión completa que «no se vea hecha por IA»).
+   Va AL FINAL a propósito: reescribe tokens y componentes sin tocar las ~1600 líneas de
+   arriba, que siguen valiendo como base. Si algo de aquí estorba, se borra este bloque y la
+   app vuelve a verse como antes, sin otro cambio.
+   Criterios (referencias: Hevy/Strong para el registro de series, MacroFactor para el
+   número protagonista de Comidas, Linear/Things para el tono):
+   - Jerarquía por tipografía y espacio, no por cajas. Menos bordes, rejillas con línea fina
+     en vez de cuatro tarjetas sueltas.
+   - El cian Mighty es acento, no relleno: botón principal, pestaña activa y foco. El color
+     de datos (kcal, P, C, G) se queda en las barras; el ámbar sigue siendo aviso.
+   - Dos temas. Oscuro por defecto (negro de la marca) y claro para leer al sol o en el
+     gimnasio. Lo decide `html[data-theme]`, que pone `temaAplicar()` antes de pintar.
+   - Tipografía: Archivo (variable con eje de anchura). Títulos y cifras van en su versión
+     ensanchada; el texto, normal. Sustituye a Sora + Inter, que es la pareja de casi
+     cualquier producto hecho con plantilla.
+   ===================================================================================== */
+:root{
+  --font-d:'Archivo',system-ui,sans-serif; --font-b:'Archivo',system-ui,sans-serif;
+  --fst-d:112%;                 /* anchura de títulos y cifras (eje wdth de Archivo) */
+  --bg:#000000; --bg2:#0b0b0c; --card:#111113; --card2:#17171a;
+  --line:#222226; --line2:#303035; --bd-input:#3a3a40;
+  --tx:#f2f2ef; --tx2:#ababaf; --tx3:#8d8d93;
+  --volt-tx:var(--volt);        /* cian como TEXTO; en el tema claro se oscurece para leerse */
+  --nav-bg:#0b0b0c; --top-bg:rgba(0,0,0,.86);
+  --r:12px; --r-s:9px;
+  --dur-1:.12s; --dur-2:.2s; --ease:cubic-bezier(.2,.8,.2,1);
+  color-scheme:dark;
+}
+/* Tema claro: papel cálido, superficies blancas. Los colores de estado se oscurecen porque
+   aquí trabajan como texto sobre blanco (los pastel del oscuro no pasan AA); como rellenos
+   llevan texto blanco (--ink). */
+html[data-theme="light"]{
+  --bg:#f3f3ef; --bg2:#ffffff; --card:#ffffff; --card2:#f7f7f4;
+  --line:#e2e2dc; --line2:#d0d0c9; --bd-input:#c9c9c2;
+  --tx:#121315; --tx2:#4b4d53; --tx3:#696b71;
+  --volt-tx:#006f99; --ink:#ffffff; --sel:rgba(0,174,239,.22);
+  --blue:#4a55c8; --green:#157f45; --orange:#b05c08; --red:#b45309; --purple:#9a35b6; --pink:#c42550; --lime:#5f7d00;
+  --nav-bg:#ffffff; --top-bg:rgba(243,243,239,.9);
+  --shadow:0 8px 24px rgba(20,20,15,.12);
+  color-scheme:light;
+}
+body{font-feature-settings:"ss01" 0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,h4{font-stretch:var(--fst-d);letter-spacing:-.015em}
+/* Cifras: siempre tabulares, para que una columna de pesos o kcal no baile */
+.stat .v,.volbig-v,.dx-hero b,.hx-ring-t b,.hx-tile .v,.kcal-big,.dx-mac .v,.setrow input,.tbl .num,.pn-ent,.pn-pes,.wkp-h b,.ns-stats b,.bq-stp-v{font-variant-numeric:tabular-nums}
+.stat .v,.volbig-v,.dx-hero b,.hx-ring-t b,.hx-tile .v,.kcal-big{font-stretch:var(--fst-d);letter-spacing:-.02em}
+
+/* ---------- cabecera ---------- */
+.topbar{background:var(--top-bg);border-bottom-color:var(--line)}
+.topbar h1{font-size:26px;font-weight:800;letter-spacing:-.025em;line-height:1.1}
+.topbar .crumb{font-size:var(--fs-3);color:var(--tx2);margin-top:3px}
+
+/* ---------- botones ---------- */
+.btn{border-radius:var(--r-s);font-weight:600;letter-spacing:-.005em;transition:background-color var(--dur-1),border-color var(--dur-1),filter var(--dur-1),transform .05s}
+.btn-g{background:var(--card2);border-color:var(--line2)}
+.btn-g:hover{border-color:var(--tx3)}
+.btn-o{color:var(--volt-tx);border-color:var(--volt)}
+html[data-theme="light"] .btn-g{background:#fff}
+
+/* ---------- tarjetas, estadísticas, insignias ---------- */
+.card{border-radius:var(--r);padding:18px}
+.card h3{font-size:var(--fs-5);font-weight:700;letter-spacing:-.01em}
+.stat{border-radius:var(--r)}
+.stat .k{color:var(--tx2);font-weight:500}
+.stat .v{font-size:28px;font-weight:700;margin-top:6px;line-height:1.05}
+.badge{border-radius:var(--r-xs);padding:2px 8px;font-weight:600}
+.badge.volt{color:var(--tx)}
+.tab.on{border-bottom-width:2px}
+.seg{border-radius:var(--r-s)}
+.seg button.on{background:var(--card2);box-shadow:0 0 0 1px var(--line2) inset}
+html[data-theme="light"] .seg{background:var(--card2)}
+html[data-theme="light"] .seg button.on{background:#fff}
+.coachnote{background:transparent;border:0;border-left:2px solid var(--blue);border-radius:0;padding:4px 0 4px 14px;font-size:var(--fs-4)}
+.coachnote b{font-size:var(--fs-2)}
+.notebox{border-radius:var(--r-s)}
+.ava{color:#0d1015}
+
+/* ---------- barra de abajo (teléfono): la activa se marca con una raya de cian arriba,
+   no con una píldora rellena ---------- */
+@media(max-width:920px){
+  .sidebar{background:var(--nav-bg);border-top-color:var(--line)}
+  .shell:not(.coach) .nav-item{color:var(--tx3);background:none!important;border-radius:0;font-weight:500}
+  .shell:not(.coach) .nav-item.on{color:var(--tx);font-weight:600}
+  .shell:not(.coach) .nav-item.on::before{content:"";position:absolute;top:-5px;left:28%;right:28%;height:2px;border-radius:0 0 2px 2px;background:var(--volt)}
+  .nav-tab{background:var(--nav-bg)}
+  .topbar{border-bottom:0}
+  .topbar h1{font-size:30px}
+}
+html[data-theme="light"] .nav-item.on{background:var(--card2)}
+
+/* ---------- etiquetas de sección: texto + línea fina hasta el borde ---------- */
+.hx-sec{display:flex;align-items:center;gap:10px;font-size:var(--fs-3);font-weight:700;color:var(--tx);margin:22px 0 10px}
+.hx-sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.hx-sec .hx-sec-n{font-weight:500;color:var(--tx2);font-variant-numeric:tabular-nums}
+
+/* ---------- Hoy ---------- */
+.hx-coach{background:transparent;border:0;border-left:2px solid var(--volt);border-radius:0;padding:2px 0 2px 14px;margin-bottom:18px}
+.hx-coach[data-act]{border-color:var(--volt)}
+.hx-coach-av{display:none}
+.hx-coach-t{font-size:var(--fs-5);line-height:1.45}
+.hx-coach-t b{font-size:var(--fs-2);color:var(--tx2)}
+.hx-coach-t u{color:var(--volt-tx)}
+.hx-nut,.card.hx-nut{padding:18px}
+.hx-ring circle{stroke-width:7}
+.hx-ring-t b{font-size:30px;font-weight:700}
+.hx-m .t{font-size:var(--fs-3)}
+.hx-tr b{font-size:22px;font-weight:700;font-stretch:var(--fst-d);letter-spacing:-.02em;font-family:var(--font-d)}
+.hx-next{background:var(--card);border-color:var(--line)}
+/* tira de la semana (lun-dom, semana de CALENDARIO como el contador del atleta) */
+.hx-wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:2px 0 16px}
+.hx-wk>div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:var(--fs-2);color:var(--tx3);font-weight:500}
+.hx-wk i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);font-style:normal;font-size:var(--fs-2);font-weight:700;color:var(--tx3)}
+.hx-wk i svg{width:14px;height:14px}
+.hx-wk .ok i{background:var(--green);border-color:var(--green);color:var(--ink)}
+.hx-wk .half i{border:2px solid var(--green);color:var(--green)}
+.hx-wk .miss i{border-color:var(--red);color:var(--red);border-style:dashed}
+.hx-wk .hoy{color:var(--tx);font-weight:700}
+.hx-wk .hoy i{border:2px solid var(--volt)}
+.hx-wk .hoy.ok i{border-color:var(--green)}
+.hx-wk .fut i{border-style:dashed;opacity:.7}
+/* registro rápido como LISTA: etiqueta a la izquierda, dato a la derecha, una línea fina entre filas */
+.hx-tiles{grid-template-columns:1fr!important;gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.hx-tile{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k v" "s v";align-items:center;column-gap:12px;row-gap:1px;min-height:60px;border:0;border-radius:0;border-top:1px solid var(--line);background:transparent;padding:11px 16px}
+.hx-tile:first-child{border-top:0}
+.hx-tile .k{grid-area:k;font-size:var(--fs-4);font-weight:600;color:var(--tx)}
+.hx-tile .s{grid-area:s;font-size:var(--fs-2);color:var(--tx2)}
+.hx-tile .v{grid-area:v;font-size:var(--fs-6);font-weight:700;text-align:right;white-space:nowrap}
+.hx-tile.soft .v{color:var(--volt-tx);font-size:var(--fs-3);font-weight:600;font-stretch:100%}
+.hx-tile.pend{background:transparent;box-shadow:inset 3px 0 0 var(--red)}
+.hx-tile.pend .k{color:var(--tx)}
+.hx-tile.pend .v{font-size:var(--fs-3);font-weight:600;color:var(--red);font-stretch:100%}
+.hx-tile:active{background:var(--card2)}
+/* «Tu semana»: una sola pieza con rejilla de línea fina, no cuatro tarjetas */
+.hx-week{gap:1px!important;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.hx-week .stat{border:0;border-radius:0;background:var(--card);padding:14px 16px}
+.hx-week>.stat:last-child:nth-child(odd){grid-column:1/-1}
+/* registros plegables como una lista agrupada */
+.shell:not(.coach) .acc+.acc{margin-top:-1px;border-top-left-radius:0;border-top-right-radius:0}
+.shell:not(.coach) .acc:has(+.acc){border-bottom-left-radius:0;border-bottom-right-radius:0}
+.acc>summary{font-size:var(--fs-4);font-weight:600;padding:15px 16px}
+.acc-body{padding:0 16px 18px}
+
+/* ---------- Comidas ---------- */
+.dx-day{background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;margin-bottom:16px}
+.dx-sum{padding:18px}
+.dx-k{font-size:var(--fs-3);color:var(--tx2);font-weight:500}
+.dx-hero b{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.035em}
+.dx-hero span{font-size:var(--fs-5);color:var(--tx2);font-weight:500}
+.dx-sub{font-size:var(--fs-3);margin:6px 0 14px}
+.dx-bar{height:6px;border-radius:3px}
+.dx-mb{height:4px;border-radius:2px}
+.dx-mac{gap:14px;margin-top:16px}
+.dx-mac .v{font-size:var(--fs-6);font-weight:700;font-stretch:var(--fst-d)}
+.dx-sec{border-radius:var(--r)}
+.dx-sec.next{border-color:var(--volt-40);box-shadow:inset 3px 0 0 var(--volt)}
+.dx-sec.next .dx-sh{background:transparent}
+.dx-sigue{background:var(--volt);color:var(--on-volt);border-radius:var(--r-xs);font-weight:700}
+.dx-sh{padding:14px 16px}
+.dx-sh h3{font-size:var(--fs-5);font-weight:700}
+.dx-obj,.dx-it,.dx-rec,.dx-opts{padding-left:16px;padding-right:16px}
+.dx-ft{padding:12px 16px}
+.dx-ck.on{color:var(--ink)}
+
+/* ---------- Registro de entreno ---------- */
+.wlog-ex{background:var(--card);border-radius:var(--r);overflow:hidden}
+.wlog-ex-h{background:transparent;padding:16px 16px 10px}
+.wlog-ex-h b,.wlog-ex-h .exlink{font-size:var(--fs-5)!important;font-weight:700;font-stretch:var(--fst-d)}
+.wlog-ex-h .tgt{font-size:var(--fs-3);color:var(--tx2);margin-top:4px}
+.wlog-ex-h .last{font-size:var(--fs-3);color:var(--tx3);margin-top:6px}
+.wlog-ex.done{border-color:var(--green-35)}
+.exdone{border-radius:var(--r-s)}
+.sethead{padding-top:8px;padding-bottom:4px;border-top:1px solid var(--line);font-size:var(--fs-1);font-weight:600;color:var(--tx3)}
+.setrow .sn{font-size:var(--fs-3);color:var(--tx2);font-weight:700;text-align:center}
+.setrow input{font-weight:600;font-size:var(--fs-5);border-radius:var(--r-xs);background:var(--bg2)}
+.setrow input:placeholder-shown{font-weight:500}
+.setrow.ok{background:var(--green-08)}
+.setrow.ok input{border-color:var(--green-35)}
+.setrow.ok .sn{color:var(--green)}
+/* ✓ de la serie: un toque toma lo que se ve en gris (la última sesión) y arranca el descanso */
+.setok{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--r-s);border:1px solid var(--line2);color:var(--tx3);background:var(--card2)}
+.setok svg{width:16px;height:16px}
+.setrow.ok .setok{background:var(--green);border-color:var(--green);color:var(--ink)}
+.setrow[class*="sk-"] .setok{visibility:hidden}
+.addset{color:var(--volt-tx)}
+/* temporizador de descanso: flota sobre la barra de abajo, fuera de #app (render no lo borra) */
+#restT{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:var(--r);background:var(--tx);color:var(--bg);box-shadow:var(--shadow);max-width:520px;margin:0 auto;transition:transform var(--dur-2) var(--ease),opacity var(--dur-2)}
+#restT.fin{background:var(--green);color:var(--ink)}
+#restT .rt-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+#restT .rt-t span{font-size:var(--fs-2);opacity:.75;font-weight:500}
+#restT .rt-t b{font-family:var(--font-d);font-stretch:var(--fst-d);font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#restT button{min-width:44px;height:44px;padding:0 10px;border-radius:var(--r-s);font-weight:700;font-size:var(--fs-3);background:rgba(127,127,127,.18);color:inherit}
+#restT .rt-bar{position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:2px;background:var(--volt);transform-origin:left;transform:scaleX(var(--p,1))}
+@media(min-width:921px){#restT{bottom:20px;left:auto;right:24px;width:400px}}
+@media (prefers-reduced-motion:reduce){#restT{transition:none}}
+.setrow{grid-template-columns:40px 1fr 1fr 1fr 38px 30px 30px}
+.sethead{grid-template-columns:40px 1fr 1fr 1fr 38px 30px 30px}
+@media(pointer:coarse){
+  .setrow{grid-template-columns:26px 1fr 1fr 1fr 40px 28px 24px;gap:5px}
+  .sethead{grid-template-columns:26px 1fr 1fr 1fr 40px 28px 24px;gap:5px}
+  .setrow .del,.setrow .setsk{padding-left:0;padding-right:0}
+}
+
+.hx-sec .hx-sec-n{order:2}
+.hx-sec::after{order:1}
+#restT.fin .rt-t b{font-size:var(--fs-6)}
+body.nav-hide #restT,body.nav-col #restT{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+/* registro de series: sin flechitas de número (comen el ancho donde va el peso) */
+.setrow input{-moz-appearance:textfield;appearance:textfield;padding-left:4px;padding-right:4px}
+.setrow input::-webkit-outer-spin-button,.setrow input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.setrow,.sethead{padding-left:12px;padding-right:12px}
+.sethead span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#restT{overflow:hidden}
+#restT .rt-bar{left:0;right:0}
+/* pendiente del día: el nombre manda a la izquierda, «Pendiente» en ámbar a la derecha */
+.hx-tile.pend{grid-template-areas:"v k" "s k"}
+.hx-tile.pend .v{text-align:left;white-space:normal;color:var(--tx);font-size:var(--fs-4);font-weight:600;font-family:var(--font-b)}
+.hx-tile.pend .k{text-align:right;color:var(--red);font-size:var(--fs-3);font-weight:600}
+/* Comidas: el botón lleno solo en la comida que SIGUE; en las demás la misma acción va en gris.
+   Con cuatro botones cian iguales el ojo no sabía por dónde empezar. */
+.dx-sec:not(.next) .dx-resp .btn-p{background:var(--card2);color:var(--tx);border:1px solid var(--line2);--spin:var(--tx)}
 </style>
 </head>
 <body>
@@ -4514,7 +4756,7 @@ function recFit(got,tgt){
   return{ok:!falta.length&&!pasa.length,falta,pasa,score};
 }
 function recFitChip(fi){
-  if(fi.ok)return ' <span class="badge" style="background:rgba(205,245,99,.15);color:var(--volt)">✓ Encaja</span>';
+  if(fi.ok)return ' <span class="badge" style="background:rgba(205,245,99,.15);color:var(--volt-tx)">✓ Encaja</span>';
   return ' <span class="tiny muted">'+[fi.falta.length?'Falta: '+fi.falta.join(', '):'',fi.pasa.length?'Se pasa: '+fi.pasa.join(', '):''].filter(Boolean).join(' · ')+'</span>';
 }
 
@@ -5167,7 +5409,7 @@ function dxBar(key,cons,obj,color){const fr=obj?Math.min(1,cons/obj):0;return '<
 function dxRing(key,cons,tgt){const fr=tgt?Math.min(1,cons/tgt):0,over=tgt&&cons>tgt;
   return '<div class="hx-ring"><svg viewBox="0 0 120 120" role="img" aria-label="Comido '+cons+' de '+tgt+' kcal"><circle cx="60" cy="60" r="50" class="hx-ring-bg"></circle><circle cx="60" cy="60" r="50" class="hx-ring-v'+(over?' over':'')+'" data-dxp="'+key+'" style="--v:'+fr.toFixed(3)+'"></circle></svg>'+
     '<div class="hx-ring-t"><b>'+Math.abs(tgt-cons)+'</b><span>'+(over?'kcal de más':'kcal restan')+'</span></div></div>';}
-const DX_MACS=[['Proteína','p','#8f9cff'],['Carbohidratos','c','#52d98a'],['Grasas','f','#ffb45c']];
+const DX_MACS=[['Proteína','p','var(--blue)'],['Carbohidratos','c','var(--green)'],['Grasas','f','var(--orange)']]; /* variables: en el tema claro son más oscuros */
 /* Una línea registrada: «Alimento · cantidad» se parte en nombre y cantidad; la entrada rápida no trae cantidad. */
 function dxLogRow(l,extra){const i=(l.name||'').indexOf(' · '),nm=i>0?l.name.slice(0,i):(l.name||'Comida'),q=i>0?l.name.slice(i+3):('Prot '+dxN(l.p)+' g · Carbos '+dxN(l.c)+' g · Grasa '+dxN(l.f)+' g');
   return '<div class="dx-it'+(extra?' extra':'')+'"><div class="nm"><span>'+esc(nm)+(extra?'<span class="dx-tag">Extra</span>':'')+'</span><span class="q">'+esc(q)+'</span></div><span class="kc">'+mealKcal(l)+'</span><button class="dx-ib" data-act="dx-del" data-id="'+esc(l.id)+'" aria-label="Quitar '+esc(nm)+'" title="Quitar">'+I.trash+'</button></div>';}
@@ -5920,7 +6162,11 @@ function applyBrand(hex){
   const _L=_relLum(acc.r,acc.g,acc.b);const onAcc=((_L+.05)/.05)>=(1.05/(_L+.05))?'#000000':'#f6f6f6'; /* el que más contraste dé */
   const av=a=>`rgba(${acc.r},${acc.g},${acc.b},${a})`;
   const sh=k=>`rgb(${Math.round(acc.r*k)},${Math.round(acc.g*k)},${Math.round(acc.b*k)})`;
-  /* líneas neutras: teñidas del acento ensuciaban todas las tarjetas */root.style.setProperty('--line','#222226');root.style.setProperty('--line2','#2f2f34');root.style.setProperty('--bd-input','rgba(255,255,255,.16)');/* neutro: con el acento parecían campos con error */
+  /* Líneas neutras (--line, --line2, --bd-input): antes se escribían aquí en línea para que el acento
+     no las tiñera. Desde el rediseño 2026-12 las pone la hoja de estilos según el tema: un valor en
+     línea en :root le gana a cualquier regla y dejaba el tema claro con bordes de tema oscuro.
+     Por si quedaron de una versión anterior en esta misma pestaña, se quitan. */
+  ['--line','--line2','--bd-input','--red'].forEach(k=>root.style.removeProperty(k));
   root.style.setProperty('--volt',`rgb(${acc.r},${acc.g},${acc.b})`);
   root.style.setProperty('--volt-dim',`rgb(${dim.r},${dim.g},${dim.b})`);
   root.style.setProperty('--on-volt',onAcc);
@@ -5928,7 +6174,7 @@ function applyBrand(hex){
   /* peligro: SIEMPRE ámbar (Luis, 2026-11-27). Antes pasaba a coral si el acento no era rojo */
   const d={r:245,g:158,b:11};
   const dv=a=>`rgba(${d.r},${d.g},${d.b},${a})`;
-  root.style.setProperty('--red',`rgb(${d.r},${d.g},${d.b})`);
+  /* --red (texto de aviso) lo pone el tema: ámbar claro en oscuro, ámbar tostado en claro */
   root.style.setProperty('--danger-08',dv(.08));root.style.setProperty('--danger-10',dv(.1));root.style.setProperty('--danger-12',dv(.12));root.style.setProperty('--danger-14',dv(.14));root.style.setProperty('--danger-16',dv(.16));root.style.setProperty('--danger-30',dv(.3));root.style.setProperty('--danger-35',dv(.35));
 }
 
@@ -6534,6 +6780,8 @@ function renderUnsafe(){
   if(!u){setSession(null);renderLogin();return;}
   const V=VIEWS[route.view];
   if(!V){route={view:u.role==='coach'?'coach-dash':'ath-hoy',params:{}};return render();}
+  /* registro de entreno: pantalla encendida y temporizador de descanso solo mientras se está en él */
+  if(route.view==='ath-wlog')pantallaEncendida();else{pantallaSoltar();if(_restT)restParar();}
   const page=V(u);
   let navHTML='';navItemsFor(u).forEach(it=>{
     const on=it.match?it.match(route):route.view===it.v;
@@ -6677,7 +6925,7 @@ const ACTIONS={
       '<p class="u-mb12">Mándale este enlace: abre la app con su código ya puesto.</p>'+
       '<div class="u-dflex u-gap8" style="flex-wrap:wrap"><a class="btn btn-p" href="https://wa.me/?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" style="justify-content:center;flex:1 1 150px">Enviar por WhatsApp</a><button class="btn btn-g" data-act="invite-copy" data-txt="'+esc(msg)+'" style="justify-content:center;flex:1 1 150px">Copiar mensaje</button></div>'+
       '<p class="tiny mt8">Si prefiere teclearlo: entra a <b>mightywicho.github.io/lr-coaching</b>, toca «Crear mi cuenta de atleta» y escribe este código:</p>'+
-      '<div style="background:var(--s2);border-radius:var(--r-s);padding:14px;text-align:center;font-size:26px;font-family:monospace;letter-spacing:5px;color:var(--volt);font-weight:bold;user-select:all">'+esc(code)+'</div>'+
+      '<div style="background:var(--s2);border-radius:var(--r-s);padding:14px;text-align:center;font-size:26px;font-family:monospace;letter-spacing:5px;color:var(--volt-tx);font-weight:bold;user-select:all">'+esc(code)+'</div>'+
       '<p class="tiny mt8 u-tc">Vence en 7 días. Si caduca, genera uno nuevo desde aquí.</p>',
       '<button class="btn btn-p" data-act="modal-close">Listo</button>');
   },
@@ -6964,6 +7212,16 @@ function errCuenta(error,que){
   if(c==='over_email_send_rate_limit'||/rate limit/i.test(m))return'Se pidieron demasiados correos. Espera unos minutos e inténtalo de nuevo.';
   return'No se pudo cambiar '+que+'. '+(m||'Inténtalo de nuevo.');
 }
+/* Selector de tema (rediseño 2026-12). La preferencia es del DISPOSITIVO (localStorage, ver el
+   <script> de tema en <head>): el mismo atleta puede querer claro en el teléfono y oscuro en la
+   computadora. Por eso no viaja a athlete_settings. */
+function temaCard(cls){
+  const v=(window.temaPref&&window.temaPref())||'sistema';
+  const op=[['sistema','Como el teléfono'],['oscuro','Oscuro'],['claro','Claro']];
+  return '<div class="card'+(cls?' '+cls:'')+'"><h3>Apariencia <span class="hint">solo en este dispositivo</span></h3>'+
+    '<div class="seg" role="group" aria-label="Tema de la app">'+op.map(o=>'<button type="button" data-act="tema-set" data-v="'+o[0]+'" aria-pressed="'+(v===o[0])+'"'+(v===o[0]?' class="on"':'')+'>'+o[1]+'</button>').join('')+'</div>'+
+    '<p class="tiny u-mt8 u-m0">«Como el teléfono» cambia solo cuando tu teléfono pasa a modo oscuro o claro.</p></div>';
+}
 VIEWS['ath-perfil']=function(u){
   const aid=u.id,p=(athData(aid)&&athData(aid).profile)||{};
   const em=(_supabaseUser&&_supabaseUser.email)||'';
@@ -6988,7 +7246,7 @@ VIEWS['ath-perfil']=function(u){
     '<div class="frow"><label>Repítela</label><input id="pf_pass2" type="password" autocomplete="new-password"></div>'+
     '<div class="u-dflex u-jce"><button class="btn btn-g" data-act="perfil-pass">Cambiar contraseña</button></div>'+
     '<div id="pf_pass_msg" class="tiny" style="min-height:18px;margin-top:6px"></div></div>';
-  return{title:'Mi perfil',crumb:'Tus datos y tu acceso',body:'<div class="grid g2">'+datos+cuenta+'</div>'};
+  return{title:'Mi perfil',crumb:'Tus datos y tu acceso',body:'<div class="grid g2">'+datos+cuenta+'</div>'+temaCard('mt16')};
 };
 /* ---- el coach ve y corrige el correo de un atleta ----
    El correo vive solo en auth.users: no está en el blob ni en ninguna tabla que la app lea. Leerlo va por
@@ -7051,7 +7309,7 @@ VIEWS['ajustes']=function(u){
   const backupCard='<div class="card mt16"><h3>Respaldo de datos <span class="hint">copia de seguridad en tu computadora</span></h3>'+
     '<p class="tiny u-m0 u-mb12">Descarga en un archivo JSON todo lo que la app tiene cargado: atletas, rutinas, planes y registros. Lleva datos personales de tus atletas: guárdalo en un lugar seguro.</p>'+
     '<button class="btn btn-g" data-act="export">'+I.dl+' Descargar respaldo</button></div>';
-  return{title:'Configuración',crumb:'Personaliza la app',body:calCard+backupCard+suppRefCard()};
+  return{title:'Configuración',crumb:'Personaliza la app',body:temaCard('mb16')+calCard+backupCard+suppRefCard()};
 };
 VIEWS['coach-chat']=function(u){
   const aid=route.params.aid,a=userById(aid);
@@ -10813,6 +11071,19 @@ function hxNutriCard(aid){
     (fijo?'':'<button class="hx-lnk hx-add" data-act="dx-add-open" data-sid="'+esc(s.id)+'" data-d="'+iso+'">'+I.plus+' Prefiero anotar lo que comí</button>')+
     (pr?dxProyTxt(pr):'')+'</div>';
 }
+/* Tira lun-dom de «Hoy». Lee logs.workouts por FECHA: si en un día hay una hecha y una falta, manda la hecha. */
+function hxSemanaTira(aid,hoyISO){
+  const ini=weekStartISO(hoyISO),ws=athData(aid).logs.workouts||[],L=['L','M','M','J','V','S','D'];
+  let h='<div class="hx-wk" role="list" aria-label="Tu semana de entrenos">';
+  for(let i=0;i<7;i++){
+    const iso=isoPlus(ini,i),del=ws.filter(w=>w&&w.date===iso);
+    const ok=del.some(w=>w.status!=='missed'&&w.status!=='partial'),half=!ok&&del.some(w=>w.status==='partial'),miss=!ok&&!half&&del.some(w=>w.status==='missed');
+    const cls=[ok?'ok':half?'half':miss?'miss':'',iso===hoyISO?'hoy':'',iso>hoyISO?'fut':''].filter(Boolean).join(' ');
+    const est=ok?'entrenaste':half?'a medias':miss?'no pudiste':iso>hoyISO?'por venir':'sin entreno';
+    h+='<div role="listitem" class="'+cls+'" aria-label="'+fmtDateFull(iso)+': '+est+'">'+L[i]+'<i>'+(ok?I.check:+iso.slice(8))+'</i></div>';
+  }
+  return h+'</div>';
+}
 VIEWS['ath-hoy']=function(u){
   const aid=u.id,d=athData(aid),hoyISO=todayISO();
   const todayW=d.logs.weight.find(w=>w.date===hoyISO);
@@ -10850,7 +11121,11 @@ VIEWS['ath-hoy']=function(u){
   let entrenoUI='';
   if(dias.length){
     const sug=dias.find(x=>x.enCurso)||dias.find(x=>!x.hecho&&!x.falta)||null,otros=dias.filter(x=>x!==sug);
-    const pips=wp.total?'<div class="wkp-pips mb12">'+d.routine.days.map(day=>{const b=wp.byDay[day.id];return '<i class="'+(b?(b.partial?'on half':'on'):wp.missDay[day.id]?'miss':'')+'"></i>';}).join('')+'</div>':'';
+    /* Tira de la semana (rediseño 2026-12, en lugar de las rayitas por sesión). Semana de CALENDARIO,
+       lunes a domingo, la misma del contador «x de y esta semana» (weekStartISO). Cada día dice lo que
+       pasó ESE día: entrenó (✓), la dejó a medias (anillo), avisó que no pudo (punteado). Las rayitas
+       contaban sesiones de la rutina y no decían cuándo; con la tira el atleta ve su semana de un vistazo. */
+    const pips=wp.total?hxSemanaTira(aid,hoyISO):'';
     let main='';
     if(sug){const day=d.routine.days.find(x=>x.id===sug.id);
       main='<div class="hx-tr"><div><b>'+esc(day.name)+'</b><span>'+(sug.enCurso?'sin guardar · sigue donde ibas':diaContTxt(day)+' · la toca hoy según tu semana')+'</span></div>'+
@@ -10874,7 +11149,10 @@ VIEWS['ath-hoy']=function(u){
   if(sv.tr&&fatiguePending(aid))tiles.push(tile('data-act="acc-open" data-acc="acc-fatiga"','Pendiente','Check-in de fatiga','1 min · tu coach ajusta tus series con él','pend'));
   formsPending(aid).forEach(f=>tiles.push(tile('data-act="form-open" data-fid="'+esc(f.id)+'"','Pendiente',esc(f.title),'cuestionario de tu coach','pend')));
   if(fotoPend(aid))tiles.push(tile('data-act="foto-subir" data-aid="'+aid+'"','Pendiente','Fotos de progreso','frente, lado y espalda · te las pide tu coach','pend'));
-  const tilesUI='<div class="hx-sec">Registro rápido</div><div class="hx-tiles">'+tiles.join('')+'</div>';
+  /* Cuántos de los registros de hoy ya están: peso, pasos y suplementos completos cuentan como hechos;
+     lo pendiente (fatiga, cuestionarios, fotos) cuenta como por hacer. */
+  const _hechos=(todayW?1:0)+(todayS?1:0)+((sv.nu&&(function(){const sc=suppAthCard(aid);return sc&&sc.tot&&sc.n>=sc.tot;})())?1:0);
+  const tilesUI='<div class="hx-sec">Registro rápido<span class="hx-sec-n">'+_hechos+' de '+tiles.length+'</span></div><div class="hx-tiles">'+tiles.join('')+'</div>';
 
   /* TU SEMANA */
   const stats=[];
@@ -11385,6 +11663,65 @@ Object.assign(ACTIONS,{
   }
 });
 
+/* ---------- Descanso entre series y pantalla encendida (rediseño 2026-12) ----------
+   El descanso lo pauta el coach en cada ejercicio como texto libre («2-3 min», «90 s», «1:30»).
+   restSegs lo pasa a segundos tomando el extremo BAJO del rango: el temporizador avisa cuándo
+   ya se puede, no obliga a esperar el máximo. Sin descanso legible, 90 s.
+   El temporizador vive en <body>, fuera de #app, para que render() no lo borre a cada toque; se
+   quita solo al salir del registro (renderUnsafe) o al tocar «Listo». No guarda nada: es ayuda
+   en pantalla, ningún dato del entreno depende de él. */
+function restSegs(t){
+  t=String(t||'').toLowerCase().replace(',','.');
+  let m=/(\d+):(\d{2})/.exec(t);if(m)return +m[1]*60+ +m[2];
+  m=/(\d+(?:\.\d+)?)\s*(?:(?:-|–|a)\s*\d+(?:\.\d+)?)?\s*(min|m\b|'|seg|s\b|")?/.exec(t);
+  if(!m)return 90;
+  const n=parseFloat(m[1]);if(!(n>0))return 90;
+  const u=m[2]||(n<=10?'min':'s');
+  return Math.round(/^(min|m|')/.test(u)?n*60:n);
+}
+var _restT=null;   /* var: renderUnsafe (más arriba en el archivo) lo lee; con let tronaría por la zona muerta */
+function restIniciar(seg,nm){
+  restParar();
+  if(!(seg>0))return;   /* biserie: no hay descanso entre estos dos ejercicios */
+  const el=document.createElement('div');el.id='restT';el.setAttribute('role','timer');
+  el.innerHTML='<div class="rt-t"><span>Descanso'+(nm?' · '+esc(nm):'')+'</span><b>0:00</b></div>'+
+    '<button type="button" data-rt="-15" aria-label="Quitar 15 segundos">−15</button><button type="button" data-rt="15" aria-label="Sumar 15 segundos">+15</button>'+
+    '<button type="button" data-rt="x" aria-label="Terminar el descanso">Listo</button><i class="rt-bar"></i>';
+  el.addEventListener('click',ev=>{const b=ev.target.closest('[data-rt]');if(!b||!_restT)return;
+    if(b.dataset.rt==='x'){restParar();return;}
+    const d=+b.dataset.rt;_restT.fin+=d*1000;_restT.tot=Math.max(1,_restT.tot+d);_restT.avisado=false;clearTimeout(_restT.cierre);restTick();});
+  document.body.appendChild(el);
+  _restT={fin:Date.now()+seg*1000,tot:seg,avisado:false,cierre:null,iv:setInterval(restTick,250)};
+  restTick();
+}
+function restTick(){
+  const el=document.getElementById('restT');if(!el||!_restT){restParar();return;}
+  const r=Math.ceil((_restT.fin-Date.now())/1000),b=el.querySelector('.rt-t b'),sp=el.querySelector('.rt-t span');
+  if(r>0){
+    el.classList.remove('fin');
+    b.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0');
+    el.style.setProperty('--p',Math.max(0,Math.min(1,r/_restT.tot)).toFixed(3));
+  }else if(!_restT.avisado){
+    _restT.avisado=true;el.classList.add('fin');el.style.setProperty('--p','0');
+    sp.textContent='Descanso terminado';b.textContent='A la siguiente serie';
+    try{if(navigator.vibrate)navigator.vibrate([180,90,180]);}catch(e){}
+    _restT.cierre=setTimeout(restParar,8000);
+  }
+}
+function restParar(){
+  if(_restT){clearInterval(_restT.iv);clearTimeout(_restT.cierre);}
+  _restT=null;const el=document.getElementById('restT');if(el)el.remove();
+}
+/* Pantalla encendida mientras se registra: entre series el teléfono se bloqueaba y había que
+   desbloquearlo para anotar cada una. Wake Lock no existe en todos los navegadores; donde no,
+   no pasa nada. El sistema lo suelta al ocultar la app: se vuelve a pedir al regresar. */
+var _wakeL=null;
+async function pantallaEncendida(){
+  try{if(_wakeL||!navigator.wakeLock||document.hidden)return;
+    _wakeL=await navigator.wakeLock.request('screen');_wakeL.addEventListener('release',()=>{_wakeL=null;});}catch(e){_wakeL=null;}
+}
+function pantallaSoltar(){try{if(_wakeL)_wakeL.release();}catch(e){}_wakeL=null;}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&route&&route.view==='ath-wlog')pantallaEncendida();});
 VIEWS['ath-wlog']=function(u){
   if(!svcOf(u.id).tr)return VIEWS['ath-hoy'](u);
   const aid=u.id,d=athData(aid),rt=routineForAthlete(aid);
@@ -11427,6 +11764,8 @@ VIEWS['ath-wlog']=function(u){
        no al value: se ven en gris como referencia de qué superar, pero la casilla está
        vacía, así que nada se registra si el atleta no lo escribe. */
     const lref=lastExRef(aid,day.id,e,WDRAFT),lsets=lref?lref.sets:null;
+    /* descanso de este ejercicio en segundos; 0 dentro de una biserie (se pasa al siguiente sin parar) */
+    const _restS=(multi&&gi<gr.items.length-1)?0:restSegs(e.rest);
     let rows='';
     sets.forEach((s,si)=>{
       const ref=lsets&&lsets[si]?lsets[si]:null;
@@ -11443,7 +11782,14 @@ VIEWS['ath-wlog']=function(u){
       const skTxt=sk==='none'?'✕':sk==='partial'?'½':'○';
       const skTit=sk==='none'?'No la hice — toca otra vez para «no la terminé»':sk==='partial'?'No la terminé — toca otra vez para quitar la marca':'Marcar: 1 toque = no la hice · 2 = no la terminé';
       const dis=sk==='none'?' disabled':'';
-      rows+='<div class="setrow'+(sk?' sk-'+sk:'')+'"><span class="sn">S'+(si+1)+'</span><input type="number" step="0.5" placeholder="'+esc(phW)+'" value="'+(s.w===''?'':dispW(s.w,unit))+'" data-bind="w" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number"'+(repsFalta(s)?' class="falta"':'')+' placeholder="'+esc(phR)+'" value="'+(s.r===''?'':s.r)+'" data-bind="r" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number" step="0.5" min="0" max="10" placeholder="'+esc(phRir)+'" value="'+(s.rir==null||s.rir===''?'':s.rir)+'" data-bind="rir" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><button class="setsk'+(sk?' '+sk:'')+'" data-act="wlog-setsk" data-ex="'+e.id+'" data-idx="'+si+'" title="'+esc(skTit)+'" aria-label="'+esc(skTit)+'">'+skTxt+'</button><button class="del" data-act="wlog-delset" data-ex="'+e.id+'" data-idx="'+si+'">'+I.x+'</button></div>';
+      const _lleno=!sk&&((s.w!==''&&s.w!=null)||(s.r!==''&&s.r!=null));
+      rows+='<div class="setrow'+(sk?' sk-'+sk:'')+(_lleno?' ok':'')+'"><span class="sn">S'+(si+1)+'</span><input type="number" step="0.5" placeholder="'+esc(phW)+'" value="'+(s.w===''?'':dispW(s.w,unit))+'" data-bind="w" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number"'+(repsFalta(s)?' class="falta"':'')+' placeholder="'+esc(phR)+'" value="'+(s.r===''?'':s.r)+'" data-bind="r" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number" step="0.5" min="0" max="10" placeholder="'+esc(phRir)+'" value="'+(s.rir==null||s.rir===''?'':s.rir)+'" data-bind="rir" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'>'+
+        /* ✓ (rediseño 2026-12, idea de Hevy/Strong): con la serie vacía, un toque anota lo que se ve en
+           gris —la serie equivalente de la última sesión— y arranca el descanso. Con números ya escritos
+           solo arranca el descanso: nunca pisa lo que el atleta tecleó. data-r* van en kg (como el log). */
+        '<button type="button" class="setok" data-act="wlog-setok" data-ex="'+e.id+'" data-idx="'+si+'" data-rest="'+_restS+'" data-nm="'+esc(e.name)+'"'+
+        (ref?' data-rw="'+esc(ref.w||'')+'" data-rr="'+esc(ref.r||'')+'" data-rrir="'+esc(ref.rir==null?'':ref.rir)+'"':'')+
+        ' aria-label="Serie '+(si+1)+' hecha'+(ref&&!_lleno?' (anota '+esc(phW)+' × '+esc(phR)+')':'')+'">'+I.check+'</button><button class="setsk'+(sk?' '+sk:'')+'" data-act="wlog-setsk" data-ex="'+e.id+'" data-idx="'+si+'" title="'+esc(skTit)+'" aria-label="'+esc(skTit)+'">'+skTxt+'</button><button class="del" data-act="wlog-delset" data-ex="'+e.id+'" data-idx="'+si+'">'+I.x+'</button></div>';
       /* Mini-series de la técnica: cuelgan de la serie, con su propia fila. No llevan botón de
          marca ni de borrar — el número de mini-series lo pauta el coach, no el atleta. Si la
          serie está marcada como no hecha no se pintan: no hay nada que anotar. */
@@ -11478,7 +11824,7 @@ VIEWS['ath-wlog']=function(u){
        el atleta descanse donde no toca y convierta la biserie en dos series normales. */
     const restTxt=multi?(gi<gr.items.length-1?'sin descanso, pasa al siguiente':esc(e.rest)+' al terminar el grupo'):esc(e.rest);
     inner+='<div class="wlog-ex'+(exSk?' skipped':exDone?' done':'')+'">'+indMetaHTML(aid,e)+'<div class="wlog-ex-h"><div class="wlog-top">'+posH+nameH+techChip(e)+headBtn+'</div><div class="tgt">Objetivo: '+esc(e.sets)+' × '+esc(e.reps)+' reps · RIR '+esc(e.rir)+' · descanso '+restTxt+'</div>'+(e.notes?'<div class="exind"><b>'+icx('nota')+'Tu coach:</b>'+esc(e.notes)+'</div>':'')+(techOf(e)?'<div class="techhint">'+esc(techOf(e).hint)+'</div>'+techHowHTML(techOf(e),false,e.techP):'')+swapUI+skUI+revBtn+lastTxt+'</div>'+
-    '<div class="sethead"><span></span><span>Peso ('+unit+')</span><span>Reps</span><span>RIR</span><span></span></div>'+rows+
+    '<div class="sethead"><span></span><span>Peso ('+unit+')</span><span>Reps</span><span>RIR</span><span></span><span></span><span></span></div>'+rows+
     '<button class="addset" data-act="wlog-addset" data-ex="'+e.id+'">+ Añadir serie</button></div>';
   });
   blocks+=multi
@@ -11494,7 +11840,7 @@ VIEWS['ath-wlog']=function(u){
   });
   /* Los bloques cuentan igual que un ejercicio: hechos, o «no lo hice». */
   bqDe(day).forEach(b=>{const r=(WDRAFT.bq||{})[b.id];if(r&&r.sk)nSkip++;else if(bqRegHecho(r))nDone++;});
-  const legend='<p class="sklegend" style="padding:0 0 12px">En cada serie, el botón <b>○</b> marca lo que no hiciste: <b>1 toque</b> = no la hice · <b>2 toques</b> = no la terminé. No hace falta explicar nada ahí; el motivo se pregunta una sola vez por ejercicio.</p>';
+  const legend='<p class="sklegend" style="padding:0 0 12px">Al terminar cada serie toca <b>✓</b>: si no escribiste nada, se anota lo mismo que la vez pasada (lo que ves en gris) y arranca tu descanso. El botón <b>○</b> marca lo que no hiciste: <b>1 toque</b> = no la hice · <b>2 toques</b> = no la terminé.</p>';
   /* Unidad de peso: la elige el atleta, vive en athlete_settings (no en el blob) y aplica
      a todo lo que ve de sus cargas de entreno. Un toque re-pinta con la conversión ya aplicada. */
   const unitToggle='<div class="u-dflex u-aic u-gap8 u-m0 u-mb16"><span class="tiny muted">Unidad de las cargas</span>'+
@@ -11684,7 +12030,7 @@ VIEWS['ath-nutri']=function(u){
     const pr=esHoy?dxProyeccion(aid):null;
     sum='<div class="card dx-sum"><div class="dx-k">'+(r>=0?'Te quedan':'Te pasaste')+'</div>'+
       '<div class="dx-hero'+(r<0?' over':'')+'"><b>'+Math.abs(r)+'</b><span>kcal</span></div><div class="dx-sub">Objetivo '+tg.kcal+' · Comido '+t.kcal+'</div>'+
-      '<div class="dx-bar">'+'<i data-dxp="d-kcal" style="--v:'+(tg.kcal?Math.min(1,t.kcal/tg.kcal):0).toFixed(3)+';background:'+(r<-tg.kcal*0.05?'var(--red)':'#cdf563')+'"></i></div>'+
+      '<div class="dx-bar">'+'<i data-dxp="d-kcal" style="--v:'+(tg.kcal?Math.min(1,t.kcal/tg.kcal):0).toFixed(3)+';background:'+(r<-tg.kcal*0.05?'var(--red)':'var(--lime)')+'"></i></div>'+
       '<div class="dx-mac">'+macs+'</div>'+
       (pr?dxProyTxt(pr):'')+
       '</div>';
@@ -12309,6 +12655,7 @@ Object.assign(ACTIONS,{
   'wlog-plannote-ok':()=>{planNoteQuitar();},
   'wlog-addset':el=>{const a=WDRAFT.sets[el.dataset.ex];a.push({w:'',r:'',rir:''});retechSets(wdraftExOf(el.dataset.ex),a);wdraftTouch();render();},
   'wunit-set':async el=>{await setMyWeightUnit(el.dataset.u);},
+  'tema-set':el=>{if(window.temaFijar)window.temaFijar(el.dataset.v);render();},
   'wlog-delset':el=>{const a=WDRAFT.sets[el.dataset.ex];a.splice(parseInt(el.dataset.idx,10),1);retechSets(wdraftExOf(el.dataset.ex),a);wdraftTouch();render();},
   'wlog-done':el=>{
     WDRAFT.done=WDRAFT.done||{};
@@ -12421,6 +12768,24 @@ Object.assign(ACTIONS,{
     _repsPend=null;await saveWorkoutDraft(pend[0],pend[1],pend[2]);
   },
   /* ---- lo que NO se cumplió: serie, ejercicio y sesión (s62) ---- */
+  'wlog-setok':el=>{
+    const arr=WDRAFT&&WDRAFT.sets[el.dataset.ex];if(!arr)return;
+    const st=arr[parseInt(el.dataset.idx,10)];if(!st||st.sk==='none')return;
+    const vacia=(st.w===''||st.w==null)&&(st.r===''||st.r==null);
+    if(vacia){
+      const rw=el.dataset.rw||'',rr=el.dataset.rr||'';
+      if(!rw&&!rr){
+        toast('Anota el peso y las reps de esta serie','err');
+        const inp=el.closest('.setrow')&&el.closest('.setrow').querySelector('[data-bind="w"]');if(inp)inp.focus();
+        return;
+      }
+      st.w=rw;st.r=rr;
+      if((st.rir===''||st.rir==null)&&el.dataset.rrir)st.rir=el.dataset.rrir;
+      wdraftTouch();
+    }
+    restIniciar(parseInt(el.dataset.rest,10),el.dataset.nm||'');
+    render();
+  },
   'wlog-setsk':el=>{
     const arr=WDRAFT&&WDRAFT.sets[el.dataset.ex];if(!arr)return;
     const s=arr[parseInt(el.dataset.idx,10)];if(!s)return;
