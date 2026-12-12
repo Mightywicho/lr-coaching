@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-08.1">
+<meta name="lr-build" content="2026-12-11.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -819,6 +819,39 @@ label.fm-opt{display:inline-flex;margin:0;text-transform:none;letter-spacing:0;f
 .pz-ban b{color:var(--tx);font-weight:600}
 .pz-ban.cerr{border-left-color:var(--red)}
 .pz-ban .btn{align-self:flex-start;margin-top:8px}
+/* Mi programa del peleador (2026-12-11, fase A) */
+.pgm-fr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line2);border-left:3px solid var(--volt);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:var(--tx)}
+.pgm-fr>span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pgm-fr b{font-size:var(--fs-4);font-weight:600}
+.pgm-fr small{font-size:var(--fs-3);color:var(--tx2)}
+.pgm-fr .arr{color:var(--tx2)}
+.pgm-head{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.pgm-head h2{font-size:var(--fs-7);margin:0 0 4px}
+.pgm-head .cd{font-size:var(--fs-4);color:var(--tx2)}
+.pgm-head .cd b{color:var(--tx);font-weight:600}
+.pgm-kg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.pgm-kg div{display:flex;flex-direction:column;gap:2px}
+.pgm-kg span{font-size:var(--fs-2);color:var(--tx2)}
+.pgm-kg b{font-family:var(--font-d);font-size:var(--fs-6);font-weight:700}
+.pgm-kg b small{font-size:var(--fs-2);color:var(--tx2);font-weight:600}
+.pgm-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.pgm-c{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-height:132px;color:var(--tx)}
+button.pgm-c{border-color:var(--line2)}
+.pgm-c b{font-size:var(--fs-4);font-weight:600;line-height:1.3}
+.pgm-c p{font-size:var(--fs-3);color:var(--tx2);margin:0;flex:1}
+.pgm-st{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-2);font-weight:600;color:var(--tx2)}
+.pgm-st i{width:8px;height:8px;border-radius:50%;background:var(--tx3);flex:none}
+.pgm-st.ok i{background:var(--green)}.pgm-st.ok{color:var(--green)}
+.pgm-st.pend i{background:var(--orange)}.pgm-st.pend{color:var(--orange)}
+.pgm-sc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px}
+.pgm-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.pgm-row:first-child{border-top:0}
+.pgm-row>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.pgm-row b{font-size:var(--fs-4);font-weight:600}
+.pgm-row span{font-size:var(--fs-3);color:var(--tx2)}
+.pgm-row .btn{flex:none;min-height:40px}
+.pgm-row.hi{border-left:3px solid var(--volt);background:var(--volt-08)}
+@media (max-width:360px){.pgm-cards{grid-template-columns:1fr}.pgm-kg b{font-size:var(--fs-5)}}
 
 /* ---------- biblioteca ---------- */
 .filterbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
@@ -2464,10 +2497,13 @@ function ensureProfileShells(st){
 /* separa el perfil en lo que el atleta puede ver (shared) y las notas internas del coach (private) */
 function splitProfile(p){
   const shared={},priv={};
-  Object.keys(p||{}).forEach(k=>{if(k==='pesaje')return;if(k==='notes'||k==='training'||k==='datosOk'||k==='datosPedidos'||k==='revision'||k==='comp'||k==='wmarks')priv[k]=p[k];else shared[k]=p[k];});
+  Object.keys(p||{}).forEach(k=>{if(k==='pesaje'||k==='programa')return;if(k==='notes'||k==='training'||k==='datosOk'||k==='datosPedidos'||k==='revision'||k==='comp'||k==='wmarks')priv[k]=p[k];else shared[k]=p[k];});
   /* comp es privado, pero el atleta necesita la fecha del pesaje para el aviso y el cierre de cambios (pzZona):
      se deriva de comp en cada guardado, así no hay copia que se quede vieja. Solo la fecha, nunca el límite. */
   const pz=p&&p.comp?pzShared(p.comp):null;if(pz)shared.pesaje=pz;
+  /* «Mi programa» (2026-12-11): al peleador marcado se le publica su límite y el tipo de pesaje para la cabecera
+     (peso actual contra la categoría). Solo eso: los cálculos, márgenes y palancas siguen siendo del coach. */
+  const pg=pgmShared(p);if(pg)shared.programa=pg;
   return{shared:shared,priv:priv};
 }
 /* la identidad del atleta viaja dentro de shared (bajo _u) para que cada atleta solo lea la suya vía RLS */
@@ -2507,11 +2543,16 @@ async function hydrateProfiles(){
     });
     ensureProfileExtras(S); /* re-aplica defaults (p.ej. training vacío en el lado del atleta) */
     _profilesHydrated=true;
+    /* «Es peleador» (2026-12-11): Luis lo marca a mano desde el alta. Los que ya tenían límite capturado se marcan
+       solos UNA vez (peleador===undefined); si Luis lo apaga queda en false y esto ya no lo vuelve a poner. */
+    if(_currentUserId==='coach')Object.keys(byAth).forEach(aid=>{const p=S.athletes[aid]&&S.athletes[aid].profile;
+      if(p&&p.peleador===undefined&&p.comp&&+p.comp.lim>0)p.peleador=true;});
     /* cierre antes del pesaje (2026-12-08): la fecha que lee el atleta (shared.pesaje) se deriva de comp al guardar.
        Si a un peleador le falta o la tiene vieja (comp capturado antes de esto), se sube ya, sin esperar a que el
        coach guarde otra cosa. Solo cuando difiere: syncProfiles escribe únicamente las filas que cambiaron. */
     if(_currentUserId==='coach'&&Object.keys(byAth).some(aid=>{const a=S.athletes[aid],sh=byAth[aid].shared||{};
-      return a&&a.profile&&JSON.stringify((a.profile.comp?pzShared(a.profile.comp):null)||null)!==JSON.stringify(sh.pesaje||null);}))syncProfiles();
+      return a&&a.profile&&(JSON.stringify((a.profile.comp?pzShared(a.profile.comp):null)||null)!==JSON.stringify(sh.pesaje||null)||
+        JSON.stringify(pgmShared(a.profile)||null)!==JSON.stringify(sh.programa||null)||(a.profile.peleador===true)!==(sh.peleador===true));}))syncProfiles();
     /* lo que el atleta editó después de la última vez que el coach guardó: se re-aplica, porque la línea
        de arriba acaba de reponer el perfil desde el servidor y lo habría borrado */
     if(applySelfPerfil()&&_currentUserId==='coach')syncProfiles();
@@ -6274,7 +6315,7 @@ function navItemsFor(u){
     return[{v:'coach-dash',icon:I.panel,label:'Panel',badge:revBadgeTotal(),match:r=>r.view==='coach-dash'||r.view==='coach-ath'},{v:'apoyo',icon:I.folder,label:'Material de apoyo',corto:'Material',match:r=>['apoyo','tpl','lib','foods','recetario','ref'].includes(r.view)},{v:'coach-chats',icon:ICON_CHAT,label:'Mensajes',badge:chatUnreadCoachTotal(),match:r=>r.view==='coach-chats'||r.view==='coach-chat'},{v:'ajustes',icon:I.gear,label:'Configuración',corto:'Ajustes'}];
   }
   const sv=svcOf(u.id);
-  const items=[{v:'ath-hoy',icon:I.panel,label:'Hoy'}];
+  const items=[{v:'ath-hoy',icon:I.panel,label:'Hoy',match:r=>r.view==='ath-hoy'||r.view==='ath-programa'}];
   /* En el teléfono la barra lleva 5 botones (maqueta del 2026-11-03): Hoy, Comidas, Entreno, Progreso y «Más».
      Los marcados `mas` se esconden de la barra a ≤920 px y viven en la hoja de «Más» (navMasItems); en
      computadora siguen todos en la barra lateral. Mensajes no se pierde: «Hoy» lleva su botón en la cabecera
@@ -6824,6 +6865,9 @@ const ACTIONS={
   'modal-close':()=>closeModal(),
   'modal-overlay':()=>{if($('#modal-root').dataset.persist==='1')return;closeModal();},
   'cal-config':()=>openModal('Link de videollamada','<div class="frow"><label>Tu link de Calendly (u otro agendador)</label><input id="cal_url" value="'+esc(S.coachCalendly||'')+'" placeholder="calendly.com/tu-usuario/seguimiento"><p class="tiny u-mt8">Tus atletas verán un botón «Agendar videollamada» en su chat. Déjalo vacío para ocultarlo.</p></div>','<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="cal-save">Guardar</button>'),
+  'wa-save':()=>{const t=val('cfg_wa').replace(/[^\d]/g,'');
+    if(t&&(t.length<10||t.length>15)){toast('Escribe el número completo con código de país (10 a 15 dígitos)','err','cfg_wa');return;}
+    S.coachWa=t;saveState();render();toast(t?'Número de WhatsApp guardado':'Botón de WhatsApp quitado');},
   'cal-save':()=>{S.coachCalendly=normUrl(val('cal_url'));saveState();closeModal();render();toast(S.coachCalendly?'Link de videollamada guardado':'Link de videollamada eliminado');},
   'export':()=>{const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='lr-coaching-respaldo-'+todayISO()+'.json';a.click();toast('Respaldo descargado');},
 };
@@ -7051,7 +7095,12 @@ VIEWS['ajustes']=function(u){
   const backupCard='<div class="card mt16"><h3>Respaldo de datos <span class="hint">copia de seguridad en tu computadora</span></h3>'+
     '<p class="tiny u-m0 u-mb12">Descarga en un archivo JSON todo lo que la app tiene cargado: atletas, rutinas, planes y registros. Lleva datos personales de tus atletas: guárdalo en un lugar seguro.</p>'+
     '<button class="btn btn-g" data-act="export">'+I.dl+' Descargar respaldo</button></div>';
-  return{title:'Configuración',crumb:'Personaliza la app',body:calCard+backupCard+suppRefCard()};
+  const wa=(S.coachWa||'').trim();
+  const waCard='<div class="card mt16"><h3>WhatsApp <span class="hint">botón «Escribirme por WhatsApp» en «Mi programa» de tus peleadores</span></h3>'+
+    '<div class="frow"><label for="cfg_wa">Tu número, con código de país</label><input id="cfg_wa" inputmode="tel" value="'+esc(wa)+'" placeholder="52 55 1234 5678"></div>'+
+    '<p class="tiny u-m0 u-mb12">52 es México. Déjalo vacío para quitar el botón; entonces les sale «Mensajes» de la app.</p>'+
+    '<button class="btn btn-g" data-act="wa-save">Guardar número</button></div>';
+  return{title:'Configuración',crumb:'Personaliza la app',body:calCard+waCard+backupCard+suppRefCard()};
 };
 VIEWS['coach-chat']=function(u){
   const aid=route.params.aid,a=userById(aid);
@@ -7178,17 +7227,19 @@ function pnBuscar(q){
    una preferencia de vista, no un dato. «Con entreno» junta «ambos» y «solo entreno». Solo aparece
    si hay atletas de los dos tipos; si no, separar no aporta nada. */
 const LS_PN_SVC='lr_pn_svc';
-const PN_SVC={todos:{lbl:'Todos',f:()=>true},entreno:{lbl:'Con entreno',f:aid=>svcOf(aid).tr},nutri:{lbl:'Solo nutrición',f:aid=>!svcOf(aid).tr}};
+const PN_SVC={todos:{lbl:'Todos',f:()=>true},entreno:{lbl:'Con entreno',f:aid=>svcOf(aid).tr},nutri:{lbl:'Solo nutrición',f:aid=>!svcOf(aid).tr},pel:{lbl:'Peleadores',f:aid=>esPeleador(aid)}};
 function pnSvcGet(){let v='todos';try{v=localStorage.getItem(LS_PN_SVC)||'todos';}catch(e){}return PN_SVC[v]?v:'todos';}
 VIEWS['coach-dash']=function(u){
   const todos=athleteUsers(),act=todos.filter(a=>athStatus(a.id).k!=='inactivo');
-  const nNu=act.filter(a=>!svcOf(a.id).tr).length,conSel=nNu>0&&nNu<act.length;
-  const svc=conSel?pnSvcGet():'todos',fil=PN_SVC[svc].f;
+  /* «Peleadores» (2026-12-11) sale si hay al menos uno marcado; los de servicio, solo si hay de los dos tipos */
+  const nNu=act.filter(a=>!svcOf(a.id).tr).length,mixto=nNu>0&&nNu<act.length,nPel=act.filter(a=>esPeleador(a.id)).length;
+  const pnKeys=['todos'].concat(mixto?['entreno','nutri']:[],nPel?['pel']:[]),conSel=pnKeys.length>1;
+  const svc=conSel&&pnKeys.indexOf(pnSvcGet())>=0?pnSvcGet():'todos',fil=PN_SVC[svc].f;
   const aths=todos.filter(a=>fil(a.id)),G=revGrupos();
   Object.keys(G).forEach(k=>{G[k]=G[k].filter(x=>fil(x.a.id));});
-  const nPor={todos:act.length,entreno:act.length-nNu,nutri:nNu};
-  const selSvc=conSel?'<div class="seg" role="group" aria-label="Mostrar atletas">'+Object.keys(PN_SVC).map(k=>'<button type="button" data-act="pn-svc" data-v="'+k+'" aria-pressed="'+(svc===k)+'"'+(svc===k?' class="on"':'')+'>'+PN_SVC[k].lbl+'<b>'+nPor[k]+'</b></button>').join('')+'</div>':'';
-  const etq=conSel&&svc==='todos';
+  const nPor={todos:act.length,entreno:act.length-nNu,nutri:nNu,pel:nPel};
+  const selSvc=conSel?'<div class="seg" role="group" aria-label="Mostrar atletas">'+pnKeys.map(k=>'<button type="button" data-act="pn-svc" data-v="'+k+'" aria-pressed="'+(svc===k)+'"'+(svc===k?' class="on"':'')+'>'+PN_SVC[k].lbl+'<b>'+nPor[k]+'</b></button>').join('')+'</div>':'';
+  const etq=mixto&&(svc==='todos'||svc==='pel');
   const sts={};aths.forEach(a=>{sts[a.id]=athStatus(a.id);});
   const inact=aths.filter(a=>sts[a.id].k==='inactivo').sort((a,b)=>a.name.localeCompare(b.name));
   const nAct=aths.length-inact.length;
@@ -7327,6 +7378,7 @@ function coachTabResumen(aid){
     '<div class="frow4"><div><label>Peso actual (kg)</label><input id="f_w" type="number" step="0.1" value="'+esc(lw?lw.kg:'')+'"></div><div><label>Sexo</label><select id="f_sex"><option value="M"'+(d.profile.sex!=='F'?' selected':'')+'>Hombre</option><option value="F"'+(d.profile.sex==='F'?' selected':'')+'>Mujer</option></select></div><div><label>Edad (años)</label><input id="f_age" type="number" value="'+esc(d.profile.age||'')+'"></div><div><label>% grasa (opcional)</label><input id="f_bf" type="number" step="0.1" value="'+esc(d.profile.bodyFat||'')+'"></div></div>'+
     '<p class="tiny" style="margin:-6px 0 12px">'+(lw?('Último peso: <b>'+lw.kg+' kg</b> · '+fmtDateFull(lw.date)+(lw.fromProfile?' (capturado por ti)':' (registrado por el atleta)')+'. Si lo cambias se guarda como el pesaje de hoy.'):'Sin peso registrado. Al capturarlo se usa en el Dietocálculo y en la guía de macros.')+'</p>'+
     '<div class="frow3"><div><label>Objetivo actual</label><input id="f_goal" value="'+esc(d.profile.goal)+'"></div><div><label>Peso meta (kg, opcional)</label><input id="f_gw" type="number" step="0.1" value="'+esc(d.profile.goalWeight||'')+'"></div><div><label>Modo de asesoría</label><select id="f_service">'+['ambos','entrenamiento','nutricion'].map(k=>'<option value="'+k+'"'+((d.profile.service||'ambos')===k?' selected':'')+'>'+SERVICES[k].lbl+'</option>').join('')+'</select></div></div>'+
+    pgmCoachCampos(d.profile)+
     (function(){const c=d.profile.comp||{};return'<div class="frow"><label>Competencia (deportes de combate)</label><p class="tiny" style="margin:0 0 6px">Solo si tiene que dar un peso en una fecha. El límite y los cálculos los ves solo tú; el atleta solo ve los días que faltan para su pesaje (aviso y cierre de cambios en su plan). Déjalo vacío si no compite.</p></div>'+
       '<div class="frow4"><div><label>Límite de la categoría (kg)</label><input id="f_clim" type="number" step="0.1" value="'+esc(c.lim||'')+'"></div>'+(function(){const ap=compAprox(c),y0=+todayISO().slice(0,4),am=ap?+c.aprox.slice(5,7):0,ay=ap?+c.aprox.slice(0,4):0,ys=[y0,y0+1,y0+2];if(ay&&ys.indexOf(ay)<0)ys.unshift(ay);return'<div class="cmp-fdate" data-modo="'+(ap?'mes':'dia')+'"><label for="'+(ap?'f_cmes':'f_cfecha')+'">Fecha del pesaje</label>'+'<input id="f_cfecha" type="date" min="'+todayISO()+'" value="'+esc(c.fecha||'')+'"'+(ap?' hidden':'')+'>'+'<div class="cmp-fmes"'+(ap?'':' hidden')+'><select id="f_cmes" aria-label="Mes del pesaje"><option value="">Mes…</option>'+COMP_MES.map((m,i)=>'<option value="'+(i+1)+'"'+(am===i+1?' selected':'')+'>'+m[0].toUpperCase()+m.slice(1)+'</option>').join('')+'</select>'+'<select id="f_canio" aria-label="Año del pesaje">'+ys.map(y=>'<option'+((ay||y0)===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>'+'<div class="supp-seg cmp-fsel" role="group" aria-label="Qué tan segura es la fecha"><button type="button" class="'+(ap?'':'on')+'" aria-pressed="'+!ap+'" data-act="cmp-fmodo" data-v="dia">Día exacto</button><button type="button" class="'+(ap?'on':'')+'" aria-pressed="'+ap+'" data-act="cmp-fmodo" data-v="mes">Solo el mes</button></div>'+'</div>';})()+
       '<div><label>Pesaje antes de pelear</label><select id="f_ctipo"><option value="">Elige…</option>'+Object.keys(COMP_PESAJE).map(k=>'<option value="'+k+'"'+(c.tipo===k?' selected':'')+'>'+COMP_PESAJE[k].lbl+' ('+COMP_PESAJE[k].ej+')</option>').join('')+'</select></div>'+
@@ -9389,6 +9441,7 @@ Object.assign(ACTIONS,{
       '<p class="tiny" style="margin:-6px 0 12px">Peso, sexo y edad son los que necesita el Dietocálculo. El % grasa es opcional: sin él se usan las fórmulas que no piden masa libre de grasa. Todo se puede editar luego en su ficha.</p>'+
       '<div class="frow"><label>Objetivo</label><input id="na_goal" placeholder="Hipertrofia, recomposición…"></div>'+
       '<div class="frow"><label>Modo de asesoría</label><select id="na_service"><option value="ambos" selected>Entrenamiento y nutrición</option><option value="entrenamiento">Solo entrenamiento</option><option value="nutricion">Solo nutrición</option></select></div>'+
+      '<label class="chkl" style="margin:0 0 14px"><input type="checkbox" id="na_pel"> Es peleador: compite y tiene que dar un peso. Verá «Mi programa» en su app.</label>'+
       '<div class="frow2"><div><label>Días de entrenamiento / semana</label><select id="na_days"><option value="1">1 día</option><option value="2">2 días</option><option value="3">3 días</option><option value="4" selected>4 días</option><option value="5">5 días</option><option value="6">6 días</option><option value="7">7 días</option></select></div><div><label>Modo de nutrición</label><select id="na_mode"><option value="macros">Macros flexibles</option><option value="menu">Menú cerrado</option></select></div></div>'+
       '<p class="tiny" style="margin-top:-6px">Según el modo se mostrarán u ocultarán las secciones de entrenamiento o nutrición (lo puedes cambiar luego en el perfil).</p>',
       '<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="ath-new-save">Crear atleta</button>');
@@ -9404,7 +9457,7 @@ Object.assign(ACTIONS,{
     const color=PALETTE[athleteUsers().length%PALETTE.length];
     S.users.push({id,name,role:'athlete',initials,color,tag:val('na_goal')||'Atleta'});
     S.athletes[id]={
-      profile:{category:val('na_cat')||'General',goal:val('na_goal')||'Por definir',heightCm:num('na_h')||0,sex:val('na_sex')||'M',age:num('na_age')||null,bodyFat:nbf||null,notes:'',service:(val('na_service')||'ambos'),training:{injuries:'',dislikes:'',likes:''},memStart:todayISO(),memEnd:null,inactive:false},
+      profile:{category:val('na_cat')||'General',goal:val('na_goal')||'Por definir',heightCm:num('na_h')||0,sex:val('na_sex')||'M',age:num('na_age')||null,bodyFat:nbf||null,notes:'',service:(val('na_service')||'ambos'),peleador:!!(document.getElementById('na_pel')||{}).checked,training:{injuries:'',dislikes:'',likes:''},memStart:todayISO(),memEnd:null,inactive:false},
       routine:{name:'Programa inicial',weekNote:'',startDate:todayISO(),days:(function(){const p=parseInt(val('na_days'),10);const n=isNaN(p)?4:Math.min(7,Math.max(1,p));const arr=[];for(let i=1;i<=n;i++)arr.push({id:uid(),name:'Día '+i,exercises:[],plan:{}});return arr;})()},
       nutrition:(function(){const pid=uid();return{activePlan:pid,plans:[{id:pid,name:'Día normal',type:'normal',mode:val('na_mode')||'macros',kcal:0,protein:0,carbs:0,fat:0,mealsPerDay:4,meals:[],notes:''}],supplements:[]};})(),
       logs:{weight:[],workouts:[],nutrition:[]}
@@ -9478,6 +9531,12 @@ Object.assign(ACTIONS,{
     const compOld=p.comp||{};
     if(compNuevo===null){if(compOld.hist&&compOld.hist.length)p.comp={hist:compOld.hist};else delete p.comp;}
     else if(compNuevo){p.comp=Object.assign({},compNuevo);if(compOld.fw)p.comp.fw=compOld.fw;if(compOld.hist)p.comp.hist=compOld.hist;if(compOld.lock===false)p.comp.lock=false;if(compOld.urg!=null&&(compNuevo.aprox?compNuevo.aprox===compOld.aprox&&!compOld.fecha:compNuevo.fecha===compOld.fecha||(compOld.aprox&&!compOld.fecha&&String(compNuevo.fecha).slice(0,7)===compOld.aprox)))p.comp.urg=compOld.urg;}
+    }
+    if(document.getElementById('f_pel')){
+      const lf=val('f_llf'),lh=val('f_llh'),ll=normUrl(val('f_lll'));
+      if(!lf&&(lh||ll)){toast('Falta la fecha de la videollamada','err','f_llf');return;}
+      p.peleador=document.getElementById('f_pel').checked;
+      if(lf)p.llamada={f:lf,h:lh||'',link:ll||''};else delete p.llamada;
     }
     p.category=val('f_cat');p.heightCm=num('f_h');p.sex=val('f_sex')||'M';p.age=num('f_age')||null;p.bodyFat=num('f_bf')||null;p.goal=val('f_goal');p.notes=val('f_notes');p.memStart=val('f_mstart')||p.memStart;p.memEnd=val('f_mend')||null;p.inactive=val('f_mact')==='inactivo';if(document.getElementById('f_service'))p.service=val('f_service')||p.service||'ambos';if(document.getElementById('f_inj')){p.training=p.training||{};p.training.injuries=val('f_inj');p.training.dislikes=val('f_exdis');p.training.likes=val('f_exlike');}
     const u=userById(aid);if(u)u.tag=p.goal;
@@ -10926,7 +10985,7 @@ VIEWS['ath-hoy']=function(u){
   const hxCrumb=fmtDateFull(hoyISO)+(_ty?' · <button type="button" class="hx-tipo" data-act="nav" data-view="ath-nutri" title="Cambiar el tipo de día en Comidas"><span class="badge '+_ty.cls+'">'+_ty.lbl+'</span></button>':'');
   const hxChat='<button type="button" class="btn btn-g btn-ic hx-chat" data-act="nav" data-view="ath-chat" aria-label="Mensajes de tu coach'+(_un?' · '+_un+' sin leer':'')+'" title="Mensajes">'+ICON_CHAT+(_un?'<span class="hx-dot" aria-hidden="true"></span>':'')+'</button>';
   return{title:'Hoy',crumb:hxCrumb,actions:hxChat,
-    body:coachnote+wdUI+(sv.nu?hxNutriCard(aid)+nsAthCard(aid,true):'')+entreno+weighReminder(aid)+tilesUI+statStrip+'<div class="hx-sec">Registros</div>'+accs.join('')};
+    body:pgmFranja(aid)+coachnote+wdUI+(sv.nu?hxNutriCard(aid)+nsAthCard(aid,true):'')+entreno+weighReminder(aid)+tilesUI+statStrip+'<div class="hx-sec">Registros</div>'+accs.join('')};
 };
 /* Recordatorio de pesaje: de miércoles a domingo, si la semana lleva menos de 2 pesajes.
    Con 1 pesaje la media semanal es un dato suelto y el semáforo del coach pierde fiabilidad. */
@@ -15497,6 +15556,95 @@ Object.assign(ACTIONS,{
     const m={id:uid(),from:'ath',text:PZ_PREF+(que?'Quiero cambiar '+que+'.':'')+(t?(que?' ':'')+t:''),ts:Date.now(),read:false};
     chatOf(aid).push(m);syncChatAdd(aid,m);saveStateCola();closeModal();render();toast('Listo: se lo mandaste a tu coach por el chat');}
 });
+/* ===== MI PROGRAMA DEL PELEADOR (2026-12-11, prompt de Luis; fase A de 4) =====
+   Una pantalla donde el peleador ve todo lo que recibe y para qué le sirve: 4 tarjetas (valoración y mapa de corte,
+   plan diario, semana de pelea, progreso) y «Siempre conmigo» (revisión semanal, videollamada, WhatsApp). Luis eligió
+   que NO sea la pantalla de inicio: entra por una franja arriba de «Hoy», que es lo que el atleta usa a diario.
+   Solo para atletas marcados «Es peleador» (profile.peleador, a mano desde el alta; no se deduce de tener pesaje).
+   Lo que lee el atleta viene de su fila shared: peleador, llamada {f,h,link}, pesaje {fecha|aprox} y programa
+   {lim,tipo} (estos dos se derivan de comp en splitProfile). Las tarjetas de mapa y semana de pelea quedan en
+   «Tu coach lo está preparando» hasta las fases B (mapa publicado) y C (protocolos). */
+function esPeleador(aid){const d=athData(aid);return!!(d&&d.profile&&d.profile.peleador===true);}
+function pgmShared(p){const c=p&&p.comp;if(!p||p.peleador!==true||!c||!(+c.lim>0))return null;return{lim:+c.lim,tipo:c.tipo||null};}
+function pgmVentana(){return 7;} /* días antes del pesaje en que se abre la semana de pelea; editable en la fase C */
+function pgmDatos(aid){
+  const d=athData(aid),p=(d&&d.profile)||{},pz=_currentUserId==='coach'?pzShared(p.comp):p.pesaje,
+    pr=_currentUserId==='coach'?pgmShared(p):p.programa;
+  const aprox=!!(pz&&!pz.fecha&&/^\d{4}-\d\d$/.test(pz.aprox||'')),fecha=pz?(pz.fecha||(aprox?compFechaEf({aprox:pz.aprox}):null)):null;
+  return{p,pz,aprox,fecha,dias:fecha?daysBetweenISO(todayISO(),fecha):null,lim:pr&&+pr.lim>0?+pr.lim:null,lw:lastWeight(aid)};
+}
+function pgmCuenta(D){
+  if(!D.fecha)return'Tu coach confirmará la fecha de tu pesaje';
+  if(D.aprox)return'Tu pesaje es en '+COMP_MES[+D.pz.aprox.slice(5,7)-1]+' · tu coach confirmará el día';
+  if(D.dias<0)return'Tu pesaje ya pasó';
+  if(D.dias===0)return'Hoy es tu pesaje';
+  return'Faltan <b>'+plural(D.dias,'día','días')+'</b> para tu pesaje · '+fmtDate(D.fecha);
+}
+function pgmFranja(aid){
+  if(!esPeleador(aid))return'';
+  const D=pgmDatos(aid),kg=D.lw&&D.lim?(D.lw.kg-D.lim):null;
+  const sub=kg==null?(D.lw?'Peso actual '+fx2(D.lw.kg)+' kg':'Toca para ver todo tu programa'):kg>0.05?fx2(D.lw.kg)+' kg · te faltan '+fx2(kg)+' kg para '+fx2(D.lim):fx2(D.lw.kg)+' kg · ya estás en tu categoría ('+fx2(D.lim)+')';
+  return'<button type="button" class="pgm-fr" data-act="nav" data-view="ath-programa" data-params=\'{}\'><span><b>Mi programa</b><small>'+pgmCuenta(D).replace(/<\/?b>/g,'')+'</small><small>'+sub+'</small></span><span class="arr" aria-hidden="true">→</span></button>';
+}
+function pgmEstado(k,txt){return'<span class="pgm-st '+(k||'')+'"><i aria-hidden="true"></i>'+txt+'</span>';}
+function pgmCard(t,lema,st,view){
+  const inner='<b>'+t+'</b><p>'+lema+'</p>'+st;
+  return view?'<button type="button" class="pgm-c" data-act="nav" data-view="'+view+'" data-params=\'{}\'>'+inner+'</button>':'<div class="pgm-c">'+inner+'</div>';
+}
+function pgmSemanaPelea(D){
+  if(!D.fecha||D.aprox)return{k:'pend',txt:'Tu coach confirmará la fecha'};
+  if(D.dias<0)return{k:'',txt:'Terminó'};
+  const v=pgmVentana();
+  if(D.dias>v)return{k:'',txt:'Se activa en '+plural(D.dias-v,'día','días')};
+  return{k:'pend',txt:'Tu coach lo está preparando',activa:true};
+}
+function pgmRevision(aid){
+  const sv=svcOf(aid),hoy=todayISO();
+  if(sv.nu&&!planSinObjetivos(athPlanOf(aid))){
+    const wk=nsSemanaAth(hoy);
+    if(wk){const r=nsResp(aid,wk);return r&&r.reg?{txt:'Ya la enviaste esta semana',ok:true}:{txt:'Te toca hoy: puedes enviarla hasta el martes',btn:'<button class="btn btn-p btn-sm" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Enviar mi revisión</button>'};}
+    const r=nsResp(aid,addDaysISO(weekStartISO(hoy),-7));
+    return{txt:'Te toca el domingo'+(r&&r.reg?' · la de la semana pasada ya la enviaste':''),ok:!!(r&&r.reg)};
+  }
+  if(sv.tr)return fatiguePending(aid)?{txt:'Check-in de esta semana: 1 minuto',btn:'<button class="btn btn-p btn-sm" data-act="fq-open">Enviar mi revisión</button>'}:{txt:'Ya la enviaste esta semana',ok:true};
+  return null;
+}
+VIEWS['ath-programa']=function(u){
+  const aid=u.id;if(!esPeleador(aid))return VIEWS['ath-hoy'](u);
+  const D=pgmDatos(aid),sv=svcOf(aid),n=athPlanOf(aid),hoy=todayISO();
+  const kg=D.lw&&D.lim?D.lw.kg-D.lim:null;
+  const head='<div class="pgm-head"><h2>'+esc(u.name||'')+'</h2><div class="cd">'+pgmCuenta(D)+'</div>'+
+    '<div class="pgm-kg"><div><span>Peso actual</span><b>'+(D.lw?fx2(D.lw.kg)+'<small> kg</small>':'—')+'</b></div>'+
+    '<div><span>Tu categoría</span><b>'+(D.lim?fx2(D.lim)+'<small> kg</small>':'—')+'</b></div>'+
+    '<div><span>Te faltan</span><b>'+(kg==null?'—':kg>0.05?fx2(kg)+'<small> kg</small>':'0<small> kg</small>')+'</b></div></div>'+
+    (D.lim?'':'<p class="tiny mt8">Tu coach confirmará tu categoría.</p>')+(D.lw?'':'<p class="tiny mt8">Anota tu peso en «Hoy», en ayunas al despertar.</p>')+'</div>';
+  const plan=!sv.nu?pgmEstado('','No viene en tu asesoría'):planSinObjetivos(n)?pgmEstado('pend','Tu coach lo está preparando'):pgmEstado('ok','Listo · hoy: '+esc(planType(n.type).lbl.toLowerCase()));
+  const sp=pgmSemanaPelea(D);
+  const cards='<div class="pgm-cards">'+
+    pgmCard('Tu valoración y mapa de corte','Sabes desde la primera semana si vas a dar el peso y cómo.',pgmEstado('pend','Tu coach lo está preparando'),null)+
+    pgmCard('Tu plan diario','Comes según lo que entrenas hoy.',plan,sv.nu&&!planSinObjetivos(n)?'ath-nutri':null)+
+    pgmCard('Semana de pelea','Llegas a la pelea con todo pensado.',pgmEstado(sp.k,sp.txt),null)+
+    pgmCard('Tu progreso','Te acompaño y ajustamos sobre la marcha.',pgmEstado('ok','Listo'),'ath-prog')+'</div>';
+  /* Siempre conmigo */
+  const rows=[],rv=pgmRevision(aid);
+  if(rv)rows.push('<div class="pgm-row"><div><b>Revisión semanal</b><span>'+(rv.ok?'✓ ':'')+rv.txt+'</span></div>'+(rv.btn||'')+'</div>');
+  const ll=D.p.llamada&&D.p.llamada.f>=hoy?D.p.llamada:null;
+  rows.push('<div class="pgm-row"><div><b>Videollamada mensual</b><span>'+(ll?esc(fmtDateFull(ll.f))+(ll.h?' · '+esc(ll.h):''):'Tu coach te confirmará la fecha')+'</span></div>'+
+    (ll&&ll.link?'<a class="btn btn-g btn-sm" href="'+esc(ll.link)+'" target="_blank" rel="noopener">Entrar</a>':'')+'</div>');
+  const wa=String(S.coachWa||'').replace(/[^\d]/g,'');
+  rows.push('<div class="pgm-row"><div><b>Contacto directo</b><span>Escríbeme cuando lo necesites</span></div>'+
+    (wa?'<a class="btn btn-g btn-sm" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'<button class="btn btn-g btn-sm" data-act="nav" data-view="ath-chat">Mensajes</button>')+'</div>');
+  rows.push('<div class="pgm-row'+(sp.activa?' hi':'')+'"><div><b>Semana de pelea</b><span>'+(sp.activa?'Ya empezó: tienes contacto directo conmigo.':'En la semana de pelea tienes contacto directo conmigo.')+'</span></div></div>');
+  return{title:'Mi programa',crumb:'Todo lo que recibes y para qué te sirve',back:{v:'ath-hoy'},
+    body:head+cards+'<div class="hx-sec">Siempre conmigo</div><div class="pgm-sc">'+rows.join('')+'</div>'};
+};
+/* Campos del coach en «Perfil y notas del coach»: el interruptor y la próxima videollamada (los lee el atleta). */
+function pgmCoachCampos(p){
+  const ll=p.llamada||{};
+  return'<label class="chkl" style="margin:0 0 6px"><input type="checkbox" id="f_pel"'+(p.peleador===true?' checked':'')+'> Es peleador: ve «Mi programa» en su app (cuenta regresiva, peso contra su categoría, su plan y la semana de pelea)</label>'+
+    '<p class="tiny" style="margin:0 0 12px">Al marcarlo, el atleta verá el límite de su categoría (lo de abajo). Márgenes, cálculos y palancas siguen siendo solo tuyos.</p>'+
+    '<div class="frow3"><div><label for="f_llf">Próxima videollamada</label><input id="f_llf" type="date" value="'+esc(ll.f||'')+'"></div><div><label for="f_llh">Hora</label><input id="f_llh" type="time" value="'+esc(ll.h||'')+'"></div><div><label for="f_lll">Link de la llamada (opcional)</label><input id="f_lll" value="'+esc(ll.link||'')+'" placeholder="meet.google.com/…"></div></div>';
+}
 function compFwSave(aid,fn){const p=athData(aid).profile;if(!p.comp)return;p.comp=Object.assign({},p.comp);fn(p.comp);saveState();render();}
 function compCard(aid){
   const k=compCalc(aid);if(!k)return'';
