@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-12.1">
+<meta name="lr-build" content="2026-12-12.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -854,6 +854,20 @@ label.fm-opt{display:inline-flex;margin:0;text-transform:none;letter-spacing:0;f
 .l.mapa-cat{background:repeating-linear-gradient(90deg,var(--tx3) 0 2px,transparent 2px 6px)}
 .mapa-va.ok .pg-big{color:var(--green)}
 .mapa-va.atras .pg-big{color:var(--orange)}
+.proto-eds{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.proto-ed{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px}
+.proto-ed.hecho{border-color:var(--green)}
+.proto-ed-c{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.proto-ed-c select{flex:1 1 180px}.proto-ed-c input[type=time]{width:120px}
+.proto-ed-c label{display:flex;align-items:center;gap:6px;margin:0}.proto-ed-c label input{width:80px}
+.proto-paso{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.proto-paso:first-of-type{border-top:0}
+.proto-paso .t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.proto-paso .t span{color:var(--tx2)}.proto-paso .t .h{color:var(--tx3);font-variant-numeric:tabular-nums}
+.proto-chk{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:2px solid var(--tx3);background:none;display:grid;place-items:center;color:var(--bg);padding:0;cursor:pointer}
+.proto-chk[aria-pressed=true]{background:var(--green);border-color:var(--green)}
+.proto-chk svg{width:18px;height:18px}
+.proto-paso.on .t b{color:var(--tx2)}
 .mapa-svg{width:100%;height:auto;display:block}
 .pgm-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;padding:12px 16px;border-top:1px solid var(--line);color:var(--tx)}
 .pgm-row:first-child{border-top:0}
@@ -9542,10 +9556,10 @@ Object.assign(ACTIONS,{
         compNuevo={lim,fecha:cf||null,tipo:ct,mar:cm?+cm:null};if(cap)compNuevo.aprox=cap;if(ch)compNuevo.hora=ch;if(cr)compNuevo.rmax=+cr;
       }
     if(gwEl)p.goalWeight=gw||null;
-    /* fw (plan de semana de pelea), hist (cortes cerrados) y mapa/mapaPub (mapa de corte) viven en la misma clave: se conservan */
+    /* fw (plan de semana de pelea), hist (cortes cerrados) y mapa/mapaPub (mapa de corte) y proto/protoPub (protocolo) viven en la misma clave: se conservan */
     const compOld=p.comp||{};
     if(compNuevo===null){if(compOld.hist&&compOld.hist.length)p.comp={hist:compOld.hist};else delete p.comp;}
-    else if(compNuevo){p.comp=Object.assign({},compNuevo);if(compOld.fw)p.comp.fw=compOld.fw;if(compOld.hist)p.comp.hist=compOld.hist;if(compOld.mapa)p.comp.mapa=compOld.mapa;if(compOld.mapaPub)p.comp.mapaPub=compOld.mapaPub;if(compOld.lock===false)p.comp.lock=false;if(compOld.urg!=null&&(compNuevo.aprox?compNuevo.aprox===compOld.aprox&&!compOld.fecha:compNuevo.fecha===compOld.fecha||(compOld.aprox&&!compOld.fecha&&String(compNuevo.fecha).slice(0,7)===compOld.aprox)))p.comp.urg=compOld.urg;}
+    else if(compNuevo){p.comp=Object.assign({},compNuevo);if(compOld.fw)p.comp.fw=compOld.fw;if(compOld.hist)p.comp.hist=compOld.hist;if(compOld.mapa)p.comp.mapa=compOld.mapa;if(compOld.mapaPub)p.comp.mapaPub=compOld.mapaPub;if(compOld.proto)p.comp.proto=compOld.proto;if(compOld.protoPub)p.comp.protoPub=compOld.protoPub;if(compOld.lock===false)p.comp.lock=false;if(compOld.urg!=null&&(compNuevo.aprox?compNuevo.aprox===compOld.aprox&&!compOld.fecha:compNuevo.fecha===compOld.fecha||(compOld.aprox&&!compOld.fecha&&String(compNuevo.fecha).slice(0,7)===compOld.aprox)))p.comp.urg=compOld.urg;}
     }
     if(document.getElementById('f_pel')){
       const lf=val('f_llf'),lh=val('f_llh'),ll=normUrl(val('f_lll'));
@@ -12978,6 +12992,7 @@ document.addEventListener('change',e=>{
   else if(el.dataset.change==='fd-refresh'){fdRead();fdShow();}
   else if(el.dataset.change==='cmp-mapa-kg'){compMapaKg(el);}
   else if(el.dataset.change==='cmp-mapa-tol'){compMapaTol(el);}
+  else if(el.dataset.change==='proto-f'){protoF(el);}
   else if(el.dataset.change==='mi-qty'){miQtySet(el);}
   else if(el.dataset.change==='nutri-auto'){nutriAutoChange(el);}
   else if(el.dataset.change==='dx-kcal'){dxKcalChange(el);}
@@ -15417,6 +15432,177 @@ VIEWS['ath-mapa']=function(u){
       '<div class="card mb16"><h3>Semana a semana</h3>'+tbl+
       '<p class="tiny mt8">«Tú» es la media de tus pesajes de esa semana. La última semana es la semana de pelea: de '+fx2(m.fin.kg)+' kg a tu categoría de '+fx2(m.lim)+' kg se baja con el protocolo que te dará tu coach, no con dieta.</p></div>'};
 };
+/* ===== PROTOCOLO DE LA SEMANA DE PELEA (2026-12-11, «Mi programa» fase C: hidratación por fases + pospesaje) =====
+   Lo que el atleta sigue día a día del D-7 a la pelea, escrito (o revisado) por el coach. La app NO le manda cifras
+   por su cuenta: «Copiar desde la calculadora» llena un BORRADOR con las dosis de la semana de pelea (compFwCalc) y
+   el coach lo edita y lo publica. Igual que el mapa: borrador en comp.proto (privado) y copia publicada en
+   comp.protoPub → shared.programa.proto (pgmShared). Decisión de Luis: el atleta solo marca «hecho», no anota cantidades.
+   · Paso = {id, c, h, m, t, x}: c = d7…d1 (días antes del pesaje), pes (día del pesaje), pos (después de pesarse;
+     m = minutos desde la hora del pesaje) o pel (día de pelea: el mismo día con pesaje de menos de 12 h, si no el
+     siguiente); h = hora opcional; t = título; x = texto.
+   · Sin tabla nueva (2026-12-11): el plan proponía athlete_plans kind='protocol' con una migración; con el perfil basta,
+     es el mismo camino del mapa, ya comprobado en el servidor. El arreglo de kind='forms' queda pendiente aparte.
+   · «Hecho» va a form_logs (form_id 'proto', period = fecha del paso), como el check-in de nutrición: sale en
+     «Respuestas» y como novedad en el Panel del coach.
+   · Plantillas: las dos base (PROTO_BASE) y las que guarde el coach en S.protoTpls (blob app_state, lo leen todos los
+     atletas: por eso solo pasos genéricos, sin nombre ni datos del atleta). */
+const PROTO_C=['d7','d6','d5','d4','d3','d2','d1','pes','pos','pel'];
+const PROTO_CLBL={pes:'Día del pesaje',pos:'Después del pesaje',pel:'Día de pelea'};
+const PROTO_BASE=[
+  {id:'base-hidra',nombre:'Hidratación por fases',pasos:[
+    {c:'d7',t:'Agua',x:'La de siempre; tu orina debe ser clara.'},
+    {c:'d4',t:'Agua',x:'Tu coach te dice cuánta: de aquí al pesaje cambia cada día.'},
+    {c:'d1',t:'Agua',x:'Poca, a sorbos y repartida en el día. Tu coach te dice cuánta.'},
+    {c:'pos',m:0,t:'Suero oral',x:'A sorbos, 1 a 1.5 litros por hora, hasta reponer lo que perdiste.'},
+    {c:'pel',t:'Agua',x:'A sorbos durante el día; no te llenes antes de pelear.'}]},
+  {id:'base-pos',nombre:'Pospesaje',pasos:[
+    {c:'pes',t:'Pésate',x:'Al despertar, después de ir al baño. Lleva tu suero listo.'},
+    {c:'pos',m:0,t:'Suero oral',x:'A sorbos, 1 a 1.5 litros por hora, con sodio.'},
+    {c:'pos',m:60,t:'Carbos rápidos',x:'Hasta 60 g por hora: bebida deportiva, gomitas o dátiles.'},
+    {c:'pos',m:180,t:'Comida baja en fibra',x:'Algo que ya conozcas, bajo en fibra y en grasa.'},
+    {c:'pel',t:'Desayuno de pelea',x:'El que ya probaste en entrenos, bajo en fibra.'}]}];
+function protoOrd(p){return PROTO_C.indexOf(p.c)*100000+(p.c==='pos'?(+p.m||0):p.h?(+p.h.slice(0,2))*60+(+p.h.slice(3,5)):-1);}
+function protoSort(pasos){return pasos.slice().sort((a,b)=>protoOrd(a)-protoOrd(b));}
+/* fecha y hora reales de un paso */
+function protoFecha(p,fecha,tipo,hora){
+  if(/^d\d$/.test(p.c))return{f:addDaysISO(fecha,-(+p.c.slice(1))),h:p.h||''};
+  if(p.c==='pes')return{f:fecha,h:p.h||hora||''};
+  if(p.c==='pel')return{f:tipo==='h4'||tipo==='h12'?fecha:addDaysISO(fecha,1),h:p.h||''};
+  if(!hora)return{f:fecha,h:''};
+  const t=(+hora.slice(0,2))*60+(+hora.slice(3,5))+(+p.m||0),dd=Math.floor(t/1440),r=t-dd*1440;
+  return{f:addDaysISO(fecha,dd),h:String(Math.floor(r/60)).padStart(2,'0')+':'+String(r%60).padStart(2,'0')};
+}
+/* pasos de un día con su hora, en orden */
+function protoDia(pr,f,fecha,tipo,hora){
+  return protoSort(pr.pasos||[]).map(p=>Object.assign({},p,protoFecha(p,fecha,tipo,hora),{p:p})).filter(x=>x.f===f).map(x=>Object.assign(x,{f:x.f}));
+}
+function protoRango(pr,fecha,tipo,hora){const fs=(pr.pasos||[]).map(p=>protoFecha(p,fecha,tipo,hora).f).sort();return fs.length?{ini:fs[0],fin:fs[fs.length-1]}:null;}
+function protoIgual(a,b){if(!a||!b)return false;const s=x=>JSON.stringify((x.pasos||[]).map(p=>[p.id,p.c,p.h||'',+p.m||0,p.t,p.x]));return s(a)===s(b);}
+function protoNuevoPaso(p){return{id:uid(),c:p.c||'d1',h:p.h||'',m:p.c==='pos'?(+p.m||0):0,t:p.t||'',x:p.x||''};}
+/* BORRADOR desde la calculadora de la semana de pelea: las mismas dosis y días que la tabla del coach (compFwCal) */
+function protoDesdeCalc(aid,k){
+  const f=k&&!k.aprox?compFwCalc(aid,k):null;if(!f)return null;
+  const c=k.c,on=f.on,ds=f.ds,L=v=>(f.w0*v/1000).toFixed(1)+' L',P=[],add=(cc,t,x,h,m)=>P.push(protoNuevoPaso({c:cc,t,x,h,m}));
+  for(let i=0;i<7;i++){
+    const K=7-i,cc='d'+K,iso=addDaysISO(c.fecha,-K);
+    if(i===6&&f.liq)add(cc,'Agua',L(15)+' en todo el día (15 ml/kg), a sorbos y repartida. No tomes de más.');
+    else if(i>=3&&on.wl)add(cc,'Agua',L(100)+' en el día (100 ml/kg): carga de agua. Repártela desde que despiertas.');
+    else if(i===0||(i===3&&ds.wlDec))add(cc,'Agua','La de siempre; tu orina debe ser clara.'+(ds.wlDec&&i===3?' Tu coach te confirma hoy si hay carga de agua.':''));
+    const q=[];
+    if(on.cho&&iso>=ds.choD)q.push('carbohidratos: '+(ds.choG!=null?Math.round(ds.choG)+' g en el día':Math.round(2*f.w0)+'-'+Math.round(3*f.w0)+' g en el día'));
+    if(on.fib&&iso>=ds.fibD)q.push('fibra: menos de '+ds.fibG+' g');
+    if(on.na&&i>=5)q.push('sal: 2.3 g en el día, no menos');
+    /* todos los días que aplique: el atleta solo ve hoy y mañana, así que «desde el D-4» no le sirve si no lo repite */
+    if(q.length)add(cc,'Comida','Hoy, '+q.join('; ')+'. Sigue tu plan tal cual.');
+    if(i===6&&on.sud)add(cc,'Baño + momia',ds.rondas+(ds.rondas===1?' ronda':' rondas')+': 20 min en agua a 37.8-39.5 °C y 40 min envuelto en un cuarto tibio. Siempre acompañado. Pésate después de cada ronda y para al llegar a '+fx2(f.lim)+' kg.','20:00');
+  }
+  const agua=f.over>0?f.pct(f.aguaMid):0,choR=on.cho?[8,12]:[4,7];
+  add('pes','Pésate','Al despertar, después de ir al baño. Lleva tu suero listo.');
+  add('pos','Suero oral','A sorbos, 1 a 1.5 L por hora, con 50-90 mmol/L de sodio'+(agua>0?', hasta reponer '+(agua*1.25).toFixed(1)+'-'+(agua*1.5).toFixed(1)+' L en total.':', hasta reponer lo que perdiste.'),'',0);
+  add('pos','Carbos rápidos','Hasta 60 g por hora (bebida deportiva, gomitas, dátiles). En total de aquí a la pelea: '+Math.round(f.lim*choR[0])+'-'+Math.round(f.lim*choR[1])+' g.','',60);
+  add('pos','Comida baja en fibra','Algo que ya conozcas, bajo en fibra y en grasa.','',180);
+  add('pel','Desayuno de pelea','El que ya probaste en entrenos, bajo en fibra. Agua a sorbos.');
+  return{pasos:P};
+}
+/* lo que el atleta marcó: form_logs form_id 'proto', una fila por día */
+function protoHechos(aid,f){const r=formLogs(aid).find(x=>x&&x.formId==='proto'&&x.period===f);return r&&Array.isArray(r.hechos)?r.hechos:[];}
+let _protoAb={};
+document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.classList.contains('cmp-proto'))_protoAb[d.dataset.aid]=d.open;},true);
+function compProtoHTML(aid,k){
+  const c=k.c0||{},pr=c.proto,pub=c.protoPub,ab=_protoAb[aid]?' open':'',fecha=c.fecha;
+  const sum=h=>'<summary>Protocolo de la semana de pelea para el atleta <span class="hint">'+h+'</span></summary>';
+  if(k.aprox||!fecha)return'<details class="rt-how cmp-proto" data-aid="'+aid+'"'+ab+'>'+sum('necesita el día exacto')+'<p class="tiny">Los pasos van por día antes del pesaje: hace falta la fecha exacta.</p></details>';
+  const tpls=PROTO_BASE.concat(S.protoTpls||[]);
+  const tplUI='<div class="u-dflex u-gap8 u-wrap u-mt8"><select id="proto_tpl_'+aid+'" aria-label="Plantilla">'+tpls.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.nombre)+'</option>').join('')+'</select>'+
+    '<button class="btn btn-g btn-sm" data-act="proto-tpl" data-aid="'+aid+'">Añadir plantilla</button>'+
+    ((S.protoTpls||[]).length?'<button class="btn btn-g btn-sm" data-act="proto-tpl-del" data-aid="'+aid+'">Borrar plantilla</button>':'')+'</div>';
+  const calc=compFwCalc(aid,k)?'<button class="btn btn-p btn-sm" data-act="proto-calc" data-aid="'+aid+'">Copiar desde la calculadora</button>':'';
+  if(!pr||!(pr.pasos||[]).length)return'<details class="rt-how cmp-proto" data-aid="'+aid+'"'+ab+'>'+sum(pub?'borrador vacío':'sin crear')+
+    '<p class="tiny">Lo que el atleta sigue cada día, del D-7 a la pelea: agua por fase, comida, baño, pesaje y pospesaje. «Copiar desde la calculadora» lo llena con las dosis de la semana de pelea de arriba; luego lo editas y lo publicas. El atleta solo ve lo publicado y marca cada paso como hecho.</p>'+
+    '<div class="u-dflex u-gap8 u-wrap">'+calc+'<button class="btn btn-g btn-sm" data-act="proto-add" data-aid="'+aid+'">Añadir paso</button></div>'+tplUI+'</details>';
+  const igual=protoIgual(pr,pub),h=!pub?'sin publicar':!igual?'cambios sin publicar':'publicado el '+fmtDate(pub.pubAt);
+  const opt=(cur)=>PROTO_C.map(x=>'<option value="'+x+'"'+(x===cur?' selected':'')+'>'+(PROTO_CLBL[x]||'D-'+x.slice(1))+' · '+fmtDate(protoFecha({c:x},fecha,c.tipo,'').f)+'</option>').join('');
+  /* marcados: solo de lo publicado y hasta hoy */
+  const hoy=todayISO();let nMar=0,nTot=0;
+  const pasos=pr.pasos.map((p,i)=>{const fh=protoFecha(p,fecha,c.tipo,c.hora),hecho=protoHechos(aid,fh.f).indexOf(p.id)>=0;if(pub&&fh.f<=hoy&&(pub.pasos||[]).some(q=>q.id===p.id)){nTot++;if(hecho)nMar++;}
+    return'<div class="proto-ed'+(hecho?' hecho':'')+'"><div class="proto-ed-c"><select aria-label="Cuándo" data-change="proto-f" data-k="c" data-aid="'+aid+'" data-i="'+i+'">'+opt(p.c)+'</select>'+
+      (p.c==='pos'?'<label class="tiny">min después<input type="number" min="0" step="15" data-change="proto-f" data-k="m" data-aid="'+aid+'" data-i="'+i+'" value="'+(+p.m||0)+'"></label>'+(c.hora?'<span class="tiny">'+fh.h+'</span>':''):'<input type="time" aria-label="Hora (opcional)" data-change="proto-f" data-k="h" data-aid="'+aid+'" data-i="'+i+'" value="'+esc(p.h||'')+'">')+
+      (hecho?'<span class="tiny u-c-green">✓ hecho</span>':'')+'<button class="exlink" data-act="proto-del" data-aid="'+aid+'" data-i="'+i+'">Quitar</button></div>'+
+      '<input aria-label="Título" data-change="proto-f" data-k="t" data-aid="'+aid+'" data-i="'+i+'" value="'+esc(p.t||'')+'">'+
+      '<textarea rows="2" aria-label="Qué hacer" data-change="proto-f" data-k="x" data-aid="'+aid+'" data-i="'+i+'">'+esc(p.x||'')+'</textarea></div>';}).join('');
+  return'<details class="rt-how cmp-proto" data-aid="'+aid+'"'+ab+'>'+sum(h)+
+    (c.hora?'':'<p class="pg-note">Sin hora del pesaje, el pospesaje sale sin horas. Ponla en «Perfil y notas del coach».</p>')+
+    (pub&&nTot?'<p class="tiny">Lleva '+nMar+' de '+nTot+' hechos hasta hoy.</p>':'')+
+    '<div class="proto-eds">'+pasos+'</div>'+
+    '<div class="u-dflex u-gap8 u-wrap u-mt8"><button class="btn btn-p btn-sm" data-act="proto-pub" data-aid="'+aid+'">'+(pub?'Publicar cambios':'Publicar al atleta')+'</button>'+
+    '<button class="btn btn-g btn-sm" data-act="proto-add" data-aid="'+aid+'">Añadir paso</button>'+calc.replace('btn-p','btn-g')+'</div>'+
+    '<p class="tiny u-mt8">«Copiar desde la calculadora» reemplaza el borrador; lo publicado no cambia hasta que publiques.'+(pub?' '+(igual?'El atleta lo ve desde el '+fmtDate(pub.pubAt)+'.':'El atleta sigue viendo lo publicado el '+fmtDate(pub.pubAt)+'.'):'')+'</p>'+
+    tplUI+'<div class="u-dflex u-gap8 u-wrap u-mt8"><input id="proto_nom_'+aid+'" placeholder="Nombre de la plantilla" aria-label="Nombre de la plantilla"><button class="btn btn-g btn-sm" data-act="proto-guardar-tpl" data-aid="'+aid+'">Guardar como plantilla</button></div>'+
+    '</details>';
+}
+function protoSet(aid,fn){_protoAb[aid]=true;compFwSave(aid,c=>{const pr={pasos:((c.proto&&c.proto.pasos)||[]).map(p=>Object.assign({},p))};fn(pr,c);pr.pasos=protoSort(pr.pasos);c.proto=pr;});}
+function protoF(el){
+  const aid=el.dataset.aid,i=+el.dataset.i,key=el.dataset.k;let v=el.value;
+  if(key==='m'){v=Math.round(+v);if(!(v>=0&&v<=1440)){toast('Pon de 0 a 1440 minutos','err');render();return;}}
+  protoSet(aid,pr=>{const p=pr.pasos[i];if(!p)return;p[key]=key==='t'||key==='x'?String(v).trim():v;if(key==='c'){if(v==='pos'){p.m=+p.m||0;p.h='';}else p.m=0;}});
+}
+Object.assign(ACTIONS,{
+  'proto-calc':el=>{const aid=el.dataset.aid,r=protoDesdeCalc(aid,compCalc(aid));if(!r){toast('La calculadora necesita la fecha exacta del pesaje, el tipo de pesaje y pesajes','err');return;}
+    protoSet(aid,pr=>{pr.pasos=r.pasos;});toast('Borrador listo: revísalo antes de publicar');},
+  'proto-add':el=>protoSet(el.dataset.aid,pr=>{pr.pasos.push(protoNuevoPaso({c:'d1',t:'Paso nuevo'}));}),
+  'proto-del':el=>protoSet(el.dataset.aid,pr=>{pr.pasos.splice(+el.dataset.i,1);}),
+  'proto-tpl':el=>{const aid=el.dataset.aid,id=val('proto_tpl_'+aid),t=PROTO_BASE.concat(S.protoTpls||[]).find(x=>x.id===id);if(!t)return;
+    protoSet(aid,pr=>{t.pasos.forEach(p=>pr.pasos.push(protoNuevoPaso(p)));});toast('«'+t.nombre+'» añadida al borrador');},
+  'proto-tpl-del':el=>{const aid=el.dataset.aid,id=val('proto_tpl_'+aid);if(!(S.protoTpls||[]).some(x=>x.id===id)){toast('Las plantillas base no se borran','err');return;}
+    S.protoTpls=S.protoTpls.filter(x=>x.id!==id);_protoAb[aid]=true;saveState();render();toast('Plantilla borrada');},
+  'proto-guardar-tpl':el=>{const aid=el.dataset.aid,c=athData(aid).profile.comp,nm=(val('proto_nom_'+aid)||'').trim();
+    if(!nm){toast('Ponle nombre a la plantilla','err','proto_nom_'+aid);return;}
+    if(!c||!c.proto||!c.proto.pasos.length)return;
+    S.protoTpls=(S.protoTpls||[]).concat([{id:uid(),nombre:nm,pasos:c.proto.pasos.map(p=>({c:p.c,h:p.h||'',m:+p.m||0,t:p.t,x:p.x}))}]);
+    _protoAb[aid]=true;saveState();render();toast('Plantilla guardada');},
+  'proto-pub':el=>{const aid=el.dataset.aid,c=athData(aid).profile.comp;if(!c||!c.proto||!c.proto.pasos.length)return;
+    protoSet(aid,(pr,cc)=>{cc.protoPub={pasos:JSON.parse(JSON.stringify(pr.pasos)),pubAt:todayISO()};});toast('Protocolo publicado: lo ve en «Mi programa»');},
+  'proto-hecho':el=>{
+    const aid=getSession().userId,f=el.dataset.f,id=el.dataset.id,pr=pgmProto(aid);if(!pr||!f||!id)return;
+    const logs=formLogs(aid),k='proto|'+f,old=logs.find(r=>r.k===k)||{},h=(old.hechos||[]).slice(),j=h.indexOf(id);
+    if(j>=0)h.splice(j,1);else h.push(id);
+    const tit=p=>p.t+(p.h?' ('+p.h+')':'');
+    const D=pgmDatos(aid),pr2=D.p.programa||{},items=h.map(x=>{const p=pr.pasos.find(q=>q.id===x);return p?{id:x,t:'text',q:tit(Object.assign({},p,protoFecha(p,D.fecha,pr2.tipo,pr2.hora))),v:'Hecho'}:null;}).filter(Boolean);
+    const e={k,formId:'proto',period:f,date:f,title:'Semana de pelea',hechos:h,items,at:Date.now()};
+    const i=logs.findIndex(r=>r.k===k);if(i>=0)logs[i]=e;else logs.push(e);logs.sort((a,b)=>a.date<b.date?-1:1);
+    const auid=_athleteUidByAppId[aid];
+    if(auid&&_supabaseUser)outboxAdd('form','form_logs',k,'athlete_uid,form_id,period',{athlete_uid:auid,coach_uid:_coachUid,form_id:'proto',period:f,date:f,data:e,updated_at:new Date().toISOString()},e);
+    saveStateCola();render();}
+});
+/* ===== lado del atleta ===== */
+function pgmProto(aid){const d=athData(aid),p=(d&&d.profile)||{},pr=_currentUserId==='coach'?pgmShared(p):p.programa;return pr&&pr.proto&&(pr.proto.pasos||[]).length?pr.proto:null;}
+/* estado de la fila «Semana de pelea» con protocolo publicado */
+function pgmProtoEstado(aid,D){
+  const pr=pgmProto(aid);if(!pr||!D.fecha||D.aprox)return null;
+  const pp=D.p.programa||(_currentUserId==='coach'?pgmShared(D.p):{})||{},rg=protoRango(pr,D.fecha,pp.tipo,pp.hora),hoy=todayISO();if(!rg)return null;
+  if(hoy>rg.fin)return{k:'',txt:'Terminó'};
+  if(hoy<addDaysISO(rg.ini,-1))return{k:'',txt:'Se activa en '+plural(daysBetweenISO(hoy,rg.ini),'día','días'),pre:true};
+  const n=protoDia(pr,hoy,D.fecha,pp.tipo,pp.hora).length;
+  return{k:'ok',txt:hoy<rg.ini?'Empieza mañana':n?'Hoy: '+plural(n,'paso','pasos'):'Hoy no hay pasos',view:'ath-proto',activa:true,n};
+}
+function protoPasoHTML(x,hechos,puede,cerrado){
+  const on=hechos.indexOf(x.id)>=0;
+  const chk=!puede?'':cerrado?'':'<button type="button" class="proto-chk" data-act="proto-hecho" data-f="'+x.f+'" data-id="'+esc(x.id)+'" aria-pressed="'+on+'" aria-label="'+(on?'Quitar hecho: ':'Marcar hecho: ')+esc(x.t)+'">'+(on?I.check:'')+'</button>';
+  return'<div class="proto-paso'+(x.c==='pos'?' pos':'')+(on?' on':'')+'">'+chk+'<div class="t"><b>'+(x.h?'<span class="h">'+esc(x.h)+'</span> ':'')+esc(x.t)+'</b>'+(x.x?'<span>'+esc(x.x)+'</span>':'')+
+    (cerrado?'<span class="tiny">'+esc(cerrado)+'</span>':'')+'</div></div>';
+}
+VIEWS['ath-proto']=function(u){
+  const aid=u.id,pr=esPeleador(aid)?pgmProto(aid):null;if(!pr)return VIEWS['ath-programa'](u);
+  const D=pgmDatos(aid),pp=D.p.programa||{},hoy=todayISO(),man=addDaysISO(hoy,1),rg=protoRango(pr,D.fecha,pp.tipo,pp.hora);
+  const ahora=new Date(),hm=String(ahora.getHours()).padStart(2,'0')+':'+String(ahora.getMinutes()).padStart(2,'0');
+  const dia=(f,lbl)=>{const xs=protoDia(pr,f,D.fecha,pp.tipo,pp.hora);if(!xs.length)return'';const hechos=protoHechos(aid,f);
+    return'<section class="card mb16 proto-dia" data-f="'+f+'"><h3>'+lbl+' <span class="hint">'+esc(fmtDateFull(f))+'</span></h3>'+
+      xs.map(x=>{const cerr=x.c==='pos'&&f===hoy&&pp.hora&&D.fecha===hoy&&hm<pp.hora?'Se abre a las '+pp.hora+', después de pesarte.':'';return protoPasoHTML(x,hechos,f===hoy,cerr);}).join('')+'</section>';};
+  let body=dia(hoy,'Hoy')+dia(man,'Mañana');
+  if(!body)body='<div class="card mb16"><div class="empty"><b>'+(rg&&hoy<rg.ini?'Tu protocolo empieza el '+fmtDate(rg.ini):rg&&hoy>rg.fin?'Tu protocolo ya terminó':'Hoy no hay pasos')+'</b>'+(rg&&hoy<rg.ini?'Aquí verás lo de hoy y lo de mañana, paso por paso.':'Si tienes dudas, escríbele a tu coach.')+'</div></div>';
+  return{title:'Semana de pelea',crumb:'Lo de hoy y lo de mañana, paso por paso',back:{v:'ath-programa'},
+    body:body+'<p class="tiny">Marca cada paso cuando lo hagas: tu coach lo ve. Si algo no sale como dice, avísale antes de cambiarlo.</p>'};
+};
 function compUrgHTML(aid,k){
   if(k.dias<0)return'';
   const b=(v,cls,t)=>'<button class="'+cls+'" data-act="cmp-urg" data-aid="'+aid+'" data-v="'+v+'">'+t+'</button>';
@@ -15589,7 +15775,7 @@ function compFwHist(c){
   const h=(c.hist||[]).slice(-1)[0];if(!h)return'';
   const baj=h.w0&&h.pesaje?h.w0-h.pesaje:null,rec=h.pesaje&&h.pelea?h.pelea-h.pesaje:null;
   const lev=Object.keys(COMP_FW_LEV).filter(x=>h.on&&h.on[x]).map(x=>COMP_FW_LEV[x].toLowerCase()).join(', ')||'solo dieta';
-  return '<p class="tiny mt8"><b>Su último corte ('+fmtDate(h.fecha)+'):</b> '+(baj!=null?'bajó '+fx2(baj)+' kg en la semana ('+(baj/h.w0*100).toFixed(1)+' %)':'sin peso del pesaje')+(h.plan!=null?' de '+fx2(h.plan)+' kg planeados':'')+(rec!=null?'; recuperó '+fx2(rec)+' kg para la pelea':'')+' · '+esc(lev)+(h.nota?' · '+esc(h.nota):'')+'</p>';
+  return '<p class="tiny mt8"><b>Su último corte ('+fmtDate(h.fecha)+'):</b> '+(baj!=null?'bajó '+fx2(baj)+' kg en la semana ('+(baj/h.w0*100).toFixed(1)+' %)':'sin peso del pesaje')+(h.plan!=null?' de '+fx2(h.plan)+' kg planeados':'')+(rec!=null?'; recuperó '+fx2(rec)+' kg para la pelea'+(baj>0?' ('+Math.round(rec/baj*100)+' % de lo que bajó)':''):'')+' · '+esc(lev)+(h.nota?' · '+esc(h.nota):'')+'</p>';
 }
 function compFwDosHTML(aid,f){
   const ds=f.ds,wl=f.on.wl?'si':ds.wlDec?'dec':'no',o=(v,cur,t)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+t+'</option>';
@@ -15737,6 +15923,8 @@ function esPeleador(aid){const d=athData(aid);return!!(d&&d.profile&&d.profile.p
 function pgmShared(p){const c=p&&p.comp;if(!p||p.peleador!==true||!c||!(+c.lim>0))return null;
   const o={lim:+c.lim,tipo:c.tipo||null};if(c.hora)o.hora=c.hora;
   if(c.mapaPub&&c.mapaPub.sem){const m=c.mapaPub;o.mapa={ini:m.ini,sem:m.sem,fin:m.fin,meta:m.meta,lim:m.lim,fecha:m.fecha,tol:m.tol,pubAt:m.pubAt};}
+  /* fase C: el protocolo PUBLICADO (protoPub); el borrador (proto) se queda en la fila privada */
+  if(c.protoPub&&(c.protoPub.pasos||[]).length)o.proto={pasos:c.protoPub.pasos.map(x=>({id:x.id,c:x.c,h:x.h||'',m:+x.m||0,t:x.t,x:x.x})),pubAt:c.protoPub.pubAt};
   return o;}
 function pgmVentana(){return 7;} /* días antes del pesaje en que se abre la semana de pelea; editable en la fase C */
 function pgmDatos(aid){
@@ -15758,8 +15946,10 @@ function pgmFranja(aid){
   if(!esPeleador(aid))return'';
   const D=pgmDatos(aid),kg=D.lw&&D.lim?(D.lw.kg-D.lim):null;
   const k=kg==null?(D.lw?'pesas '+fx2(D.lw.kg)+' kg':''):kg>0.05?'te faltan '+fx2(kg)+' kg':'ya estás en tu categoría';
+  /* en la semana de pelea la franja dice cuántos pasos del protocolo tocan hoy (fase C) */
+  const ps=pgmProtoEstado(aid,D),hoyP=ps&&ps.activa&&ps.n?' · semana de pelea: '+plural(ps.n,'paso','pasos')+' hoy':'';
   const cd=pgmCuentaOk(D)?'<span class="pgm-cd"><b>'+D.dias+'</b><small>'+(D.dias===1?'día':'días')+'</small></span>':'';
-  return'<button type="button" class="pgm-fr" data-act="nav" data-view="ath-programa" data-params=\'{}\'><span class="t"><b>Mi programa</b><span class="d">'+pgmFechaTxt(D)+(k?' · '+k:'')+'</span></span>'+cd+'<span class="pgm-chev" aria-hidden="true">'+I.back+'</span></button>';
+  return'<button type="button" class="pgm-fr" data-act="nav" data-view="ath-programa" data-params=\'{}\'><span class="t"><b>Mi programa</b><span class="d">'+pgmFechaTxt(D)+(hoyP||(k?' · '+k:''))+'</span></span>'+cd+'<span class="pgm-chev" aria-hidden="true">'+I.back+'</span></button>';
 }
 function pgmEstado(k,txt){return'<span class="pgm-st '+(k||'')+'"><i aria-hidden="true"></i>'+txt+'</span>';}
 /* Una sola fila para «Tu programa» y «Siempre conmigo»: título, descripción, estado opcional y, a la derecha,
@@ -15801,12 +15991,12 @@ VIEWS['ath-programa']=function(u){
     (D.lim?'':'<p class="tiny">Tu coach confirmará tu categoría</p>')+(D.lw?'':'<p class="tiny">Anota tu peso en «Hoy», en ayunas al despertar</p>')+'</div>';
   const planOk=sv.nu&&!planSinObjetivos(n);
   const plan=!sv.nu?pgmEstado('','No viene en tu asesoría'):planOk?pgmEstado('ok','Listo · hoy: '+esc(planType(n.type).lbl.toLowerCase())):pgmEstado('pend','Tu coach lo está preparando');
-  const sp=pgmSemanaPelea(D),mp=pgmMapa(aid),va=mp?pgmMapaVa(aid,mp):null;
+  const sp=pgmProtoEstado(aid,D)||pgmSemanaPelea(D),mp=pgmMapa(aid),va=mp?pgmMapaVa(aid,mp):null;
   const prog=[
     pgmRow({t:'Tu valoración y mapa de corte',d:'Sabes desde la primera semana si vas a dar el peso y cómo',
       st:mp?pgmEstado(va&&!va.sin&&!va.ok?'pend':'ok',va&&!va.sin?'Listo · '+va.txt.split(',')[0].toLowerCase():'Listo'):pgmEstado('pend','Tu coach lo está preparando'),view:mp?'ath-mapa':null}),
     pgmRow({t:'Tu plan diario',d:'Comes según lo que entrenas hoy',st:plan,view:planOk?'ath-nutri':null}),
-    pgmRow({t:'Semana de pelea',d:'Llegas a la pelea con todo pensado',st:pgmEstado(sp.k,sp.txt)}),
+    pgmRow({t:'Semana de pelea',d:'Llegas a la pelea con todo pensado',st:pgmEstado(sp.k,sp.txt),view:sp.view||null}),
     pgmRow({t:'Tu progreso',d:'Te acompaño y ajustamos sobre la marcha',st:pgmEstado('ok','Listo'),view:'ath-prog'})];
   /* Siempre conmigo */
   const rows=[],rv=pgmRevision(aid);
@@ -15856,7 +16046,7 @@ function compCard(aid){
     '<div class="cmp-kv">'+kv.map(x=>'<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>'+
     '<p class="pg-sub">'+esc(k.est.why)+'</p>'+aproxTxt+pzCoachHTML(aid,k)+compUrgHTML(aid,k)+
     (k.dias<0?'':'<div class="chart-wrap mt8">'+compSvg(aid,k)+'</div>')+
-    (k.dias<0?'':compMapaHTML(aid,k))+
+    (k.dias<0?'':compMapaHTML(aid,k)+compProtoHTML(aid,k))+
     '<details class="rt-how"><summary>De dónde salen los números</summary><p class="tiny">«Meta con dieta» es el límite más lo que puede bajar con agua: el tope de pérdida por sudor que da la postura de la ISSN 2025 sobre corte de peso en combate según las horas entre pesaje y pelea (menos de 4 h: 0-3 %; 4 a 12 h: 2-4 %; 12 a 24 h: 3-5 %; 24 a 36 h: 4-6 %). El agua del glucógeno (1-2 % más) queda como colchón y no se cuenta. «Necesita» reparte lo que falta hasta esa meta entre las semanas al pesaje. Ritmo: la guía pide 0.5-1 % por semana; a 0.7 %/sem se conserva mejor la masa magra (Garthe 2011). Verde hasta 0.7 %, ámbar hasta 1 % y rosa por encima. El margen se puede cambiar a mano en el perfil.</p></details>'+compFwBlock(aid,k)+
     '</div>';
 }
