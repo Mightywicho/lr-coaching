@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-12.2">
+<meta name="lr-build" content="2026-12-12.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -242,6 +242,7 @@ input:disabled,select:disabled,textarea:disabled{opacity:.55;cursor:not-allowed}
 .pn-pes svg{flex:none;width:56px;height:20px}
 .pn-pes .badge{font-variant-numeric:tabular-nums}
 .pn-pes .st-dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--c)}
+.pn-pel{display:inline-flex;gap:3px;flex:none;vertical-align:middle;margin-right:8px}.pn-pel i{width:6px;height:6px;border-radius:50%;background:var(--line)}.pn-pel i.on{background:var(--green)}
 @media(max-width:1400px){.pn-ult{display:none}}
 @media(max-width:1100px){.pn-pes{flex-basis:104px}.pn-pes svg{display:none}}
 @media(max-width:700px){
@@ -5821,6 +5822,7 @@ function revNovedadesCalc(aid){
     chips.push({cls:cmp.est.cls==='green'?'':'orange',k:'cat',txt:cTxt+(cmp.est.cls==='green'?'':' · '+cmp.est.txt.toLowerCase())});
     if(cmp.est.cls==='red'&&cmp.ult&&nuevo(cmp.ult.date,'c:'+cmp.ult.date))items.push({key:'c:'+cmp.ult.date,date:cmp.ult.date,k:'cat',cls:'orange',urg:1,txt:cmp.urg?'Corte de urgencia: a su ritmo de 7 días no llega a dar '+fx2(cmp.lim)+' kg '+(cmp.aprox?'en ':'el ')+compFechaTxt(cmp.c0):'Ritmo arriesgado para dar '+fx2(cmp.lim)+' kg '+(cmp.aprox?'en ':'el ')+compFechaTxt(cmp.c0)+': necesita '+cmp.needPct.toFixed(2)+' %/sem'});
   }
+  if(p.peleador===true)pelPanel(aid,p,cmp,nuevo,items,chips);
   const unread=chatUnread(aid,'coach');if(unread)chips.push({cls:'',txt:plural(unread,'mensaje','mensajes')});
   const dias=rv.ult?Math.max(0,daysBetweenISO(rv.ult,t)):null;
   const nivel=items.some(x=>x.rg)?'riesgo':items.some(x=>x.urg)?'decision':(dias==null||dias>=rv.cada)?'toca':(items.length||unread)?'novedades':'aldia';
@@ -5883,6 +5885,44 @@ function revGrupos(){
   const ord=x=>x.nv.dias==null?1e6:x.nv.dias;
   Object.values(G).forEach(L=>L.sort((x,y)=>ord(y)-ord(x)||x.a.name.localeCompare(y.a.name)));
   return G;
+}
+/* ===== «Mi programa» en el Panel (2026-12-12, fase D): solo peleadores marcados =====
+   Lo que falta preparar o publicar y cómo va contra lo publicado. Para no llenar «Esperan una decisión tuya» cada día
+   (pasó con «Datos a revisar» el 2026-11-11), solo suben de grupo tres cosas y solo hasta que las marques revisadas:
+   · va más arriba de su mapa publicado que su umbral (un pesaje nuevo lo vuelve a subir);
+   · el pesaje está a 21, 14 o 7 días y no hay protocolo publicado (cada umbral vuelve a avisar una vez);
+   · ayer no marcó todos los pasos del protocolo.
+   Lo demás (sin mapa, borradores sin publicar, sin videollamada) es ficha en su fila, sin cambiarlo de grupo. */
+function pelPanel(aid,p,k,nuevo,items,chips){
+  const c=p.comp||{},t=todayISO(),ayer=addDaysISO(t,-1);
+  if(k&&!k.aprox&&c.fecha&&k.dias>=0){
+    if(!c.mapa)chips.push({cls:'',txt:'Sin mapa de corte'});
+    else if(compMapaViejo(c))chips.push({cls:'orange',txt:'Mapa: recalcula (cambió la fecha o el límite)'});
+    else if(!c.mapaPub)chips.push({cls:'orange',txt:'Mapa sin publicar'});
+    else if(!compMapaIgual(c.mapa,c.mapaPub))chips.push({cls:'orange',txt:'Mapa con cambios sin publicar'});
+    if(c.mapaPub&&c.mapaPub.sem){const va=pgmMapaVa(aid,c.mapaPub);
+      if(!va.sin&&!va.ok){chips.push({cls:'orange',txt:'Va '+fx2(va.dif)+' kg arriba de su mapa'});
+        if(nuevo(va.f,'ma:'+va.f))items.push({key:'ma:'+va.f,date:va.f,k:'mapa',cls:'orange',urg:1,txt:'Va '+fx2(va.dif)+' kg arriba de su mapa de corte ('+fx2(va.real)+' kg contra '+fx2(va.plan)+' kg del plan)'});}}
+    const pub=c.protoPub&&(c.protoPub.pasos||[]).length;
+    if(!pub&&k.dias<=21){
+      chips.push({cls:'orange',txt:(c.proto&&(c.proto.pasos||[]).length?'Protocolo sin publicar':'Sin protocolo')+' · pesaje en '+plural(k.dias,'día','días')});
+      const th=[7,14,21].find(n=>k.dias<=n),d0=addDaysISO(c.fecha,-th),key='pr:'+c.fecha+':'+th;
+      if(nuevo(d0,key))items.push({key,date:d0,k:'proto',cls:'orange',urg:1,txt:'Pesaje en '+plural(k.dias,'día','días')+' y su protocolo de semana de pelea no está publicado'});
+    }
+    if(pub&&c.proto&&!protoIgual(c.proto,c.protoPub))chips.push({cls:'orange',txt:'Protocolo con cambios sin publicar'});
+    if(pub){const xs=protoDia(c.protoPub,ayer,c.fecha,c.tipo,c.hora);
+      if(xs.length){const hh=protoHechos(aid,ayer),n=xs.filter(x=>hh.indexOf(x.id)>=0).length;
+        if(n<xs.length){chips.push({cls:'orange',txt:'Ayer marcó '+n+' de '+plural(xs.length,'paso','pasos')+' del protocolo'});
+          if(nuevo(ayer,'ph:'+ayer))items.push({key:'ph:'+ayer,date:ayer,k:'proto',cls:'orange',urg:1,txt:'Ayer marcó '+n+' de '+xs.length+' pasos del protocolo: '+xs.filter(x=>hh.indexOf(x.id)<0).map(x=>x.t).join(', ')});}}}
+  }
+  if(!(p.llamada&&p.llamada.f>=t))chips.push({cls:'',txt:'Sin videollamada agendada'});
+}
+/* cuatro puntos junto al nombre: categoría con día exacto, mapa publicado, protocolo publicado y videollamada */
+function pnPel(aid){
+  const p=athData(aid).profile||{};if(p.peleador!==true)return'';
+  const c=p.comp||{},t=todayISO();
+  const L=[['Categoría y día del pesaje',!!(+c.lim>0&&c.fecha)],['Mapa publicado',!!c.mapaPub],['Protocolo publicado',!!(c.protoPub&&(c.protoPub.pasos||[]).length)],['Videollamada agendada',!!(p.llamada&&p.llamada.f>=t)]];
+  return'<span class="pn-pel" title="'+esc(L.map(x=>x[0]+': '+(x[1]?'sí':'falta')).join(' · '))+'" aria-label="Peleador: '+esc(L.filter(x=>x[1]).length+' de 4 listos')+'">'+L.map(x=>'<i class="'+(x[1]?'on':'')+'"></i>').join('')+'</span>';
 }
 /* check-in de fatiga más cercano a una fecha (±6 días) */
 function fatigueForDate(aid,iso){let best=null,bd=7;fatigueLogs(aid).forEach(e=>{const dd=Math.abs(daysBetweenISO(e.date,iso));if(dd<=6&&dd<bd){bd=dd;best=e;}});return best;}
@@ -7223,7 +7263,7 @@ function pnFila(a,nv,g,etq){
   return '<div class="pn-row" data-n="'+esc(normTxt(a.name))+'" '+ir+'>'+
     '<span class="pn-av" aria-hidden="true">'+esc(a.initials)+'</span>'+
     '<button type="button" class="pn-nm" '+ir+'><b>'+esc(a.name)+'</b>'+(un?'<span class="cdot" title="Mensajes sin leer">'+un+'</span>':'')+tag+'</button>'+
-    (g==='inact'?'<span class="pn-why">Marcado como inactivo</span><span class="pn-ent"></span>':pnMotivo(nv,g)+pnPeso(aid)+pnEntrenos(aid,etq))+
+    (g==='inact'?'<span class="pn-why">Marcado como inactivo</span><span class="pn-ent"></span>':pnMotivo(nv,g).replace('<span class="pn-why"','<span class="pn-why">'+pnPel(aid)+'<span').replace(/<\/span>$/,'</span></span>')+pnPeso(aid)+pnEntrenos(aid,etq))+
     '<span class="pn-ult">'+pnUltTxt(aid)+'</span><span class="pn-acts">'+btn+ok+'</span>'+PN_GO+'</div>';
 }
 /* Cada grupo es un plegable de los que ya recuerdan su estado (clase pleg + id fijo). «cerrado»
