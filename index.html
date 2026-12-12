@@ -2543,10 +2543,8 @@ async function hydrateProfiles(){
     });
     ensureProfileExtras(S); /* re-aplica defaults (p.ej. training vacío en el lado del atleta) */
     _profilesHydrated=true;
-    /* «Es peleador» (2026-12-11): Luis lo marca a mano desde el alta. Los que ya tenían límite capturado se marcan
-       solos UNA vez (peleador===undefined); si Luis lo apaga queda en false y esto ya no lo vuelve a poner. */
-    if(_currentUserId==='coach')Object.keys(byAth).forEach(aid=>{const p=S.athletes[aid]&&S.athletes[aid].profile;
-      if(p&&p.peleador===undefined&&p.comp&&+p.comp.lim>0)p.peleador=true;});
+    /* «Es peleador» (2026-12-11): SOLO a mano (alta o ficha). Luis decidió no marcar sola a nadie, ni a los que ya
+       tenían límite capturado: una pantalla nueva el día antes de un pesaje confunde (Viviana pesaba el 12-dic). */
     /* cierre antes del pesaje (2026-12-08): la fecha que lee el atleta (shared.pesaje) se deriva de comp al guardar.
        Si a un peleador le falta o la tiene vieja (comp capturado antes de esto), se sube ya, sin esperar a que el
        coach guarde otra cosa. Solo cuando difiere: syncProfiles escribe únicamente las filas que cambiaron. */
