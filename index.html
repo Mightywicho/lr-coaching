@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-11.1">
+<meta name="lr-build" content="2026-12-11.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -506,7 +506,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .cmp-urg{margin-top:12px;padding:12px;border:1px solid var(--line2);border-radius:var(--r-s);background:var(--bg2)}
 .cmp-urg p{margin:0 0 8px}
 .cmp-fsel{display:flex;gap:4px;margin-top:6px}.cmp-fsel button{padding:4px 8px}
-.cmp-fmes{display:flex;gap:4px}.cmp-fmes select{min-width:0;flex:1}
+.cmp-fmes{display:flex;gap:4px}
+.cmp-fmes[hidden]{display:none}.cmp-fmes select{min-width:0;flex:1}
 .fw-sug{margin-top:12px;padding:12px;border:1px solid var(--line2);border-radius:var(--r-s)}
 .fw-sug ul{margin:4px 0 0;padding-left:20px}
 .fw-dec{margin-top:8px;font-size:var(--fs-3)}
@@ -819,39 +820,42 @@ label.fm-opt{display:inline-flex;margin:0;text-transform:none;letter-spacing:0;f
 .pz-ban b{color:var(--tx);font-weight:600}
 .pz-ban.cerr{border-left-color:var(--red)}
 .pz-ban .btn{align-self:flex-start;margin-top:8px}
-/* Mi programa del peleador (2026-12-11, fase A) */
-.pgm-fr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line2);border-left:3px solid var(--volt);border-radius:var(--r);padding:12px 14px;margin-bottom:12px;color:var(--tx)}
-.pgm-fr>span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.pgm-fr b{font-size:var(--fs-4);font-weight:600}
-.pgm-fr small{font-size:var(--fs-3);color:var(--tx2)}
-.pgm-fr .arr{color:var(--tx2)}
+/* Mi programa del peleador (2026-12-11, fase A; pulido unslop 2026-12-11.2: una sola fila para las dos listas,
+   la cuenta regresiva como cifra grande, «Te faltan» en el acento, puntos de estado sin texto de color, rejilla 4 px) */
+.pgm-fr{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:12px 16px;margin-bottom:12px;color:var(--tx);transition:border-color .15s ease}
+.pgm-fr:hover{border-color:var(--volt-40)}
+.pgm-fr .t,.pgm-row .t{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0}
+.pgm-fr .t b,.pgm-row .t b{font-size:var(--fs-4);font-weight:600;line-height:1.3}
+.pgm-fr .t .d,.pgm-row .t .d{font-size:var(--fs-3);color:var(--tx2);line-height:1.4}
+.pgm-cd{display:flex;align-items:baseline;gap:4px;flex:none}
+.pgm-cd b{font-family:var(--font-d);font-size:var(--fs-7);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.pgm-cd small{font-size:var(--fs-2);color:var(--tx2)}
+.pgm-chev{display:inline-flex;flex:none;color:var(--tx3);transform:rotate(180deg)}
 .pgm-head{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
-.pgm-head h2{font-size:var(--fs-7);margin:0 0 4px}
-.pgm-head .cd{font-size:var(--fs-4);color:var(--tx2)}
-.pgm-head .cd b{color:var(--tx);font-weight:600}
-.pgm-kg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.pgm-kg div{display:flex;flex-direction:column;gap:2px}
+.pgm-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.pgm-big b{font-family:var(--font-d);font-size:32px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.pgm-big span{font-size:var(--fs-4);color:var(--tx2)}
+.pgm-big .tt{font-family:var(--font-d);font-size:var(--fs-6);font-weight:700;color:var(--tx)}
+.pgm-head .sub{font-size:var(--fs-3);color:var(--tx2);margin-top:8px}
+.pgm-kg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.pgm-kg div{display:flex;flex-direction:column;gap:4px}
 .pgm-kg span{font-size:var(--fs-2);color:var(--tx2)}
-.pgm-kg b{font-family:var(--font-d);font-size:var(--fs-6);font-weight:700}
-.pgm-kg b small{font-size:var(--fs-2);color:var(--tx2);font-weight:600}
-.pgm-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.pgm-c{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-height:132px;color:var(--tx)}
-button.pgm-c{border-color:var(--line2)}
-.pgm-c b{font-size:var(--fs-4);font-weight:600;line-height:1.3}
-.pgm-c p{font-size:var(--fs-3);color:var(--tx2);margin:0;flex:1}
-.pgm-st{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-2);font-weight:600;color:var(--tx2)}
-.pgm-st i{width:8px;height:8px;border-radius:50%;background:var(--tx3);flex:none}
-.pgm-st.ok i{background:var(--green)}.pgm-st.ok{color:var(--green)}
-.pgm-st.pend i{background:var(--orange)}.pgm-st.pend{color:var(--orange)}
-.pgm-sc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px}
-.pgm-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.pgm-kg b{font-family:var(--font-d);font-size:var(--fs-6);font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.pgm-kg b small{font-family:var(--font-b);font-size:var(--fs-2);color:var(--tx2);font-weight:600}
+.pgm-kg .key b{color:var(--volt)}
+.pgm-head .tiny{margin:12px 0 0}
+.pgm-list{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:16px;overflow:hidden}
+.pgm-row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;text-align:left;padding:12px 16px;border-top:1px solid var(--line);color:var(--tx)}
 .pgm-row:first-child{border-top:0}
-.pgm-row>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.pgm-row b{font-size:var(--fs-4);font-weight:600}
-.pgm-row span{font-size:var(--fs-3);color:var(--tx2)}
+button.pgm-row{transition:background-color .15s ease}
+button.pgm-row:hover{background:var(--volt-08)}
 .pgm-row .btn{flex:none;min-height:40px}
-.pgm-row.hi{border-left:3px solid var(--volt);background:var(--volt-08)}
-@media (max-width:360px){.pgm-cards{grid-template-columns:1fr}.pgm-kg b{font-size:var(--fs-5)}}
+.pgm-row.hi{background:var(--volt-08)}
+.pgm-st{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-2);font-weight:500;color:var(--tx2)}
+.pgm-st i{width:8px;height:8px;border-radius:50%;background:var(--tx3);flex:none}
+.pgm-st.ok i{background:var(--green)}
+.pgm-st.pend i{background:var(--orange)}
+.pgm-fr:focus-visible,button.pgm-row:focus-visible{outline:2px solid var(--volt);outline-offset:-2px}
 
 /* ---------- biblioteca ---------- */
 .filterbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
@@ -7094,7 +7098,7 @@ VIEWS['ajustes']=function(u){
     '<p class="tiny u-m0 u-mb12">Descarga en un archivo JSON todo lo que la app tiene cargado: atletas, rutinas, planes y registros. Lleva datos personales de tus atletas: guárdalo en un lugar seguro.</p>'+
     '<button class="btn btn-g" data-act="export">'+I.dl+' Descargar respaldo</button></div>';
   const wa=(S.coachWa||'').trim();
-  const waCard='<div class="card mt16"><h3>WhatsApp <span class="hint">botón «Escribirme por WhatsApp» en «Mi programa» de tus peleadores</span></h3>'+
+  const waCard='<div class="card mt16"><h3>WhatsApp <span class="hint">lo ven tus peleadores en «Mi programa»</span></h3>'+
     '<div class="frow"><label for="cfg_wa">Tu número, con código de país</label><input id="cfg_wa" inputmode="tel" value="'+esc(wa)+'" placeholder="52 55 1234 5678"></div>'+
     '<p class="tiny u-m0 u-mb12">52 es México. Déjalo vacío para quitar el botón; entonces les sale «Mensajes» de la app.</p>'+
     '<button class="btn btn-g" data-act="wa-save">Guardar número</button></div>';
@@ -7376,11 +7380,10 @@ function coachTabResumen(aid){
     '<div class="frow4"><div><label>Peso actual (kg)</label><input id="f_w" type="number" step="0.1" value="'+esc(lw?lw.kg:'')+'"></div><div><label>Sexo</label><select id="f_sex"><option value="M"'+(d.profile.sex!=='F'?' selected':'')+'>Hombre</option><option value="F"'+(d.profile.sex==='F'?' selected':'')+'>Mujer</option></select></div><div><label>Edad (años)</label><input id="f_age" type="number" value="'+esc(d.profile.age||'')+'"></div><div><label>% grasa (opcional)</label><input id="f_bf" type="number" step="0.1" value="'+esc(d.profile.bodyFat||'')+'"></div></div>'+
     '<p class="tiny" style="margin:-6px 0 12px">'+(lw?('Último peso: <b>'+lw.kg+' kg</b> · '+fmtDateFull(lw.date)+(lw.fromProfile?' (capturado por ti)':' (registrado por el atleta)')+'. Si lo cambias se guarda como el pesaje de hoy.'):'Sin peso registrado. Al capturarlo se usa en el Dietocálculo y en la guía de macros.')+'</p>'+
     '<div class="frow3"><div><label>Objetivo actual</label><input id="f_goal" value="'+esc(d.profile.goal)+'"></div><div><label>Peso meta (kg, opcional)</label><input id="f_gw" type="number" step="0.1" value="'+esc(d.profile.goalWeight||'')+'"></div><div><label>Modo de asesoría</label><select id="f_service">'+['ambos','entrenamiento','nutricion'].map(k=>'<option value="'+k+'"'+((d.profile.service||'ambos')===k?' selected':'')+'>'+SERVICES[k].lbl+'</option>').join('')+'</select></div></div>'+
-    pgmCoachCampos(d.profile)+
-    (function(){const c=d.profile.comp||{};return'<div class="frow"><label>Competencia (deportes de combate)</label><p class="tiny" style="margin:0 0 6px">Solo si tiene que dar un peso en una fecha. El límite y los cálculos los ves solo tú; el atleta solo ve los días que faltan para su pesaje (aviso y cierre de cambios en su plan). Déjalo vacío si no compite.</p></div>'+
+    (function(){const c=d.profile.comp||{};return'<div class="frow"><label>Competencia (deportes de combate)</label><p class="tiny u-m0">Solo si tiene que dar un peso en una fecha. Márgenes, cálculos y palancas los ves solo tú. Déjalo vacío si no compite.</p>'+pgmCoachCampos(d.profile)+'</div>'+
       '<div class="frow4"><div><label>Límite de la categoría (kg)</label><input id="f_clim" type="number" step="0.1" value="'+esc(c.lim||'')+'"></div>'+(function(){const ap=compAprox(c),y0=+todayISO().slice(0,4),am=ap?+c.aprox.slice(5,7):0,ay=ap?+c.aprox.slice(0,4):0,ys=[y0,y0+1,y0+2];if(ay&&ys.indexOf(ay)<0)ys.unshift(ay);return'<div class="cmp-fdate" data-modo="'+(ap?'mes':'dia')+'"><label for="'+(ap?'f_cmes':'f_cfecha')+'">Fecha del pesaje</label>'+'<input id="f_cfecha" type="date" min="'+todayISO()+'" value="'+esc(c.fecha||'')+'"'+(ap?' hidden':'')+'>'+'<div class="cmp-fmes"'+(ap?'':' hidden')+'><select id="f_cmes" aria-label="Mes del pesaje"><option value="">Mes…</option>'+COMP_MES.map((m,i)=>'<option value="'+(i+1)+'"'+(am===i+1?' selected':'')+'>'+m[0].toUpperCase()+m.slice(1)+'</option>').join('')+'</select>'+'<select id="f_canio" aria-label="Año del pesaje">'+ys.map(y=>'<option'+((ay||y0)===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>'+'<div class="supp-seg cmp-fsel" role="group" aria-label="Qué tan segura es la fecha"><button type="button" class="'+(ap?'':'on')+'" aria-pressed="'+!ap+'" data-act="cmp-fmodo" data-v="dia">Día exacto</button><button type="button" class="'+(ap?'on':'')+'" aria-pressed="'+ap+'" data-act="cmp-fmodo" data-v="mes">Solo el mes</button></div>'+'</div>';})()+
       '<div><label>Pesaje antes de pelear</label><select id="f_ctipo"><option value="">Elige…</option>'+Object.keys(COMP_PESAJE).map(k=>'<option value="'+k+'"'+(c.tipo===k?' selected':'')+'>'+COMP_PESAJE[k].lbl+' ('+COMP_PESAJE[k].ej+')</option>').join('')+'</select></div>'+
-      '<div><label>Margen de corte (%)</label><input id="f_cmar" type="number" step="0.5" min="0" max="10" placeholder="según el pesaje" value="'+esc(c.mar!=null?c.mar:'')+'"></div></div>';})()+
+      '<div><label>Margen de corte (%)</label><input id="f_cmar" type="number" step="0.5" min="0" max="10" placeholder="según el pesaje" value="'+esc(c.mar!=null?c.mar:'')+'"></div></div>'+pgmLlamadaCampos(d.profile);})()+
     '<div class="frow3"><div><label>Inicio del plan</label><input id="f_mstart" type="date" value="'+esc(d.profile.memStart||'')+'"></div><div><label>Fin del plan</label><input id="f_mend" type="date" value="'+esc(d.profile.memEnd||'')+'"></div><div><label>Estado</label><select id="f_mact"><option value="activo"'+(!d.profile.inactive?' selected':'')+'>Activo</option><option value="inactivo"'+(d.profile.inactive?' selected':'')+'>Inactivo</option></select></div></div>'+
     '<p class="tiny" style="margin:-6px 0 14px">'+(function(){const st=athStatus(aid);return'<span class="badge '+st.cls+'">'+st.lbl+'</span>'+(st.hint?' '+esc(st.hint)+' · ':' ');})()+'<button class="exlink" data-act="mem-renew" data-aid="'+aid+'">Renovar +4 semanas</button></p>'+
     accesoAtletaHTML(aid)+
@@ -9439,7 +9442,7 @@ Object.assign(ACTIONS,{
       '<p class="tiny" style="margin:-6px 0 12px">Peso, sexo y edad son los que necesita el Dietocálculo. El % grasa es opcional: sin él se usan las fórmulas que no piden masa libre de grasa. Todo se puede editar luego en su ficha.</p>'+
       '<div class="frow"><label>Objetivo</label><input id="na_goal" placeholder="Hipertrofia, recomposición…"></div>'+
       '<div class="frow"><label>Modo de asesoría</label><select id="na_service"><option value="ambos" selected>Entrenamiento y nutrición</option><option value="entrenamiento">Solo entrenamiento</option><option value="nutricion">Solo nutrición</option></select></div>'+
-      '<label class="chkl" style="margin:0 0 14px"><input type="checkbox" id="na_pel"> Es peleador: compite y tiene que dar un peso. Verá «Mi programa» en su app.</label>'+
+      '<label class="chkl" style="margin:0 0 4px"><input type="checkbox" id="na_pel"> Es peleador</label><p class="tiny" style="margin:0 0 16px">Compite y tiene que dar un peso. Verá «Mi programa» en su app.</p>'+
       '<div class="frow2"><div><label>Días de entrenamiento / semana</label><select id="na_days"><option value="1">1 día</option><option value="2">2 días</option><option value="3">3 días</option><option value="4" selected>4 días</option><option value="5">5 días</option><option value="6">6 días</option><option value="7">7 días</option></select></div><div><label>Modo de nutrición</label><select id="na_mode"><option value="macros">Macros flexibles</option><option value="menu">Menú cerrado</option></select></div></div>'+
       '<p class="tiny" style="margin-top:-6px">Según el modo se mostrarán u ocultarán las secciones de entrenamiento o nutrición (lo puedes cambiar luego en el perfil).</p>',
       '<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="ath-new-save">Crear atleta</button>');
@@ -15571,23 +15574,29 @@ function pgmDatos(aid){
   const aprox=!!(pz&&!pz.fecha&&/^\d{4}-\d\d$/.test(pz.aprox||'')),fecha=pz?(pz.fecha||(aprox?compFechaEf({aprox:pz.aprox}):null)):null;
   return{p,pz,aprox,fecha,dias:fecha?daysBetweenISO(todayISO(),fecha):null,lim:pr&&+pr.lim>0?+pr.lim:null,lw:lastWeight(aid)};
 }
-function pgmCuenta(D){
-  if(!D.fecha)return'Tu coach confirmará la fecha de tu pesaje';
-  if(D.aprox)return'Tu pesaje es en '+COMP_MES[+D.pz.aprox.slice(5,7)-1]+' · tu coach confirmará el día';
+/* Texto corto de la fecha del pesaje: se usa en la franja de «Hoy» y en la cabecera de «Mi programa» */
+function pgmFechaTxt(D){
+  if(!D.fecha)return'Fecha del pesaje por confirmar';
+  if(D.aprox)return'Pesaje en '+COMP_MES[+D.pz.aprox.slice(5,7)-1];
   if(D.dias<0)return'Tu pesaje ya pasó';
   if(D.dias===0)return'Hoy es tu pesaje';
-  return'Faltan <b>'+plural(D.dias,'día','días')+'</b> para tu pesaje · '+fmtDate(D.fecha);
+  return'Pesaje el '+fmtDate(D.fecha);
 }
+function pgmCuentaOk(D){return!!(D.fecha&&!D.aprox&&D.dias>0);}
 function pgmFranja(aid){
   if(!esPeleador(aid))return'';
   const D=pgmDatos(aid),kg=D.lw&&D.lim?(D.lw.kg-D.lim):null;
-  const sub=kg==null?(D.lw?'Peso actual '+fx2(D.lw.kg)+' kg':'Toca para ver todo tu programa'):kg>0.05?fx2(D.lw.kg)+' kg · te faltan '+fx2(kg)+' kg para '+fx2(D.lim):fx2(D.lw.kg)+' kg · ya estás en tu categoría ('+fx2(D.lim)+')';
-  return'<button type="button" class="pgm-fr" data-act="nav" data-view="ath-programa" data-params=\'{}\'><span><b>Mi programa</b><small>'+pgmCuenta(D).replace(/<\/?b>/g,'')+'</small><small>'+sub+'</small></span><span class="arr" aria-hidden="true">→</span></button>';
+  const k=kg==null?(D.lw?'pesas '+fx2(D.lw.kg)+' kg':''):kg>0.05?'te faltan '+fx2(kg)+' kg':'ya estás en tu categoría';
+  const cd=pgmCuentaOk(D)?'<span class="pgm-cd"><b>'+D.dias+'</b><small>'+(D.dias===1?'día':'días')+'</small></span>':'';
+  return'<button type="button" class="pgm-fr" data-act="nav" data-view="ath-programa" data-params=\'{}\'><span class="t"><b>Mi programa</b><span class="d">'+pgmFechaTxt(D)+(k?' · '+k:'')+'</span></span>'+cd+'<span class="pgm-chev" aria-hidden="true">'+I.back+'</span></button>';
 }
 function pgmEstado(k,txt){return'<span class="pgm-st '+(k||'')+'"><i aria-hidden="true"></i>'+txt+'</span>';}
-function pgmCard(t,lema,st,view){
-  const inner='<b>'+t+'</b><p>'+lema+'</p>'+st;
-  return view?'<button type="button" class="pgm-c" data-act="nav" data-view="'+view+'" data-params=\'{}\'>'+inner+'</button>':'<div class="pgm-c">'+inner+'</div>';
+/* Una sola fila para «Tu programa» y «Siempre conmigo»: título, descripción, estado opcional y, a la derecha,
+   un botón (llamada, WhatsApp, revisión) o la flecha cuando toda la fila lleva a otra pantalla. */
+function pgmRow(o){
+  const inner='<span class="t"><b>'+o.t+'</b>'+(o.d?'<span class="d">'+o.d+'</span>':'')+(o.st||'')+'</span>';
+  if(o.view)return'<button type="button" class="pgm-row'+(o.hi?' hi':'')+'" data-act="nav" data-view="'+o.view+'" data-params=\'{}\'>'+inner+'<span class="pgm-chev" aria-hidden="true">'+I.back+'</span></button>';
+  return'<div class="pgm-row'+(o.hi?' hi':'')+'">'+inner+(o.der||'')+'</div>';
 }
 function pgmSemanaPelea(D){
   if(!D.fecha||D.aprox)return{k:'pend',txt:'Tu coach confirmará la fecha'};
@@ -15600,48 +15609,56 @@ function pgmRevision(aid){
   const sv=svcOf(aid),hoy=todayISO();
   if(sv.nu&&!planSinObjetivos(athPlanOf(aid))){
     const wk=nsSemanaAth(hoy);
-    if(wk){const r=nsResp(aid,wk);return r&&r.reg?{txt:'Ya la enviaste esta semana',ok:true}:{txt:'Te toca hoy: puedes enviarla hasta el martes',btn:'<button class="btn btn-p btn-sm" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Enviar mi revisión</button>'};}
+    if(wk){const r=nsResp(aid,wk);return r&&r.reg?{txt:'Ya la enviaste esta semana',ok:true}:{txt:'Te toca hoy: puedes enviarla hasta el martes',btn:'<button class="btn btn-p btn-sm" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Enviar</button>'};}
     const r=nsResp(aid,addDaysISO(weekStartISO(hoy),-7));
     return{txt:'Te toca el domingo'+(r&&r.reg?' · la de la semana pasada ya la enviaste':''),ok:!!(r&&r.reg)};
   }
-  if(sv.tr)return fatiguePending(aid)?{txt:'Check-in de esta semana: 1 minuto',btn:'<button class="btn btn-p btn-sm" data-act="fq-open">Enviar mi revisión</button>'}:{txt:'Ya la enviaste esta semana',ok:true};
+  if(sv.tr)return fatiguePending(aid)?{txt:'Check-in de esta semana: 1 minuto',btn:'<button class="btn btn-p btn-sm" data-act="fq-open">Enviar</button>'}:{txt:'Ya la enviaste esta semana',ok:true};
   return null;
 }
 VIEWS['ath-programa']=function(u){
   const aid=u.id;if(!esPeleador(aid))return VIEWS['ath-hoy'](u);
   const D=pgmDatos(aid),sv=svcOf(aid),n=athPlanOf(aid),hoy=todayISO();
   const kg=D.lw&&D.lim?D.lw.kg-D.lim:null;
-  const head='<div class="pgm-head"><h2>'+esc(u.name||'')+'</h2><div class="cd">'+pgmCuenta(D)+'</div>'+
+  /* cabecera: la cuenta regresiva es la cifra grande; sin día exacto, la frase ocupa su lugar */
+  const big=pgmCuentaOk(D)?'<div class="pgm-big"><b>'+D.dias+'</b><span>'+(D.dias===1?'día para tu pesaje':'días para tu pesaje')+'</span></div><div class="sub">'+esc(fmtDateFull(D.fecha))+'</div>'
+    :'<div class="pgm-big"><span class="tt">'+pgmFechaTxt(D)+'</span></div>'+(!D.fecha||D.aprox?'<div class="sub">Tu coach confirmará el día</div>':'');
+  const head='<div class="pgm-head">'+big+
     '<div class="pgm-kg"><div><span>Peso actual</span><b>'+(D.lw?fx2(D.lw.kg)+'<small> kg</small>':'—')+'</b></div>'+
     '<div><span>Tu categoría</span><b>'+(D.lim?fx2(D.lim)+'<small> kg</small>':'—')+'</b></div>'+
-    '<div><span>Te faltan</span><b>'+(kg==null?'—':kg>0.05?fx2(kg)+'<small> kg</small>':'0<small> kg</small>')+'</b></div></div>'+
-    (D.lim?'':'<p class="tiny mt8">Tu coach confirmará tu categoría.</p>')+(D.lw?'':'<p class="tiny mt8">Anota tu peso en «Hoy», en ayunas al despertar.</p>')+'</div>';
-  const plan=!sv.nu?pgmEstado('','No viene en tu asesoría'):planSinObjetivos(n)?pgmEstado('pend','Tu coach lo está preparando'):pgmEstado('ok','Listo · hoy: '+esc(planType(n.type).lbl.toLowerCase()));
+    '<div class="key"><span>Te faltan</span><b>'+(kg==null?'—':kg>0.05?fx2(kg)+'<small> kg</small>':'0<small> kg</small>')+'</b></div></div>'+
+    (D.lim?'':'<p class="tiny">Tu coach confirmará tu categoría</p>')+(D.lw?'':'<p class="tiny">Anota tu peso en «Hoy», en ayunas al despertar</p>')+'</div>';
+  const planOk=sv.nu&&!planSinObjetivos(n);
+  const plan=!sv.nu?pgmEstado('','No viene en tu asesoría'):planOk?pgmEstado('ok','Listo · hoy: '+esc(planType(n.type).lbl.toLowerCase())):pgmEstado('pend','Tu coach lo está preparando');
   const sp=pgmSemanaPelea(D);
-  const cards='<div class="pgm-cards">'+
-    pgmCard('Tu valoración y mapa de corte','Sabes desde la primera semana si vas a dar el peso y cómo.',pgmEstado('pend','Tu coach lo está preparando'),null)+
-    pgmCard('Tu plan diario','Comes según lo que entrenas hoy.',plan,sv.nu&&!planSinObjetivos(n)?'ath-nutri':null)+
-    pgmCard('Semana de pelea','Llegas a la pelea con todo pensado.',pgmEstado(sp.k,sp.txt),null)+
-    pgmCard('Tu progreso','Te acompaño y ajustamos sobre la marcha.',pgmEstado('ok','Listo'),'ath-prog')+'</div>';
+  const prog=[
+    pgmRow({t:'Tu valoración y mapa de corte',d:'Sabes desde la primera semana si vas a dar el peso y cómo',st:pgmEstado('pend','Tu coach lo está preparando')}),
+    pgmRow({t:'Tu plan diario',d:'Comes según lo que entrenas hoy',st:plan,view:planOk?'ath-nutri':null}),
+    pgmRow({t:'Semana de pelea',d:'Llegas a la pelea con todo pensado',st:pgmEstado(sp.k,sp.txt)}),
+    pgmRow({t:'Tu progreso',d:'Te acompaño y ajustamos sobre la marcha',st:pgmEstado('ok','Listo'),view:'ath-prog'})];
   /* Siempre conmigo */
   const rows=[],rv=pgmRevision(aid);
-  if(rv)rows.push('<div class="pgm-row"><div><b>Revisión semanal</b><span>'+(rv.ok?'✓ ':'')+rv.txt+'</span></div>'+(rv.btn||'')+'</div>');
+  if(rv)rows.push(pgmRow({t:'Revisión semanal',d:rv.ok?'':rv.txt,st:rv.ok?pgmEstado('ok',rv.txt):'',der:rv.btn}));
   const ll=D.p.llamada&&D.p.llamada.f>=hoy?D.p.llamada:null;
-  rows.push('<div class="pgm-row"><div><b>Videollamada mensual</b><span>'+(ll?esc(fmtDateFull(ll.f))+(ll.h?' · '+esc(ll.h):''):'Tu coach te confirmará la fecha')+'</span></div>'+
-    (ll&&ll.link?'<a class="btn btn-g btn-sm" href="'+esc(ll.link)+'" target="_blank" rel="noopener">Entrar</a>':'')+'</div>');
+  rows.push(pgmRow({t:'Videollamada mensual',d:ll?esc(fmtDateFull(ll.f))+(ll.h?' · '+esc(ll.h):''):'Tu coach te confirmará la fecha',
+    der:ll&&ll.link?'<a class="btn btn-g btn-sm" href="'+esc(ll.link)+'" target="_blank" rel="noopener">Entrar</a>':''}));
   const wa=String(S.coachWa||'').replace(/[^\d]/g,'');
-  rows.push('<div class="pgm-row"><div><b>Contacto directo</b><span>Escríbeme cuando lo necesites</span></div>'+
-    (wa?'<a class="btn btn-g btn-sm" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'<button class="btn btn-g btn-sm" data-act="nav" data-view="ath-chat">Mensajes</button>')+'</div>');
-  rows.push('<div class="pgm-row'+(sp.activa?' hi':'')+'"><div><b>Semana de pelea</b><span>'+(sp.activa?'Ya empezó: tienes contacto directo conmigo.':'En la semana de pelea tienes contacto directo conmigo.')+'</span></div></div>');
+  rows.push(pgmRow({t:'Contacto directo',d:'Escríbeme cuando lo necesites',
+    der:wa?'<a class="btn btn-g btn-sm" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'<button class="btn btn-g btn-sm" data-act="nav" data-view="ath-chat">Mensajes</button>'}));
+  rows.push(pgmRow({t:'Semana de pelea',d:sp.activa?'Ya empezó: tienes contacto directo conmigo':'En la semana de pelea tienes contacto directo conmigo',hi:sp.activa}));
   return{title:'Mi programa',crumb:'Todo lo que recibes y para qué te sirve',back:{v:'ath-hoy'},
-    body:head+cards+'<div class="hx-sec">Siempre conmigo</div><div class="pgm-sc">'+rows.join('')+'</div>'};
+    body:head+'<div class="hx-sec">Tu programa</div><div class="pgm-list">'+prog.join('')+'</div>'+
+      '<div class="hx-sec">Siempre conmigo</div><div class="pgm-list">'+rows.join('')+'</div>'};
 };
-/* Campos del coach en «Perfil y notas del coach»: el interruptor y la próxima videollamada (los lee el atleta). */
+/* Campos del coach en «Perfil y notas del coach», dentro del bloque «Competencia»: arriba el interruptor, abajo
+   (después de límite, fecha y pesaje) la próxima videollamada. Los dos los lee el atleta. */
 function pgmCoachCampos(p){
+  return'<label class="chkl" style="margin:12px 0 4px"><input type="checkbox" id="f_pel"'+(p.peleador===true?' checked':'')+'> Es peleador</label>'+
+    '<p class="tiny u-m0">Sin marcar, solo ve el aviso y el cierre de cambios antes de su pesaje. Marcado, ve «Mi programa»: cuenta regresiva, su peso contra el límite de su categoría y su plan.</p>';
+}
+function pgmLlamadaCampos(p){
   const ll=p.llamada||{};
-  return'<label class="chkl" style="margin:0 0 6px"><input type="checkbox" id="f_pel"'+(p.peleador===true?' checked':'')+'> Es peleador: ve «Mi programa» en su app (cuenta regresiva, peso contra su categoría, su plan y la semana de pelea)</label>'+
-    '<p class="tiny" style="margin:0 0 12px">Al marcarlo, el atleta verá el límite de su categoría (lo de abajo). Márgenes, cálculos y palancas siguen siendo solo tuyos.</p>'+
-    '<div class="frow3"><div><label for="f_llf">Próxima videollamada</label><input id="f_llf" type="date" value="'+esc(ll.f||'')+'"></div><div><label for="f_llh">Hora</label><input id="f_llh" type="time" value="'+esc(ll.h||'')+'"></div><div><label for="f_lll">Link de la llamada (opcional)</label><input id="f_lll" value="'+esc(ll.link||'')+'" placeholder="meet.google.com/…"></div></div>';
+  return'<div class="frow3"><div><label for="f_llf">Próxima videollamada</label><input id="f_llf" type="date" value="'+esc(ll.f||'')+'"></div><div><label for="f_llh">Hora</label><input id="f_llh" type="time" value="'+esc(ll.h||'')+'"></div><div><label for="f_lll">Link de la llamada (opcional)</label><input id="f_lll" value="'+esc(ll.link||'')+'" placeholder="meet.google.com/…"></div></div>';
 }
 function compFwSave(aid,fn){const p=athData(aid).profile;if(!p.comp)return;p.comp=Object.assign({},p.comp);fn(p.comp);saveState();render();}
 function compCard(aid){
