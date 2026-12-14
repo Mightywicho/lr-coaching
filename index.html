@@ -8647,7 +8647,7 @@ function dietCompute(dc){
     ratePct:+(+ratePct).toFixed(2)};
 }
 function dietResultHTML(aid,r){
-  let cmp='';rmrOrden(r.eqs,esPeleador(aid)).forEach(k=>{const e=r.eqs[k];cmp+='<tr'+(k===r.eqKey?' style="background:var(--volt-08)"':'')+'><td>'+esc(e.name)+(k===r.eqKey?' ✓':'')+rmrTagsHTML(k)+'</td><td class="num"><b>'+e.val+'</b> kcal</td></tr>';});
+  let cmp='';rmrOrden(r.eqs,esPeleador(aid)).forEach(k=>{const e=r.eqs[k];cmp+='<tr'+(k===r.eqKey?' style="background:var(--volt-08)"':'')+'><td>'+esc(e.name)+(k===r.eqKey?' ✓':'')+rmrTagsHTML(k)+'</td><td class="num" style="white-space:nowrap"><b>'+e.val+'</b> kcal</td></tr>';});
   return '<hr class="hr"><div class="grid g4 mb16">'+
     '<div class="stat"><div class="k">TMB / RMR</div><div class="v">'+r.rmr+'<small> kcal</small></div><div class="sub">'+esc(r.chosen.name)+'</div></div>'+
     '<div class="stat"><div class="k">Gasto total (TDEE)</div><div class="v">'+r.tdee+'<small> kcal</small></div><div class="sub">'+esc(r.methodTxt)+'</div></div>'+
