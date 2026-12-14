@@ -5410,11 +5410,25 @@ function rmrEquations(W,H,A,sex,FFM){
     e.harris={name:'Harris-Benedict (1918)',val:sM?(66.473+13.7516*W+5.0033*H-6.755*A):(655.0955+9.5634*W+1.8496*H-4.6756*A),need:'peso, talla, edad, sexo'};
     e.tenhaaf={name:'Ten-Haaf (2014) · peso·talla·edad',val:11.936*W+587.728*Hm-8.129*A+191.027*(sM?1:0)+29.279,need:'peso, talla, edad, sexo'};
     e.delorenzo={name:'De Lorenzo (1999)',val:9*W+11.7*H-857,need:'peso, talla'};
+    /* Marra 2021: hombres de élite (resistencia, combate —karate, boxeo— y waterpolo, n=75).
+       Solo hombres: con una mujer daría un número sin respaldo, así que ni se ofrece. */
+    if(sM)e.marra={name:'Marra (2021) · peso·edad · hombres',val:17.2*W-5.95*A+748,need:'peso, edad (solo hombres)'};
+  }
+  /* Ecuaciones de peso solo (2026-12-13, pedidas por Luis para combate y fisicoculturismo):
+   - Tinsley 2019: hecha en fisicoculturistas (27, uno de cada cuatro con esteroides), unisex.
+   - Jagim 2019: universitarios NCAA III; en 173 luchadores (Jagim, MSSE 2026, doi 10.1249/MSS.0000000000004071)
+     fue de las pocas de peso que NO subestimó la TMB.
+   Coeficientes cotejados en O'Neill 2023 (Sports Med) y Martinho 2023 (Biol Sport). */
+  if(W>0){
+    e.tinsley={name:'Tinsley (2019) · peso',val:24.8*W+10,need:'peso'};
+    e.jagim={name:'Jagim (2019) · peso',val:sM?(19.46*W+775.33):(21.10*W+288.6),need:'peso, sexo'};
   }
   if(FFM>0){
     e.cunningham={name:'Cunningham (1980) · MLG',val:500+22*FFM,ffm:true,need:'masa libre de grasa'};
     e.katch={name:'Katch-McArdle · MLG',val:370+21.6*FFM,ffm:true,need:'masa libre de grasa'};
     e.tenhaaf_ffm={name:'Ten-Haaf (2014) · MLG',val:22.771*FFM+484.264,ffm:true,need:'masa libre de grasa'};
+    /* Tinsley 2019 con MLG: la de menor error en luchadores (Jagim 2026) y la hecha en fisicoculturistas */
+    e.tinsley_ffm={name:'Tinsley (2019) · MLG',val:25.9*FFM+284,ffm:true,need:'masa libre de grasa'};
   }
   Object.keys(e).forEach(k=>e[k].val=Math.round(e[k].val));
   return e;
