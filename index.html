@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-16.1">
+<meta name="lr-build" content="2026-12-16.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -3949,7 +3949,7 @@ function foodU(x){return foodLiq(x)?'ml':'g';}
 /* Texto de cantidad guardado («250 g», «1 taza (240 g)») → con ml si el alimento es líquido; vale para planes viejos. */
 function qtyTxt(it){const t=String((it&&it.qty)||'');return t&&foodLiq(it.food)?t.replace(/(\d)\s*g\b(?![\/a-zA-Z])/g,'$1 ml'):t;}
 function piQty(it){const g=+(it&&it.grams)||0;if(g>0)return g;const mm=/(\d+(?:[.,]\d+)?)/.exec((it&&it.qty)||'');return mm?(parseFloat(mm[1].replace(',','.'))||0):0;}
-function normMeal(m){m.items=(m.items||[]).map(it=>{let p=+it.p||0,c=+it.c||0,f=+it.f||0,grams=+it.grams||0;if(!p&&!c&&!f){const gm=/([\d.]+)\s*g/i.exec(it.qty||'');if(gm){const g=parseFloat(gm[1]);const mac=foodMacros(it.food,g);if(mac){p=mac.p;c=mac.c;f=mac.f;grams=g;}}}const o={food:it.food,qty:it.qty||'',grams,p,c,f};if(it.supp)o.supp=it.supp;return o;});if(Array.isArray(m.opts))m.opts=m.opts.map(normMeal);return m;}
+function normMeal(m){m.items=(m.items||[]).map(it=>{let p=+it.p||0,c=+it.c||0,f=+it.f||0,grams=+it.grams||0;if(!p&&!c&&!f){const gm=/([\d.]+)\s*g/i.exec(it.qty||'');if(gm){const g=parseFloat(gm[1]);const mac=foodMacros(it.food,g);if(mac){p=mac.p;c=mac.c;f=mac.f;grams=g;}}}const o={food:it.food,qty:it.qty||'',grams,p,c,f};if(it.supp)o.supp=it.supp;if(itMed(it)&&grams>0)o.med=Object.assign({},it.med);return o;});if(Array.isArray(m.opts))m.opts=m.opts.map(normMeal);return m;}
 function migrateNutrition(n){
   if(!n)return{plans:[],activePlan:null,supplements:[]};
   if(!n.plans){
