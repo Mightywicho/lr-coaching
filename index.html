@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-13.2">
+<meta name="lr-build" content="2026-12-16.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -353,6 +353,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .mi-lbl{display:block}
 .mi-q{display:flex;align-items:center;gap:4px;flex:none}
 .mi-in{width:74px;padding:4px 6px;min-height:32px;text-align:right}
+.mi-u{min-height:32px;padding:4px 6px;max-width:150px}
+.mi-gr{white-space:nowrap}
 .mq{display:flex;gap:6px;padding:2px 14px 10px;flex-wrap:wrap}
 .mq input[list]{flex:1 1 180px;min-width:0}
 .mq input[type=number]{width:92px;flex:none}
@@ -3400,6 +3402,16 @@ async function hydrateLibrary(){
     _libHydrated=true;
   }catch(e){}
 }
+/* Medidas caseras desde food_catalog (2026-12-16): el catálogo es la fuente de las medidas; la copia de `foods`
+   solo traía las primeras 4. Solo medidas: los macros siguen siendo los de tu base hasta la migración. */
+async function foodsMedCatalogo(){
+  try{const ids=[...new Set((S.foods||[]).filter(f=>f.unit!=='u'&&f.catId).map(f=>f.catId))];const M={};
+    for(let i=0;i<ids.length;i+=150){const{data,error}=await supa.from('food_catalog').select('id,measures').in('id',ids.slice(i,i+150));if(error)return;
+      (data||[]).forEach(r=>{if(Array.isArray(r.measures)&&r.measures.length)M[r.id]=r.measures.filter(m=>m&&+m.g>0&&!/^1 porci[oó]n \(\s*100\s*(g|ml)\s*\)$/i.test(String(m.n||'').trim()));});}
+    let n=0;(S.foods||[]).forEach(f=>{if(f.unit!=='u'&&M[f.catId]&&M[f.catId].length){f.med=M[f.catId];n++;}});
+    if(n&&typeof render==='function')render();
+  }catch(e){}
+}
 async function hydrateFoods(){
   if(!_supabaseUser||!S)return;
   _foodsFetchOk=false;
@@ -3410,6 +3422,7 @@ async function hydrateFoods(){
     if(!data||!data.length)return;
     S.foods=data.map(rowToFood).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
     _foodsHydrated=true;
+    foodsMedCatalogo();
   }catch(e){}
 }
 /* Solo para un coach cuya tabla se leyó BIEN y vino VACÍA (coach nuevo, o migración pendiente):
@@ -4927,12 +4940,42 @@ function fpmFill(target,fo){
   box.innerHTML='<div class="fpm-h"><span class="chip">'+esc(fo.cat||'Otros')+'</span><span class="tiny">'+kc+' kcal · P '+r1(fo.p)+' C '+r1(fo.c)+' G '+r1(fo.f)+(isU?' por '+esc(fo.unitLabel||'unidad'):' por 100 '+foodU(fo))+'</span>'+
     '<button type="button" class="fpm-fav'+(fav?' on':'')+'" data-act="fpx-fav" data-name="'+esc(fo.name)+'" data-for="'+target+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Quitar de favoritos':'Añadir a favoritos')+'" title="'+(fav?'Quitar de favoritos':'Añadir a favoritos')+'">'+(fav?'★':'☆')+'</button></div>'+
     (med.length?'<div class="fpm-u"><label for="'+target+'_u">Medida</label><select id="'+target+'_u" data-med-for="'+target+'"><option value="">'+(foodLiq(fo)?'ml':'gramos')+'</option>'+
-      med.slice(0,6).map((m,i)=>'<option value="'+i+'" data-g="'+(+m.g)+'" data-n="'+esc(m.n)+'">'+esc(medFmt(m.n,1))+' ≈ '+fmtG(m.g)+' g</option>').join('')+
+      med.slice(0,6).map((m,i)=>'<option value="'+i+'" data-g="'+(+m.g)+'" data-n="'+esc(m.n)+'"'+(m.est?' data-est="1"':'')+'>'+esc(medFmt(m.n,1))+' ≈ '+fmtG(m.g)+' g'+(m.est?' (estimada)':'')+'</option>').join('')+
       '</select><span class="tiny" id="'+target+'_eq"></span></div>':'');
 }
-function medSel(target){const s=document.getElementById(target+'_u');if(!s||!s.value)return null;const o=s.options[s.selectedIndex];return{g:+o.dataset.g,n:o.dataset.n};}
+function medSel(target){const s=document.getElementById(target+'_u');if(!s||!s.value)return null;const o=s.options[s.selectedIndex];return{g:+o.dataset.g,n:o.dataset.n,est:!!o.dataset.est};}
 function medGrams(target){const q=num(target),m=medSel(target);return m?Math.round(q*m.g*10)/10:q;}
 function medQtyLabel(target){const q=num(target),m=medSel(target);if(!m||!(q>0))return '';return medFmt(m.n,q)+' ('+fmtG(q*m.g)+' g)';}
+/* ===== Medida casera en el renglón del plan (2026-12-16, pedido de Luis) =====
+   «2 huevos» o «1 scoop» en vez de gramos. El renglón guarda `med:{n,g,q}` = q veces la medida «n» de g gramos;
+   `grams` (= q×g) sigue siendo la base de los macros, así que todo lo que suma (progreso del día, súper, micros) no cambia.
+   El atleta ve `qty` («2 piezas medianas») SIN gramos (qtyAtl); el coach ve la casilla en la medida, el selector
+   de unidad y los gramos en pequeño. `est` = medida estimada por el modelo local (el coach la ve marcada «≈»).
+   Solo alimentos por 100 g: los viejos «por pieza» (unit 'u') siguen igual hasta la migración. */
+function itMed(it){const m=it&&it.med;return m&&+m.g>0&&+m.q>0&&m.n?m:null;}
+function qtyAtl(it){return qtyTxt(it).replace(/\s*\(\s*[\d.,]+\s*(g|ml)\s*\)\s*$/i,'');}
+function medOpts(fo,md){const ms=dxaMeds(fo).filter(m=>!/^1 porci[oó]n \(\s*100\s*(g|ml)\s*\)$/i.test(String(m.n||'').trim()));if(md&&!ms.some(m=>m.n===md.n&&+m.g===+md.g))ms.unshift({n:md.n,g:+md.g,est:md.est});return ms;}
+function miMedHTML(aid,mid,ii,it,fo){
+  if(!fo||fo.unit==='u')return '';
+  const md=itMed(it),ms=medOpts(fo,md);if(!ms.length)return '';
+  const u=foodU(fo),sel=md?ms.findIndex(m=>m.n===md.n&&+m.g===+md.g):-1,q=md?md.q:piQty(it),gr=+it.grams||(md?md.q*md.g:0);
+  const da=' data-aid="'+aid+'" data-meal="'+mid+'" data-idx="'+ii+'"';
+  return '<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(md?'0.5':'5')+'" value="'+q+'" data-change="mi-qty"'+da+' aria-label="Cantidad de '+esc(it.food)+'">'+
+    '<select class="mi-u" data-change="mi-med"'+da+' aria-label="Unidad de '+esc(it.food)+'"><option value="g">'+u+'</option>'+
+    ms.map((m,i)=>'<option value="'+i+'" data-g="'+(+m.g)+'" data-n="'+esc(m.n)+'"'+(m.est?' data-est="1"':'')+(i===sel?' selected':'')+'>'+esc(medFmt(m.n,1).replace(/^1\s+/,''))+(m.est?' ≈':'')+'</option>').join('')+'</select>'+
+    (md?'<span class="tiny mi-gr"'+(md.est?' title="Peso estimado: revísalo"':'')+'>'+(md.est?'≈ ':'')+fmtG(gr)+' '+u+'</span>':'')+'</span>';
+}
+function miMedSet(el){
+  const ap=activePlanOf(el.dataset.aid),m=mealById(ap,el.dataset.meal);if(!m)return;
+  const i=parseInt(el.dataset.idx,10),it=(m.items||[])[i];if(!it)return;
+  const fo=_foodFind(it.food);if(!fo||fo.unit==='u')return;
+  const gr=+it.grams||piQty(it),u=foodU(fo);let o;
+  if(el.value==='g'){const mac=foodMacros(it.food,gr);if(!mac)return;o=Object.assign({},it,{qty:fmtG(gr)+' '+u,grams:gr,p:mac.p,c:mac.c,f:mac.f});delete o.med;}
+  else{const op=el.options[el.selectedIndex],g=+op.dataset.g,n=op.dataset.n;if(!(g>0))return;
+    const q=Math.max(0.5,Math.round(gr/g*2)/2),g2=Math.round(q*g*10)/10,mac=foodMacros(it.food,g2);if(!mac)return;
+    o=Object.assign({},it,{qty:medFmt(n,q),grams:g2,p:mac.p,c:mac.c,f:mac.f,med:{n:n,g:g,q:q}});if(op.dataset.est)o.med.est=true;}
+  m.items[i]=o;saveState();render();
+}
 function medEq(target){const t=document.getElementById(target+'_eq'),m=medSel(target);if(!t)return;const q=num(target);t.textContent=m&&q>0?'= '+fmtG(q*m.g)+' g':'';}
 /* cambiar de medida: 1 de la medida elegida (o los gramos equivalentes al volver a «gramos») */
 function medChange(sel){
@@ -7918,7 +7961,10 @@ function miQtySet(el){
   const i=parseInt(el.dataset.idx,10),it=(m.items||[])[i];if(!it)return;
   const q=parseFloat(String(el.value).replace(',','.'));
   if(!(q>0)){el.value=piQty(it);toast('La cantidad tiene que ser mayor que 0','err');return;}
-  const fo=_foodFind(it.food),mac=fo?foodMacros(it.food,q):null;if(!mac)return;
+  const fo=_foodFind(it.food),md=fo&&fo.unit!=='u'?itMed(it):null;
+  if(md){const g2=Math.round(q*md.g*10)/10,mc=foodMacros(it.food,g2);if(!mc)return;
+    m.items[i]=Object.assign({},it,{qty:medFmt(md.n,q),grams:g2,p:mc.p,c:mc.c,f:mc.f,med:Object.assign({},md,{q:q})});saveState();render();return;}
+  const mac=fo?foodMacros(it.food,q):null;if(!mac)return;
   const isU=fo.unit==='u';
   m.items[i]=Object.assign({},it,{qty:isU?(q+' '+(fo.unitLabel||'unidades')):(q+' '+foodU(fo)),grams:isU?0:q,p:mac.p,c:mac.c,f:mac.f});
   saveState();render();
@@ -8281,7 +8327,7 @@ function smaeCoachHTML(aid,ap){
   cols.forEach(x=>{const m=x.m;let items='';
     (m.items||[]).forEach((it,ii)=>{const fo=_foodFind(it.food),isU=!!fo&&fo.unit==='u',q=piQty(it);
       items+='<li class="mi"><span class="mi-n">'+esc(it.food)+foodConflictChip(foodConflict(aid,it.food))+'</span>'+
-        (fo?'<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(isU?'0.5':'5')+'" value="'+q+'" data-change="mi-qty" data-aid="'+aid+'" data-meal="'+m.id+'" data-idx="'+ii+'" aria-label="Cantidad de '+esc(it.food)+'"><span class="tiny">'+(isU?esc(fo.unitLabel||'u'):foodU(fo))+'</span></span>':'<span class="mi-q tiny">'+esc(it.qty||'')+'</span>')+
+        (fo?miMedHTML(aid,m.id,ii,it,fo)||'<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(isU?'0.5':'5')+'" value="'+q+'" data-change="mi-qty" data-aid="'+aid+'" data-meal="'+m.id+'" data-idx="'+ii+'" aria-label="Cantidad de '+esc(it.food)+'"><span class="tiny">'+(isU?esc(fo.unitLabel||'u'):foodU(fo))+'</span></span>':'<span class="mi-q tiny">'+esc(it.qty||'')+'</span>')+
         '<span class="q">P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+'<button style="color:var(--tx3);padding:2px 4px;line-height:0;vertical-align:-2px" title="Quitar" aria-label="Quitar '+esc(it.food)+'" data-act="pitem-del" data-aid="'+aid+'" data-meal="'+m.id+'" data-idx="'+ii+'">'+I.x+'</button></span></li>';});
     const qid='mq_'+m.id;
     fx+='<div class="meal"><div class="meal-h"><span>'+esc(m.name)+'</span><span class="tm">'+((m.items||[]).length?mealItemsTotals(m).kcal+' kcal en fijos':'solo equivalentes')+'</span></div>'+(items?'<ul>'+items+'</ul>':'')+
@@ -8533,9 +8579,9 @@ function coachTabNutri(aid){
       let items='';(x.items||[]).forEach((it,ii)=>{
         if(it.supp&&(n.supplements||[]).some(x=>x.id===it.supp)){items+='<li class="mi"><span class="mi-n">'+esc(it.food)+' <span class="badge">'+icx('pastilla')+'suplemento</span></span><span class="mi-q tiny">'+esc(it.qty||'')+'</span><span class="q">P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+' <span class="tiny">se ajusta en Suplementación</span></span></li>';return;}
         const fo=_foodFind(it.food),isU=!!fo&&fo.unit==='u',q=piQty(it);
-        const lbl=(+it.grams>0&&it.qty&&!/^\s*[\d.,]+\s*(g|ml)\s*$/i.test(it.qty))?'<span class="tiny mi-lbl">'+esc(qtyTxt(it))+'</span>':'';
+        const lbl=(+it.grams>0&&it.qty&&!itMed(it)&&!/^\s*[\d.,]+\s*(g|ml)\s*$/i.test(it.qty))?'<span class="tiny mi-lbl">'+esc(qtyTxt(it))+'</span>':'';
         items+='<li class="mi"><span class="mi-n">'+esc(it.food)+foodConflictChip(foodConflict(aid,it.food))+lbl+'</span>'+
-          (fo?'<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(isU?'0.5':'5')+'" value="'+q+'" data-change="mi-qty" data-aid="'+aid+'" data-meal="'+x.id+'" data-idx="'+ii+'" aria-label="Cantidad de '+esc(it.food)+'"><span class="tiny">'+(isU?esc(fo.unitLabel||'u'):foodU(fo))+'</span></span>'
+          (fo?miMedHTML(aid,x.id,ii,it,fo)||'<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(isU?'0.5':'5')+'" value="'+q+'" data-change="mi-qty" data-aid="'+aid+'" data-meal="'+x.id+'" data-idx="'+ii+'" aria-label="Cantidad de '+esc(it.food)+'"><span class="tiny">'+(isU?esc(fo.unitLabel||'u'):foodU(fo))+'</span></span>'
              :'<span class="mi-q tiny">'+esc(it.qty||'')+'</span>')+
           '<span class="q">P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+
           (fo?'':' <button style="color:var(--tx3);padding:2px 4px;line-height:0;vertical-align:-2px" title="Editar nombre, cantidad y macros" data-act="pitem-edit" data-aid="'+aid+'" data-meal="'+x.id+'" data-idx="'+ii+'">'+I.edit+'</button>')+
@@ -9940,6 +9986,7 @@ Object.assign(ACTIONS,{
     const isU=fo.unit==='u';if(!(qty>0)||qty>(isU?50:3000)){toast(isU||foodLiq(fo)?'Indica la cantidad':'Indica los gramos','err');const g=document.getElementById(qid+'_g');if(g)g.focus();return;}
     const mac=foodMacros(fo.name,qty);if(!mac){toast('No pude calcular los macros de «'+fo.name+'»','err');return;}
     m.items=m.items||[];m.items.push({food:fo.name,qty:isU?(qty+' '+(fo.unitLabel||'unidades')):(medQtyLabel(qid+'_g')||(qty+' '+foodU(fo))),grams:isU?0:qty,p:mac.p,c:mac.c,f:mac.f});
+    {const ms=isU?null:medSel(qid+'_g'),it=m.items[m.items.length-1];if(ms){it.med={n:ms.n,g:ms.g,q:num(qid+'_g')};if(ms.est)it.med.est=true;it.qty=medFmt(ms.n,it.med.q);}}
     fpUsed(fo);saveState();render();const nx=document.getElementById(qid);if(nx)nx.focus();},
   'pmacmeal-add':el=>ACTIONS['pmeal-add'](el),
   'pmacmeal-autosplit':el=>{const N=Math.max(1,activePlanOf(el.dataset.aid).mealsPerDay||4);confirmModal('Repartir objetivo','Se reemplazarán las comidas actuales por '+N+' comidas iguales (objetivo ÷ '+N+'). ¿Continuar?','pmacmeal-autosplit-do','data-aid="'+el.dataset.aid+'"');},
@@ -9957,7 +10004,7 @@ Object.assign(ACTIONS,{
     saveState();closeModal();render();},
   'pitem-add':el=>{const dl='<datalist id="pifoods">'+(S.foods||[]).map(fo=>'<option value="'+esc(fo.name)+'"></option>').join('')+'</datalist>';openModal('Añadir alimento',dl+'<label>Desde tu base ('+(S.foods||[]).length+') o el catálogo de 15 mil alimentos</label><div class="frow2"><div><input id="pi_food" list="pifoods" placeholder="Busca un alimento…" autocomplete="off" data-live="food-hint" data-hint-target="pi_g" aria-label="Alimento"></div><div><input id="pi_g" type="number" min="0.5" step="5" placeholder="gramos" aria-label="Cantidad"></div></div>'+fpxHTML('pi_food')+fpmHTML('pi_g')+'<p class="tiny">Las macros se calculan solas. O bien introdúcelas manualmente:</p><div class="frow2"><div><label>Nombre manual (opcional)</label><input id="pi_name" placeholder="Guiso casero"></div><div><label>Cantidad (texto)</label><input id="pi_qty" placeholder="1 plato"></div></div><div class="frow3"><div><label>Prot (g)</label><input id="pi_p" type="number" min="0" step="1"></div><div><label>Carb (g)</label><input id="pi_c" type="number" min="0" step="1"></div><div><label>Gras (g)</label><input id="pi_f" type="number" min="0" step="1"></div></div>','<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="pitem-add-save" data-aid="'+el.dataset.aid+'" data-meal="'+el.dataset.meal+'">Añadir</button>');},
   'pitem-add-save':el=>{const p=activePlanOf(el.dataset.aid),m=mealById(p,el.dataset.meal);if(!m)return;const fname=val('pi_food'),qty=medGrams('pi_g');let it=null;
-    if(fname&&qty>0){const fo=eqvFood(fname);const mac=foodMacros(fname,qty);if(!mac){toast('Elige un alimento de la lista o usa la entrada manual','err','pi_food');return;}const isU=fo&&fo.unit==='u';const qtyLabel=isU?(qty+' '+(fo.unitLabel||'unidades')):(medQtyLabel('pi_g')||(qty+' '+foodU(fo)));it={food:fname,qty:qtyLabel,grams:isU?0:qty,p:mac.p,c:mac.c,f:mac.f};fpUsed(fo);}
+    if(fname&&qty>0){const fo=eqvFood(fname);const mac=foodMacros(fname,qty);if(!mac){toast('Elige un alimento de la lista o usa la entrada manual','err','pi_food');return;}const isU=fo&&fo.unit==='u';const qtyLabel=isU?(qty+' '+(fo.unitLabel||'unidades')):(medQtyLabel('pi_g')||(qty+' '+foodU(fo)));it={food:fname,qty:qtyLabel,grams:isU?0:qty,p:mac.p,c:mac.c,f:mac.f};{const ms=isU?null:medSel('pi_g');if(ms){it.med={n:ms.n,g:ms.g,q:num('pi_g')};if(ms.est)it.med.est=true;it.qty=medFmt(ms.n,it.med.q);}}fpUsed(fo);}
     else{const nm=val('pi_name'),pp=num('pi_p'),cc=num('pi_c'),ff=num('pi_f');if(!nm){toast('Elige un alimento o pon un nombre manual','err','pi_name');return;}if(pp+cc+ff<=0){toast('Indica al menos un macro (P, C o G)','err','pi_p');return;}it={food:nm,qty:val('pi_qty'),grams:0,p:pp,c:cc,f:ff};}
     m.items.push(it);saveState();closeModal();render();},
   /* Cambiar la cantidad de un alimento YA añadido. Antes solo se podía borrar y volver a
@@ -10969,7 +11016,7 @@ function hxNutriCard(aid){
   const s=dxSigue(aid),iso=todayISO();
   if(!s)return card+'<div class="hx-next"><div class="h"><span class="dx-k">Comidas de hoy</span></div><div>Ya marcaste todas tus comidas. Cierra el día con tu calificación y un comentario para tu coach.</div><div class="hx-btns"><button class="btn btn-g" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Cerrar el día</button></div></div>';
   const fijo=dxFijo(s),e=nutriEntryFor(aid,iso);let que='',kc=0;
-  if(fijo){const mh=mealHoy(s.meal,e&&e.swaps);kc=mealMacros(mh).kcal;que=mh.recipe?'<div class="hx-rec">'+recFotoHTML(mh.recipe.rid,'card')+'<div><b>'+esc(mh.recipe.name||s.name)+'</b><div class="hx-items">'+(mh.recipe.ingredients||[]).map(x=>{const q=dxIngQ(x);return '<span>'+esc(q[0])+(q[1]?' <i>'+esc(q[1])+'</i>':'')+'</span>';}).join('')+'</div></div></div>':(smaeHas(mh)?'<div>'+esc(smaeSummary(mh))+'</div>':'')+'<div class="hx-items">'+(mh.items||[]).map(it=>'<span>'+esc(it.food)+(it.qty?' <i>'+esc(it.qty)+'</i>':'')+'</span>').join('')+'</div>';que=dxOptHint(s.meal,mh)+que;}
+  if(fijo){const mh=mealHoy(s.meal,e&&e.swaps);kc=mealMacros(mh).kcal;que=mh.recipe?'<div class="hx-rec">'+recFotoHTML(mh.recipe.rid,'card')+'<div><b>'+esc(mh.recipe.name||s.name)+'</b><div class="hx-items">'+(mh.recipe.ingredients||[]).map(x=>{const q=dxIngQ(x);return '<span>'+esc(q[0])+(q[1]?' <i>'+esc(q[1])+'</i>':'')+'</span>';}).join('')+'</div></div></div>':(smaeHas(mh)?'<div>'+esc(smaeSummary(mh))+'</div>':'')+'<div class="hx-items">'+(mh.items||[]).map(it=>'<span>'+esc(it.food)+(it.qty?' <i>'+esc(qtyAtl(it))+'</i>':'')+'</span>').join('')+'</div>';que=dxOptHint(s.meal,mh)+que;}
   else{const tt=dxTarget(n,s);kc=tt.kcal;que='Te toca ≈ '+dxN(tt.p)+' g de proteína, '+dxN(tt.c)+' g de carbos y '+dxN(tt.f)+' g de grasa.';}
   const pr=dxProyeccion(aid);
   return card+'<div class="hx-next"><div class="h"><span class="dx-k">Sigue · '+esc(s.name)+'</span><span class="tiny">'+(fijo?'':'≈ ')+kc+' kcal</span></div>'+(s.time?'<div class="dx-hora">'+I.reloj+esc(s.time)+'</div>':'')+'<div>'+que+'</div>'+
@@ -11868,7 +11915,7 @@ VIEWS['ath-nutri']=function(u){
       else (mh.items||[]).forEach((it,ii)=>{const k=Math.round((it.p||0)*4+(it.c||0)*4+(it.f||0)*9);let bt='';
         if(esHoy)bt=it.swapped?'<button class="dx-ib" data-act="eqv-undo" data-mid="'+mh.id+'" data-idx="'+ii+'" aria-label="Volver a '+esc(it.orig.food)+'" title="Volver a lo de tu menú">↺</button>'
           :(!pzCerr&&eqvOpts(aid,it).length?'<button class="dx-ib" data-act="eqv-open" data-mid="'+mh.id+'" data-idx="'+ii+'" aria-label="Cambiar '+esc(it.food)+' por un equivalente" title="Cambiar por un equivalente (solo hoy)">⇄</button>':'');
-        rows+='<div class="dx-it"><div class="nm"><span>'+esc(it.food)+foodConflictChip(foodConflict(aid,it.food),true)+'</span><span class="q'+(it.swapped?' sw':'')+'">'+esc(qtyTxt(it))+(it.swapped?' · hoy en lugar de '+esc(it.orig.food)+(it.orig.qty?' '+esc(qtyTxt(it.orig)):''):'')+'</span></div><span class="kc">'+k+'</span>'+bt+'</div>';});
+        rows+='<div class="dx-it"><div class="nm"><span>'+esc(it.food)+foodConflictChip(foodConflict(aid,it.food),true)+'</span><span class="q'+(it.swapped?' sw':'')+'">'+esc(qtyAtl(it))+(it.swapped?' · hoy en lugar de '+esc(it.orig.food)+(it.orig.qty?' '+esc(qtyAtl(it.orig)):''):'')+'</span></div><span class="kc">'+k+'</span>'+bt+'</div>';});
       rows=ochips+rows;
     }else{
       const tt=dxTarget(n,s);kc=sl.length?extraK:(st&&st.kcal>0?st.kcal:tt.kcal);
@@ -12663,7 +12710,7 @@ Object.assign(ACTIONS,{
     if(pzFrena(el,aid))return;
     const ops=eqvOpts(aid,it),kc0=Math.round((it.p||0)*4+(it.c||0)*4+(it.f||0)*9);
     let rows='';ops.forEach((o,k)=>{rows+='<button class="mcheck u-w100 u-tl" data-act="eqv-pick" data-mid="'+m.id+'" data-idx="'+i+'" data-k="'+k+'"><span class="mt2"><b>'+esc(o.food)+'</b> · '+esc(o.qty)+(o.avoid?' <span class="badge orange">'+icx('prohibido')+'evitar</span>':'')+'<div class="tiny">'+o.kcal+' kcal ('+(o.dk>0?'+':'')+o.dk+') · P'+o.p+' C'+o.c+' G'+o.f+'</div></span></button>';});
-    openModal('Cambiar '+esc(it.food),'<p class="tiny mb8">En tu menú: <b>'+esc(it.food)+(it.qty?' · '+esc(qtyTxt(it)):'')+'</b> · '+kc0+' kcal · P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+'</p>'+(rows||'<div class="empty"><b>Sin equivalentes</b>No hay alimentos parecidos en la base de tu coach.</div>')+'<p class="tiny mt8">Cantidades calculadas para darte lo mismo de su macro principal con calorías parecidas. Solo vale hoy; tu coach verá el cambio.</p>','<button class="btn btn-g" data-act="modal-close">Cancelar</button>');},
+    openModal('Cambiar '+esc(it.food),'<p class="tiny mb8">En tu menú: <b>'+esc(it.food)+(it.qty?' · '+esc(qtyAtl(it)):'')+'</b> · '+kc0+' kcal · P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+'</p>'+(rows||'<div class="empty"><b>Sin equivalentes</b>No hay alimentos parecidos en la base de tu coach.</div>')+'<p class="tiny mt8">Cantidades calculadas para darte lo mismo de su macro principal con calorías parecidas. Solo vale hoy; tu coach verá el cambio.</p>','<button class="btn btn-g" data-act="modal-close">Cancelar</button>');},
   'eqv-pick':el=>{const aid=getSession().userId,m=mealById(athPlanOf(aid),el.dataset.mid),i=+el.dataset.idx,it=m&&(m.items||[])[i];if(!it)return;if(pzCerrado(aid)){pzFrena(el,aid);return;}const o=eqvOpts(aid,it)[+el.dataset.k];if(!o)return;
     const e=todayNutriEntry(aid);e.swaps=Object.assign({},e.swaps||{});e.swaps[m.id+'|'+i]=pzMarca(aid,{from:it.food,food:o.food,qty:o.qty,grams:o.grams,p:o.p,c:o.c,f:o.f});
     syncNutriRow(aid);saveStateCola();closeModal();render();toast('Hoy: '+o.food+' en lugar de '+it.food);},
@@ -13070,6 +13117,7 @@ document.addEventListener('change',e=>{
   else if(el.dataset.change==='cmp-mapa-tol'){compMapaTol(el);}
   else if(el.dataset.change==='proto-f'){protoF(el);}
   else if(el.dataset.change==='mi-qty'){miQtySet(el);}
+  else if(el.dataset.change==='mi-med'){miMedSet(el);}
   else if(el.dataset.change==='nutri-auto'){nutriAutoChange(el);}
   else if(el.dataset.change==='dx-kcal'){dxKcalChange(el);}
   else if(el.dataset.change==='supp-supv'){const sp=suppOf(el);if(!sp)return;sp.supv=!!el.checked;if(!sp.supv)delete sp.supv;saveState();render();}
