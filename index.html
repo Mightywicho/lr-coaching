@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-17.1">
+<meta name="lr-build" content="2026-12-17.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -4992,8 +4992,13 @@ function eqvOpts(aid,it){
   const kc0=(+it.p||0)*4+(+it.c||0)*4+(+it.f||0)*9,mk=eqvMain(it),target=+it[mk]||0;if(kc0<=0||target<=0)return[];
   const tol=Math.max(kc0*EQV_TOL.pct,EQV_TOL.kcal),out=[];
   (S.foods||[]).forEach(c=>{
-    if(c.name===fo.name||fam.indexOf(c.cat)<0||!(c[mk]>0)||eqvMain(c)!==mk)return;
+    if(c.name===fo.name||(fo.catId&&c.catId===fo.catId)||fam.indexOf(c.cat)<0||!(c[mk]>0)||eqvMain(c)!==mk)return;
     const cf=foodConflict(aid,c.name);if(cf.type==='allergy')return;
+    /* Si el renglón va en medida casera («4 huevos»), el equivalente también, en medios: «1 bagel», no «110 g» (2026-12-17). */
+    if(itMed(it)&&c.unit!=='u'){let best=null;dxaMeds(c).forEach(m=>{const n=Math.round(target/(c[mk]*m.g/100)*2)/2;if(n<0.5||n>12)return;
+        const g2=Math.round(n*m.g*10)/10,m2=foodMacros(c.name,g2);if(!m2)return;const k2=Math.round(m2.p*4+m2.c*4+m2.f*9);
+        const sc=Math.abs(k2-kc0)+(n%1?tol*0.6:0)+(n>6?tol:0);if(Math.abs(k2-kc0)<=tol&&(!best||sc<best.sc))best={sc,food:c.name,qty:medFmt(m.n,n),grams:g2,med:{n:m.n,g:+m.g,q:n},p:m2.p,c:m2.c,f:m2.f,kcal:k2,dk:Math.round(k2-kc0),avoid:cf.type==='avoid'};});
+      if(best){delete best.sc;out.push(best);return;}}
     const isU=c.unit==='u';let q=isU?target/c[mk]:target/(c[mk]/100);q=isU?Math.round(q*2)/2:Math.round(q/5)*5;
     if(q<=0||(isU?q>20:q>1000))return;
     const mac=foodMacros(c.name,q);if(!mac)return;const kc=Math.round(mac.p*4+mac.c*4+mac.f*9);if(Math.abs(kc-kc0)>tol)return;
@@ -9923,7 +9928,7 @@ Object.assign(ACTIONS,{
     if(!_pmr)return;const i=+el.dataset.idx,x=_pmr.ings[i];if(!x)return;
     const o=eqvOpts(_pmr.aid,x)[+el.dataset.j];if(!o)return;
     const fo=eqvFood(o.food),isU=!!fo&&fo.unit==='u';
-    _pmr.ings[i]={food:o.food,grams:isU?(parseFloat(o.qty)||0):o.grams,unit:isU?(fo.unitLabel||'unidad'):'g',p:o.p,c:o.c,f:o.f};
+    _pmr.ings[i]={food:o.food,grams:isU?(parseFloat(o.qty)||0):o.grams,unit:isU?(fo.unitLabel||'unidad'):'g',p:o.p,c:o.c,f:o.f};if(o.med&&!isU)_pmr.ings[i].med=Object.assign({},o.med);
     _pmr.eqv=-1;pmrRerender();
   },
   'pmr-add':()=>{
@@ -12713,7 +12718,7 @@ Object.assign(ACTIONS,{
     let rows='';ops.forEach((o,k)=>{rows+='<button class="mcheck u-w100 u-tl" data-act="eqv-pick" data-mid="'+m.id+'" data-idx="'+i+'" data-k="'+k+'"><span class="mt2"><b>'+esc(o.food)+'</b> · '+esc(o.qty)+(o.avoid?' <span class="badge orange">'+icx('prohibido')+'evitar</span>':'')+'<div class="tiny">'+o.kcal+' kcal ('+(o.dk>0?'+':'')+o.dk+') · P'+o.p+' C'+o.c+' G'+o.f+'</div></span></button>';});
     openModal('Cambiar '+esc(it.food),'<p class="tiny mb8">En tu menú: <b>'+esc(it.food)+(it.qty?' · '+esc(qtyAtl(it)):'')+'</b> · '+kc0+' kcal · P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+'</p>'+(rows||'<div class="empty"><b>Sin equivalentes</b>No hay alimentos parecidos en la base de tu coach.</div>')+'<p class="tiny mt8">Cantidades calculadas para darte lo mismo de su macro principal con calorías parecidas. Solo vale hoy; tu coach verá el cambio.</p>','<button class="btn btn-g" data-act="modal-close">Cancelar</button>');},
   'eqv-pick':el=>{const aid=getSession().userId,m=mealById(athPlanOf(aid),el.dataset.mid),i=+el.dataset.idx,it=m&&(m.items||[])[i];if(!it)return;if(pzCerrado(aid)){pzFrena(el,aid);return;}const o=eqvOpts(aid,it)[+el.dataset.k];if(!o)return;
-    const e=todayNutriEntry(aid);e.swaps=Object.assign({},e.swaps||{});e.swaps[m.id+'|'+i]=pzMarca(aid,{from:it.food,food:o.food,qty:o.qty,grams:o.grams,p:o.p,c:o.c,f:o.f});
+    const e=todayNutriEntry(aid);e.swaps=Object.assign({},e.swaps||{});e.swaps[m.id+'|'+i]=pzMarca(aid,Object.assign({from:it.food,food:o.food,qty:o.qty,grams:o.grams,p:o.p,c:o.c,f:o.f},o.med?{med:o.med}:{}));
     syncNutriRow(aid);saveStateCola();closeModal();render();toast('Hoy: '+o.food+' en lugar de '+it.food);},
   'eqv-undo':el=>{const aid=getSession().userId,e=todayNutriEntry(aid);if(!e.swaps)return;e.swaps=Object.assign({},e.swaps);delete e.swaps[el.dataset.mid+'|'+el.dataset.idx];syncNutriRow(aid);saveStateCola();render();},
   'plan-meal-toggle':el=>{const aid=getSession().userId,e=todayNutriEntry(aid),c=document.getElementById('adh_comment');if(c)e.comment=c.value;e.mealsDone=e.mealsDone||[];const i=e.mealsDone.indexOf(el.dataset.mid);if(i>=0)e.mealsDone.splice(i,1);else e.mealsDone.push(el.dataset.mid);recomputeAdherence(aid);syncNutriRow(aid);saveStateCola();render();},
