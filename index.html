@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-17.2">
+<meta name="lr-build" content="2026-12-17.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -4995,9 +4995,9 @@ function eqvOpts(aid,it){
     if(c.name===fo.name||(fo.catId&&c.catId===fo.catId)||fam.indexOf(c.cat)<0||!(c[mk]>0)||eqvMain(c)!==mk)return;
     const cf=foodConflict(aid,c.name);if(cf.type==='allergy')return;
     /* Si el renglón va en medida casera («4 huevos»), el equivalente también, en medios: «1 bagel», no «110 g» (2026-12-17). */
-    if(itMed(it)&&c.unit!=='u'){let best=null;dxaMeds(c).forEach(m=>{const n=Math.round(target/(c[mk]*m.g/100)*2)/2;if(n<0.5||n>12)return;
+    if(itMed(it)&&c.unit!=='u'){let best=null;dxaMeds(c).forEach(m=>{if(!/^1 [^|\d]+$/.test(m.n))return;const n=Math.round(target/(c[mk]*m.g/100)*2)/2;if(n<0.5||n>6)return;
         const g2=Math.round(n*m.g*10)/10,m2=foodMacros(c.name,g2);if(!m2)return;const k2=Math.round(m2.p*4+m2.c*4+m2.f*9);
-        const sc=Math.abs(k2-kc0)+(n%1?tol*0.6:0)+(n>6?tol:0);if(Math.abs(k2-kc0)<=tol&&(!best||sc<best.sc))best={sc,food:c.name,qty:medFmt(m.n,n),grams:g2,med:{n:m.n,g:+m.g,q:n},p:m2.p,c:m2.c,f:m2.f,kcal:k2,dk:Math.round(k2-kc0),avoid:cf.type==='avoid'};});
+        const sc=Math.abs(k2-kc0)+(n%1?tol*0.6:0);if(Math.abs(k2-kc0)<=tol&&(!best||sc<best.sc))best={sc,food:c.name,qty:medFmt(m.n,n),grams:g2,med:{n:m.n,g:+m.g,q:n},p:m2.p,c:m2.c,f:m2.f,kcal:k2,dk:Math.round(k2-kc0),avoid:cf.type==='avoid'};});
       if(best){delete best.sc;out.push(best);return;}}
     const isU=c.unit==='u';let q=isU?target/c[mk]:target/(c[mk]/100);q=isU?Math.round(q*2)/2:Math.round(q/5)*5;
     if(q<=0||(isU?q>20:q>1000))return;
