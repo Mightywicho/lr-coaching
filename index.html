@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-17.3">
+<meta name="lr-build" content="2026-12-17.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -3380,11 +3380,11 @@ function rowToLib(r){return{id:r.eid,name:r.name||'',group:r.group||GROUPS[0],ca
    seguridad. El cliente sigue viendo '' gracias a rowToLib; la conversión vive solo aquí. */
 const EX_CATS=['I','II','III','IV'];
 function libToRow(l){return{coach_uid:_coachUid,eid:l.id,name:l.name||'',group:l.group||GROUPS[0],cat:EX_CATS.indexOf(l.cat)>=0?l.cat:null,focus:l.focus||'',secondary:Array.isArray(l.secondary)?l.secondary:[],equipment:l.equipment||'Otro',cues:l.cues||'',video:l.video||null};}
-function rowToFood(r){return{id:r.fid,name:r.name||'',cat:r.cat||'Otros',p:+r.protein||0,c:+r.carbs||0,f:+r.fat||0,unit:r.unit||'g',unitLabel:r.unit_label||'',
+function rowToFood(r){return{id:r.fid,name:r.name||'',cat:r.cat||'Otros',p:+r.protein||0,c:+r.carbs||0,f:+r.fat||0,unit:'g',unitLabel:'',
   med:Array.isArray(r.measures)?r.measures:[],catId:r.catalog_id||''};}
 /* mismo caso que `cat` en exercises: `foods` tiene CHECK sobre las 8 categorías. Cualquier valor
    fuera de la lista (o vacío) tumbaría el guardado; se manda 'Otros', que sí pasa. */
-function foodToRow(f){return{coach_uid:_coachUid,fid:f.id,name:f.name||'',cat:FOOD_CATS.indexOf(f.cat)>=0?f.cat:'Otros',protein:+f.p||0,carbs:+f.c||0,fat:+f.f||0,unit:f.unit||'g',unit_label:f.unitLabel||'',
+function foodToRow(f){return{coach_uid:_coachUid,fid:f.id,name:f.name||'',cat:FOOD_CATS.indexOf(f.cat)>=0?f.cat:'Otros',protein:+f.p||0,carbs:+f.c||0,fat:+f.f||0,unit:'g',unit_label:'',
   measures:Array.isArray(f.med)&&f.med.length?f.med:null,catalog_id:f.catId||null};}
 /* Distinguir "tabla vacía" de "falló la lectura" (gotcha C1/C3): con error NO se toca S.library,
    porque el blob viejo todavía la trae y pisarla con [] borraría la biblioteca en pantalla. */
@@ -3405,10 +3405,10 @@ async function hydrateLibrary(){
 /* Medidas caseras desde food_catalog (2026-12-16): el catálogo es la fuente de las medidas; la copia de `foods`
    solo traía las primeras 4. Solo medidas: los macros siguen siendo los de tu base hasta la migración. */
 async function foodsMedCatalogo(){
-  try{const ids=[...new Set((S.foods||[]).filter(f=>f.unit!=='u'&&f.catId).map(f=>f.catId))];const M={};
+  try{const ids=[...new Set((S.foods||[]).filter(f=>f.catId).map(f=>f.catId))];const M={};
     for(let i=0;i<ids.length;i+=150){const{data,error}=await supa.from('food_catalog').select('id,measures').in('id',ids.slice(i,i+150));if(error)return;
       (data||[]).forEach(r=>{if(Array.isArray(r.measures)&&r.measures.length)M[r.id]=r.measures.filter(m=>m&&+m.g>0&&!/^1 porci[oó]n \(\s*100\s*(g|ml)\s*\)$/i.test(String(m.n||'').trim()));});}
-    let n=0;(S.foods||[]).forEach(f=>{if(f.unit!=='u'&&M[f.catId]&&M[f.catId].length){f.med=M[f.catId];n++;}});
+    let n=0;(S.foods||[]).forEach(f=>{const cm=M[f.catId];if(cm&&cm.length){const own=(f.med||[]).filter(m=>m&&m.n&&+m.g>0&&!cm.some(c=>c.n===m.n));f.med=cm.concat(own);n++;}});
     if(n&&typeof render==='function')render();
   }catch(e){}
 }
@@ -3931,7 +3931,7 @@ function intakeForDate(aid,iso){const t={p:0,c:0,f:0,kcal:0};(athData(aid).logs.
    dice algo — ámbar atención, verde ok, marca acción). Antes Day off salía ámbar y Recarga verde. */
 const PLAN_TYPES={normal:{lbl:'Día normal',cls:''},heavy:{lbl:'Día pesado',cls:''},off:{lbl:'Descanso',cls:''},refeed:{lbl:'Recarga',cls:''},custom:{lbl:'Personalizado',cls:''}};
 function planType(t){return PLAN_TYPES[t]||PLAN_TYPES.custom;}
-function foodMacros(name,qty){const fo=eqvFood(name);if(!fo)return null;const k=fo.unit==='u'?qty:qty/100;return{p:+(fo.p*k).toFixed(1),c:+(fo.c*k).toFixed(1),f:+(fo.f*k).toFixed(1)};}
+function foodMacros(name,qty){const fo=eqvFood(name);if(!fo)return null;const k=qty/100;return{p:+(fo.p*k).toFixed(1),c:+(fo.c*k).toFixed(1),f:+(fo.f*k).toFixed(1)};}
 /* Cantidad numérica de un ítem del menú. Los alimentos por peso la guardan en `grams`;
    los que van por pieza guardan grams:0 y la cantidad solo vive dentro del texto de `qty`
    ("2 piezas"), así que ahí hay que leerla del texto. Sin esto, editar un alimento por
@@ -3943,7 +3943,7 @@ function foodMacros(name,qty){const fo=eqvFood(name);if(!fo)return null;const k=
    aceites se quedan en g (su densidad es 0.92 y casi siempre se miden por cucharada). */
 const LIQ_SI=/^(leche|jugo|zumo|agua|bebida|refresco|soda|cafe|te|tisana|infusion|kefir|licuado|smoothie|batido|malteada|frappe|caldo|consome|atole|champurrado|horchata|cerveza|vino|sidra|tequila|mezcal|ron|vodka|whisky|pulque|tepache|limonada|naranjada|electrolit|suero|kombucha|yakult|yogur(t)? bebible|lechita)\b|\b(bebible|gatorade|powerade|electrolit|leche vegetal|bebida vegetal)\b/;
 const LIQ_NO=/polvo|instantane|soluble|en grano|molid|concentrad|condensad|deshidrat|liofiliz|congelad|helad|\bpaleta|\bgomita|\bbarra/;
-function foodLiq(x){const fo=typeof x==='string'?_foodFind(x):x;if(fo&&fo.unit==='u')return false;
+function foodLiq(x){const fo=typeof x==='string'?_foodFind(x):x;
   const nm=autoNorm(fo?fo.name:x);if(!nm||LIQ_NO.test(nm))return false;return (!!fo&&fo.cat==='Bebidas')||LIQ_SI.test(nm);}
 function foodU(x){return foodLiq(x)?'ml':'g';}
 /* Texto de cantidad guardado («250 g», «1 taza (240 g)») → con ml si el alimento es líquido; vale para planes viejos. */
@@ -4361,7 +4361,7 @@ function fibraComida(aid,m,hid,sinEqv){
     const fo=_foodFind(food),cid=fo&&fo.catId;if(!cid)return;r.ids.push(cid);const cd=_micCat[cid];if(!cd||cd.fib==null)return;
     const g=isG?(+grams||0):(cd.kcal>0?k/cd.kcal*100:0);if(!(g>0))return;r.g+=cd.fib*g/100;r.kd+=k;};
   if(m.recipe&&Array.isArray(m.recipe.ingredients)){m.recipe.ingredients.forEach(x=>{if(x&&typeof x==='object')add(x.food,x.grams,(x.unit==='g'||!x.unit),x.p,x.c,x.f);});return r;}
-  (m.items||[]).forEach(it=>{if(it.supp)return;const fo=_foodFind(it.food);add(it.food,piQty(it),!(fo&&fo.unit==='u'),it.p,it.c,it.f);});
+  (m.items||[]).forEach(it=>{if(it.supp)return;add(it.food,piQty(it),true,it.p,it.c,it.f);});
   if(!sinEqv&&smaeHas(m))fibraEqv(m.eqv,m.name,hid||new Set(nutriOf(aid).eqvHide||[]),r);
   micCatLoad(r.ids);return r;}
 /* total del día; con eqvDay (Equivalentes sin repartir) cuentan las porciones del día + lo fijo de cada comida, igual que las barras */
@@ -4407,7 +4407,7 @@ function micDiaPlan(aid,plan){
      micros de la opción 2 o 3 cambiando de pestaña. Sin pestaña elegida, la opción 1; una opción vacía cuenta 0. */
   (plan.meals||[]).map(micOptVista).forEach(m=>{
     if(m.recipe&&Array.isArray(m.recipe.ingredients)){m.recipe.ingredients.forEach(x=>{if(x&&typeof x==='object')add(x.food,x.grams,(x.unit==='g'||!x.unit),x.p,x.c,x.f);});return;}
-    (m.items||[]).forEach(it=>{if(it.supp)return;const fo=_foodFind(it.food);add(it.food,piQty(it),!(fo&&fo.unit==='u'),it.p,it.c,it.f);});
+    (m.items||[]).forEach(it=>{if(it.supp)return;add(it.food,piQty(it),true,it.p,it.c,it.f);});
     if(smaeHas(m))addEqv(m.eqv,m.name);
   });
   /* porciones del día aún sin repartir en comidas: cuentan igual (el total del día es el mismo) */
@@ -4544,7 +4544,7 @@ async function suppBaseFromFood(){
   const amt=parseFloat(String(val('sb_amount')||'').replace(',','.')),un=(val('sb_unit')||'').trim().toLowerCase();
   if(!(amt>0)){toast('Primero escribe la dosis por defecto','err');return;}
   let k;
-  if(fo.unit==='u')k=amt;else if(un==='g'||un==='ml')k=amt/100;else{toast('Para tomar los datos de un alimento por peso, pon la dosis en g o ml','err');return;}
+  if(un==='g'||un==='ml')k=amt/100;else{toast('Para tomar los datos de un alimento por peso, pon la dosis en g o ml','err');return;}
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v>0?suppNum(+v.toFixed(2)):'';};
   set('sb_p',(+fo.p||0)*k);set('sb_c',(+fo.c||0)*k);set('sb_f',(+fo.f||0)*k);
   let nmic=0;
@@ -4617,10 +4617,10 @@ let _pmr=null;
 function pmrFromIngs(list){
   return (list||[]).map(x=>{
     if(!x||typeof x!=='object')return{txt:String(x||'')};
-    const fo=eqvFood(x.food),isU=!!fo&&fo.unit==='u';
-    const o={food:fo?fo.name:x.food,grams:+x.grams||0,unit:isU?(fo.unitLabel||'unidad'):(fo?'g':(x.unit||'g')),p:+x.p||0,c:+x.c||0,f:+x.f||0};
+    const fo=eqvFood(x.food);
+    const o={food:fo?fo.name:x.food,grams:+x.grams||0,unit:fo?'g':(x.unit||'g'),p:+x.p||0,c:+x.c||0,f:+x.f||0};
     if(!fo)o.base={g:o.grams,p:o.p,c:o.c,f:o.f};
-    if(!isU&&itMed(x))o.med=Object.assign({},x.med);
+    if(itMed(x))o.med=Object.assign({},x.med);
     return o;
   });
 }
@@ -4644,7 +4644,7 @@ function recGroupFactors(ings,tg){
   });
   return it.map(y=>y?y.r:1);
 }
-function pmrStep(x){const fo=eqvFood(x.food);return fo&&fo.unit==='u'?0.5:5;}
+function pmrStep(x){return 5;}
 function pmrHasStruct(){return _pmr.ings.some(x=>x.txt==null);}
 /* Las líneas de texto no tienen de dónde sacar macros. Antes, en cuanto la receta llevaba UN alimento ligado, el
    total pasaba a ser solo la suma de los ligados y las líneas de texto dejaban de contar sin avisar: ligar el atún
@@ -4811,7 +4811,7 @@ function fresFila(fo,origen,inputId,extra){
   /* kcal de la porción que se propone al tocarla (1 pieza, 1 taza… o 100 g), como en la maqueta */
   let kc,kl;
   if(extra&&extra.kc!=null){kc=extra.kc;kl=extra.kl;}
-  else{const d=dxaDflt(fo);kc=dxaKcal(fo,d.mi,d.q);kl=d.mi==='g'?'100 g':d.mi==='u'?'1 '+(fo.unitLabel||'unidad'):medFmt(meds[0].n,1);}
+  else{const d=dxaDflt(fo);kc=dxaKcal(fo,d.mi,d.q);kl=d.mi==='g'?'100 g':medFmt(meds[0].n,1);}
   return '<button type="button" class="fres-r" data-act="fres-pick" data-for="'+inputId+'" data-name="'+esc(fo.name)+'"'+((extra&&extra.attrs)||'')+'>'+
     '<span class="fres-n"><b>'+esc(nm)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'</span>'+
     '<span class="fres-k"><b>'+kc+'</b><span>kcal · '+esc(kl)+'</span></span><span class="fres-mas" aria-hidden="true">'+I.plus+'</span></button>';
@@ -4935,10 +4935,10 @@ function medFmt(nm,n){
 function fpmFill(target,fo){
   const box=document.getElementById(target+'_med');if(!box)return;
   if(!fo){box.innerHTML='';return;}
-  const r1=x=>Math.round((+x||0)*10)/10,isU=fo.unit==='u',kc=Math.round((+fo.p||0)*4+(+fo.c||0)*4+(+fo.f||0)*9);
-  const med=isU?[]:(fo.med||[]).filter(m=>+m.g>0).slice().sort((a,b)=>a.g-b.g);
+  const r1=x=>Math.round((+x||0)*10)/10,kc=Math.round((+fo.p||0)*4+(+fo.c||0)*4+(+fo.f||0)*9);
+  const med=(fo.med||[]).filter(m=>+m.g>0).slice().sort((a,b)=>a.g-b.g);
   const fav=!!(fpRow(fo.name)||{}).fav;
-  box.innerHTML='<div class="fpm-h"><span class="chip">'+esc(fo.cat||'Otros')+'</span><span class="tiny">'+kc+' kcal · P '+r1(fo.p)+' C '+r1(fo.c)+' G '+r1(fo.f)+(isU?' por '+esc(fo.unitLabel||'unidad'):' por 100 '+foodU(fo))+'</span>'+
+  box.innerHTML='<div class="fpm-h"><span class="chip">'+esc(fo.cat||'Otros')+'</span><span class="tiny">'+kc+' kcal · P '+r1(fo.p)+' C '+r1(fo.c)+' G '+r1(fo.f)+' por 100 '+foodU(fo)+'</span>'+
     '<button type="button" class="fpm-fav'+(fav?' on':'')+'" data-act="fpx-fav" data-name="'+esc(fo.name)+'" data-for="'+target+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Quitar de favoritos':'Añadir a favoritos')+'" title="'+(fav?'Quitar de favoritos':'Añadir a favoritos')+'">'+(fav?'★':'☆')+'</button></div>'+
     (med.length?'<div class="fpm-u"><label for="'+target+'_u">Medida</label><select id="'+target+'_u" data-med-for="'+target+'"><option value="">'+(foodLiq(fo)?'ml':'gramos')+'</option>'+
       med.slice(0,6).map((m,i)=>'<option value="'+i+'" data-g="'+(+m.g)+'" data-n="'+esc(m.n)+'"'+(m.est?' data-est="1"':'')+'>'+esc(medFmt(m.n,1))+' ≈ '+fmtG(m.g)+' g'+(m.est?' (estimada)':'')+'</option>').join('')+
@@ -4952,12 +4952,12 @@ function medQtyLabel(target){const q=num(target),m=medSel(target);if(!m||!(q>0))
    `grams` (= q×g) sigue siendo la base de los macros, así que todo lo que suma (progreso del día, súper, micros) no cambia.
    El atleta ve `qty` («2 piezas medianas») SIN gramos (qtyAtl); el coach ve la casilla en la medida, el selector
    de unidad y los gramos en pequeño. `est` = medida estimada por el modelo local (el coach la ve marcada «≈»).
-   Solo alimentos por 100 g: los viejos «por pieza» (unit 'u') siguen igual hasta la migración. */
+   Todos los alimentos van por 100 g (el formato «por pieza» se quitó en la fase 5, 2026-12-17). */
 function itMed(it){const m=it&&it.med;return m&&+m.g>0&&+m.q>0&&m.n?m:null;}
 function qtyAtl(it){return qtyTxt(it).replace(/\s*\(\s*[\d.,]+\s*(g|ml)\s*\)\s*$/i,'');}
 function medOpts(fo,md){const ms=dxaMeds(fo).filter(m=>!/^1 porci[oó]n \(\s*100\s*(g|ml)\s*\)$/i.test(String(m.n||'').trim()));if(md&&!ms.some(m=>m.n===md.n&&+m.g===+md.g))ms.unshift({n:md.n,g:+md.g,est:md.est});return ms;}
 function miMedHTML(aid,mid,ii,it,fo){
-  if(!fo||fo.unit==='u')return '';
+  if(!fo)return '';
   const md=itMed(it),ms=medOpts(fo,md);if(!ms.length)return '';
   const u=foodU(fo),sel=md?ms.findIndex(m=>m.n===md.n&&+m.g===+md.g):-1,q=md?md.q:piQty(it),gr=+it.grams||(md?md.q*md.g:0);
   const da=' data-aid="'+aid+'" data-meal="'+mid+'" data-idx="'+ii+'"';
@@ -4969,7 +4969,7 @@ function miMedHTML(aid,mid,ii,it,fo){
 function miMedSet(el){
   const ap=activePlanOf(el.dataset.aid),m=mealById(ap,el.dataset.meal);if(!m)return;
   const i=parseInt(el.dataset.idx,10),it=(m.items||[])[i];if(!it)return;
-  const fo=_foodFind(it.food);if(!fo||fo.unit==='u')return;
+  const fo=_foodFind(it.food);if(!fo)return;
   const gr=+it.grams||piQty(it),u=foodU(fo);let o;
   if(el.value==='g'){const mac=foodMacros(it.food,gr);if(!mac)return;o=Object.assign({},it,{qty:fmtG(gr)+' '+u,grams:gr,p:mac.p,c:mac.c,f:mac.f});delete o.med;}
   else{const op=el.options[el.selectedIndex],g=+op.dataset.g,n=op.dataset.n;if(!(g>0))return;
@@ -4995,14 +4995,14 @@ function eqvOpts(aid,it){
     if(c.name===fo.name||(fo.catId&&c.catId===fo.catId)||fam.indexOf(c.cat)<0||!(c[mk]>0)||eqvMain(c)!==mk)return;
     const cf=foodConflict(aid,c.name);if(cf.type==='allergy')return;
     /* Si el renglón va en medida casera («4 huevos»), el equivalente también, en medios: «1 bagel», no «110 g» (2026-12-17). */
-    if(itMed(it)&&c.unit!=='u'){let best=null;dxaMeds(c).forEach(m=>{if(!/^1 [^|\d]+$/.test(m.n))return;const n=Math.round(target/(c[mk]*m.g/100)*2)/2;if(n<0.5||n>6)return;
+    if(itMed(it)){let best=null;dxaMeds(c).forEach(m=>{if(!/^1 [^|\d]+$/.test(m.n))return;const n=Math.round(target/(c[mk]*m.g/100)*2)/2;if(n<0.5||n>6)return;
         const g2=Math.round(n*m.g*10)/10,m2=foodMacros(c.name,g2);if(!m2)return;const k2=Math.round(m2.p*4+m2.c*4+m2.f*9);
         const sc=Math.abs(k2-kc0)+(n%1?tol*0.6:0);if(Math.abs(k2-kc0)<=tol&&(!best||sc<best.sc))best={sc,food:c.name,qty:medFmt(m.n,n),grams:g2,med:{n:m.n,g:+m.g,q:n},p:m2.p,c:m2.c,f:m2.f,kcal:k2,dk:Math.round(k2-kc0),avoid:cf.type==='avoid'};});
       if(best){delete best.sc;out.push(best);return;}}
-    const isU=c.unit==='u';let q=isU?target/c[mk]:target/(c[mk]/100);q=isU?Math.round(q*2)/2:Math.round(q/5)*5;
-    if(q<=0||(isU?q>20:q>1000))return;
+    let q=Math.round(target/(c[mk]/100)/5)*5;
+    if(q<=0||q>1000)return;
     const mac=foodMacros(c.name,q);if(!mac)return;const kc=Math.round(mac.p*4+mac.c*4+mac.f*9);if(Math.abs(kc-kc0)>tol)return;
-    out.push({food:c.name,qty:isU?(q+' '+(c.unitLabel||'unidades')):(q+' '+foodU(c)),grams:isU?0:q,p:mac.p,c:mac.c,f:mac.f,kcal:kc,dk:Math.round(kc-kc0),avoid:cf.type==='avoid'});
+    out.push({food:c.name,qty:q+' '+foodU(c),grams:q,p:mac.p,c:mac.c,f:mac.f,kcal:kc,dk:Math.round(kc-kc0),avoid:cf.type==='avoid'});
   });
   out.sort((a,b)=>(a.avoid-b.avoid)||Math.abs(a.dk)-Math.abs(b.dk)||a.food.localeCompare(b.food));
   return out.slice(0,12);
@@ -5125,7 +5125,7 @@ function superList(aid){
   const add=(food,q,isU,lbl,k)=>{if(!food||!(q>0))return;const key=food.toLowerCase()+(isU?'|u':'|g');const a=acc[key]||(acc[key]={food,q:0,isU,lbl});a.q+=q*k;};
   const sumPlan=(pln,k)=>{if(!k)return;(pln.meals||[]).forEach(m=>{
     if(m.recipe&&(m.recipe.ingredients||[]).length){m.recipe.ingredients.forEach(x=>{if(typeof x==='string'){sueltos[x]=(sueltos[x]||0)+k;return;}const u=x.unit||'g';if(u==='g')add(x.food,+x.grams||0,false,'',k);else add(x.food,+x.grams||0,true,u,k);});return;}
-    (m.items||[]).forEach(it=>{const fo=eqvFood(it.food),isU=(+it.grams||0)<=0;add(it.food,isU?piQty(it):+it.grams,isU,isU?((fo&&fo.unitLabel)||'unidades'):'',k);});
+    (m.items||[]).forEach(it=>{add(it.food,+it.grams||0,false,'',k);});
   });};
   sumPlan(pl.tr,t);if(pl.rs!==pl.tr)sumPlan(pl.rs,n-t);
   /* Opciones 2, 3…: la lista cuenta la opción 1 (no se sabe cuál elegirá cada día y sumarlas todas compraría de
@@ -5314,17 +5314,17 @@ function dxAddedHTML(){const a=_dxAdd;if(!a)return'';const sl=dxLogsOf(a.aid,a.d
    («Alimento · 3 piezas (90 g)»), así que el coach y el resto de la app no notan el cambio. */
 let _dxTab='rec',_dxSel=null;
 const DXA_TABS=[['res','Resultados'],['rec','Recientes'],['fav','Favoritos'],['plan','De mi plan']];
-function dxaMeds(fo){return fo&&fo.unit!=='u'?(fo.med||[]).filter(m=>+m.g>0).slice().sort((a,b)=>a.g-b.g).slice(0,6):[];}
+function dxaMeds(fo){return fo?(fo.med||[]).filter(m=>+m.g>0).slice().sort((a,b)=>a.g-b.g).slice(0,6):[];}
 /* porción que se propone: 1 unidad, 1 de la medida casera más chica o 100 g */
-function dxaDflt(fo){if(fo.unit==='u')return{mi:'u',q:1};return dxaMeds(fo).length?{mi:0,q:1}:{mi:'g',q:100};}
+function dxaDflt(fo){return dxaMeds(fo).length?{mi:0,q:1}:{mi:'g',q:100};}
 /* lo que recibe foodMacros: unidades si el alimento va por unidad, si no gramos */
-function dxaCant(fo,mi,q){if(mi==='u'||mi==='g')return q;const m=dxaMeds(fo)[mi];return m?Math.round(q*m.g*10)/10:q;}
+function dxaCant(fo,mi,q){if(mi==='g')return q;const m=dxaMeds(fo)[mi];return m?Math.round(q*m.g*10)/10:q;}
 /* Exactamente la cuenta del detalle, del aviso «Añadido» y de lo que se guarda: macros de la cantidad redondeados a un
    decimal como en foodMacros (toFixed(1)) y luego mealKcal. Cualquier otro orden de redondeo descuadra 1 kcal:
    yogur Alpura 125 g daba 84 en la lista y 85 al añadirlo (prueba en teléfono 2026-11-04, dos veces). No se llama a
    foodMacros porque busca por nombre y una fila del catálogo aún no está adoptada. */
-function dxaKcal(fo,mi,q){const a=dxaCant(fo,mi,q),k=mi==='u'?a:a/100,r=x=>+((+x||0)*k).toFixed(1);return mealKcal({p:r(fo.p),c:r(fo.c),f:r(fo.f)});}
-function dxaPorTxt(fo,mi,q){const u=foodU(fo);if(mi==='u')return fmtG(q)+' '+(fo.unitLabel||'unidades');if(mi==='g')return fmtG(q)+' '+u;const m=dxaMeds(fo)[mi];return m?medFmt(m.n,q)+' ('+fmtG(q*m.g)+' '+u+')':fmtG(q)+' '+u;}
+function dxaKcal(fo,mi,q){const a=dxaCant(fo,mi,q),k=a/100,r=x=>+((+x||0)*k).toFixed(1);return mealKcal({p:r(fo.p),c:r(fo.c),f:r(fo.f)});}
+function dxaPorTxt(fo,mi,q){const u=foodU(fo);if(mi==='g')return fmtG(q)+' '+u;const m=dxaMeds(fo)[mi];return m?medFmt(m.n,q)+' ('+fmtG(q*m.g)+' '+u+')':fmtG(q)+' '+u;}
 function dxaKinds(){return CAT_KINDS.map(k=>'<button type="button" class="'+(k[0]===_catKind?'on':'')+'" aria-pressed="'+(k[0]===_catKind)+'" data-act="fpx-kind" data-k="'+k[0]+'" data-for="mf_food">'+k[1]+'</button>').join('');}
 /* «De mi plan» solo en comidas SIN menú del coach: ahí registrar es cumplir la comida. En una comida con menú
    «Ya la comí» ya suma todo y lo añadido cuenta como «Extra», así que añadir desde el plan lo contaría dos veces. */
@@ -5338,7 +5338,7 @@ function dxaListHTML(k){
     return rows.length?rows.map(r=>fresFila(r.food,'','mf_food')).join(''):'<div class="fres-s">'+(k==='fav'?'Aún no tienes favoritos. Toca ☆ al elegir un alimento y saldrá aquí.':'Aquí saldrá lo último que registres.')+'</div>';}
   if(k==='plan'){const a=_dxAdd,p=dxPlanFor(a.aid,a.d),vistos={},out=[];
     (p.meals||[]).forEach(m=>(m.items||[]).forEach(it=>{const fo=_foodFind(it.food);if(!fo||vistos[fo.name])return;vistos[fo.name]=1;
-      const isU=fo.unit==='u',mi=isU?'u':'g',q=isU?(parseFloat(it.qty)||1):(+it.grams||0);if(!(q>0))return;
+      const mi='g',q=+it.grams||0;if(!(q>0))return;
       out.push(fresFila(fo,'En tu plan: '+(qtyTxt(it)||dxaPorTxt(fo,mi,q)),'mf_food',{kc:dxaKcal(fo,mi,q),kl:'en tu plan',attrs:' data-mi="'+mi+'" data-q="'+q+'"'}));}));
     return out.length?out.join(''):'<div class="fres-s">Tu plan de este día no tiene alimentos fijos. Búscalos arriba.</div>';}
   return '<div class="fres-s">Escribe arriba para buscar en la base de tu coach y en el catálogo.</div>';
@@ -5376,7 +5376,7 @@ function dxAddBody(){const a=_dxAdd,ay=dxAyerDe(a),ayK=ay.reduce((s,m)=>s+mealKc
     '<div id="dx_det"></div>';}
 /* Hoja de detalle: medida + cantidad con − y +, macros de esa cantidad y lo que queda del día antes de confirmar */
 function dxaOpen(name,mi,q){const fo=eqvFood(name);if(!fo){toast('Ese alimento ya no está disponible','err');return;}
-  const d=dxaDflt(fo),m=(mi==='u'||mi==='g')?mi:(mi!=null&&mi!==''&&dxaMeds(fo)[+mi]?+mi:null);
+  const d=dxaDflt(fo),m=mi==='g'?mi:(mi!=null&&mi!==''&&dxaMeds(fo)[+mi]?+mi:null);
   _dxSel=m!=null&&q>0?{fo,mi:m,q:+q}:{fo,mi:d.mi,q:d.q};dxaDet();
   setTimeout(()=>{const b=document.getElementById('dxa_ok');if(b)try{b.focus();}catch(e){}},60);}
 function dxaPrevHTML(){const s=_dxSel,a=_dxAdd;if(!s||!a)return'';const fo=s.fo,mac=foodMacros(fo.name,dxaCant(fo,s.mi,s.q))||{p:0,c:0,f:0},kc=mealKcal(mac);
@@ -5386,11 +5386,11 @@ function dxaPrevHTML(){const s=_dxSel,a=_dxAdd;if(!s||!a)return'';const fo=s.fo,
     '<p class="dxa-rest">'+esc(dxaPorTxt(fo,s.mi,s.q))+(tg?' · después '+(r>=0?'te quedan <b>'+r+' kcal</b>':'te pasas por <b>'+(-r)+' kcal</b>')+(a.d===todayISO()?' hoy':' ese día'):'')+'</p>';}
 function dxaPrev(){const b=document.getElementById('dxa_prev');if(b)b.innerHTML=dxaPrevHTML();}
 function dxaDet(){const box=document.getElementById('dx_det');if(!box)return;const s=_dxSel;if(!s){box.innerHTML='';return;}
-  const fo=s.fo,a=_dxAdd,meds=dxaMeds(fo),isU=fo.unit==='u',fav=!!(fpRow(fo.name)||{}).fav,favT=fav?'Quitar de favoritos':'Guardar en favoritos';
-  const opts=isU?'<option value="u">'+esc(fo.unitLabel||'unidad')+'</option>':meds.map((m,i)=>'<option value="'+i+'"'+(s.mi===i?' selected':'')+'>'+esc(medFmt(m.n,1))+' ('+fmtG(m.g)+' '+foodU(fo)+')</option>').join('')+'<option value="g"'+(s.mi==='g'?' selected':'')+'>'+(foodLiq(fo)?'Mililitros':'Gramos')+'</option>';
+  const fo=s.fo,a=_dxAdd,meds=dxaMeds(fo),fav=!!(fpRow(fo.name)||{}).fav,favT=fav?'Quitar de favoritos':'Guardar en favoritos';
+  const opts=meds.map((m,i)=>'<option value="'+i+'"'+(s.mi===i?' selected':'')+'>'+esc(medFmt(m.n,1))+' ('+fmtG(m.g)+' '+foodU(fo)+')</option>').join('')+'<option value="g"'+(s.mi==='g'?' selected':'')+'>'+(foodLiq(fo)?'Mililitros':'Gramos')+'</option>';
   box.innerHTML='<div class="dxa-bg" data-act="dxa-close"></div>'+
     '<div class="dxa-det" role="dialog" aria-label="'+esc(fo.name)+'"><span class="dxa-asa" aria-hidden="true"></span>'+
-    '<div class="dxa-dh"><div><h4>'+esc(fo.name)+'</h4><span class="tiny">'+esc(fo.cat||'Otros')+' · '+fresKc(fo)+' kcal por '+(isU?esc(fo.unitLabel||'unidad'):'100 '+foodU(fo))+'</span></div>'+
+    '<div class="dxa-dh"><div><h4>'+esc(fo.name)+'</h4><span class="tiny">'+esc(fo.cat||'Otros')+' · '+fresKc(fo)+' kcal por 100 '+foodU(fo)+'</span></div>'+
     '<button type="button" class="fpm-fav'+(fav?' on':'')+'" data-act="fpx-fav" data-name="'+esc(fo.name)+'" aria-pressed="'+fav+'" aria-label="'+favT+'" title="'+favT+'">'+(fav?'★':'☆')+'</button>'+
     '<button type="button" class="dxa-x" data-act="dxa-close" aria-label="Cerrar">'+I.x+'</button></div>'+
     '<div class="dxa-cant"><div><label for="dxa_u">Medida</label><select id="dxa_u">'+opts+'</select></div>'+
@@ -7128,7 +7128,7 @@ Object.assign(ACTIONS,{
     else q=up?(q<1?q+0.5:Math.floor(q)+1):(q>1?Math.ceil(q)-1:Math.max(0.5,q-0.5));
     s.q=q;const i=document.getElementById('dxa_q');if(i)i.value=fmtG(q);dxaPrev();},
   'dxa-add':()=>{const a=_dxAdd,s=_dxSel;if(!a||!s)return;const fo=s.fo,amt=dxaCant(fo,s.mi,s.q);
-    if(!(s.q>0)||amt>(fo.unit==='u'?50:3000)){toast('Revisa la cantidad','err');return;}
+    if(!(s.q>0)||amt>3000){toast('Revisa la cantidad','err');return;}
     const mac=foodMacros(fo.name,amt);if(!mac){toast('No encontré los datos de ese alimento','err');return;}
     fpUsed(fo);dxAddLog(a,fo.name+' · '+dxaPorTxt(fo,s.mi,s.q),mac);_dxSel=null;dxaDet();dxAddRefresh();if(_dxTab!=='res')dxaShow();
     toast('Añadido: '+mealKcal(mac)+' kcal');},
@@ -7948,14 +7948,14 @@ function mqSuggest(aid,mid,fo){
   const t=mealTargetsOf(ap)[i],mt=mealMacros(mealById(ap,mid));if(!t)return null;
   const e={p:(+fo.p||0)*4,c:(+fo.c||0)*4,f:(+fo.f||0)*9},k=e.p>=e.c&&e.p>=e.f?'p':e.c>=e.f?'c':'f';
   const rem=t[k]-mt[k];if(!(rem>1))return null;
-  const isU=fo.unit==='u';let q=gramsFor(fo,k,rem);if(isU)q=Math.min(q,20);else q=Math.min(q,600);
+  const q=Math.min(gramsFor(fo,k,rem),600);
   if(!(q>0))return null;
   const ap2=foodMacros(fo.name,q),g2=ap2?Math.round(+ap2[k]||0):Math.round(rem);
-  return {q:q,txt:'Sugerido '+q+' '+(isU?(fo.unitLabel||'unidades'):foodU(fo))+' (aporta '+g2+' g de '+({p:'proteína',c:'carbohidratos',f:'grasa'})[k]+')'};
+  return {q:q,txt:'Sugerido '+q+' '+foodU(fo)+' (aporta '+g2+' g de '+({p:'proteína',c:'carbohidratos',f:'grasa'})[k]+')'};
 }
 function mqHint(el){
   const fo=_foodFind(el.value),g=document.getElementById(el.id+'_g'),sg=document.getElementById(el.id+'_sug');
-  if(g)g.placeholder=fo?(fo.unit==='u'?(fo.unitLabel||'unidades'):(foodLiq(fo)?'ml':'gramos')):'gramos';
+  if(g)g.placeholder=fo&&foodLiq(fo)?'ml':'gramos';
   if(!fo){el.dataset.mqLast='';if(sg)sg.textContent='';return;}
   if(el.dataset.mqLast===fo.name)return;el.dataset.mqLast=fo.name;
   const s=mqSuggest(el.dataset.mqAid,el.dataset.mqMeal,fo);
@@ -7967,12 +7967,11 @@ function miQtySet(el){
   const i=parseInt(el.dataset.idx,10),it=(m.items||[])[i];if(!it)return;
   const q=parseFloat(String(el.value).replace(',','.'));
   if(!(q>0)){el.value=piQty(it);toast('La cantidad tiene que ser mayor que 0','err');return;}
-  const fo=_foodFind(it.food),md=fo&&fo.unit!=='u'?itMed(it):null;
+  const fo=_foodFind(it.food),md=fo?itMed(it):null;
   if(md){const g2=Math.round(q*md.g*10)/10,mc=foodMacros(it.food,g2);if(!mc)return;
     m.items[i]=Object.assign({},it,{qty:medFmt(md.n,q),grams:g2,p:mc.p,c:mc.c,f:mc.f,med:Object.assign({},md,{q:q})});saveState();render();return;}
   const mac=fo?foodMacros(it.food,q):null;if(!mac)return;
-  const isU=fo.unit==='u';
-  m.items[i]=Object.assign({},it,{qty:isU?(q+' '+(fo.unitLabel||'unidades')):(q+' '+foodU(fo)),grams:isU?0:q,p:mac.p,c:mac.c,f:mac.f});
+  m.items[i]=Object.assign({},it,{qty:q+' '+foodU(fo),grams:q,p:mac.p,c:mac.c,f:mac.f});
   saveState();render();
 }
 /* Tiempos de comida (2026-11-22, pedido de Luis): en vez de «Comida 1, Comida 2…» el coach elige el tiempo
@@ -8331,9 +8330,9 @@ function smaeCoachHTML(aid,ap){
   /* 3 · mezcla: alimentos fijos en gramos por comida */
   let fx='';
   cols.forEach(x=>{const m=x.m;let items='';
-    (m.items||[]).forEach((it,ii)=>{const fo=_foodFind(it.food),isU=!!fo&&fo.unit==='u',q=piQty(it);
+    (m.items||[]).forEach((it,ii)=>{const fo=_foodFind(it.food),q=piQty(it);
       items+='<li class="mi"><span class="mi-n">'+esc(it.food)+foodConflictChip(foodConflict(aid,it.food))+'</span>'+
-        (fo?miMedHTML(aid,m.id,ii,it,fo)||'<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(isU?'0.5':'5')+'" value="'+q+'" data-change="mi-qty" data-aid="'+aid+'" data-meal="'+m.id+'" data-idx="'+ii+'" aria-label="Cantidad de '+esc(it.food)+'"><span class="tiny">'+(isU?esc(fo.unitLabel||'u'):foodU(fo))+'</span></span>':'<span class="mi-q tiny">'+esc(it.qty||'')+'</span>')+
+        (fo?miMedHTML(aid,m.id,ii,it,fo)||'<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="5" value="'+q+'" data-change="mi-qty" data-aid="'+aid+'" data-meal="'+m.id+'" data-idx="'+ii+'" aria-label="Cantidad de '+esc(it.food)+'"><span class="tiny">'+foodU(fo)+'</span></span>':'<span class="mi-q tiny">'+esc(it.qty||'')+'</span>')+
         '<span class="q">P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+'<button style="color:var(--tx3);padding:2px 4px;line-height:0;vertical-align:-2px" title="Quitar" aria-label="Quitar '+esc(it.food)+'" data-act="pitem-del" data-aid="'+aid+'" data-meal="'+m.id+'" data-idx="'+ii+'">'+I.x+'</button></span></li>';});
     const qid='mq_'+m.id;
     fx+='<div class="meal"><div class="meal-h"><span>'+esc(m.name)+'</span><span class="tm">'+((m.items||[]).length?mealItemsTotals(m).kcal+' kcal en fijos':'solo equivalentes')+'</span></div>'+(items?'<ul>'+items+'</ul>':'')+
@@ -8476,8 +8475,7 @@ Object.assign(ACTIONS,{
   'smae-lreset':el=>{const k=el.dataset.k;if(S.eqvList)delete S.eqvList[k];saveState();smaeListRedraw(k);render();toast('Lista SMAE restaurada');},
   'smae-ladd':el=>{const k=el.dataset.k,g=SMAE_BY[k];const nm=val('smae_lnew'),med=val('smae_lmed');if(!nm){toast('Escribe un alimento','err','smae_lnew');return;}
     const fo=eqvFood(nm);let gr=0;
-    if(fo&&g&&g.m){const need=g[g.m];if(fo.unit==='u'){const per=+fo[g.m]||0;gr=0;if(per>0&&!med){smaeListMut(k,L=>L.push([fo.name,smaeFmtQ(Math.round(need/per*4)/4)+' '+(fo.unitLabel||'pieza'),0,'m','']));smaeListRedraw(k);render();return;}}
-      else gr=gramsFor(fo,g.m,need)||0;}
+    if(fo&&g&&g.m){const need=g[g.m];gr=gramsFor(fo,g.m,need)||0;}
     smaeListMut(k,L=>L.push([fo?fo.name:nm,med,gr,'a','']));smaeListRedraw(k);render();
     if(!gr&&k!=='libre')toast('Añadido: pon los gramos de 1 equivalente');}
 });
@@ -8584,10 +8582,10 @@ function coachTabNutri(aid){
       if(x.recipe){ms+='<div class="meal">'+mHead(m,i,x)+st+mealRecipeBox(x)+'</div>';return;}
       let items='';(x.items||[]).forEach((it,ii)=>{
         if(it.supp&&(n.supplements||[]).some(x=>x.id===it.supp)){items+='<li class="mi"><span class="mi-n">'+esc(it.food)+' <span class="badge">'+icx('pastilla')+'suplemento</span></span><span class="mi-q tiny">'+esc(it.qty||'')+'</span><span class="q">P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+' <span class="tiny">se ajusta en Suplementación</span></span></li>';return;}
-        const fo=_foodFind(it.food),isU=!!fo&&fo.unit==='u',q=piQty(it);
+        const fo=_foodFind(it.food),q=piQty(it);
         const lbl=(+it.grams>0&&it.qty&&!itMed(it)&&!/^\s*[\d.,]+\s*(g|ml)\s*$/i.test(it.qty))?'<span class="tiny mi-lbl">'+esc(qtyTxt(it))+'</span>':'';
         items+='<li class="mi"><span class="mi-n">'+esc(it.food)+foodConflictChip(foodConflict(aid,it.food))+lbl+'</span>'+
-          (fo?miMedHTML(aid,x.id,ii,it,fo)||'<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(isU?'0.5':'5')+'" value="'+q+'" data-change="mi-qty" data-aid="'+aid+'" data-meal="'+x.id+'" data-idx="'+ii+'" aria-label="Cantidad de '+esc(it.food)+'"><span class="tiny">'+(isU?esc(fo.unitLabel||'u'):foodU(fo))+'</span></span>'
+          (fo?miMedHTML(aid,x.id,ii,it,fo)||'<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="5" value="'+q+'" data-change="mi-qty" data-aid="'+aid+'" data-meal="'+x.id+'" data-idx="'+ii+'" aria-label="Cantidad de '+esc(it.food)+'"><span class="tiny">'+foodU(fo)+'</span></span>'
              :'<span class="mi-q tiny">'+esc(it.qty||'')+'</span>')+
           '<span class="q">P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+
           (fo?'':' <button style="color:var(--tx3);padding:2px 4px;line-height:0;vertical-align:-2px" title="Editar nombre, cantidad y macros" data-act="pitem-edit" data-aid="'+aid+'" data-meal="'+x.id+'" data-idx="'+ii+'">'+I.edit+'</button>')+
@@ -9927,16 +9925,15 @@ Object.assign(ACTIONS,{
   'pmr-eqv-pick':el=>{
     if(!_pmr)return;const i=+el.dataset.idx,x=_pmr.ings[i];if(!x)return;
     const o=eqvOpts(_pmr.aid,x)[+el.dataset.j];if(!o)return;
-    const fo=eqvFood(o.food),isU=!!fo&&fo.unit==='u';
-    _pmr.ings[i]={food:o.food,grams:isU?(parseFloat(o.qty)||0):o.grams,unit:isU?(fo.unitLabel||'unidad'):'g',p:o.p,c:o.c,f:o.f};if(o.med&&!isU)_pmr.ings[i].med=Object.assign({},o.med);
+    _pmr.ings[i]={food:o.food,grams:o.grams,unit:'g',p:o.p,c:o.c,f:o.f};if(o.med)_pmr.ings[i].med=Object.assign({},o.med);
     _pmr.eqv=-1;pmrRerender();
   },
   'pmr-add':()=>{
     if(!_pmr)return;const fo=eqvFood(val('pmr_af')),q=medGrams('pmr_ag');
     if(!fo){toast('Elige un alimento de la lista (tu base o el catálogo), o usa «Línea de texto»','err','pmr_af');return;}
-    if(!(q>0)){toast('Pon la cantidad en '+(fo.unit==='u'?(fo.unitLabel||'unidades'):'gramos'),'err','pmr_ag');return;}
-    const isU=fo.unit==='u',m=foodMacros(fo.name,q);
-    _pmr.ings.push({food:fo.name,grams:q,unit:isU?(fo.unitLabel||'unidad'):'g',p:m.p,c:m.c,f:m.f});fpUsed(fo);pmrRerender();
+    if(!(q>0)){toast('Pon la cantidad en '+(foodLiq(fo)?'ml':'gramos'),'err','pmr_ag');return;}
+    const m=foodMacros(fo.name,q);
+    _pmr.ings.push({food:fo.name,grams:q,unit:'g',p:m.p,c:m.c,f:m.f});fpUsed(fo);pmrRerender();
   },
   'pmr-add-txt':()=>{if(!_pmr)return;_pmr.ings.push({txt:''});pmrRerender();const t=document.querySelectorAll('[data-pmr-t]');if(t.length)t[t.length-1].focus();},
   'pmr-fit':()=>{
@@ -9989,10 +9986,10 @@ Object.assign(ACTIONS,{
     const qid='mq_'+mid,fname=val(qid),qty=medGrams(qid+'_g'),inp=document.getElementById(qid);
     if(!fname){toast('Escribe un alimento','err');if(inp)inp.focus();return;}
     const fo=eqvFood(fname);if(!fo){toast('Elige un alimento de la lista o usa «Manual»','err');if(inp)inp.focus();return;}
-    const isU=fo.unit==='u';if(!(qty>0)||qty>(isU?50:3000)){toast(isU||foodLiq(fo)?'Indica la cantidad':'Indica los gramos','err');const g=document.getElementById(qid+'_g');if(g)g.focus();return;}
+    if(!(qty>0)||qty>3000){toast(foodLiq(fo)?'Indica la cantidad':'Indica los gramos','err');const g=document.getElementById(qid+'_g');if(g)g.focus();return;}
     const mac=foodMacros(fo.name,qty);if(!mac){toast('No pude calcular los macros de «'+fo.name+'»','err');return;}
-    m.items=m.items||[];m.items.push({food:fo.name,qty:isU?(qty+' '+(fo.unitLabel||'unidades')):(medQtyLabel(qid+'_g')||(qty+' '+foodU(fo))),grams:isU?0:qty,p:mac.p,c:mac.c,f:mac.f});
-    {const ms=isU?null:medSel(qid+'_g'),it=m.items[m.items.length-1];if(ms){it.med={n:ms.n,g:ms.g,q:num(qid+'_g')};if(ms.est)it.med.est=true;it.qty=medFmt(ms.n,it.med.q);}}
+    m.items=m.items||[];m.items.push({food:fo.name,qty:medQtyLabel(qid+'_g')||(qty+' '+foodU(fo)),grams:qty,p:mac.p,c:mac.c,f:mac.f});
+    {const ms=medSel(qid+'_g'),it=m.items[m.items.length-1];if(ms){it.med={n:ms.n,g:ms.g,q:num(qid+'_g')};if(ms.est)it.med.est=true;it.qty=medFmt(ms.n,it.med.q);}}
     fpUsed(fo);saveState();render();const nx=document.getElementById(qid);if(nx)nx.focus();},
   'pmacmeal-add':el=>ACTIONS['pmeal-add'](el),
   'pmacmeal-autosplit':el=>{const N=Math.max(1,activePlanOf(el.dataset.aid).mealsPerDay||4);confirmModal('Repartir objetivo','Se reemplazarán las comidas actuales por '+N+' comidas iguales (objetivo ÷ '+N+'). ¿Continuar?','pmacmeal-autosplit-do','data-aid="'+el.dataset.aid+'"');},
@@ -10010,7 +10007,7 @@ Object.assign(ACTIONS,{
     saveState();closeModal();render();},
   'pitem-add':el=>{const dl='<datalist id="pifoods">'+(S.foods||[]).map(fo=>'<option value="'+esc(fo.name)+'"></option>').join('')+'</datalist>';openModal('Añadir alimento',dl+'<label>Desde tu base ('+(S.foods||[]).length+') o el catálogo de 15 mil alimentos</label><div class="frow2"><div><input id="pi_food" list="pifoods" placeholder="Busca un alimento…" autocomplete="off" data-live="food-hint" data-hint-target="pi_g" aria-label="Alimento"></div><div><input id="pi_g" type="number" min="0.5" step="5" placeholder="gramos" aria-label="Cantidad"></div></div>'+fpxHTML('pi_food')+fpmHTML('pi_g')+'<p class="tiny">Las macros se calculan solas. O bien introdúcelas manualmente:</p><div class="frow2"><div><label>Nombre manual (opcional)</label><input id="pi_name" placeholder="Guiso casero"></div><div><label>Cantidad (texto)</label><input id="pi_qty" placeholder="1 plato"></div></div><div class="frow3"><div><label>Prot (g)</label><input id="pi_p" type="number" min="0" step="1"></div><div><label>Carb (g)</label><input id="pi_c" type="number" min="0" step="1"></div><div><label>Gras (g)</label><input id="pi_f" type="number" min="0" step="1"></div></div>','<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="pitem-add-save" data-aid="'+el.dataset.aid+'" data-meal="'+el.dataset.meal+'">Añadir</button>');},
   'pitem-add-save':el=>{const p=activePlanOf(el.dataset.aid),m=mealById(p,el.dataset.meal);if(!m)return;const fname=val('pi_food'),qty=medGrams('pi_g');let it=null;
-    if(fname&&qty>0){const fo=eqvFood(fname);const mac=foodMacros(fname,qty);if(!mac){toast('Elige un alimento de la lista o usa la entrada manual','err','pi_food');return;}const isU=fo&&fo.unit==='u';const qtyLabel=isU?(qty+' '+(fo.unitLabel||'unidades')):(medQtyLabel('pi_g')||(qty+' '+foodU(fo)));it={food:fname,qty:qtyLabel,grams:isU?0:qty,p:mac.p,c:mac.c,f:mac.f};{const ms=isU?null:medSel('pi_g');if(ms){it.med={n:ms.n,g:ms.g,q:num('pi_g')};if(ms.est)it.med.est=true;it.qty=medFmt(ms.n,it.med.q);}}fpUsed(fo);}
+    if(fname&&qty>0){const fo=eqvFood(fname);const mac=foodMacros(fname,qty);if(!mac){toast('Elige un alimento de la lista o usa la entrada manual','err','pi_food');return;}const qtyLabel=medQtyLabel('pi_g')||(qty+' '+foodU(fo));it={food:fname,qty:qtyLabel,grams:qty,p:mac.p,c:mac.c,f:mac.f};{const ms=medSel('pi_g');if(ms){it.med={n:ms.n,g:ms.g,q:num('pi_g')};if(ms.est)it.med.est=true;it.qty=medFmt(ms.n,it.med.q);}}fpUsed(fo);}
     else{const nm=val('pi_name'),pp=num('pi_p'),cc=num('pi_c'),ff=num('pi_f');if(!nm){toast('Elige un alimento o pon un nombre manual','err','pi_name');return;}if(pp+cc+ff<=0){toast('Indica al menos un macro (P, C o G)','err','pi_p');return;}it={food:nm,qty:val('pi_qty'),grams:0,p:pp,c:cc,f:ff};}
     m.items.push(it);saveState();closeModal();render();},
   /* Cambiar la cantidad de un alimento YA añadido. Antes solo se podía borrar y volver a
@@ -10021,9 +10018,9 @@ Object.assign(ACTIONS,{
     const m=mealById(activePlanOf(el.dataset.aid),el.dataset.meal);if(!m)return;
     const it=(m.items||[])[parseInt(el.dataset.idx,10)];if(!it)return;
     const fo=(S.foods||[]).find(x=>x.name.toLowerCase()===(it.food||'').toLowerCase());
-    const q=piQty(it),isU=!!fo&&fo.unit==='u';
+    const q=piQty(it);
     const body=fo
-      ? '<p class="tiny mb8">Cambia la cantidad y los macros se recalculan solos desde tu base de alimentos.</p><div class="frow"><label>'+esc(it.food)+' · cantidad en '+(isU?esc(fo.unitLabel||'unidades'):(foodLiq(fo)?'ml':'gramos'))+'</label><input id="pi_q" type="number" min="0.5" step="'+(isU?'1':'5')+'" value="'+q+'"></div><p class="tiny">Ahora aporta P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+'.</p>'
+      ? '<p class="tiny mb8">Cambia la cantidad y los macros se recalculan solos desde tu base de alimentos.</p><div class="frow"><label>'+esc(it.food)+' · cantidad en '+(foodLiq(fo)?'ml':'gramos')+'</label><input id="pi_q" type="number" min="0.5" step="5" value="'+q+'"></div><p class="tiny">Ahora aporta P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0)+'.</p>'
       : '<p class="tiny mb8">Este alimento no está en tu base, así que su cantidad es texto libre y sus macros se editan a mano.</p><div class="frow2"><div><label>Nombre</label><input id="pi_name" value="'+esc(it.food||'')+'"></div><div><label>Cantidad (texto)</label><input id="pi_qty" value="'+esc(it.qty||'')+'"></div></div><div class="frow3"><div><label>Prot (g)</label><input id="pi_p" type="number" min="0" step="0.1" value="'+(it.p||0)+'"></div><div><label>Carb (g)</label><input id="pi_c" type="number" min="0" step="0.1" value="'+(it.c||0)+'"></div><div><label>Gras (g)</label><input id="pi_f" type="number" min="0" step="0.1" value="'+(it.f||0)+'"></div></div>';
     openModal('Cambiar cantidad',body,'<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="pitem-edit-save" data-aid="'+el.dataset.aid+'" data-meal="'+el.dataset.meal+'" data-idx="'+el.dataset.idx+'">Guardar</button>');
   },
@@ -10034,8 +10031,7 @@ Object.assign(ACTIONS,{
     if(fo){
       const q=num('pi_q');if(!(q>0)){toast('La cantidad tiene que ser mayor que 0','err','pi_q');return;}
       const mac=foodMacros(it.food,q);if(!mac){toast('No pude recalcular los macros de «'+it.food+'»','err');return;}
-      const isU=fo.unit==='u';
-      m.items[i]={food:it.food,qty:isU?(q+' '+(fo.unitLabel||'unidades')):(q+' '+foodU(fo)),grams:isU?0:q,p:mac.p,c:mac.c,f:mac.f};
+      m.items[i]={food:it.food,qty:q+' '+foodU(fo),grams:q,p:mac.p,c:mac.c,f:mac.f};
     }else{
       const nm=val('pi_name');if(!nm){toast('Escribe el nombre del alimento','err','pi_name');return;}
       const pp=num('pi_p'),cc=num('pi_c'),ff=num('pi_f');if(pp+cc+ff<=0){toast('Indica al menos un macro (P, C o G)','err','pi_p');return;}
@@ -12858,8 +12854,8 @@ Object.assign(ACTIONS,{
   'food-new-modal':()=>{
     let copts='';FOOD_CATS.forEach(c=>{copts+='<option value="'+c+'">'+c+'</option>';});
     openModal('Nuevo alimento','<div class="frow"><label>Nombre</label><input id="fo_name" placeholder="Ej. Pechuga de pollo (cruda)"></div><div class="frow"><label>Categoría</label><select id="fo_cat">'+copts+'</select></div>'+
-    '<div class="frow"><label>¿Cómo se mide?</label><select id="fo_unit" data-change="fo-unit"><option value="g">Por cada 100 g / 100 ml</option><option value="u">Por pieza o porción (huevo, scoop, rebanada…)</option></select></div>'+
-    '<div id="fo_unitlabel_wrap" style="display:none" class="frow"><label>¿Cómo se llama esa unidad?</label><input id="fo_unitlabel" placeholder="Ej. huevo, scoop, rebanada, cuadro"></div>'+
+    '<div class="frow"><label>Los datos de la etiqueta son…</label><select id="fo_unit" data-change="fo-unit"><option value="g">Por cada 100 g / 100 ml</option><option value="m">Por una medida (1 scoop, 1 barra, 1 rebanada…)</option></select></div>'+
+    '<div id="fo_unitlabel_wrap" style="display:none" class="frow2"><div><label for="fo_medn">Medida</label><input id="fo_medn" placeholder="Ej. 1 scoop"></div><div><label for="fo_medg">¿Cuántos gramos pesa?</label><input id="fo_medg" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej. 30"></div></div>'+
     '<div class="frow3"><div><label id="fo_p_lbl">Proteína /100 g</label><input id="fo_p" type="number" min="0" step="0.1"></div><div><label id="fo_c_lbl">Carbohidratos /100 g</label><input id="fo_c" type="number" min="0" step="0.1"></div><div><label id="fo_f_lbl">Grasas /100 g</label><input id="fo_f" type="number" min="0" step="0.1"></div></div>',
     '<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="food-save">Guardar</button>');
     foMicMount('');
@@ -12867,10 +12863,11 @@ Object.assign(ACTIONS,{
   'food-edit-modal':el=>{
     const f=S.foods.find(x=>x.id===el.dataset.fid);if(!f)return;
     let copts='';FOOD_CATS.forEach(c=>{copts+='<option value="'+c+'"'+(c===f.cat?' selected':'')+'>'+c+'</option>';});
-    const isU=f.unit==='u',sfx=isU?'por unidad':'/100 g';
+    const sfx='/100 g',medTxt=(f.med||[]).length?'<p class="tiny muted u-m0">Medidas guardadas: '+esc(catMedTxt(f.med))+'</p>':'';
     openModal('Editar alimento','<div class="frow"><label>Nombre</label><input id="fo_name" value="'+esc(f.name)+'"></div><div class="frow"><label>Categoría</label><select id="fo_cat">'+copts+'</select></div>'+
-    '<div class="frow"><label>¿Cómo se mide?</label><select id="fo_unit" data-change="fo-unit"><option value="g"'+(isU?'':' selected')+'>Por cada 100 g / 100 ml</option><option value="u"'+(isU?' selected':'')+'>Por pieza o porción (huevo, scoop, rebanada…)</option></select></div>'+
-    '<div id="fo_unitlabel_wrap" style="display:'+(isU?'':'none')+'" class="frow"><label>¿Cómo se llama esa unidad?</label><input id="fo_unitlabel" value="'+esc(f.unitLabel||'')+'" placeholder="Ej. huevo, scoop, rebanada, cuadro"></div>'+
+    '<div class="frow"><label>Los datos de la etiqueta son…</label><select id="fo_unit" data-change="fo-unit"><option value="g">Por cada 100 g / 100 ml</option><option value="m">Por una medida (1 scoop, 1 barra, 1 rebanada…)</option></select></div>'+
+    '<div id="fo_unitlabel_wrap" style="display:none" class="frow2"><div><label for="fo_medn">Medida</label><input id="fo_medn" placeholder="Ej. 1 scoop"></div><div><label for="fo_medg">¿Cuántos gramos pesa?</label><input id="fo_medg" type="number" min="0" step="0.1" inputmode="decimal" placeholder="Ej. 30"></div></div>'+
+    medTxt+
     '<div class="frow3"><div><label id="fo_p_lbl">Proteína '+sfx+'</label><input id="fo_p" type="number" min="0" step="0.1" value="'+f.p+'"></div><div><label id="fo_c_lbl">Carbohidratos '+sfx+'</label><input id="fo_c" type="number" min="0" step="0.1" value="'+f.c+'"></div><div><label id="fo_f_lbl">Grasas '+sfx+'</label><input id="fo_f" type="number" min="0" step="0.1" value="'+f.f+'"></div></div>',
     '<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="food-save" data-fid="'+f.id+'">Guardar</button>');
     foMicMount(f.catId||'');
@@ -12878,12 +12875,18 @@ Object.assign(ACTIONS,{
   'food-save':async el=>{
     const name=val('fo_name');if(!name){toast('Escribe el nombre del alimento','err','fo_name');return;}
     if(!foodsGuard())return;
-    const unit=val('fo_unit')||'g';
-    const obj={name,cat:val('fo_cat')||'Otros',unit,unitLabel:unit==='u'?(val('fo_unitlabel')||'unidad'):'',p:num('fo_p'),c:num('fo_c'),f:num('fo_f')};
+    const porMed=val('fo_unit')==='m';let medN='',medG=0;
+    const obj={name,cat:val('fo_cat')||'Otros',unit:'g',unitLabel:'',p:num('fo_p'),c:num('fo_c'),f:num('fo_f')};
+    if(porMed){medN=val('fo_medn').replace(/\s+/g,' ');medG=num('fo_medg');
+      if(!medN){toast('Escribe la medida, por ejemplo «1 scoop»','err','fo_medn');return;}
+      if(!(medG>0)){toast('Escribe cuántos gramos pesa esa medida (viene en la etiqueta)','err','fo_medg');return;}
+      if(!/^\d/.test(medN))medN='1 '+medN;
+      const k=100/medG,r1=x=>Math.round(x*k*10)/10;obj.p=r1(obj.p);obj.c=r1(obj.c);obj.f=r1(obj.f);}
     const cEl=document.getElementById('fo_catid');if(cEl)obj.catId=cEl.value||'';
     let row=null;
     if(el.dataset.fid){const f=S.foods.find(x=>x.id===el.dataset.fid);if(f){Object.assign(f,obj);row=f;}}
-    if(!row){row=Object.assign({id:uid()},obj);S.foods.push(row);}
+    if(!row){row=Object.assign({id:uid(),med:[]},obj);S.foods.push(row);}
+    if(porMed)row.med=[{n:medN,g:Math.round(medG*10)/10}].concat((row.med||[]).filter(m=>m&&m.n!==medN));
     if(!await saveFoodRow(row))return;              /* la fila manda; si no entró, no cierres el modal */
     closeModal();toast('Alimento guardado');render();
   },
@@ -12932,7 +12935,7 @@ Object.assign(ACTIONS,{
     set('fo_name',x.src==='lr'&&x.brand?x.name+' '+x.brand:x.name);set('fo_cat',FOOD_CATS.indexOf(x.cat)>=0?x.cat:'Otros');
     set('fo_p',x.p);set('fo_c',x.c);set('fo_f',x.f);
     const u=document.getElementById('fo_unit');
-    if(u&&x.unit==='u'){u.value='u';u.dispatchEvent(new Event('change',{bubbles:true}));set('fo_unitlabel',x.unitLabel||'porción');}
+    if(u&&x.unit==='u'){u.value='m';u.dispatchEvent(new Event('change',{bubbles:true}));set('fo_medn',x.unitLabel||'');}  /* FatSecret «por 1 taza»: falta que el coach ponga los gramos */
     const n=document.getElementById('fo_name');
     if(x.src==='lr'&&x.catId)foMicSet(x.catId,x.name+(x.brand?' · '+x.brand:''));
     if(n)n.insertAdjacentHTML('afterend','<p class="tiny muted u-m0 u-mt4">De '+FEXT_SRC[x.src]+(x.nameOrig&&x.nameOrig!==x.name?' · original: '+esc(x.nameOrig):'')+'. Puedes cambiar el nombre y los valores.</p>');
@@ -13052,7 +13055,7 @@ document.addEventListener('input',e=>{
   if(el.dataset&&el.dataset.res){if(el.dataset.res==='dx'&&_dxTab!=='res'){_dxTab='res';dxaTabs();}fresBuscar(el);}
   if(el.id==='dxa_q'&&_dxSel){const v=parseFloat(el.value);if(v>0){_dxSel.q=v;dxaPrev();}}
   /* cambiar de medida conserva más o menos los mismos gramos */
-  if(el.id==='dxa_u'&&_dxSel){const v=el.value,mi=(v==='u'||v==='g')?v:+v,fo=_dxSel.fo,g=dxaCant(fo,_dxSel.mi,_dxSel.q),m=dxaMeds(fo)[mi];
+  if(el.id==='dxa_u'&&_dxSel){const v=el.value,mi=v==='g'?v:+v,fo=_dxSel.fo,g=dxaCant(fo,_dxSel.mi,_dxSel.q),m=dxaMeds(fo)[mi];
     _dxSel.mi=mi;if(mi==='g')_dxSel.q=Math.max(5,Math.round(g));else if(m)_dxSel.q=Math.max(0.5,Math.round(g/m.g*2)/2);
     const i=document.getElementById('dxa_q');if(i)i.value=fmtG(_dxSel.q);dxaPrev();}
   if(el.dataset&&el.dataset.live==='mt-name')mtChipsSync();
@@ -13061,11 +13064,10 @@ document.addEventListener('input',e=>{
     const fo=_foodFind(el.value);
     const t=document.getElementById(el.dataset.hintTarget);
     if(t){
-      if(fo&&fo.unit==='u'){t.placeholder='cantidad ('+(fo.unitLabel||'unidades')+')';t.step='0.5';t.title='';}
-      else{const mt=fo&&fo.med&&fo.med.length?catMedTxt(fo.med.slice(0,1)):'';t.placeholder=mt?'g ('+mt+')':'gramos';t.title=fo?catMedTxt(fo.med):'';t.step='5';}
+      {const mt=fo&&fo.med&&fo.med.length?catMedTxt(fo.med.slice(0,1)):'';t.placeholder=mt?'g ('+mt+')':'gramos';t.title=fo?catMedTxt(fo.med):'';t.step='5';}
     }
     const mb=document.getElementById(el.dataset.hintTarget+'_med');
-    if(mb&&(mb.dataset.food||'')!==(fo?fo.name:'')){mb.dataset.food=fo?fo.name:'';fpmFill(el.dataset.hintTarget,fo);if(t&&fo&&fo.unit!=='u'){t.step='5';t.min='0.5';}}
+    if(mb&&(mb.dataset.food||'')!==(fo?fo.name:'')){mb.dataset.food=fo?fo.name:'';fpmFill(el.dataset.hintTarget,fo);if(t&&fo){t.step='5';t.min='0.5';}}
   }
   if(el.id&&el.type==='number'&&document.getElementById(el.id+'_u')){medEq(el.id);
   }
@@ -13139,9 +13141,9 @@ document.addEventListener('change',e=>{
     if(src){const c=fdFromForm(src);FD._src=v;if(c.remind)FD.remind=c.remind;FD.title=c.title;FD.desc=c.desc||'';FD.freq=c.freq;FD.qs=c.qs.map(q=>Object.assign(q,{id:uid()}));fdShow();}
   }
   else if(el.dataset.change==='fo-unit'){
-    const isU=el.value==='u';
-    const wrap=document.getElementById('fo_unitlabel_wrap');if(wrap)wrap.style.display=isU?'':'none';
-    const sfx=isU?'por unidad':'/100 g';
+    const isM=el.value==='m';
+    const wrap=document.getElementById('fo_unitlabel_wrap');if(wrap)wrap.style.display=isM?'':'none';
+    const sfx=isM?'por medida':'/100 g';
     [['fo_p_lbl','Proteína '],['fo_c_lbl','Carbohidratos '],['fo_f_lbl','Grasas ']].forEach(pair=>{const lb=document.getElementById(pair[0]);if(lb)lb.textContent=pair[1]+sfx;});
   }
   else if(el.dataset.change==='ex-tech'){
@@ -14037,12 +14039,11 @@ function scaleRecipeIngredients(r,factor){
     /* Con medida casera («4 tortillas»): se escala la cantidad de la medida en medios y los gramos salen de ella (2026-12-17). */
     if(itMed(ing)){const q2=Math.max(0.5,Math.round(ing.med.q*factor*2)/2),g2=Math.round(q2*ing.med.g*10)/10,r2=(+ing.grams>0)?g2/ing.grams:factor;
       return{food:ing.food,grams:g2,unit:'g',med:{n:ing.med.n,g:+ing.med.g,q:q2},p:+((ing.p||0)*r2).toFixed(1),c:+((ing.c||0)*r2).toFixed(1),f:+((ing.f||0)*r2).toFixed(1)};}
-    const isU=ing.unit?ing.unit!=='g':!!(fo&&fo.unit==='u');
     const rawQty=(ing.grams||0)*factor;
-    const newQty=isU?Math.max(0.5,Math.round(rawQty/0.5)*0.5):Math.max(1,Math.round(rawQty/5)*5);
+    const newQty=Math.max(1,Math.round(rawQty/5)*5);
     const rr=(+ing.grams>0)?newQty/ing.grams:factor;
-    const mac=(fo&&(fo.unit==='u')===isU&&foodMacros(fo.name,newQty))||{p:+((ing.p||0)*rr).toFixed(1),c:+((ing.c||0)*rr).toFixed(1),f:+((ing.f||0)*rr).toFixed(1)};
-    return{food:ing.food,grams:newQty,unit:isU?(ing.unit||(fo&&fo.unitLabel)||'unidad'):'g',p:mac?mac.p:0,c:mac?mac.c:0,f:mac?mac.f:0};
+    const mac=(fo&&foodMacros(fo.name,newQty))||{p:+((ing.p||0)*rr).toFixed(1),c:+((ing.c||0)*rr).toFixed(1),f:+((ing.f||0)*rr).toFixed(1)};
+    return{food:ing.food,grams:newQty,unit:'g',p:mac?mac.p:0,c:mac?mac.c:0,f:mac?mac.f:0};
   });
   const tm=r.txtMac||{},tot={p:+tm.p||0,c:+tm.c||0,f:+tm.f||0};list.forEach(x=>{if(x&&typeof x==='object'){tot.p+=x.p||0;tot.c+=x.c||0;tot.f+=x.f||0;}});
   tot.p=+tot.p.toFixed(1);tot.c=+tot.c.toFixed(1);tot.f=+tot.f.toFixed(1);tot.kcal=Math.round(tot.p*4+tot.c*4+tot.f*9);
@@ -14081,10 +14082,9 @@ function recDraftReset(r){
 }
 function recIngRowHTML(ing,i){
   const fo=(S.foods||[]).find(x=>x.name.toLowerCase()===String(ing.food||'').toLowerCase());
-  const isU=fo&&fo.unit==='u';
   return '<div style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px">'+
     '<input list="recfoodlist" placeholder="Alimento" value="'+esc(ing.food||'')+'" data-rec-row="'+i+'" data-rec-field="food" data-live="food-hint" data-hint-target="rec_ing_qty_'+i+'" autocomplete="off">'+
-    '<input id="rec_ing_qty_'+i+'" type="number" min="0" step="'+(isU?'0.5':'5')+'" placeholder="'+(isU?(fo.unitLabel||'unidades'):(foodLiq(fo)?'ml':'gramos'))+'" value="'+esc(ing.grams||'')+'" data-rec-row="'+i+'" data-rec-field="grams">'+
+    '<input id="rec_ing_qty_'+i+'" type="number" min="0" step="5" placeholder="'+(foodLiq(fo)?'ml':'gramos')+'" value="'+esc(ing.grams||'')+'" data-rec-row="'+i+'" data-rec-field="grams">'+
     '<button type="button" class="btn btn-g btn-sm" data-act="recdraft-ing-del" data-idx="'+i+'">'+I.trash+'</button></div>';
 }
 function recIngRowsHTML(){
@@ -14205,10 +14205,10 @@ Object.assign(ACTIONS,{
     for(const ing of validIngs){
       const fo=(S.foods||[]).find(x=>x.name.toLowerCase()===String(ing.food).toLowerCase());
       if(!fo){toast('«'+ing.food+'» no está en tu base de alimentos. Agrégalo primero en «Base de alimentos» o elige uno de la lista.');return;}
-      const mac=foodMacros(fo.name,+ing.grams),isU=fo.unit==='u';
-      const bi={food:fo.name,grams:+ing.grams,unit:isU?(fo.unitLabel||'unidad'):'g',p:mac.p,c:mac.c,f:mac.f};
+      const mac=foodMacros(fo.name,+ing.grams);
+      const bi={food:fo.name,grams:+ing.grams,unit:'g',p:mac.p,c:mac.c,f:mac.f};
       /* la medida casera se conserva solo si no cambiaron ni el alimento ni los gramos */
-      if(!isU&&ing._med&&ing._mf===ing.food&&Math.abs(+ing.grams-ing._mg)<0.05)bi.med=Object.assign({},ing._med);
+      if(ing._med&&ing._mf===ing.food&&Math.abs(+ing.grams-ing._mg)<0.05)bi.med=Object.assign({},ing._med);
       built.push(bi);
       tot.p+=mac.p;tot.c+=mac.c;tot.f+=mac.f;
     }
@@ -14401,7 +14401,7 @@ VIEWS['foods']=function(u){
   let rows='',lastCat=null;
   list.forEach(f=>{
     if(f.cat!==lastCat){rows+='<tr><td colspan="6" style="background:var(--card2);font-weight:600;font-size:var(--fs-3);color:var(--tx2)">'+esc(f.cat||'Otros')+'</td></tr>';lastCat=f.cat;}
-    rows+='<tr><td>'+esc(f.name)+(f.unit==='u'?' <span class="tiny muted">· por '+esc(f.unitLabel||'unidad')+'</span>':'')+'</td><td class="num">'+foodKcal100(f)+'</td><td class="num">'+f.p+'</td><td class="num">'+f.c+'</td><td class="num">'+f.f+'</td>'+
+    rows+='<tr><td>'+esc(f.name)+'</td><td class="num">'+foodKcal100(f)+'</td><td class="num">'+f.p+'</td><td class="num">'+f.c+'</td><td class="num">'+f.f+'</td>'+
     '<td><div class="rowbtns"><button title="Editar" data-act="food-edit-modal" data-fid="'+f.id+'">'+I.edit+'</button><button title="Eliminar" data-act="food-del-ask" data-fid="'+f.id+'">'+I.trash+'</button></div></td></tr>';
   });
   if(!rows)rows='<tr><td colspan="6"><div class="empty"><b>Sin resultados</b>Prueba con otro término o añade el alimento.</div></td></tr>';
@@ -16530,7 +16530,7 @@ function applyAiRoutineAdjust(aid){
 }
 
 /* ===== GENERADOR DE NUTRICIÓN AUTOMÁTICA (objetivos + comidas con alimentos) ===== */
-function gramsFor(food,key,targetMacro){const per=food[key];if(!per||per<=0)return 0;if(food.unit==='u'){return Math.max(0,Math.round(targetMacro/per*2)/2);}return Math.max(0,Math.round(targetMacro/(per/100)/5)*5);}
+function gramsFor(food,key,targetMacro){const per=food[key];if(!per||per<=0)return 0;return Math.max(0,Math.round(targetMacro/(per/100)/5)*5);}
 /* Plan automático, versión 2 (2026-11-02). La v1 tomaba pool[i % largo] en el orden de la base, así que
    salían los primeros por orden alfabético (aceite, amaranto, arroz, atún… atún en las 4 comidas, «19 segundos
    de PAM» como 19 g de grasa), ignoraba gustos y alergias y metía la grasa antes que la proteína (se pasaba
@@ -16567,7 +16567,15 @@ function foodPools(aid){
   };
 }
 const UMAX=4,MINP={p:60,c:50};/* porción mínima en gramos: nada de «15 g de pollo»; el cierre del día reajusta */
-function autoQty(fo,q){if(fo.unit!=='u')return q+' '+foodU(fo);const l=fo.unitLabel||'pieza';return q+' '+(q>1?esPlural(l):l);}
+function autoQty(fo,q){return q+' '+foodU(fo);}
+/* Medida «de pieza» del alimento (1 huevo, 1 tortilla, 1 scoop…): la primera «1 …» que no sea de volumen. Con ella el
+   plan automático y el de IA dan «2 piezas» en vez de «100 g» (fase 5, 2026-12-17: ya no hay alimentos «por pieza»). */
+function medPieza(fo){const tam=n=>/peque|chic|extra|jumbo/i.test(n)?3:/grande/i.test(n)?2:/median/i.test(n)?1:0;
+  return (fo&&fo.med||[]).filter(m=>m&&+m.g>=5&&+m.g<=250&&/^1 [^|\d]+$/.test(String(m.n||''))&&!/taza|cucharad|vaso|onza|\bml\b|porci|pulgada|pinta|rinde|segundo|cubo|ramita|espiga|manojo|cabeza/i.test(m.n))
+    .map((m,i)=>({m,k:tam(m.n)*100+i})).sort((a,b)=>a.k-b.k).map(x=>x.m)[0]||null;}
+/* gramos → {grams,med} en medias piezas si caben en el tope (umax) y quedan cerca de los gramos pedidos; si no, null (se queda en gramos) */
+function enPiezas(fo,g,umax){const pm=medPieza(fo);if(!pm||!(g>0))return null;const q=Math.round(g/pm.g*2)/2;if(q<0.5||q>(umax||6))return null;
+  const g2=Math.round(q*pm.g*10)/10;if(Math.abs(g2-g)>Math.max(15,g*0.25))return null;return{grams:g2,med:{n:pm.n,g:+pm.g,q}};}
 function buildAutoMeals(N,P,C,Fg,aid,shape){
   const pools=foodPools(aid),meals=[];
   const W=mealShareW({shape:shape||'igual',meals:Array.from({length:N},()=>({}))}),Wt=W.reduce((a,b)=>a+b,0)||1;
@@ -16576,17 +16584,17 @@ function buildAutoMeals(N,P,C,Fg,aid,shape){
   for(let i=0;i<N;i++){
     const k=W[i]/Wt,mp=P*k,mc=C*k,mf=Fg*k;
     const items=[];let uP=0,uC=0,uF=0;
-    /* Por pieza (huevo, tortilla, pan, manzana): medias piezas y tope de UMAX; si no alcanza, otro alimento completa. */
-    const addF=(fo,g,rol)=>{if(!fo)return false;const isU=fo.unit==='u';g=isU?Math.min(UMAX,Math.round(g*2)/2):r5(fo,g);if(g<=0)return false;const m=foodMacros(fo.name,g);if(!m)return false;
-      items.push({food:fo.name,qty:autoQty(fo,g),grams:isU?0:g,_u:isU?g:0,p:m.p,c:m.c,f:m.f,_r:rol});uP+=m.p;uC+=m.c;uF+=m.f;return true;};
-    const fill=(arr,j,key,falta,max)=>{const a=pick(arr,j);if(!a||falta()<=6)return;/* menos de ~6 g no amerita otro alimento (salían «15 g de atún») */addF(a,a.unit==='u'?Math.min(gramsFor(a,key,falta()),UMAX):Math.min(Math.max(gramsFor(a,key,falta()),MINP[key]||0),max),key);
-      if(a.unit==='u'&&falta()>8){const b=arr.find(x=>x.unit!=='u'&&x!==a);if(b)addF(b,Math.min(Math.max(gramsFor(b,key,falta()),MINP[key]||0),max),key);}};
+    /* Por pieza (huevo, tortilla, pan, manzana): medias piezas de su medida casera y tope de UMAX; si no alcanza, otro alimento completa. */
+    const addF=(fo,g,rol)=>{if(!fo)return false;const pz=enPiezas(fo,g,UMAX);g=pz?pz.grams:r5(fo,g);if(g<=0)return false;const m=foodMacros(fo.name,g);if(!m)return false;
+      const it={food:fo.name,qty:pz?medFmt(pz.med.n,pz.med.q):autoQty(fo,g),grams:g,p:m.p,c:m.c,f:m.f,_r:rol};if(pz)it.med=pz.med;items.push(it);uP+=m.p;uC+=m.c;uF+=m.f;return true;};
+    const fill=(arr,j,key,falta,max)=>{const a=pick(arr,j);if(!a||falta()<=6)return;/* menos de ~6 g no amerita otro alimento (salían «15 g de atún») */addF(a,Math.min(Math.max(gramsFor(a,key,falta()),MINP[key]||0),max),key);
+      if(medPieza(a)&&falta()>8){const b=arr.find(x=>!medPieza(x)&&x!==a);if(b)addF(b,Math.min(Math.max(gramsFor(b,key,falta()),MINP[key]||0),max),key);}};
     if(i%2===0){const vf=pick(pools.veg,i>>1);if(vf)addF(vf,100,'v');}
     const fr=i%2===1?pick(pools.fruit,i>>1):null;
     if(fr&&mc-uC>25)addF(fr,Math.min(gramsFor(fr,'c',Math.min(25,(mc-uC)*.35)),300),'c');
     fill(pools.carb,i,'c',()=>mc-uC,450);
     /* desayuno (comida 1): 2 huevos si están en la base y no se excluyeron; la proteína que falte la pone otro */
-    if(i===0&&pools.egg&&mp-uP>15)addF(pools.egg,2,'p');
+    if(i===0&&pools.egg&&mp-uP>15)addF(pools.egg,2*((medPieza(pools.egg)||{g:50}).g),'p');
     /* la proteína va después del carbo: arroz, papa o pasta también traen proteína y antes se pasaba ~40 g */
     fill(pools.prot,i,'p',()=>mp-uP,400);
     const ff=pick(pools.fat,i);if(ff&&mf-uF>3)addF(ff,Math.min(gramsFor(ff,'f',mf-uF),60),'f');
@@ -16599,10 +16607,10 @@ function buildAutoMeals(N,P,C,Fg,aid,shape){
     if(!(own>0)||Math.abs(t[key]-obj)<=Math.max(3,obj*.03))return;
     const f=Math.max(.4,Math.min(2,(own+(obj-t[key]))/own));
     meals.forEach(m=>m.items.forEach((it,j)=>{if(it._r!==key)return;const fo=_foodFind(it.food);if(!fo)return;
-      const g=it._u?Math.max(.5,Math.min(UMAX,Math.round(it._u*f*2)/2)):r5(null,it.grams*f);const mm=g>0?foodMacros(it.food,g):null;
-      if(mm)m.items[j]=Object.assign({},it,{qty:autoQty(fo,g),grams:it._u?0:g,_u:it._u?g:0,p:mm.p,c:mm.c,f:mm.f});}));
+      const md=itMed(it),q=md?Math.max(.5,Math.min(UMAX,Math.round(md.q*f*2)/2)):0,g=md?Math.round(q*md.g*10)/10:r5(null,it.grams*f);const mm=g>0?foodMacros(it.food,g):null;
+      if(mm){const o=Object.assign({},it,{qty:md?medFmt(md.n,q):autoQty(fo,g),grams:g,p:mm.p,c:mm.c,f:mm.f});if(md)o.med=Object.assign({},md,{q});m.items[j]=o;}}));
   });
-  meals.forEach(m=>{m.items=m.items.filter(it=>it.grams>0||it._u>0).map(it=>{const o=Object.assign({},it);delete o._r;delete o._u;return o;});});
+  meals.forEach(m=>{m.items=m.items.filter(it=>it.grams>0).map(it=>{const o=Object.assign({},it);delete o._r;return o;});});
   return meals;
 }
 /* Cálculo puro de objetivos (TDEE/kcal/macros) según perfil real del atleta. Sin tocar comidas/plan —
@@ -16817,7 +16825,7 @@ function niaTargets(aid){
    de la original; gradiente proyectado (son ~20 variables, sobra). */
 function niaFit(rows,T){
   const tv=[T.p||0,T.c||0,T.f||0];
-  const b=rows.map(r=>{const per=r.fo.unit==='u'?1:0.01;return[r.fo.p*per*r.q0,r.fo.c*per*r.q0,r.fo.f*per*r.q0];});
+  const b=rows.map(r=>{const per=0.01;return[r.fo.p*per*r.q0,r.fo.c*per*r.q0,r.fo.f*per*r.q0];});
   const x=rows.map(()=>1),lam=0.01;
   let L=2*lam;for(let k=0;k<3;k++){if(!tv[k])continue;let s=0;b.forEach(v=>{s+=v[k]*v[k];});L+=2*s/(tv[k]*tv[k]);}
   const step=1/L;
@@ -16831,7 +16839,7 @@ function niaFit(rows,T){
   }
   return rows.map((r,i)=>{
     const raw=r.q0*x[i];
-    const q=r.fo.unit==='u'?Math.max(0.5,Math.round(raw*2)/2):Math.max(5,Math.round(raw/5)*5);
+    const q=Math.max(5,Math.round(raw/5)*5);
     return Object.assign({},r,{q});
   });
 }
@@ -16847,8 +16855,8 @@ function niaBuild(raw,T){
   const fitted=rows.length?niaFit(rows,T):[];
   const meals=(raw.meals||[]).map(m=>({name:String(m.name||'Comida'),time:String(m.time||''),items:[]}));
   fitted.forEach(r=>{
-    const mac=foodMacros(r.fo.name,r.q),isU=r.fo.unit==='u';
-    meals[r.mi].items.push({food:r.fo.name,qty:isU?(r.q+' '+(r.fo.unitLabel||'unidades')):(r.q+' '+foodU(r.fo)),grams:isU?0:r.q,p:mac.p,c:mac.c,f:mac.f});
+    const pz=enPiezas(r.fo,r.q,6),g=pz?pz.grams:r.q,mac=foodMacros(r.fo.name,g);
+    const it={food:r.fo.name,qty:pz?medFmt(pz.med.n,pz.med.q):(g+' '+foodU(r.fo)),grams:g,p:mac.p,c:mac.c,f:mac.f};if(pz)it.med=pz.med;meals[r.mi].items.push(it);
   });
   return{meals:meals.filter(m=>m.items.length),warn};
 }
@@ -16878,7 +16886,7 @@ function niaShowPreview(){
 function niaBusy(msg){openModal('Armando el menú…','<p class="muted">'+esc(msg)+'</p><p class="tiny">Suele tardar entre 20 segundos y un minuto. No cierres esta ventana.</p>','',{persistent:true});}
 async function niaCall(extra){
   const z=_nia,d=athData(z.aid),diet=nutriOf(z.aid).dietProfile||{};
-  const foods=(S.foods||[]).map(f=>[f.name,f.cat||'',+f.p||0,+f.c||0,+f.f||0,f.unit==='u'?'u':'g',f.unitLabel||'']);
+  const foods=(S.foods||[]).map(f=>[f.name,f.cat||'',+f.p||0,+f.c||0,+f.f||0,'g','']);
   const body=Object.assign({targets:z.T,meals:z.N,instructions:z.instr,diet:diet,phase:phaseName(d.profile.phase),foods:foods},extra||{});
   let data=null,error=null;
   try{const r=await supa.functions.invoke('nutri-ia',{body:body});data=r.data;error=r.error;}catch(e){error=e;}
