@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-16.2">
+<meta name="lr-build" content="2026-12-17.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -4572,7 +4572,7 @@ function mealItemsTotals(m){const t={p:0,c:0,f:0};(m.items||[]).forEach(it=>{t.p
 function planMenuTotals(p){const t={p:0,c:0,f:0};(p.meals||[]).forEach(m=>{const x=mealMacros(m);t.p+=x.p;t.c+=x.c;t.f+=x.f;});t.p=+t.p.toFixed(1);t.c=+t.c.toFixed(1);t.f=+t.f.toFixed(1);t.kcal=Math.round(t.p*4+t.c*4+t.f*9);return t;}
 /* comida-receta: bloque de ingredientes + preparación (coach y atleta) */
 /* una línea de ingrediente: texto libre (recetas importadas) u objeto {food,grams,unit} (recetas escalables) */
-function ingLine(x){if(typeof x==='string')return x;const u=(x.unit==='g'||!x.unit)?foodU(x.food||''):x.unit;return (x.grams||0)+' '+u+' de '+(x.food||'');}
+function ingLine(x){if(typeof x==='string')return x;if(itMed(x))return medFmt(x.med.n,+x.med.q)+' de '+(x.food||'');const u=(x.unit==='g'||!x.unit)?foodU(x.food||''):x.unit;return (x.grams||0)+' '+u+' de '+(x.food||'');}
 /* ===== Lo que toca en UNA comida (pedido de Luis, 2026-10-15; idea del «Para mi distribución» de Avena) =====
    Antes «Adaptar» escalaba la receta a TODO lo que le faltaba al plan: con el menú vacío, un desayuno
    salía ×5 (el tope) porque intentaba cubrir el día entero. Ahora el objetivo de la comida es lo que falta
@@ -4620,6 +4620,7 @@ function pmrFromIngs(list){
     const fo=eqvFood(x.food),isU=!!fo&&fo.unit==='u';
     const o={food:fo?fo.name:x.food,grams:+x.grams||0,unit:isU?(fo.unitLabel||'unidad'):(fo?'g':(x.unit||'g')),p:+x.p||0,c:+x.c||0,f:+x.f||0};
     if(!fo)o.base={g:o.grams,p:o.p,c:o.c,f:o.f};
+    if(!isU&&itMed(x))o.med=Object.assign({},x.med);
     return o;
   });
 }
@@ -4702,7 +4703,7 @@ function pmrBody(){
 function pmrRerender(){const b=document.querySelector('#modal-root .modal-b');if(b){const y=b.scrollTop;b.innerHTML=pmrBody();b.scrollTop=y;}}
 function pmrSetQty(i,q){
   const x=_pmr.ings[i];if(!x||x.txt!=null)return;
-  q=Math.max(0,+q||0);x.grams=q;const m=pmrIngMac(x,q);x.p=m.p;x.c=m.c;x.f=m.f;
+  q=Math.max(0,+q||0);if(x.med&&Math.abs(q-x.grams)>0.05)delete x.med;x.grams=q;const m=pmrIngMac(x,q);x.p=m.p;x.c=m.c;x.f=m.f;
 }
 function mealRecipeBox(m){const r=m.recipe||{};let ing='';(r.ingredients||[]).forEach(x=>{ing+='<li>'+esc(ingLine(x))+'</li>';});let st='';(r.steps||[]).forEach(x=>{st+='<li>'+esc(x)+'</li>';});if(!ing&&!st)return '';const scaleNote=(r.scaleFactor&&r.scaleFactor!==1)?'<p class="tiny" style="margin:0 14px 8px">Receta adaptada ×'+r.scaleFactor+' a lo que le faltaba al plan.</p>':'';return scaleNote+'<div style="padding:2px 14px 12px">'+recFotoHTML(r.rid)+(ing?'<h4 class="mg-h">Ingredientes</h4><ul class="rec-ing">'+ing+'</ul>':'')+(st?'<h4 class="mg-h">Preparación</h4><ol class="rec-steps">'+st+'</ol>':'')+'</div>';}
 function recPickList(aid,q){q=(q||'').toLowerCase().trim();let list=RECIPES.slice();if(q)list=list.filter(r=>String(r.name||'').toLowerCase().includes(q)||(r.ingredients||[]).some(i=>String(typeof i==='string'?i:(i.food||'')).toLowerCase().includes(q))||(r.tags||[]).some(t=>String(t).toLowerCase().includes(q)));const ap=activePlanOf(aid),tg=recPickTgt(aid,ap),hasT=tg.p>0||tg.c>0||tg.f>0;
@@ -5038,7 +5039,7 @@ function dxOptChips(m,mh,esHoy,cerr){
     return '<button class="planchip'+(on?' on':'')+'" data-act="dx-opt" data-mid="'+m.id+'" data-opt="'+o.id+'" aria-pressed="'+on+'">Opción '+n+' <span class="tiny">'+mealMacros(o).kcal+' kcal</span></button>';}).join('')+'</div>';}
 function dxOptHint(m,mh){const os=mealOpts(m);if(!os.length)return '';return '<div class="tiny">Opción '+mealOptN(m,mh.optOf?mh.id:m.id)+' · tienes '+(os.length+(mealConAlgo(m)?1:0))+' para elegir en Comidas</div>';}
 /* Ingredientes de la receta: [nombre, cantidad]. Acepta texto suelto (recetas viejas) u objetos {food,grams,unit}. */
-function dxIngQ(x){if(typeof x==='string')return [x,''];const u=(x.unit==='g'||!x.unit)?foodU(x.food||''):x.unit;return [x.food||'',x.grams?(x.grams+' '+u):''];}
+function dxIngQ(x){if(typeof x==='string')return [x,''];if(itMed(x))return [x.food||'',medFmt(x.med.n,+x.med.q)];const u=(x.unit==='g'||!x.unit)?foodU(x.food||''):x.unit;return [x.food||'',x.grams?(x.grams+' '+u):''];}
 /* Crédito de la foto en una línea (las de Wikimedia lo exigen); las de IA dicen «Imagen ilustrativa». */
 function recCredTxt(id){const f=id&&REC_FOTOS&&REC_FOTOS[id];if(!f)return '';if(f.ia)return '<p class="rec-cred">Imagen ilustrativa</p>';
   return '<p class="rec-cred">Foto: <a href="'+esc(f.fuente)+'" target="_blank" rel="noopener">'+esc(f.autor)+'</a> · '+(f.licurl?'<a href="'+esc(f.licurl)+'" target="_blank" rel="noopener">'+esc(f.lic)+'</a>':esc(f.lic))+' · Wikimedia Commons</p>';}
@@ -9950,7 +9951,7 @@ Object.assign(ACTIONS,{
   'pmr-save':async el=>{
     if(!_pmr)return;const d=_pmr,name=(d.name||'').trim();if(!name){toast('Escribe el nombre de la receta','err');return;}
     const p=activePlanOf(d.aid),m=mealById(p,d.mid);if(!m){toast('Esa comida ya no está en el plan','err');return;}
-    const ings=[];d.ings.forEach(x=>{if(x.txt!=null){const s=x.txt.trim();if(s)ings.push(s);return;}if(x.grams>0)ings.push({food:x.food,grams:x.grams,unit:x.unit,p:x.p,c:x.c,f:x.f});});
+    const ings=[];d.ings.forEach(x=>{if(x.txt!=null){const s=x.txt.trim();if(s)ings.push(s);return;}if(x.grams>0){const o={food:x.food,grams:x.grams,unit:x.unit,p:x.p,c:x.c,f:x.f};if(x.med)o.med=Object.assign({},x.med);ings.push(o);}});
     const steps=d.steps.split('\n').map(s=>s.trim()).filter(Boolean),t=pmrTot(),tx=pmrTxtMac(),txtMac=(tx.p||tx.c||tx.f)?tx:null;
     if(d.toRec){
       const r0=recById(d.rid)||{},id=uid();
@@ -14028,6 +14029,9 @@ function scaleRecipeIngredients(r,factor){
     /* La unidad la dice el propio ingrediente («2 huevo», «1 taza»): antes salía solo del alimento de la base y, si el
        atleta o el coach no lo tenían, «2 huevos» se redondeaba en múltiplos de 5 g (2026-11-22). Los macros se escalan
        en proporción a la cantidad redondeada; la base solo se usa si mide igual (piezas con piezas, gramos con gramos). */
+    /* Con medida casera («4 tortillas»): se escala la cantidad de la medida en medios y los gramos salen de ella (2026-12-17). */
+    if(itMed(ing)){const q2=Math.max(0.5,Math.round(ing.med.q*factor*2)/2),g2=Math.round(q2*ing.med.g*10)/10,r2=(+ing.grams>0)?g2/ing.grams:factor;
+      return{food:ing.food,grams:g2,unit:'g',med:{n:ing.med.n,g:+ing.med.g,q:q2},p:+((ing.p||0)*r2).toFixed(1),c:+((ing.c||0)*r2).toFixed(1),f:+((ing.f||0)*r2).toFixed(1)};}
     const isU=ing.unit?ing.unit!=='g':!!(fo&&fo.unit==='u');
     const rawQty=(ing.grams||0)*factor;
     const newQty=isU?Math.max(0.5,Math.round(rawQty/0.5)*0.5):Math.max(1,Math.round(rawQty/5)*5);
@@ -14064,7 +14068,7 @@ let _recDraft=null;
 function recDraftReset(r){
   if(r&&recIsScalable(r)){
     _recDraft={id:r.id,name:r.name||'',category:r.category||'',time:r.time||'',tagsStr:(r.tags||[]).join(', '),
-      ingredients:r.ingredients.filter(x=>x&&typeof x==='object').map(x=>({food:x.food||'',grams:x.grams||''})),stepsStr:(r.steps||[]).join('\n'),
+      ingredients:r.ingredients.filter(x=>x&&typeof x==='object').map(x=>itMed(x)?{food:x.food||'',grams:x.grams||'',_med:x.med,_mf:x.food||'',_mg:+x.grams}:{food:x.food||'',grams:x.grams||''}),stepsStr:(r.steps||[]).join('\n'),
       txt:r.ingredients.filter(x=>typeof x==='string'),txtMac:r.txtMac||null};
   }else{
     _recDraft={id:null,name:'',category:'',time:'',tagsStr:'',ingredients:[{food:'',grams:''}],stepsStr:'',txt:[],txtMac:null};
@@ -14197,7 +14201,10 @@ Object.assign(ACTIONS,{
       const fo=(S.foods||[]).find(x=>x.name.toLowerCase()===String(ing.food).toLowerCase());
       if(!fo){toast('«'+ing.food+'» no está en tu base de alimentos. Agrégalo primero en «Base de alimentos» o elige uno de la lista.');return;}
       const mac=foodMacros(fo.name,+ing.grams),isU=fo.unit==='u';
-      built.push({food:fo.name,grams:+ing.grams,unit:isU?(fo.unitLabel||'unidad'):'g',p:mac.p,c:mac.c,f:mac.f});
+      const bi={food:fo.name,grams:+ing.grams,unit:isU?(fo.unitLabel||'unidad'):'g',p:mac.p,c:mac.c,f:mac.f};
+      /* la medida casera se conserva solo si no cambiaron ni el alimento ni los gramos */
+      if(!isU&&ing._med&&ing._mf===ing.food&&Math.abs(+ing.grams-ing._mg)<0.05)bi.med=Object.assign({},ing._med);
+      built.push(bi);
       tot.p+=mac.p;tot.c+=mac.c;tot.f+=mac.f;
     }
     tot.p=+tot.p.toFixed(1);tot.c=+tot.c.toFixed(1);tot.f=+tot.f.toFixed(1);
