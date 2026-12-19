@@ -4992,6 +4992,57 @@ function planRngApply(ap){
   const on=rngOn(ap),fix=m=>{if(!m||m.recipe)return;if(Array.isArray(m.items))m.items=m.items.map(it=>rngApply(it,on));};
   ((ap&&ap.meals)||[]).forEach(m=>{fix(m);if(m&&!m.recipe&&Array.isArray(m.opts))m.opts.forEach(fix);});
 }
+/* ===== Pasar a medida casera (Luis, 2026-12-19) =====
+   Con rangos el atleta no ve gramos, pero la mayoría de los planes está en gramos: convertirlos renglón por renglón es lento.
+   medCasera elige, entre las medidas del alimento, la que da una cantidad redonda (enteros o medios, de ½ a 6) más cerca de los
+   gramos actuales y a ±15 %. Orden de preferencia: medida «1 …» (sin otros números ni «|»), luego cantidad entera, luego menor
+   error. Si ninguna cuadra devuelve null y el renglón se queda en gramos. Pura: no toca el plan. */
+function medCasera(fo,grams){
+  const g0=+grams;if(!fo||!(g0>0))return null;let best=null;
+  medOpts(fo,null).forEach(m=>{
+    const mg=+m.g;if(!(mg>0))return;
+    const uno=/^1 [^|\d]+$/.test(String(m.n||'').trim()),x=g0/mg,cs=[Math.round(x*2)/2];
+    if(Math.round(x)>=1)cs.push(Math.round(x));
+    cs.forEach(q=>{
+      if(q<0.5||q>6)return;
+      const g2=Math.round(q*mg*10)/10,err=Math.abs(g2-g0)/g0;if(err>0.15+1e-9)return;
+      const k=[uno?0:1,q%1?1:0,err];
+      if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2]-1e-9))))
+        best={k,r:Object.assign({n:m.n,g:mg,q:q},m.est?{est:true}:{})};
+    });
+  });
+  return best?best.r:null;
+}
+/* Renglones en gramos del plan, con lo que se haría con cada uno. Excluye suplementos (dosis fija), comidas-receta y renglones
+   que ya tienen medida. Recorre también m.opts. mid = id de la comida o de la opción (mealById resuelve los dos). */
+function planMedCaseraPrev(ap){
+  const out=[],kc=o=>(+o.p||0)*4+(+o.c||0)*4+(+o.f||0)*9;
+  const rec=(m,opt)=>{
+    if(!m||m.recipe||!Array.isArray(m.items))return;
+    m.items.forEach((it,idx)=>{
+      if(!it||it.supp||itMed(it))return;
+      const ga=+it.grams>0?+it.grams:0;if(!(ga>0))return;
+      const fo=_foodFind(it.food),med=fo?medCasera(fo,ga):null;
+      let gd=ga,dk=0;
+      if(med){gd=Math.round(med.q*med.g*10)/10;const mac=foodMacros(it.food,gd);if(mac)dk=Math.round(kc(mac)-kc(it));else return;}
+      const r={mid:m.id,idx:idx,food:it.food,gramsAntes:ga,med:med,gramsDespues:gd,dKcal:dk};if(opt)r.opt=true;out.push(r);
+    });
+  };
+  ((ap&&ap.meals)||[]).forEach(m=>{rec(m,false);if(m&&!m.recipe&&Array.isArray(m.opts))m.opts.forEach(o=>rec(o,true));});
+  return out;
+}
+/* Aplica la conversión: med={n,g,q}, grams=q×g (los gramos viejos no se conservan), macros de foodMacros, qty con medFmt.
+   No agrega rango («a»). Devuelve cuántos renglones convirtió. El renglón pasa por rngApply como en un cambio manual. */
+function planMedCaseraApply(ap){
+  let n=0;
+  planMedCaseraPrev(ap).forEach(r=>{
+    if(!r.med)return;const m=mealById(ap,r.mid),it=m&&(m.items||[])[r.idx];if(!it||it.food!==r.food)return;
+    const mac=foodMacros(it.food,r.gramsDespues);if(!mac)return;
+    const o=Object.assign({},it,{qty:medFmt(r.med.n,r.med.q),grams:r.gramsDespues,p:mac.p,c:mac.c,f:mac.f,med:r.med});
+    m.items[r.idx]=rngApply(o,rngOn(ap));n++;
+  });
+  return n;
+}
 /* totales mín–máx para el coach: mín = todo a q×g, máx = rangos a q2×g; lo fijo suma igual en ambos.
    Con opciones cuenta la opción abierta (micOptVista), igual que el resto del progreso del día. */
 function rngTot(meals){
@@ -6331,7 +6382,7 @@ const NU_UNDO_LBL={'pmeal-del-do':'Eliminar comida','mopt-del-do':'Quitar opció
   'pmeal-edit-save':'Editar comida','pmeal-move':'Mover comida','pmeal-recipe-add':'Asignar receta','pmeal-recipe-adapt':'Ajustar receta','recimport-save':'Asignar receta',
   'pmr-add':'Editar receta','pmr-add-txt':'Editar receta','pmr-del':'Editar receta','pmr-eqv-pick':'Editar receta','pmr-fit':'Ajustar receta','pmr-q':'Editar receta','pmr-reset':'Restablecer receta','pmr-save':'Editar receta',
   'plan-add':'Nuevo plan','plan-add-save':'Nuevo plan','plan-rename-save':'Renombrar plan','plan-auto':'Plan automático','nutri-auto-do':'Plan automático','nia-apply':'Menú con IA',
-  'plan-sets':'Ajustar planes','plan-zero-clean':'Limpiar plan','pnutri-mode':'Cambiar modo','pnutri-rangos':'Cambiar rangos','mi-q2':'Cambiar rango','pnutri-save':'Guardar plan','nutri-auto':'Editar objetivos','diet-apply':'Aplicar objetivos',
+  'plan-sets':'Ajustar planes','plan-zero-clean':'Limpiar plan','pnutri-mode':'Cambiar modo','pnutri-rangos':'Cambiar rangos','pnutri-medcas-go':'Pasar a medida casera','mi-q2':'Cambiar rango','pnutri-save':'Guardar plan','nutri-auto':'Editar objetivos','diet-apply':'Aplicar objetivos',
   'tpl-apply-do':'Aplicar plantilla','smae-step':'Cambiar porciones','smae-set':'Cambiar porciones','smae-dist':'Distribuir porciones','smae-suggest':'Sugerir porciones',
   'smae-meals':'Crear comidas','smae-mode-go':'Cambiar a equivalentes','smae-hide-tog':'Ocultar opción al atleta',
   'supp-add':'Añadir suplemento','supp-pick':'Añadir suplemento','supp-step':'Cambiar suplemento','supp-dia':'Cambiar suplemento','supp-frec':'Cambiar suplemento',
@@ -8711,7 +8762,7 @@ function coachTabNutri(aid){
   /* cabecera + edición del plan activo */
   const planHead='<div class="sect-h u-mb12"><h3 class="u-m0"><span class="badge '+ty.cls+'">'+ty.lbl+'</span> '+esc(ap.name)+'</h3><span class="sp">'+nuUndoBtn(aid)+(ap.mode==='eqv'?'':'<button class="btn btn-p btn-sm" data-act="nutri-auto-ask" data-aid="'+aid+'" data-pid="'+ap.id+'" title="Calcula calorías y macros (TDEE + objetivo de la fase) y arma un menú con alimentos de tu base. Editable después.">'+I.refresh+' Plan automático</button><button class="btn btn-p btn-sm" data-act="nia-ask" data-aid="'+aid+'" title="Describe el menú en tus palabras y la IA lo arma con alimentos de tu base. Revisas antes de aplicar.">'+I.food+' Armar con IA</button>')+'<button class="btn btn-g btn-sm" data-act="plan-rename" data-aid="'+aid+'" data-pid="'+ap.id+'">'+I.edit+' Renombrar</button>'+(n.plans.length>1?'<button class="btn btn-g btn-sm" data-act="plan-del" data-aid="'+aid+'" data-pid="'+ap.id+'">'+I.trash+'</button>':'')+'</span></div>';
   const seg='<div class="seg mb16"><button class="'+(ap.mode==='macros'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="macros">Macros flexibles</button><button class="'+(ap.mode==='menu'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="menu">Menú cerrado</button><button class="'+(ap.mode==='eqv'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="eqv">Equivalentes</button></div>'+
-    (ap.mode==='menu'?'<div class="mb16"><button class="btn btn-g btn-sm" data-act="pnutri-rangos" data-aid="'+aid+'" aria-pressed="'+(ap.rangos?'true':'false')+'">'+(ap.rangos?'El atleta ve rangos: sí':'El atleta ve rangos: no')+'</button> <span class="tiny">Con rangos escribes «de» y «a» por renglón; el atleta ve medidas caseras sin kcal ni gramos.</span></div>':'');
+    (ap.mode==='menu'?'<div class="mb16"><button class="btn btn-g btn-sm" data-act="pnutri-rangos" data-aid="'+aid+'" aria-pressed="'+(ap.rangos?'true':'false')+'">'+(ap.rangos?'El atleta ve rangos: sí':'El atleta ve rangos: no')+'</button> '+(rngOn(ap)&&planMedCaseraPrev(ap).length?'<button class="btn btn-g btn-sm" data-act="pnutri-medcas" data-aid="'+aid+'" title="Convierte los renglones en gramos a la medida casera más cercana">Pasar a medida casera</button> ':'')+'<span class="tiny">Con rangos escribes «de» y «a» por renglón; el atleta ve medidas caseras sin kcal ni gramos.</span></div>':'');
   /* Auditoría 2026-11-24 (F1): estos campos solo se leían al pulsar «Guardar plan» o al cambiar de modo,
      así que añadir un alimento, cambiar gramos o tocar otro plan redibujaba la pestaña y lo escrito se
      perdía sin aviso. Ahora cada campo se guarda al salir de él (data-change «nutri-auto», sin render():
@@ -10051,6 +10102,20 @@ Object.assign(ACTIONS,{
   'pnutri-rangos':el=>{const aid=el.dataset.aid;pnutriReadTargets(aid);const ap=activePlanOf(aid);if(ap.mode!=='menu')return;
     if(ap.rangos)delete ap.rangos;else ap.rangos=true;planRngApply(ap);/* solo aquí: reescribe los gramos de todo renglón con medida */
     saveState();render();toast(ap.rangos?'Tu atleta verá rangos de este plan':'Rangos apagados: cada renglón vuelve a su cantidad fija');},
+  /* Pasar a medida casera (Luis, 2026-12-19): vista previa renglón por renglón y total del día; Aplicar convierte y entra en la
+     pila de deshacer (saveState → nuUndoTrack), así que Ctrl+Z lo revierte entero. */
+  'pnutri-medcas':el=>{const aid=el.dataset.aid;pnutriReadTargets(aid);const ap=activePlanOf(aid);if(!rngOn(ap))return;
+    const pv=planMedCaseraPrev(ap),fk=n=>Math.round(n).toLocaleString('es-MX');if(!pv.length){toast('No hay renglones en gramos que convertir');return;}
+    const nOk=pv.filter(r=>r.med).length,antes=(ap.meals||[]).reduce((a,m)=>a+mealMacros(m).kcal,0),dif=pv.filter(r=>r.med&&!r.opt).reduce((a,r)=>a+r.dKcal,0);
+    const rows=pv.map(r=>{const dk=r.dKcal>0?'+'+r.dKcal:r.dKcal<0?'−'+Math.abs(r.dKcal):'0';
+      return '<tr><td>'+esc(r.food)+(r.opt?' <span class="tiny">(opción)</span>':'')+'</td><td>'+(r.med?fmtG(r.gramsAntes)+' g → <b>'+esc(medFmt(r.med.n,r.med.q))+'</b> ('+fmtG(r.gramsDespues)+' g)':fmtG(r.gramsAntes)+' g → <span class="tiny">sin medida que cuadre, se queda en gramos</span>')+'</td><td class="tiny">'+(r.med?dk+' kcal':'')+'</td></tr>';}).join('');
+    openModal('Pasar a medida casera',
+      '<p class="tiny mb16">'+(nOk?nOk+' de '+pv.length+' renglones pasan a medida casera. ':'Ningún renglón cuadra con una medida del catálogo. ')+'Los demás se quedan en gramos y siguen marcados «Sin medida». Se puede deshacer con Ctrl+Z.</p>'+
+      '<div class="tblwrap"><table class="tbl u-minwa"><tbody>'+rows+'</tbody></table></div>'+
+      (nOk?'<p class="mt16"><b>Total del día: '+fk(antes)+' → '+fk(antes+dif)+' kcal</b></p>':''),
+      '<button class="btn btn-g" data-act="modal-close">Cancelar</button>'+(nOk?'<button class="btn btn-p" data-act="pnutri-medcas-go" data-aid="'+aid+'">Aplicar</button>':''));},
+  'pnutri-medcas-go':el=>{const ap=activePlanOf(el.dataset.aid);if(!rngOn(ap)){closeModal();return;}
+    const n=planMedCaseraApply(ap);closeModal();saveState();render();toast(n?n+(n===1?' renglón pasó':' renglones pasaron')+' a medida casera':'Nada que convertir');},
   'pnutri-save':el=>{pnutriReadTargets(el.dataset.aid);saveState();toast('Plan guardado');render();},
   /* Añadir comida, los tres modos: modal de tiempos (ver MEAL_TIEMPOS) con el siguiente tiempo sugerido.
      Antes, en menú y equivalentes se creaba al instante como «Comida N» y se renombraba con el lápiz; Luis
