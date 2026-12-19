@@ -4967,6 +4967,14 @@ function rngApply(it,on){
   const q=on&&itRng(it)?(+m.q+ +m.q2)/2:+m.q,g=Math.round(q*(+m.g)*10)/10,mac=foodMacros(it.food,g);
   const o=Object.assign({},it,{grams:g});if(mac){o.p=mac.p;o.c=mac.c;o.f=mac.f;}return o;
 }
+/* «a» del rango (Luis, 2026-12-18): vacío, no numérico o no mayor que «de» = renglón fijo (se borra q2); se redondea a 0.5
+   como la cantidad. Devuelve un renglón nuevo; no recalcula gramos (eso lo hace rngApply según el interruptor). */
+function rngQ2Set(it,v){
+  const m=itMed(it);if(!m)return it;
+  const x=parseFloat(String(v==null?'':v).replace(',','.')),q2=x>0?Math.round(x*2)/2:0,med=Object.assign({},m);
+  if(q2>+m.q)med.q2=q2;else delete med.q2;
+  return Object.assign({},it,{med:med});
+}
 function planRngApply(ap){
   const on=rngOn(ap),fix=m=>{if(!m||m.recipe)return;if(Array.isArray(m.items))m.items=m.items.map(it=>rngApply(it,on));};
   ((ap&&ap.meals)||[]).forEach(m=>{fix(m);if(m&&!m.recipe&&Array.isArray(m.opts))m.opts.forEach(fix);});
@@ -4994,11 +5002,13 @@ function miMedHTML(aid,mid,ii,it,fo){
   if(!fo)return '';
   const md=itMed(it),ms=medOpts(fo,md);if(!ms.length)return '';
   const u=foodU(fo),sel=md?ms.findIndex(m=>m.n===md.n&&+m.g===+md.g):-1,q=md?md.q:piQty(it),gr=+it.grams||(md?md.q*md.g:0);
-  const da=' data-aid="'+aid+'" data-meal="'+mid+'" data-idx="'+ii+'"';
+  const da=' data-aid="'+aid+'" data-meal="'+mid+'" data-idx="'+ii+'"',rn=rngOn(activePlanOf(aid));
   return '<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(md?'0.5':'5')+'" value="'+q+'" data-change="mi-qty"'+da+' aria-label="Cantidad de '+esc(it.food)+'">'+
     '<select class="mi-u" data-change="mi-med"'+da+' aria-label="Unidad de '+esc(it.food)+'"><option value="g">'+u+'</option>'+
     ms.map((m,i)=>'<option value="'+i+'" data-g="'+(+m.g)+'" data-n="'+esc(m.n)+'"'+(m.est?' data-est="1"':'')+(i===sel?' selected':'')+'>'+esc(medFmt(m.n,1).replace(/^1\s+/,''))+(m.est?' ≈':'')+'</option>').join('')+'</select>'+
-    (md?'<span class="tiny mi-gr"'+(md.est?' title="Peso estimado: revísalo"':'')+'>'+(md.est?'≈ ':'')+fmtG(gr)+' '+u+'</span>':'')+'</span>';
+    (md&&rn&&!it.supp?'<span class="tiny">a</span><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="0.5" value="'+(+md.q2>+md.q?+md.q2:'')+'" placeholder="—" data-change="mi-q2"'+da+' aria-label="Hasta cuántas de '+esc(it.food)+'">':'')+
+    (md?'<span class="tiny mi-gr"'+(md.est?' title="Peso estimado: revísalo"':'')+'>'+(md.est?'≈ ':'')+(rn&&!it.supp&&itRng(it)?fmtG(md.q*md.g)+'–'+fmtG(md.q2*md.g):fmtG(gr))+' '+u+'</span>':'')+
+    (!md&&rn&&!it.supp?'<span class="chip orange tiny" title="Con rangos el atleta no ve gramos">Elige una medida: tu atleta vería gramos</span>':'')+'</span>';
 }
 function miMedSet(el){
   const ap=activePlanOf(el.dataset.aid),m=mealById(ap,el.dataset.meal);if(!m)return;
@@ -5009,7 +5019,8 @@ function miMedSet(el){
   else{const op=el.options[el.selectedIndex],g=+op.dataset.g,n=op.dataset.n;if(!(g>0))return;
     const q=Math.max(0.5,Math.round(gr/g*2)/2),g2=Math.round(q*g*10)/10,mac=foodMacros(it.food,g2);if(!mac)return;
     o=Object.assign({},it,{qty:medFmt(n,q),grams:g2,p:mac.p,c:mac.c,f:mac.f,med:{n:n,g:g,q:q}});if(op.dataset.est)o.med.est=true;}
-  m.items[i]=o;saveState();render();
+  if(o.med)delete o.med.q2;/* otra medida = otro rango: el «a» viejo ya no significa lo mismo (Luis, 2026-12-18) */
+  m.items[i]=rngApply(o,rngOn(ap));saveState();render();
 }
 function medEq(target){const t=document.getElementById(target+'_eq'),m=medSel(target);if(!t)return;const q=num(target);t.textContent=m&&q>0?'= '+fmtG(q*m.g)+' g':'';}
 /* cambiar de medida: 1 de la medida elegida (o los gramos equivalentes al volver a «gramos») */
@@ -6204,7 +6215,7 @@ const NU_UNDO_LBL={'pmeal-del-do':'Eliminar comida','mopt-del-do':'Quitar opció
   'pmeal-edit-save':'Editar comida','pmeal-move':'Mover comida','pmeal-recipe-add':'Asignar receta','pmeal-recipe-adapt':'Ajustar receta','recimport-save':'Asignar receta',
   'pmr-add':'Editar receta','pmr-add-txt':'Editar receta','pmr-del':'Editar receta','pmr-eqv-pick':'Editar receta','pmr-fit':'Ajustar receta','pmr-q':'Editar receta','pmr-reset':'Restablecer receta','pmr-save':'Editar receta',
   'plan-add':'Nuevo plan','plan-add-save':'Nuevo plan','plan-rename-save':'Renombrar plan','plan-auto':'Plan automático','nutri-auto-do':'Plan automático','nia-apply':'Menú con IA',
-  'plan-sets':'Ajustar planes','plan-zero-clean':'Limpiar plan','pnutri-mode':'Cambiar modo','pnutri-save':'Guardar plan','nutri-auto':'Editar objetivos','diet-apply':'Aplicar objetivos',
+  'plan-sets':'Ajustar planes','plan-zero-clean':'Limpiar plan','pnutri-mode':'Cambiar modo','pnutri-rangos':'Cambiar rangos','mi-q2':'Cambiar rango','pnutri-save':'Guardar plan','nutri-auto':'Editar objetivos','diet-apply':'Aplicar objetivos',
   'tpl-apply-do':'Aplicar plantilla','smae-step':'Cambiar porciones','smae-set':'Cambiar porciones','smae-dist':'Distribuir porciones','smae-suggest':'Sugerir porciones',
   'smae-meals':'Crear comidas','smae-mode-go':'Cambiar a equivalentes','smae-hide-tog':'Ocultar opción al atleta',
   'supp-add':'Añadir suplemento','supp-pick':'Añadir suplemento','supp-step':'Cambiar suplemento','supp-dia':'Cambiar suplemento','supp-frec':'Cambiar suplemento',
@@ -7996,6 +8007,12 @@ function mqHint(el){
   if(g&&(!g.value||g.dataset.sug==='1')){g.value=s?s.q:'';g.dataset.sug=s?'1':'';}
   if(sg)sg.textContent=s?s.txt:'';
 }
+/* «a» del rango: se escribe en el renglón y los gramos pasan al punto medio (solo con el interruptor encendido) */
+function miQ2Set(el){
+  const ap=activePlanOf(el.dataset.aid),m=mealById(ap,el.dataset.meal);if(!m)return;
+  const i=parseInt(el.dataset.idx,10),it=(m.items||[])[i];if(!it||!itMed(it))return;
+  m.items[i]=rngApply(rngQ2Set(it,el.value),rngOn(ap));saveState();render();
+}
 function miQtySet(el){
   const ap=activePlanOf(el.dataset.aid),m=mealById(ap,el.dataset.meal);if(!m)return;
   const i=parseInt(el.dataset.idx,10),it=(m.items||[])[i];if(!it)return;
@@ -8003,7 +8020,8 @@ function miQtySet(el){
   if(!(q>0)){el.value=piQty(it);toast('La cantidad tiene que ser mayor que 0','err');return;}
   const fo=_foodFind(it.food),md=fo?itMed(it):null;
   if(md){const g2=Math.round(q*md.g*10)/10,mc=foodMacros(it.food,g2);if(!mc)return;
-    m.items[i]=Object.assign({},it,{qty:medFmt(md.n,q),grams:g2,p:mc.p,c:mc.c,f:mc.f,med:Object.assign({},md,{q:q})});saveState();render();return;}
+    /* Rangos (Luis, 2026-12-18): si «de» sube por encima de «a», el rango se borra; si no, los gramos van al punto medio */
+    m.items[i]=rngApply(rngQ2Set(Object.assign({},it,{qty:medFmt(md.n,q),grams:g2,p:mc.p,c:mc.c,f:mc.f,med:Object.assign({},md,{q:q})}),md.q2),rngOn(ap));saveState();render();return;}
   const mac=fo?foodMacros(it.food,q):null;if(!mac)return;
   m.items[i]=Object.assign({},it,{qty:q+' '+foodU(fo),grams:q,p:mac.p,c:mac.c,f:mac.f});
   saveState();render();
@@ -8571,7 +8589,8 @@ function coachTabNutri(aid){
   const planBar='<div class="card mb16"><div class="sect-h u-mb12"><h3 class="u-m0">Planes por tipo de día <span class="hint">crea variantes: pesado, normal, descanso, recarga…</span></h3><span class="sp"><button class="btn btn-g btn-sm" data-act="tpl-apply-modal" data-kind="nutrition" data-aid="'+aid+'">'+I.copy+' Aplicar plantilla</button><button class="btn btn-g btn-sm" data-act="tpl-save-modal" data-kind="nutrition" data-aid="'+aid+'">Guardar como plantilla</button><button class="btn btn-p btn-sm" data-act="plan-add" data-aid="'+aid+'">'+I.plus+' Nuevo plan</button></span></div><div class="planchips">'+chips+'</div></div>';
   /* cabecera + edición del plan activo */
   const planHead='<div class="sect-h u-mb12"><h3 class="u-m0"><span class="badge '+ty.cls+'">'+ty.lbl+'</span> '+esc(ap.name)+'</h3><span class="sp">'+nuUndoBtn(aid)+(ap.mode==='eqv'?'':'<button class="btn btn-p btn-sm" data-act="nutri-auto-ask" data-aid="'+aid+'" data-pid="'+ap.id+'" title="Calcula calorías y macros (TDEE + objetivo de la fase) y arma un menú con alimentos de tu base. Editable después.">'+I.refresh+' Plan automático</button><button class="btn btn-p btn-sm" data-act="nia-ask" data-aid="'+aid+'" title="Describe el menú en tus palabras y la IA lo arma con alimentos de tu base. Revisas antes de aplicar.">'+I.food+' Armar con IA</button>')+'<button class="btn btn-g btn-sm" data-act="plan-rename" data-aid="'+aid+'" data-pid="'+ap.id+'">'+I.edit+' Renombrar</button>'+(n.plans.length>1?'<button class="btn btn-g btn-sm" data-act="plan-del" data-aid="'+aid+'" data-pid="'+ap.id+'">'+I.trash+'</button>':'')+'</span></div>';
-  const seg='<div class="seg mb16"><button class="'+(ap.mode==='macros'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="macros">Macros flexibles</button><button class="'+(ap.mode==='menu'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="menu">Menú cerrado</button><button class="'+(ap.mode==='eqv'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="eqv">Equivalentes</button></div>';
+  const seg='<div class="seg mb16"><button class="'+(ap.mode==='macros'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="macros">Macros flexibles</button><button class="'+(ap.mode==='menu'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="menu">Menú cerrado</button><button class="'+(ap.mode==='eqv'?'on':'')+'" data-act="pnutri-mode" data-aid="'+aid+'" data-mode="eqv">Equivalentes</button></div>'+
+    (ap.mode==='menu'?'<div class="mb16"><button class="btn btn-g btn-sm" data-act="pnutri-rangos" data-aid="'+aid+'" aria-pressed="'+(ap.rangos?'true':'false')+'">'+(ap.rangos?'El atleta ve rangos: sí':'El atleta ve rangos: no')+'</button> <span class="tiny">Con rangos escribes «de» y «a» por renglón; el atleta ve medidas caseras sin kcal ni gramos.</span></div>':'');
   /* Auditoría 2026-11-24 (F1): estos campos solo se leían al pulsar «Guardar plan» o al cambiar de modo,
      así que añadir un alimento, cambiar gramos o tocar otro plan redibujaba la pestaña y lo escrito se
      perdía sin aviso. Ahora cada campo se guarda al salir de él (data-change «nutri-auto», sin render():
@@ -9908,6 +9927,9 @@ Object.assign(ACTIONS,{
     smaeModeSwitch(ap,to);ap.mode=to;saveState();render();},
   'smae-mode-go':el=>{const ap=activePlanOf(el.dataset.aid),keep=el.dataset.keep==='1';smaeModeSwitch(ap,'eqv',keep);ap.mode='eqv';closeModal();saveState();render();
     toast(keep?'Los alimentos quedaron como fijos: revisa el total del plan':'Menú guardado aparte: vuelve a «Menú cerrado» y reaparece');},
+  'pnutri-rangos':el=>{const aid=el.dataset.aid;pnutriReadTargets(aid);const ap=activePlanOf(aid);if(ap.mode!=='menu')return;
+    if(ap.rangos)delete ap.rangos;else ap.rangos=true;planRngApply(ap);/* solo aquí: reescribe los gramos de todo renglón con medida */
+    saveState();render();toast(ap.rangos?'Tu atleta verá rangos de este plan':'Rangos apagados: cada renglón vuelve a su cantidad fija');},
   'pnutri-save':el=>{pnutriReadTargets(el.dataset.aid);saveState();toast('Plan guardado');render();},
   /* Añadir comida, los tres modos: modal de tiempos (ver MEAL_TIEMPOS) con el siguiente tiempo sugerido.
      Antes, en menú y equivalentes se creaba al instante como «Comida N» y se renombraba con el lápiz; Luis
@@ -13160,6 +13182,7 @@ document.addEventListener('change',e=>{
   else if(el.dataset.change==='proto-f'){protoF(el);}
   else if(el.dataset.change==='mi-qty'){miQtySet(el);}
   else if(el.dataset.change==='mi-med'){miMedSet(el);}
+  else if(el.dataset.change==='mi-q2'){miQ2Set(el);}
   else if(el.dataset.change==='nutri-auto'){nutriAutoChange(el);}
   else if(el.dataset.change==='dx-kcal'){dxKcalChange(el);}
   else if(el.dataset.change==='supp-supv'){const sp=suppOf(el);if(!sp)return;sp.supv=!!el.checked;if(!sp.supv)delete sp.supv;saveState();render();}
