@@ -5001,8 +5001,9 @@ function rngTot(meals){
    (así el objetivo se compara contra una sola cifra), y esta línea enseña hasta dónde puede irse el atleta hacia cada lado.
    Devuelve '' si ningún renglón de la opción abierta tiene rango, para que el plan sin rangos se vea idéntico a hoy. */
 function rngHay(meals){return (meals||[]).some(m=>{const v=micOptVista(m);return !v.recipe&&(v.items||[]).some(it=>!it.supp&&itRng(it));});}
-function rngMealTxt(m){
-  if(!rngHay([m]))return '';
+/* con el interruptor apagado los q2 quedan guardados, así que sin comprobar rngOn la cabecera enseñaría rango y el día no */
+function rngMealTxt(ap,m){
+  if(!rngOn(ap)||!rngHay([m]))return '';
   const t=rngTot([m]),f=n=>n.toLocaleString('es-MX');
   return f(t.min.kcal)+'–'+f(t.max.kcal)+' kcal · P'+t.min.p+'–'+t.max.p+' C'+t.min.c+'–'+t.max.c+' G'+t.min.f+'–'+t.max.f;
 }
@@ -8635,7 +8636,7 @@ function coachTabNutri(aid){
     const nM=(ap.meals||[]).length,dp0=n.dietProfile||{},kgRef=mtPeso(aid);
     const bt=(act,m,ic,tl,extra)=>'<button class="btn btn-g btn-sm btn-mi" data-act="'+act+'" data-aid="'+aid+'" data-meal="'+m.id+'"'+(extra||'')+' title="'+tl+'" aria-label="'+tl+' · '+esc(m.name)+'">'+ic+'</button>';
     const mHead=(m,i,x)=>{x=x||m;const mt=mealMacros(x);
-      return '<div class="meal-h"><span>'+(x.recipe?I.recipe+' ':'')+esc(m.name)+(x.recipe?' <span class="badge">receta</span>':'')+(m.snack?' <span class="badge">colación</span>':'')+'</span><span class="tm">'+(m.time?'<span class="mh-hora">'+I.reloj+esc(m.time)+'</span>':'')+(rngMealTxt(x)||(mt.kcal+' kcal · P'+mt.p+' C'+mt.c+' G'+mt.f))+(fibraFmt(fibraComida(aid,x))?' · Fib '+fibraFmt(fibraComida(aid,x)):'')+'</span><span class="sp">'+
+      return '<div class="meal-h"><span>'+(x.recipe?I.recipe+' ':'')+esc(m.name)+(x.recipe?' <span class="badge">receta</span>':'')+(m.snack?' <span class="badge">colación</span>':'')+'</span><span class="tm">'+(m.time?'<span class="mh-hora">'+I.reloj+esc(m.time)+'</span>':'')+(rngMealTxt(ap,x)||(mt.kcal+' kcal · P'+mt.p+' C'+mt.c+' G'+mt.f))+(fibraFmt(fibraComida(aid,x))?' · Fib '+fibraFmt(fibraComida(aid,x)):'')+'</span><span class="sp">'+
         (i>0?bt('pmeal-move',m,I.up,'Subir',' data-dir="-1"'):'')+(i<nM-1?bt('pmeal-move',m,I.down,'Bajar',' data-dir="1"'):'')+
         ((m.opts||[]).length?'':'<button class="btn btn-g btn-sm" data-act="mopt-add" data-aid="'+aid+'" data-meal="'+m.id+'" title="Otra versión de esta comida con macros parecidos: el atleta elige cada día cuál come">'+I.plus+' Opción</button>')+
         bt('pmeal-dup',m,I.copy,'Duplicar o copiar a otro plan')+
