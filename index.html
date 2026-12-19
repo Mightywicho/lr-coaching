@@ -5325,6 +5325,23 @@ function dxStResumen(aid,n){if(!n||!n.mealSt||!Object.keys(n.mealSt).length)retu
   const p=dxPlanFor(aid,n.date),ss=dxSlots(p),logs=dxLogsOf(aid,n.date),c={ok:0,cambio:0,salte:0,sin:0};
   ss.forEach(s=>{const st=dxSt(n,s.id);if(st&&st.s==='salte')c.salte++;else if(dxHecha(s,n,logs))c[st&&st.s==='cambio'?'cambio':'ok']++;else c.sin++;});
   return [c.ok?plural(c.ok,'como estaba','como estaban'):'',c.cambio?plural(c.cambio,'con cambios','con cambios'):'',c.salte?plural(c.salte,'saltada','saltadas'):'',c.sin?plural(c.sin,'sin respuesta','sin respuesta'):''].filter(Boolean).join(' · ');}
+/* Saciedad de los últimos 7 días (hoy incluido) por comida, para el coach (Luis, 2026-12-18). Lee con nutriEntryFor
+   (nunca todayNutriEntry: esa CREA la entrada al pintar) y toma el nombre de la comida del plan de cada día, así que
+   si el plan cambió de nombres se agrupa por id y gana el nombre más reciente. Solo cuentan respuestas con `sac`;
+   un mealSt viejo ('ok', {s:'aprox'}) no aporta nada, y sin respuestas no sale nada (la vista queda como hoy). */
+function sacResumen(aid,dias){
+  dias=dias||7;const t=todayISO(),m={},orden=[];
+  for(let i=0;i<dias;i++){const iso=addDaysISO(t,-i),e=nutriEntryFor(aid,iso);if(!e||!e.mealSt)continue;
+    dxSlots(dxPlanFor(aid,iso)).forEach(s=>{const st=dxSt(e,s.id);if(!st||!DX_SAC[st.sac])return;
+      let r=m[s.id];if(!r){r=m[s.id]={sid:s.id,name:s.name,hambre:0,bien:0,lleno:0,date:iso};orden.push(s.id);}
+      r[st.sac]++;});}
+  return orden.map(k=>m[k]);}
+/* Misma comida «con hambre» 3 o más veces en 7 días: sugiere subir el rango. `date` = el último día con hambre,
+   para que el aviso del Panel vuelva a salir si hay una respuesta nueva después de revisarlo. */
+const SAC_AVISO_MIN=3;
+function sacAviso(aid){return sacResumen(aid,7).filter(r=>r.hambre>=SAC_AVISO_MIN).map(r=>({sid:r.sid,name:r.name,n:r.hambre,date:r.date}));}
+function sacLineaTxt(rs){return 'Saciedad (7 días): '+rs.map(r=>r.name+': '+[r.hambre?'con hambre '+r.hambre:'',r.bien?'bien '+r.bien:'',r.lleno?'muy lleno '+r.lleno:''].filter(Boolean).join(' · ')).join('; ');}
+function sacLineaHTML(aid){const rs=sacResumen(aid,7);return rs.length?'<div class="tiny u-mb12">'+esc(sacLineaTxt(rs))+'</div>':'';}
 function dxTgt(n){const p=+n.protein||0,c=+n.carbs||0,f=+n.fat||0;return{kcal:+n.kcal||Math.round(p*4+c*4+f*9),p,c,f};}
 function dxN(x){x=+x||0;return String(Math.abs(x)>=10?Math.round(x):Math.round(x*10)/10);}
 function doneMealsMacrosFor(aid,iso){
@@ -6035,6 +6052,10 @@ function revNovedadesCalc(aid){
     chips.push({cls:cmp.est.cls==='green'?'':'orange',k:'cat',txt:cTxt+(cmp.est.cls==='green'?'':' · '+cmp.est.txt.toLowerCase())});
     if(cmp.est.cls==='red'&&cmp.ult&&nuevo(cmp.ult.date,'c:'+cmp.ult.date))items.push({key:'c:'+cmp.ult.date,date:cmp.ult.date,k:'cat',cls:'orange',urg:1,txt:cmp.urg?'Corte de urgencia: a su ritmo de 7 días no llega a dar '+fx2(cmp.lim)+' kg '+(cmp.aprox?'en ':'el ')+compFechaTxt(cmp.c0):'Ritmo arriesgado para dar '+fx2(cmp.lim)+' kg '+(cmp.aprox?'en ':'el ')+compFechaTxt(cmp.c0)+': necesita '+cmp.needPct.toFixed(2)+' %/sem'});
   }
+  /* Saciedad (Luis, 2026-12-18): misma comida «con hambre» 3+ veces en 7 días pide una decisión suya (subir el rango) */
+  sacAviso(aid).forEach(x=>{const key='sa:'+x.sid+':'+x.date;
+    chips.push({cls:'orange',txt:x.name+' con hambre '+x.n+' de 7 días'});
+    if(nuevo(x.date,key))items.push({key,date:x.date,k:'sac',cls:'orange',urg:1,txt:x.name+' con hambre '+x.n+' de 7 días: considera subir el rango'});});
   if(p.peleador===true)pelPanel(aid,p,cmp,nuevo,items,chips);
   const unread=chatUnread(aid,'coach');if(unread)chips.push({cls:'',txt:plural(unread,'mensaje','mensajes')});
   const dias=rv.ult?Math.max(0,daysBetweenISO(rv.ult,t)):null;
@@ -9326,7 +9347,7 @@ function coachTabRegistros(aid){
   let wt='';
   d.logs.weight.slice().reverse().slice(0,10).forEach(w=>{wt+='<tr><td>'+fmtDateFull(w.date)+'</td><td class="num">'+w.kg+' kg</td></tr>';});
   return '<div class="grid g2"><div><div class="sect-h u-mt0"><h2>Entrenamientos</h2></div>'+wk+'</div>'+
-  '<div><div class="sect-h u-mt0"><h2>Nutrición</h2></div>'+nut+
+  '<div><div class="sect-h u-mt0"><h2>Nutrición</h2></div>'+sacLineaHTML(aid)+nut+
   '<div class="sect-h"><h2>Peso corporal</h2></div><div class="tblwrap"><table class="tbl u-minwa"><thead><tr><th>Fecha</th><th>Peso</th></tr></thead><tbody>'+(wt||'<tr><td colspan="2" class="tiny">Sin registros</td></tr>')+'</tbody></table>'+measuresCard(aid)+'</div></div></div>';
 }
 
