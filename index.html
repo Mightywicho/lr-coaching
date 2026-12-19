@@ -4177,8 +4177,8 @@ function suppAthCard(aid){
   if(!hoy.length)list='<div class="empty" style="padding:16px">Hoy no te toca ningún suplemento.</div>';
   else suppMomOrder(hoy).forEach(m=>{const its=hoy.filter(s=>(s.timing||'Otro')===m);if(!its.length)return;
     list+='<div class="supp-g"><h4 class="mg-h">'+esc(m)+'</h4>'+its.map(s=>{const pm=suppMealOf(aid,s),ok=done.indexOf(s.id)>=0,dt=suppDoseTxt(s,aid),mac=suppMac(s);
-      const info='<div class="u-f1 u-minw0"><div class="supp-n">'+esc(s.name)+(dt?' · '+esc(dt):'')+'</div>'+
-        (pm?'<div class="tiny">Va en tu <b>'+esc(pm.meal.name)+'</b>'+(nutriOf(aid).plans.length>1?' ('+esc(pm.plan.name)+')':'')+': ya cuenta en tu menú.</div>':(mac?'<div class="tiny">'+esc(suppMacTxt(mac))+(ok?' · ya se restó de lo que te queda':'')+'</div>':''))+
+      const info='<div class="u-f1 u-minw0"'+(atlSinNumeros(aid)?' data-sinnum-ok':'')+'><div class="supp-n">'+esc(s.name)+(dt?' · '+esc(dt):'')+'</div>'+
+        (pm?'<div class="tiny">Va en tu <b>'+esc(pm.meal.name)+'</b>'+(nutriOf(aid).plans.length>1?' ('+esc(pm.plan.name)+')':'')+': ya cuenta en tu menú.</div>':(mac&&!atlSinNumeros(aid)?'<div class="tiny">'+esc(suppMacTxt(mac))+(ok?' · ya se restó de lo que te queda':'')+'</div>':''))+
         (s.notes?'<div class="tiny">'+esc(s.notes)+'</div>':'')+(s.until?'<div class="tiny">Hasta el '+esc(fmtDateFull(s.until))+'</div>':'')+'</div>';
       if(pm)return '<div class="supp-t inmeal"><span class="supp-ic" aria-hidden="true">'+icx('food')+'</span>'+info+'</div>';
       return '<div class="supp-t'+(ok?' done':'')+'"><button class="supp-ck" data-act="supp-take" data-sid="'+s.id+'" aria-pressed="'+ok+'" aria-label="'+(ok?'Desmarcar ':'Me lo tomé: ')+esc(s.name)+'"></button>'+info+'</div>';}).join('')+'</div>';});
@@ -5030,6 +5030,9 @@ function atlSinNumeros(aid){const pl=(nutriOf(aid)||{}).plans||[];return pl.some
    número de la medida «de» + « a » + la medida «a» ya conjugada (plural) por medFmt. Sin rango = qtyAtl, idéntico a hoy. */
 function qtyAtlR(it){
   const m=itRng(it);if(!m)return qtyAtl(it);
+  /* medida sin número al inicio («cucharada»): medFmt da «2 × cucharada» o «cucharada»; el atleta lee «2 a 3 cucharadas» */
+  const u=String(m.n||'').replace(/\s*\(\s*[\d.,\/]+\s*(g|ml)\s*\)\s*$/i,'').trim();
+  if(u&&!/^[\d.,\/]+\s/.test(u)){const w=u.split(' ')[0];return fmtG(+m.q)+' a '+fmtG(+m.q2)+' '+(+m.q2>1?esPlural(w)+u.slice(w.length):u);}
   const a=medFmt(m.n,+m.q),b=medFmt(m.n,+m.q2),na=/^[\d.,]+(?=\s)/.exec(a);
   return na&&/^[\d.,]+\s/.test(b)?na[0]+' a '+b:a+' a '+b;
 }
@@ -5116,22 +5119,22 @@ function mealHoy(m,sw){if(!m)return m;let b=mealOptPick(m,sw);if(!sw)return b;
   if(b.recipe||!(b.items||[]).length)return b;
   let ch=false;const items=b.items.map((it,i)=>{const x=sw[b.id+'|'+i];if(x&&x.from===it.food){ch=true;return{food:x.food,qty:x.qty,grams:x.grams,p:x.p,c:x.c,f:x.f,swapped:true,orig:it};}return it;});return ch?Object.assign({},b,{items}):b;}
 /* Lado atleta: botones de opción de la comida y fila de la receta con «cambiar». */
-function dxOptChips(m,mh,esHoy,cerr){
+function dxOptChips(m,mh,esHoy,cerr,sn){
   const L=(mealConAlgo(m)?[m]:[]).concat(mealOpts(m)),cur=mh.optOf?mh.id:m.id;
   /* semana de pelea (pzZona): la opción ya no se elige, se come la que toca */
   if(esHoy&&cerr)return '<div class="dx-obj">Opción '+mealOptN(m,cur)+' · en semana de pelea va tal cual</div>';
   if(!esHoy){const n=mealOptN(m,cur);return n>1?'<div class="dx-obj">Elegiste la opción '+n+'</div>':'';}
   return '<div class="dx-opts" role="group" aria-label="Opciones de '+esc(m.name||'esta comida')+'">'+L.map(o=>{const on=o.id===cur,n=mealOptN(m,o.id);
-    return '<button class="planchip'+(on?' on':'')+'" data-act="dx-opt" data-mid="'+m.id+'" data-opt="'+o.id+'" aria-pressed="'+on+'">Opción '+n+' <span class="tiny">'+mealMacros(o).kcal+' kcal</span></button>';}).join('')+'</div>';}
+    return '<button class="planchip'+(on?' on':'')+'" data-act="dx-opt" data-mid="'+m.id+'" data-opt="'+o.id+'" aria-pressed="'+on+'">Opción '+n+(sn?'':' <span class="tiny">'+mealMacros(o).kcal+' kcal</span>')+'</button>';}).join('')+'</div>';}
 function dxOptHint(m,mh){const os=mealOpts(m);if(!os.length)return '';return '<div class="tiny">Opción '+mealOptN(m,mh.optOf?mh.id:m.id)+' · tienes '+(os.length+(mealConAlgo(m)?1:0))+' para elegir en Comidas</div>';}
 /* Ingredientes de la receta: [nombre, cantidad]. Acepta texto suelto (recetas viejas) u objetos {food,grams,unit}. */
 function dxIngQ(x){if(typeof x==='string')return [x,''];if(itMed(x))return [x.food||'',medFmt(x.med.n,+x.med.q)];const u=(x.unit==='g'||!x.unit)?foodU(x.food||''):x.unit;return [x.food||'',x.grams?(x.grams+' '+u):''];}
 /* Crédito de la foto en una línea (las de Wikimedia lo exigen); las de IA dicen «Imagen ilustrativa». */
 function recCredTxt(id){const f=id&&REC_FOTOS&&REC_FOTOS[id];if(!f)return '';if(f.ia)return '<p class="rec-cred">Imagen ilustrativa</p>';
   return '<p class="rec-cred">Foto: <a href="'+esc(f.fuente)+'" target="_blank" rel="noopener">'+esc(f.autor)+'</a> · '+(f.licurl?'<a href="'+esc(f.licurl)+'" target="_blank" rel="noopener">'+esc(f.lic)+'</a>':esc(f.lic))+' · Wikimedia Commons</p>';}
-function dxRecRow(mh,pm,esHoy,cerr){const r=mh.recipe||{},nm=r.name||mh.name||'';
-  const mac='<span class="q">'+pm.kcal+' kcal · prot '+dxN(pm.p)+' g · carbos '+dxN(pm.c)+' g · grasa '+dxN(pm.f)+' g</span>';
-  const sub=mh.recSwapped?'<span class="q sw">hoy en lugar de '+esc(mh.recOrigName||'tu receta')+'</span>':(esHoy?'<span class="q">'+(cerr?'Semana de pelea: va tal cual':'Puedes cambiarla por otra con macros parecidos')+'</span>':'');
+function dxRecRow(mh,pm,esHoy,cerr,sn){const r=mh.recipe||{},nm=r.name||mh.name||'';
+  const mac=sn?'':'<span class="q">'+pm.kcal+' kcal · prot '+dxN(pm.p)+' g · carbos '+dxN(pm.c)+' g · grasa '+dxN(pm.f)+' g</span>';
+  const sub=mh.recSwapped?'<span class="q sw">hoy en lugar de '+esc(mh.recOrigName||'tu receta')+'</span>':(esHoy?'<span class="q">'+(cerr?'Semana de pelea: va tal cual':sn?'Puedes cambiarla por otra parecida':'Puedes cambiarla por otra con macros parecidos')+'</span>':'');
   const bt=mh.recSwapped?(esHoy?'<button class="dx-ib" data-act="rsw-undo" data-mid="'+mh.id+'" aria-label="Volver a la receta de tu plan" title="Volver a la receta de tu plan">↺</button>':'')
     :(esHoy&&!cerr?'<button class="dx-ib" data-act="rsw-open" data-mid="'+mh.id+'" aria-label="Cambiar '+esc(nm)+' por otra receta" title="Cambiar por otra receta (solo hoy)">⇄</button>':'');
   const top='<div class="dx-it dx-rhd">'+recFotoHTML(r.rid,'card')+'<div class="nm"><span>'+esc(nm)+'</span>'+mac+sub+'</div>'+bt+'</div>';
@@ -5139,7 +5142,7 @@ function dxRecRow(mh,pm,esHoy,cerr){const r=mh.recipe||{},nm=r.name||mh.name||''
   const ing=(r.ingredients||[]).map(x=>{const q=dxIngQ(x);return '<li><span>'+esc(q[0])+'</span><span class="q">'+esc(q[1])+'</span></li>';}).join('');
   const st=(r.steps||[]).filter(Boolean),stH=st.length?'<details class="dx-rec"><summary>'+I.recipe+' Cómo se prepara · '+st.length+(st.length===1?' paso':' pasos')+'</summary><ol class="rec-steps">'+st.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>':'';
   const cred=recCredTxt(r.rid);
-  return top+scale+(ing?'<ul class="dx-ingl" aria-label="Ingredientes de '+esc(nm)+'">'+ing+'</ul>':'')+stH+(cred?'<div class="dx-rcred">'+cred+'</div>':'');}
+  return top+scale+(ing?'<ul class="dx-ingl"'+(sn?' data-sinnum-ok':'')+' aria-label="Ingredientes de '+esc(nm)+'">'+ing+'</ul>':'')+stH+(cred?'<div class="dx-rcred">'+cred+'</div>':'');}
 /* Recetario base (recetario-base.json, público): el atleta no puede leer la tabla `recipes` del coach. */
 let _recBase=null,_rsw=null;
 function recBaseLoad(){if(_recBase)return Promise.resolve(_recBase);
@@ -5367,8 +5370,10 @@ function dxRing(key,cons,tgt){const fr=tgt?Math.min(1,cons/tgt):0,over=tgt&&cons
     '<div class="hx-ring-t"><b>'+Math.abs(tgt-cons)+'</b><span>'+(over?'kcal de más':'kcal restan')+'</span></div></div>';}
 const DX_MACS=[['Proteína','p','#8f9cff'],['Carbohidratos','c','#52d98a'],['Grasas','f','#ffb45c']];
 /* Una línea registrada: «Alimento · cantidad» se parte en nombre y cantidad; la entrada rápida no trae cantidad. */
-function dxLogRow(l,extra){const i=(l.name||'').indexOf(' · '),nm=i>0?l.name.slice(0,i):(l.name||'Comida'),q=i>0?l.name.slice(i+3):('Prot '+dxN(l.p)+' g · Carbos '+dxN(l.c)+' g · Grasa '+dxN(l.f)+' g');
-  return '<div class="dx-it'+(extra?' extra':'')+'"><div class="nm"><span>'+esc(nm)+(extra?'<span class="dx-tag">Extra</span>':'')+'</span><span class="q">'+esc(q)+'</span></div><span class="kc">'+mealKcal(l)+'</span><button class="dx-ib" data-act="dx-del" data-id="'+esc(l.id)+'" aria-label="Quitar '+esc(nm)+'" title="Quitar">'+I.trash+'</button></div>';}
+/* Luis, 2026-12-18: con `sn` (atleta con rangos) el extra registrado no enseña kcal, ni macros, ni los gramos de «3 piezas (90 g)». */
+function dxQSinG(q){q=String(q||'').replace(/\s*\(\s*[\d.,]+\s*(g|ml)\s*\)/gi,'').trim();return /^[\d.,]+\s*(g|ml)$/i.test(q)?'':q;}
+function dxLogRow(l,extra,sn){const i=(l.name||'').indexOf(' · '),nm=i>0?l.name.slice(0,i):(l.name||'Comida'),q=i>0?l.name.slice(i+3):(sn?'Entrada rápida':'Prot '+dxN(l.p)+' g · Carbos '+dxN(l.c)+' g · Grasa '+dxN(l.f)+' g');
+  return '<div class="dx-it'+(extra?' extra':'')+'"><div class="nm"><span>'+esc(nm)+(extra?'<span class="dx-tag">Extra</span>':'')+'</span><span class="q">'+esc(sn?dxQSinG(q):q)+'</span></div>'+(sn?'':'<span class="kc">'+mealKcal(l)+'</span>')+'<button class="dx-ib" data-act="dx-del" data-id="'+esc(l.id)+'" aria-label="Quitar '+esc(nm)+'" title="Quitar">'+I.trash+'</button></div>';}
 function dxAddLog(a,name,mac){const d=athData(a.aid);if(!d.logs.meals)d.logs.meals=[];
   const m={id:uid(),date:a.d,name,p:+(+mac.p||0).toFixed(1),c:+(+mac.c||0).toFixed(1),f:+(+mac.f||0).toFixed(1),slot:a.sid};
   d.logs.meals.push(m);syncMealAdd(a.aid,m);dxTrasLog(a.aid,a.d,a.sid);saveStateCola();}
@@ -8308,9 +8313,11 @@ function smaeParseQ(s){const m=String(s||'').match(/^\s*(\d+(?:[.,]\d+)?)?\s*([�
 function smaeFmtQ(q){let w=Math.floor(q+1e-6),r=q-w,b=SMAE_FR[0],d=9;SMAE_FR.concat([[1,'']]).forEach(f=>{const dd=Math.abs(r-f[0]);if(dd<d){d=dd;b=f;}});
   if(b[0]===1){w++;b=SMAE_FR[0];}if(d>0.05)return String(+q.toFixed(1));return (w?String(w):'')+b[1]||'0';}
 function smaePlural(u,q){if(!(q>1))return u;return u.replace(/^(\S+)/,w=>/[aeiouáéó]$/i.test(w)?w+'s':/d$/i.test(w)?w+'es':/z$/i.test(w)?w.slice(0,-1)+'ces':w);}
-function smaeQty(o,n){n=+n||1;const g=Math.round(o[2]*n),pq=smaeParseQ(o[1]);
+function smaeQty(o,n,sn){n=+n||1;const g=Math.round(o[2]*n),pq=smaeParseQ(o[1]);
   let med=o[1]||'';if(pq&&/^\s*g\s*$/i.test(pq.u))med='';else if(pq&&n!==1)med=smaeFmtQ(pq.q*n)+' '+smaePlural(pq.u,pq.q*n);
   if(!g)return esc(med||o[1]||'');
+  /* Luis, 2026-12-18: atleta con rangos = sin gramos de alimento; solo queda la medida casera */
+  if(sn)return esc(med);
   if(o[3]==='g'||!med)return g+' g';if(o[3]==='m')return esc(med);return esc(med)+' <span class="tiny">('+g+' g)</span>';}
 /* Porciones sugeridas a partir del objetivo del plan. Orden: fijos (verdura, fruta, leguminosa, leche) →
    cereal cubre los carbohidratos → AOA la proteína (con 2 de moderado = huevos) → grasas lo que falte.
@@ -8468,7 +8475,7 @@ function smaeSyncHideN(n){
   if(h.length)n.eqvHide=h;else delete n.eqvHide;return JSON.stringify(n.eqvHide||[])!==prev;
 }
 /* Atleta: una fila por grupo con su lista de opciones (cantidad ya multiplicada por las porciones). */
-function smaeAthRows(m,np){
+function smaeAthRows(m,np,sn){
   if(!smaeHas(m))return '';
   const hid=new Set((np&&np.eqvHide)||[]);
   /* nombres para el atleta: «AOA» no le dice nada, ve «Proteína muy magra» con ejemplos (el coach sigue viendo SMAE).
@@ -8476,10 +8483,10 @@ function smaeAthRows(m,np){
   const gs=SMAE_G.filter(g=>(+m.eqv[g.k]||0)>0);if(!gs.length)return '';
   const tt=mtTiempo(m.name),filt=tt&&gs.some(g=>{const r=smaeOpts(g.k,m.name,hid);return r.t&&!r.todo;});
   return '<p class="tiny dx-smaeh">Toca un grupo para ver tus opciones. Elige una o combina mitades (½ y ½).'+(filt?' Primero salen las recomendadas para tu '+mtTiempoTxt(tt)+'.':'')+'</p>'+gs.map(g=>{const n=+m.eqv[g.k],r=smaeOpts(g.k,m.name,hid),L=r.L,k=Math.round(smaeKcal(g)*n);
-    const li=o=>'<li><span>'+esc(o[0])+'</span><b>'+smaeQty(o,n)+'</b></li>';
+    const li=o=>'<li><span>'+esc(o[0])+'</span><b>'+smaeQty(o,n,sn)+'</b></li>';
     /* en una comida de entreno las no recomendadas siguen a la mano: el atleta puede elegir otra si no tiene las de arriba */
     const ops=L.map(li).join('')+(r.otras.length?'</ul><details class="dx-smaex"><summary>Ver otras opciones ('+r.otras.length+')</summary><p class="tiny">Menos recomendadas para el '+mtTiempoTxt(r.t)+'. Úsalas si no tienes las de arriba.</p><ul class="dx-smaeo">'+r.otras.map(li).join('')+'</ul></details><ul class="dx-smaeo u-dn">':'');
-    return '<details class="dx-smae"><summary><span class="nm"><b>'+smaeFmtQ(n)+' × '+esc(g.a||g.n)+'</b>'+(g.ae&&L.length?'<span class="tiny">'+esc(smaeEjemplos(L))+'</span>':g.k==='libre'?'<span class="tiny">sin límite</span>':'')+'</span><span class="kc">'+(k?k+' kcal':'')+'</span></summary>'+
+    return '<details class="dx-smae"><summary><span class="nm"><b>'+smaeFmtQ(n)+' × '+esc(g.a||g.n)+'</b>'+(g.ae&&L.length?'<span class="tiny">'+esc(smaeEjemplos(L))+'</span>':g.k==='libre'?'<span class="tiny">sin límite</span>':'')+'</span>'+(sn?'':'<span class="kc">'+(k?k+' kcal':'')+'</span>')+'</summary>'+
       (ops?'<ul class="dx-smaeo">'+ops+'</ul>':'<p class="tiny">'+(hid.size?'Pregúntale a tu coach qué opciones te tocan en este grupo.':'Tu coach aún no tiene opciones en este grupo.')+'</p>')+'</details>';}).join('');
 }
 /* ejemplos del grupo para el atleta: de SUS opciones visibles (no texto fijo), para no nombrar algo que se le ocultó */
@@ -11102,18 +11109,19 @@ function athVolGlance(aid){
 function hxNutriCard(aid){
   const n=athPlanOf(aid);
   if(planSinObjetivos(n))return '<div class="card mb16"><h3 class="u-m0 u-mb8">Comidas de hoy</h3><div class="empty"><b>Tu coach está preparando tu plan</b>Cuando defina tus calorías y macros los verás aquí.</div></div>';
-  const tg=dxTgt(n),t=consumedToday(aid);
-  const macs=DX_MACS.map(m=>'<div class="hx-m"><div class="t"><b>'+m[0]+'</b><span>'+dxN(t[m[1]])+' / '+dxN(tg[m[1]])+' g</span></div>'+dxBar('h-'+m[1],t[m[1]],tg[m[1]],m[2])+'</div>').join('');
+  /* Luis, 2026-12-18: un atleta con rangos no ve anillo, barras de macros ni «De N objetivo»: sin números no hay nada que restar */
+  const sn=atlSinNumeros(aid),tg=dxTgt(n),t=consumedToday(aid);
+  const macs=sn?'':DX_MACS.map(m=>'<div class="hx-m"><div class="t"><b>'+m[0]+'</b><span>'+dxN(t[m[1]])+' / '+dxN(tg[m[1]])+' g</span></div>'+dxBar('h-'+m[1],t[m[1]],tg[m[1]],m[2])+'</div>').join('');
   let card='<div class="card hx-nut statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="hx-top"><h3>Comidas de hoy</h3><button class="hx-lnk" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Abrir diario →</button></div>'+
-    '<div class="hx-row">'+dxRing('h-ring',t.kcal,tg.kcal)+'<div class="hx-macs">'+macs+'</div></div>'+
-    '<div class="hx-f">De '+tg.kcal+' objetivo · '+t.kcal+' comido</div></div>';
+    (sn?'':'<div class="hx-row">'+dxRing('h-ring',t.kcal,tg.kcal)+'<div class="hx-macs">'+macs+'</div></div>'+
+    '<div class="hx-f">De '+tg.kcal+' objetivo · '+t.kcal+' comido</div>')+'</div>';
   const s=dxSigue(aid),iso=todayISO();
   if(!s)return card+'<div class="hx-next"><div class="h"><span class="dx-k">Comidas de hoy</span></div><div>Ya marcaste todas tus comidas. Cierra el día con tu calificación y un comentario para tu coach.</div><div class="hx-btns"><button class="btn btn-g" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Cerrar el día</button></div></div>';
   const fijo=dxFijo(s),e=nutriEntryFor(aid,iso);let que='',kc=0;
-  if(fijo){const mh=mealHoy(s.meal,e&&e.swaps);kc=mealMacros(mh).kcal;que=mh.recipe?'<div class="hx-rec">'+recFotoHTML(mh.recipe.rid,'card')+'<div><b>'+esc(mh.recipe.name||s.name)+'</b><div class="hx-items">'+(mh.recipe.ingredients||[]).map(x=>{const q=dxIngQ(x);return '<span>'+esc(q[0])+(q[1]?' <i>'+esc(q[1])+'</i>':'')+'</span>';}).join('')+'</div></div></div>':(smaeHas(mh)?'<div>'+esc(smaeSummary(mh))+'</div>':'')+'<div class="hx-items">'+(mh.items||[]).map(it=>'<span>'+esc(it.food)+(it.qty?' <i>'+esc(qtyAtl(it))+'</i>':'')+'</span>').join('')+'</div>';que=dxOptHint(s.meal,mh)+que;}
-  else{const tt=dxTarget(n,s);kc=tt.kcal;que='Te toca ≈ '+dxN(tt.p)+' g de proteína, '+dxN(tt.c)+' g de carbos y '+dxN(tt.f)+' g de grasa.';}
-  const pr=dxProyeccion(aid);
-  return card+'<div class="hx-next"><div class="h"><span class="dx-k">Sigue · '+esc(s.name)+'</span><span class="tiny">'+(fijo?'':'≈ ')+kc+' kcal</span></div>'+(s.time?'<div class="dx-hora">'+I.reloj+esc(s.time)+'</div>':'')+'<div>'+que+'</div>'+
+  if(fijo){const mh=mealHoy(s.meal,e&&e.swaps);kc=mealMacros(mh).kcal;que=mh.recipe?'<div class="hx-rec">'+recFotoHTML(mh.recipe.rid,'card')+'<div><b>'+esc(mh.recipe.name||s.name)+'</b><div class="hx-items"'+(sn?' data-sinnum-ok':'')+'>'+(mh.recipe.ingredients||[]).map(x=>{const q=dxIngQ(x);return '<span>'+esc(q[0])+(q[1]?' <i>'+esc(q[1])+'</i>':'')+'</span>';}).join('')+'</div></div></div>':(smaeHas(mh)?'<div>'+esc(smaeSummary(mh))+'</div>':'')+'<div class="hx-items">'+(mh.items||[]).map(it=>'<span'+(sn&&it.supp?' data-sinnum-ok':'')+'>'+esc(it.food)+(it.qty?' <i>'+esc(qtyAtlR(it))+'</i>':'')+'</span>').join('')+'</div>';que=dxOptHint(s.meal,mh)+que;}
+  else{const tt=dxTarget(n,s);kc=tt.kcal;que=sn?'Tu coach no puso menú en esta comida: anota lo que comas.':'Te toca ≈ '+dxN(tt.p)+' g de proteína, '+dxN(tt.c)+' g de carbos y '+dxN(tt.f)+' g de grasa.';}
+  const pr=sn?null:dxProyeccion(aid);
+  return card+'<div class="hx-next"><div class="h"><span class="dx-k">Sigue · '+esc(s.name)+'</span>'+(sn?'':'<span class="tiny">'+(fijo?'':'≈ ')+kc+' kcal</span>')+'</div>'+(s.time?'<div class="dx-hora">'+I.reloj+esc(s.time)+'</div>':'')+'<div>'+que+'</div>'+
     '<div class="hx-q">¿Cómo te fue con esta comida?</div>'+dxRespHTML(s,iso,fijo,true)+
     (fijo?'':'<button class="hx-lnk hx-add" data-act="dx-add-open" data-sid="'+esc(s.id)+'" data-d="'+iso+'">'+I.plus+' Prefiero anotar lo que comí</button>')+
     (pr?dxProyTxt(pr):'')+'</div>';
@@ -11185,7 +11193,7 @@ VIEWS['ath-hoy']=function(u){
   const stats=[];
   if(sv.tr){const ww=weekWorkouts(aid),pend=weekPendInfo(aid,ww);
     stats.push('<div class="stat statlink" data-act="nav" data-view="ath-prog" data-params=\'{}\'><div class="k">Entrenos</div><div class="v">'+ww.done+'<small> / '+ww.total+'</small></div><div class="sub"><span class="'+pend.cls+'">'+pend.txt+'</span></div></div>');}
-  if(sv.nu&&!planSinObjetivos(n)){const sm=dxSemana(aid),tg=dxTgt(n);
+  if(sv.nu&&!planSinObjetivos(n)&&!atlSinNumeros(aid)){const sm=dxSemana(aid),tg=dxTgt(n);
     stats.push('<div class="stat statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="k">Kcal promedio</div><div class="v">'+(sm?sm.kcal:'—')+'</div><div class="sub">'+(sm?sm.n+' día'+(sm.n>1?'s':'')+' · objetivo '+tg.kcal:'sin días registrados aún')+'</div></div>');
     stats.push('<div class="stat statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="k">Proteína promedio</div><div class="v">'+(sm?sm.p+'<small> g</small>':'—')+'</div><div class="sub">objetivo '+dxN(tg.p)+' g</div></div>');}
   if(d.logs.weight.length){const rcls=rate&&rate.delta>0?'up':(rate&&rate.delta<0?'down':'');
@@ -11971,6 +11979,8 @@ VIEWS['ath-nutri']=function(u){
   const esHoy=iso===hoy,n=dxPlanFor(aid,iso),ty=planType(n.type),e=nutriEntryFor(aid,iso),sw=(e&&e.swaps)||{};
   const logs=dxLogsOf(aid,iso),ss=dxSlots(n),ids=ss.map(s=>s.id);
   const pz=esHoy?pzZona(aid):null,pzCerr=!!(pz&&pz.cerrado);
+  /* Luis, 2026-12-18: atleta con rangos = sin kcal, macros ni gramos de alimento en esta vista (ni días pasados) */
+  const sn=atlSinNumeros(aid);
 
   /* día: ‹ fecha › (hasta DX_DIAS atrás; el futuro no se registra) */
   const navB=(to,lbl,ch)=>to?'<button class="dx-navb" data-act="nav" data-view="ath-nutri" data-params=\''+JSON.stringify({d:to})+'\' aria-label="'+lbl+'">'+ch+'</button>':'<span class="dx-navb off" aria-hidden="true"></span>';
@@ -11985,9 +11995,9 @@ VIEWS['ath-nutri']=function(u){
   if(planSinObjetivos(n))sum='<div class="card mb16"><div class="empty"><b>Tu coach está preparando tu plan</b>Todavía no tiene objetivos de calorías y macros. Mientras, puedes ir registrando lo que comes.</div></div>';
   else{
     const tg=dxTgt(n),t=consumedFor(aid,iso),r=tg.kcal-t.kcal;
-    const macs=DX_MACS.map(m=>{const c=t[m[1]],o=tg[m[1]],l=o-c;return '<div><span class="tiny">'+m[0]+'</span>'+dxBar('d-'+m[1],c,o,m[2])+(l>=0?'<span class="v">'+dxN(l)+' g</span><span class="tiny">faltan de '+dxN(o)+'</span>':'<span class="v u-c-red">+'+dxN(-l)+' g</span><span class="tiny">de más</span>')+'</div>';}).join('');
-    const pr=esHoy?dxProyeccion(aid):null;
-    sum='<div class="card dx-sum"><div class="dx-k">'+(r>=0?'Te quedan':'Te pasaste')+'</div>'+
+    const macs=sn?'':DX_MACS.map(m=>{const c=t[m[1]],o=tg[m[1]],l=o-c;return '<div><span class="tiny">'+m[0]+'</span>'+dxBar('d-'+m[1],c,o,m[2])+(l>=0?'<span class="v">'+dxN(l)+' g</span><span class="tiny">faltan de '+dxN(o)+'</span>':'<span class="v u-c-red">+'+dxN(-l)+' g</span><span class="tiny">de más</span>')+'</div>';}).join('');
+    const pr=esHoy&&!sn?dxProyeccion(aid):null;
+    if(!sn)sum='<div class="card dx-sum"><div class="dx-k">'+(r>=0?'Te quedan':'Te pasaste')+'</div>'+
       '<div class="dx-hero'+(r<0?' over':'')+'"><b>'+Math.abs(r)+'</b><span>kcal</span></div><div class="dx-sub">Objetivo '+tg.kcal+' · Comido '+t.kcal+'</div>'+
       '<div class="dx-bar">'+'<i data-dxp="d-kcal" style="--v:'+(tg.kcal?Math.min(1,t.kcal/tg.kcal):0).toFixed(3)+';background:'+(r<-tg.kcal*0.05?'var(--red)':'#cdf563')+'"></i></div>'+
       '<div class="dx-mac">'+macs+'</div>'+
@@ -12003,19 +12013,19 @@ VIEWS['ath-nutri']=function(u){
     const next=esHoy&&!resp&&primera;if(next)primera=false;
     let rows='',kc;
     if(fijo){
-      const mh=mealHoy(s.meal,sw),pm=mealMacros(mh);kc=pm.kcal+extraK;rows=smaeAthRows(mh,np);/* mh y no s.meal: con otra opción elegida las porciones deben ser las de esa opción, igual que las kcal (auditoría 2026-11-24, F3) */
-      const ochips=mealOpts(s.meal).length?dxOptChips(s.meal,mh,esHoy,pzCerr):'';
-      if(mh.recipe)rows=dxRecRow(mh,pm,esHoy,pzCerr);
+      const mh=mealHoy(s.meal,sw),pm=mealMacros(mh);kc=pm.kcal+extraK;rows=smaeAthRows(mh,np,sn);/* mh y no s.meal: con otra opción elegida las porciones deben ser las de esa opción, igual que las kcal (auditoría 2026-11-24, F3) */
+      const ochips=mealOpts(s.meal).length?dxOptChips(s.meal,mh,esHoy,pzCerr,sn):'';
+      if(mh.recipe)rows=dxRecRow(mh,pm,esHoy,pzCerr,sn);
       else (mh.items||[]).forEach((it,ii)=>{const k=Math.round((it.p||0)*4+(it.c||0)*4+(it.f||0)*9);let bt='';
         if(esHoy)bt=it.swapped?'<button class="dx-ib" data-act="eqv-undo" data-mid="'+mh.id+'" data-idx="'+ii+'" aria-label="Volver a '+esc(it.orig.food)+'" title="Volver a lo de tu menú">↺</button>'
           :(!pzCerr&&eqvOpts(aid,it).length?'<button class="dx-ib" data-act="eqv-open" data-mid="'+mh.id+'" data-idx="'+ii+'" aria-label="Cambiar '+esc(it.food)+' por un equivalente" title="Cambiar por un equivalente (solo hoy)">⇄</button>':'');
-        rows+='<div class="dx-it"><div class="nm"><span>'+esc(it.food)+foodConflictChip(foodConflict(aid,it.food),true)+'</span><span class="q'+(it.swapped?' sw':'')+'">'+esc(qtyAtl(it))+(it.swapped?' · hoy en lugar de '+esc(it.orig.food)+(it.orig.qty?' '+esc(qtyAtl(it.orig)):''):'')+'</span></div><span class="kc">'+k+'</span>'+bt+'</div>';});
+        rows+='<div class="dx-it"'+(sn&&it.supp?' data-sinnum-ok':'')+'><div class="nm"><span>'+esc(it.food)+foodConflictChip(foodConflict(aid,it.food),true)+'</span><span class="q'+(it.swapped?' sw':'')+'">'+esc(qtyAtlR(it))+(it.swapped?' · hoy en lugar de '+esc(it.orig.food)+(it.orig.qty?' '+esc(qtyAtlR(it.orig)):''):'')+'</span></div>'+(sn?'':'<span class="kc">'+k+'</span>')+bt+'</div>';});
       rows=ochips+rows;
     }else{
       const tt=dxTarget(n,s);kc=sl.length?extraK:(st&&st.kcal>0?st.kcal:tt.kcal);
-      if(tt.kcal>0)rows='<div class="dx-obj">Te toca ≈ '+tt.kcal+' kcal: '+dxN(tt.p)+' g de proteína, '+dxN(tt.c)+' g de carbos y '+dxN(tt.f)+' g de grasa</div>';
+      if(tt.kcal>0&&!sn)rows='<div class="dx-obj">Te toca ≈ '+tt.kcal+' kcal: '+dxN(tt.p)+' g de proteína, '+dxN(tt.c)+' g de carbos y '+dxN(tt.f)+' g de grasa</div>';
     }
-    rows+=sl.map(l=>dxLogRow(l,fijo)).join('');
+    rows+=sl.map(l=>dxLogRow(l,fijo,sn)).join('');
     const ckSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
     const dashSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/></svg>';
     const ck=(!fijo&&sl.length)?'<span class="dx-ck on" aria-hidden="true">'+ckSvg+'</span>'
@@ -12033,14 +12043,14 @@ VIEWS['ath-nutri']=function(u){
       if(k==='aprox'){const tt=dxTarget(n,s);extra='<div class="dx-kc"><label for="dxk_'+esc(s.id)+'">¿Cuántas kcal fueron, más o menos? <span class="tiny">Opcional</span></label><input id="dxk_'+esc(s.id)+'" type="number" inputmode="numeric" min="0" max="5000" step="50" value="'+(st&&st.kcal>0?st.kcal:'')+'" placeholder="≈ '+tt.kcal+'" data-change="dx-kcal" data-sid="'+esc(s.id)+'" data-d="'+iso+'"></div>';}
       ft='<div class="dx-stl"><span class="badge'+(k==='salte'?'':k==='cambio'?' orange':' green')+'">'+(k==='salte'?'':I.check+' ')+DX_RESP[k]+'</span><button class="hx-lnk" data-act="dx-st" data-sid="'+esc(s.id)+'" data-d="'+iso+'" data-v="">Cambiar respuesta</button></div>'+extra+(k==='salte'?'':'<div class="dx-ft">'+add+'</div>');
     }
-    secs+='<section class="dx-sec'+(next?' next':'')+(salt?' skip':'')+'"><div class="dx-sh">'+ck+'<h3>'+esc(s.name)+(next?'<span class="dx-sigue">Sigue</span>':'')+(s.time?'<small class="dx-hora">'+I.reloj+esc(s.time)+'</small>':'')+'</h3><span class="k'+(hecha?'':' pend')+'">'+(salt?'Saltada':(!fijo&&!sl.length?'≈ ':'')+kc+' kcal')+'</span></div>'+rows+ft+'</section>';
+    secs+='<section class="dx-sec'+(next?' next':'')+(salt?' skip':'')+'"><div class="dx-sh">'+ck+'<h3>'+esc(s.name)+(next?'<span class="dx-sigue">Sigue</span>':'')+(s.time?'<small class="dx-hora">'+I.reloj+esc(s.time)+'</small>':'')+'</h3>'+(sn&&!salt?'':'<span class="k'+(hecha?'':' pend')+'">'+(salt?'Saltada':(!fijo&&!sl.length?'≈ ':'')+kc+' kcal')+'</span>')+'</div>'+rows+ft+'</section>';
   });
   /* Registros viejos sin comida, o de una comida que el coach quitó del plan: no se pierden. */
   const otros=logs.filter(l=>ids.indexOf(l.slot)<0);
-  if(otros.length)secs+='<section class="dx-sec"><div class="dx-sh"><h3>Otros registros</h3><span class="k">'+otros.reduce((a,l)=>a+mealKcal(l),0)+' kcal</span></div>'+otros.map(l=>dxLogRow(l,false)).join('')+'</section>';
+  if(otros.length)secs+='<section class="dx-sec"><div class="dx-sh"><h3>Otros registros</h3>'+(sn?'':'<span class="k">'+otros.reduce((a,l)=>a+mealKcal(l),0)+' kcal</span>')+'</div>'+otros.map(l=>dxLogRow(l,false,sn)).join('')+'</section>';
 
   let supp='';
-  if(esHoy){const sc=suppAthCard(aid);if(sc)supp='<section class="dx-sec"><div class="dx-sh"><h3>Suplementos</h3><span class="k pend">'+(sc.tot?sc.n+' de '+sc.tot:'')+'</span></div><div style="padding:10px 14px">'+sc.html+'</div></section>';}
+  if(esHoy){const sc=suppAthCard(aid);if(sc)supp='<section class="dx-sec"><div class="dx-sh"><h3>Suplementos</h3><span class="k pend">'+(sc.tot?sc.n+' de '+sc.tot:'')+'</span></div><div style="padding:10px 14px"'+(sn?' data-sinnum-ok':'')+'>'+sc.html+'</div></section>';}
 
   /* CERRAR EL DÍA: la adherencia la elige el atleta; mientras no, se ve la calculada (punteada). */
   /* Auditoría 2026-11-24 (A4): antes había dos maneras de «cerrar» (tocar el número y «Guardar el día») y no quedaba
@@ -12058,7 +12068,7 @@ VIEWS['ath-nutri']=function(u){
     '<button id="dx_cmt_btn" class="btn btn-p mt8 u-w100 u-jcc" data-act="dx-save" data-d="'+iso+'"'+(cmtBorr.trim()!==cmtGuardado.trim()?'':' hidden')+'>'+I.check+' Enviar comentario</button></section>';
 
   const ayD=esHoy?dxAyerDia(aid):[],ayDK=ayD.reduce((a,x)=>a+mealKcal(x.m),0);
-  const copyDay=ayD.length?'<div class="dx-copyday"><span class="tiny">Ayer registraste '+ayD.length+' alimento'+(ayD.length>1?'s':'')+' que hoy no tienes ('+Math.round(ayDK)+' kcal).</span><button class="btn btn-g btn-sm" data-act="dx-copy-day">'+I.copy+' Repetir lo de ayer</button></div>':'';
+  const copyDay=ayD.length?'<div class="dx-copyday"><span class="tiny">Ayer registraste '+ayD.length+' alimento'+(ayD.length>1?'s':'')+' que hoy no tienes'+(sn?'':' ('+Math.round(ayDK)+' kcal)')+'.</span><button class="btn btn-g btn-sm" data-act="dx-copy-day">'+I.copy+' Repetir lo de ayer</button></div>':'';
   const conMenu=esHoy&&(n.meals||[]).some(m=>(m.items||[]).length);
   const tools=conMenu?'<div class="dx-tools"><span class="tiny">⇄ cambia un alimento por un equivalente solo por hoy.</span></div>':'';
   const superBtn=conMenu?'<button class="btn btn-g" data-act="super-open" data-aid="'+aid+'" aria-label="Lista del súper">'+icx('carrito')+'Súper</button>':'';
@@ -17387,7 +17397,7 @@ function reportSheet(aid,rw,readOnly){
   let nutriBody='';
   if(sv.nu){
     const ap=activePlanOf(aid), kc=ap?(ap.kcal||kcalFromMacros(ap)):0;
-    if(ap&&kc>0)nutriBody=macroBars(ap,true)+'<p class="tiny mt8">'+(ap.mealsPerDay?'Repartido en ~'+ap.mealsPerDay+' comidas al día · ':'')+'plan «'+esc(ap.name)+'».</p>';
+    if(ap&&kc>0)nutriBody=(readOnly&&atlSinNumeros(aid)?'':macroBars(ap,true))+'<p class="tiny mt8">'+(ap.mealsPerDay?'Repartido en ~'+ap.mealsPerDay+' comidas al día · ':'')+'plan «'+esc(ap.name)+'».</p>';
     else nutriBody='<div class="empty"><b>Sin objetivo de nutrición definido</b>'+(readOnly?'Tu coach aún no define tu objetivo de kcal y macros.':'Asigna kcal y macros en la pestaña Nutrición.')+'</div>';
   }
   /* ---- HOJA ---- */
