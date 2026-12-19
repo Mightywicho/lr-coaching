@@ -5074,7 +5074,7 @@ function medChange(sel){
    alternativas que solo existen en gramos; y si el renglón lleva rango («2 a 3 tortillas») cada equivalente lleva el
    suyo, con la misma proporción (factor = cantidad nueva / punto medio viejo) redondeado a 0.5. */
 function eqvOpts(aid,it,atl){
-  const sn=!!atl&&atlSinNumeros(aid),rg=(!atl||sn)?itRng(it):null,fo=eqvFood(it&&it.food);if(!fo)return[];
+  const sn=!!atl&&atlSinNumeros(aid),rg=itRng(it),fo=eqvFood(it&&it.food);if(!fo)return[];
   const fam=EQV_FAM[fo.cat];if(!fam)return[];
   const kc0=(+it.p||0)*4+(+it.c||0)*4+(+it.f||0)*9,mk=eqvMain(it),target=+it[mk]||0;if(kc0<=0||target<=0)return[];
   const tol=Math.max(kc0*EQV_TOL.pct,EQV_TOL.kcal),out=[];
@@ -5089,7 +5089,7 @@ function eqvOpts(aid,it,atl){
         const nm=qb?(qa+qb)/2:qa,g2=Math.round(nm*m.g*10)/10,m2=foodMacros(c.name,g2);if(!m2)return;const k2=Math.round(m2.p*4+m2.c*4+m2.f*9);
         const sc=Math.abs(k2-kc0)+(nm%1?tol*0.6:0);if(Math.abs(k2-kc0)<=tol&&(!best||sc<best.sc))best={sc,food:c.name,qty:medFmt(m.n,qa),grams:g2,med:Object.assign({n:m.n,g:+m.g,q:qa},qb?{q2:qb}:{}),p:m2.p,c:m2.c,f:m2.f,kcal:k2,dk:Math.round(k2-kc0),avoid:cf.type==='avoid'};});
       if(best){delete best.sc;out.push(best);return;}}
-    if(sn||rg)return;/* gramos: el atleta con rangos no los ve, y un renglón con rango no se puede convertir a gramos sin perderlo */
+    if(sn)return;/* gramos: solo el atleta con rangos no los ve; el coach conserva sus alternativas en gramos como siempre */
     let q=Math.round(target/(c[mk]/100)/5)*5;
     if(q<=0||q>1000)return;
     const mac=foodMacros(c.name,q);if(!mac)return;const kc=Math.round(mac.p*4+mac.c*4+mac.f*9);if(Math.abs(kc-kc0)>tol)return;
