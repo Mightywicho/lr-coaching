@@ -1478,6 +1478,8 @@ input.meta-in.old{border-style:dashed}
 .dx-resp{flex-basis:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dx-resp.dx-resp2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dx-sac{padding:8px 14px 0;display:flex;flex-direction:column;gap:6px}
+.hx-sac{padding:8px 14px 0}
+.hx-sac .dx-sac{padding:4px 0 0}
 .dx-sac-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dx-sac .btn{min-height:44px;padding:6px 8px;white-space:normal;line-height:1.2;text-align:center;justify-content:center}
 .dx-sac .btn[aria-pressed="true"]{border-color:var(--volt);color:var(--volt);background:var(--volt-12)}
@@ -5268,7 +5270,7 @@ function superOpen(aid){
    solo la elección actual): para un día pasado se toma el plan cuyas comidas casan con las marcadas ese día
    (dxPlanFor); sin marcas, el plan actual. */
 const DX_DIAS=6;
-let _dxPop=null,_dxAdd=null;
+let _dxPop=null,_dxAdd=null,_dxSacHoy=null;/* _dxSacHoy: comida recién respondida desde Hoy a la que aún se le puede preguntar cómo quedó (Luis, 2026-12-18) */
 const _dxLast={};
 function nutriEntryFor(aid,iso){return athData(aid).logs.nutrition.find(x=>x.date===iso)||null;}
 /* Como todayNutriEntry pero para cualquier fecha: CREA la entrada. Solo en acciones del atleta, nunca al pintar. */
@@ -6251,7 +6253,7 @@ function applyBrand(hex){
 }
 
 let route={view:'home',params:{}};
-function nav(view,params){route={view,params:params||{}};render();window.scrollTo(0,0);}
+function nav(view,params){_dxSacHoy=null;route={view,params:params||{}};render();window.scrollTo(0,0);}
 
 /* ---------- modal & toast ---------- */
 function openModal(title,bodyHTML,footHTML,opts){
@@ -7220,6 +7222,7 @@ Object.assign(ACTIONS,{
     nsAplicar(el.dataset.aid,k*(+el.dataset.sign<0?-1:1),el.dataset.wk);},
   'dx-st':el=>{const aid=getSession().userId,iso=el.dataset.d||todayISO(),v=el.dataset.v||'';dxStSet(aid,iso,el.dataset.sid,v);
     if(v==='salte')toast('Anotado: te la saltaste. Tu coach lo ve.');
+    _dxSacHoy=(v==='ok'||v==='cambio')&&!el.dataset.go&&atlSinNumeros(aid)?{sid:el.dataset.sid,d:iso}:null;/* Luis, 2026-12-18: desde Hoy, tras responder, se pregunta cómo quedó; «Cambié algo» va al diario, donde ya sale la pregunta */
     if(el.dataset.go)nav('ath-nutri',{});else render();},
   'dx-sac':el=>{dxSacSet(getSession().userId,el.dataset.d||todayISO(),el.dataset.sid,el.dataset.v||'');render();},
   'dx-add-open':el=>{const aid=getSession().userId,iso=el.dataset.d||todayISO(),s=dxSlots(dxPlanFor(aid,iso)).find(x=>x.id===el.dataset.sid);if(!s)return;
@@ -11158,12 +11161,15 @@ function hxNutriCard(aid){
     (sn?'':'<div class="hx-row">'+dxRing('h-ring',t.kcal,tg.kcal)+'<div class="hx-macs">'+macs+'</div></div>'+
     '<div class="hx-f">De '+tg.kcal+' objetivo · '+t.kcal+' comido</div>')+'</div>';
   const s=dxSigue(aid),iso=todayISO();
-  if(!s)return card+'<div class="hx-next"><div class="h"><span class="dx-k">Comidas de hoy</span></div><div>Ya marcaste todas tus comidas. Cierra el día con tu calificación y un comentario para tu coach.</div><div class="hx-btns"><button class="btn btn-g" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Cerrar el día</button></div></div>';
+  /* Luis, 2026-12-18: la comida que acaba de responder desde Hoy: «¿Cómo quedaste?» arriba de la que sigue, hasta que elija, la quite o salga de Hoy (nav lo borra) */
+  let sacRow='';if(sn&&_dxSacHoy&&_dxSacHoy.d===iso){const se=nutriEntryFor(aid,iso),sst=dxSt(se,_dxSacHoy.sid),ss0=dxSlots(athPlanOf(aid)).find(x=>x.id===_dxSacHoy.sid);
+    if(ss0&&sst&&(sst.s==='ok'||sst.s==='cambio'))sacRow='<div class="hx-sac"><div class="tiny">'+esc(ss0.name)+'</div>'+dxSacHTML(ss0,iso,sst)+'</div>';else _dxSacHoy=null;}
+  if(!s)return card+sacRow+'<div class="hx-next"><div class="h"><span class="dx-k">Comidas de hoy</span></div><div>Ya marcaste todas tus comidas. Cierra el día con tu calificación y un comentario para tu coach.</div><div class="hx-btns"><button class="btn btn-g" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Cerrar el día</button></div></div>';
   const fijo=dxFijo(s),e=nutriEntryFor(aid,iso);let que='',kc=0;
   if(fijo){const mh=mealHoy(s.meal,e&&e.swaps);kc=mealMacros(mh).kcal;que=mh.recipe?'<div class="hx-rec">'+recFotoHTML(mh.recipe.rid,'card')+'<div><b>'+esc(mh.recipe.name||s.name)+'</b><div class="hx-items"'+(sn?' data-sinnum-ok':'')+'>'+(mh.recipe.ingredients||[]).map(x=>{const q=dxIngQ(x);return '<span>'+esc(q[0])+(q[1]?' <i>'+esc(q[1])+'</i>':'')+'</span>';}).join('')+'</div></div></div>':(smaeHas(mh)?'<div>'+esc(smaeSummary(mh))+'</div>':'')+'<div class="hx-items">'+(mh.items||[]).map(it=>'<span'+(sn&&it.supp?' data-sinnum-ok':'')+'>'+esc(it.food)+(it.qty?' <i>'+esc(qtyAtlR(it,rngOn(athPlanOf(aid))))+'</i>':'')+'</span>').join('')+'</div>';que=dxOptHint(s.meal,mh)+que;}
   else{const tt=dxTarget(n,s);kc=tt.kcal;que=sn?'Tu coach no puso menú en esta comida: anota lo que comas.':'Te toca ≈ '+dxN(tt.p)+' g de proteína, '+dxN(tt.c)+' g de carbos y '+dxN(tt.f)+' g de grasa.';}
   const pr=sn?null:dxProyeccion(aid);
-  return card+'<div class="hx-next"><div class="h"><span class="dx-k">Sigue · '+esc(s.name)+'</span>'+(sn?'':'<span class="tiny">'+(fijo?'':'≈ ')+kc+' kcal</span>')+'</div>'+(s.time?'<div class="dx-hora">'+I.reloj+esc(s.time)+'</div>':'')+'<div>'+que+'</div>'+
+  return card+sacRow+'<div class="hx-next"><div class="h"><span class="dx-k">Sigue · '+esc(s.name)+'</span>'+(sn?'':'<span class="tiny">'+(fijo?'':'≈ ')+kc+' kcal</span>')+'</div>'+(s.time?'<div class="dx-hora">'+I.reloj+esc(s.time)+'</div>':'')+'<div>'+que+'</div>'+
     '<div class="hx-q">¿Cómo te fue con esta comida?</div>'+dxRespHTML(s,iso,fijo,true)+
     (fijo?'':'<button class="hx-lnk hx-add" data-act="dx-add-open" data-sid="'+esc(s.id)+'" data-d="'+iso+'">'+I.plus+' Prefiero anotar lo que comí</button>')+
     (pr?dxProyTxt(pr):'')+'</div>';
