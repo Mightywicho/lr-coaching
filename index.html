@@ -4954,6 +4954,40 @@ function medQtyLabel(target){const q=num(target),m=medSel(target);if(!m||!(q>0))
    de unidad y los gramos en pequeño. `est` = medida estimada por el modelo local (el coach la ve marcada «≈»).
    Todos los alimentos van por 100 g (el formato «por pieza» se quitó en la fase 5, 2026-12-17). */
 function itMed(it){const m=it&&it.med;return m&&+m.g>0&&+m.q>0&&m.n?m:null;}
+/* ===== Rangos «de–a» en el renglón (2026-12-18, pedido de Luis) =====
+   «2 a 3 tortillas»: el renglón guarda `med.q2` (el tope). Mientras el plan tenga `rangos` activo en modo menú,
+   `grams/p/c/f` valen el PUNTO MEDIO del rango: así el registro del atleta, la adherencia, el progreso y el súper
+   siguen leyendo los mismos campos de siempre y no hace falta tocar ninguna ruta del atleta. Apagar el interruptor
+   devuelve cada renglón a q×g exactamente (el rango `q2` se conserva por si se vuelve a encender).
+   Los renglones de suplemento (`supp`) y las comidas-receta no entran: su dosis es fija. */
+function rngOn(ap){return !!ap&&ap.mode==='menu'&&!!ap.rangos;}
+function itRng(it){const m=itMed(it);return m&&+m.q2>+m.q?m:null;}
+function rngApply(it,on){
+  if(!it||it.supp)return it;const m=itMed(it);if(!m)return it;
+  const q=on&&itRng(it)?(+m.q+ +m.q2)/2:+m.q,g=Math.round(q*(+m.g)*10)/10,mac=foodMacros(it.food,g);
+  const o=Object.assign({},it,{grams:g});if(mac){o.p=mac.p;o.c=mac.c;o.f=mac.f;}return o;
+}
+function planRngApply(ap){
+  const on=rngOn(ap),fix=m=>{if(!m||m.recipe)return;if(Array.isArray(m.items))m.items=m.items.map(it=>rngApply(it,on));};
+  ((ap&&ap.meals)||[]).forEach(m=>{fix(m);if(m&&!m.recipe&&Array.isArray(m.opts))m.opts.forEach(fix);});
+}
+/* totales mín–máx para el coach: mín = todo a q×g, máx = rangos a q2×g; lo fijo suma igual en ambos.
+   Con opciones cuenta la opción abierta (micOptVista), igual que el resto del progreso del día. */
+function rngTot(meals){
+  const lo={p:0,c:0,f:0},hi={p:0,c:0,f:0};
+  (meals||[]).forEach(m=>{
+    const v=micOptVista(m);
+    if(v.recipe||!(v.items||[]).length){const x=mealMacros(v);['p','c','f'].forEach(k=>{lo[k]+=x[k];hi[k]+=x[k];});return;}
+    v.items.forEach(it=>{
+      const r=!it.supp&&itRng(it);let a=it,b=it;
+      if(r){const ma=foodMacros(it.food,Math.round(+r.q*(+r.g)*10)/10),mb=foodMacros(it.food,Math.round(+r.q2*(+r.g)*10)/10);if(ma&&mb){a=ma;b=mb;}}
+      ['p','c','f'].forEach(k=>{lo[k]+=+a[k]||0;hi[k]+=+b[k]||0;});
+    });
+    if(v.eqv){const e=smaeMac(v.eqv);['p','c','f'].forEach(k=>{lo[k]+=e[k]||0;hi[k]+=e[k]||0;});}
+  });
+  const fin=t=>{const p=+t.p.toFixed(1),c=+t.c.toFixed(1),f=+t.f.toFixed(1);return{p:p,c:c,f:f,kcal:Math.round(p*4+c*4+f*9)};};
+  return{min:fin(lo),max:fin(hi)};
+}
 function qtyAtl(it){return qtyTxt(it).replace(/\s*\(\s*[\d.,]+\s*(g|ml)\s*\)\s*$/i,'');}
 function medOpts(fo,md){const ms=dxaMeds(fo).filter(m=>!/^1 porci[oó]n \(\s*100\s*(g|ml)\s*\)$/i.test(String(m.n||'').trim()));if(md&&!ms.some(m=>m.n===md.n&&+m.g===+md.g))ms.unshift({n:md.n,g:+md.g,est:md.est});return ms;}
 function miMedHTML(aid,mid,ii,it,fo){
