@@ -358,6 +358,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .mi-gr{white-space:nowrap}
 /* Con rangos (Luis, 2026-12-18) la fila lleva «a» y «de–a g»: el bloque puede partirse en dos líneas y encoger, para no aplastar el nombre */
 .mi-q.mi-rg{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;max-width:46%}
+.mi-q.mi-sm{flex-wrap:wrap;justify-content:flex-end}/* aviso «Sin medida» en un plan sin rangos: baja debajo del nombre sin romper la fila */
 .mi-q.mi-rg .mi-in{width:56px}
 .mi-q.mi-rg .mi-u{max-width:96px;min-width:0}
 .mq{display:flex;gap:6px;padding:2px 14px 10px;flex-wrap:wrap}
@@ -2820,6 +2821,7 @@ async function pushBlob(){
   return{ok:false,conflict:false,err:new Error('El servidor no aceptó el guardado (0 filas actualizadas).')};
 }
 function saveState(){
+  _snMemo={};
   try{nuUndoTrack();}catch(e){console.warn('deshacer',e);}
   /* Sin conexión no se escribe NADA, ni el navegador. La copia local es lo único que
      permite abrir offline la próxima vez: pisarla con cambios que nunca van a subir la
@@ -5031,7 +5033,13 @@ function qtyAtl(it){return qtyTxt(it).replace(/\s*\(\s*[\d.,]+\s*(g|ml)\s*\)\s*$
    ninguna vista (ni en el plan de descanso sin rangos, ni en días pasados): si se mostraran en un día sí y en otro no,
    se podría restar y recuperar la cifra. Por eso la decisión es por atleta, no por plan ni por fecha. Las vistas del
    atleta preguntan aquí; el inventario de lugares está en verif/inventario.md. */
-function atlSinNumeros(aid){const pl=(nutriOf(aid)||{}).plans||[];return pl.some(rngOn);}
+/* Luis, 2026-12-18: se pregunta por cada renglón y nutriOf reconstruye todos los planes; se guarda el resultado por atleta
+   durante una pintada (render y saveState lo vacían, así un cambio de interruptor nunca queda con el valor viejo). */
+let _snMemo={};
+function atlSinNumeros(aid){if(aid in _snMemo)return _snMemo[aid];const pl=(nutriOf(aid)||{}).plans||[];return(_snMemo[aid]=pl.some(rngOn));}
+/* Luis, 2026-12-18: el sufijo «(N kcal)» que la adopción del catálogo agrega a nombres repetidos es una kcal visible; al atleta
+   sin números se le quita solo al mostrar (el nombre guardado no cambia, así el diario y los planes siguen casando). */
+function nomAtl(nm,sn){return sn?String(nm==null?'':nm).replace(/\s*\(\d+ kcal\)/g,''):nm;}
 /* Luis, 2026-12-18: `qty` solo guarda la cantidad «de» («2 tortillas»). Con rango el atleta lee «2 a 3 tortillas»:
    número de la medida «de» + « a » + la medida «a» ya conjugada (plural) por medFmt. Sin rango = qtyAtl, idéntico a hoy. */
 function qtyAtlR(it,on){
@@ -5047,15 +5055,19 @@ function qtyAtlR(it,on){
 function medOpts(fo,md){const ms=dxaMeds(fo).filter(m=>!/^1 porci[oó]n \(\s*100\s*(g|ml)\s*\)$/i.test(String(m.n||'').trim()));if(md&&!ms.some(m=>m.n===md.n&&+m.g===+md.g))ms.unshift({n:md.n,g:+md.g,est:md.est});return ms;}
 function miMedHTML(aid,mid,ii,it,fo){
   if(!fo)return '';
-  const md=itMed(it),ms=medOpts(fo,md);if(!ms.length)return '';
+  const md=itMed(it),ms=medOpts(fo,md),rn=rngOn(activePlanOf(aid));
+  /* Luis, 2026-12-18: el aviso sale siempre que el atleta vaya a ver gramos: plan con rangos o CUALQUIER otro plan suyo con
+     rangos (atlSinNumeros), y también en alimentos sin ninguna medida casera (antes se devolvía '' sin chip) */
+  const chip=!md&&!it.supp&&(rn||atlSinNumeros(aid))?'<span class="chip orange tiny" title="Elige una medida: con rangos tu atleta vería gramos">Sin medida</span>':'';
+  if(!ms.length)return chip?'<span class="mi-q mi-sm"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="5" value="'+piQty(it)+'" data-change="mi-qty" data-aid="'+aid+'" data-meal="'+mid+'" data-idx="'+ii+'" aria-label="Cantidad de '+esc(it.food)+'"><span class="tiny">'+foodU(fo)+'</span>'+chip+'</span>':'';
   const u=foodU(fo),sel=md?ms.findIndex(m=>m.n===md.n&&+m.g===+md.g):-1,q=md?md.q:piQty(it),gr=+it.grams||(md?md.q*md.g:0);
-  const da=' data-aid="'+aid+'" data-meal="'+mid+'" data-idx="'+ii+'"',rn=rngOn(activePlanOf(aid));
-  return '<span class="mi-q'+(rn&&!it.supp?' mi-rg':'')+'"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(md?'0.5':'5')+'" value="'+q+'" data-change="mi-qty"'+da+' aria-label="Cantidad de '+esc(it.food)+'">'+
+  const da=' data-aid="'+aid+'" data-meal="'+mid+'" data-idx="'+ii+'"';
+  return '<span class="mi-q'+(rn&&!it.supp?' mi-rg':chip?' mi-sm':'')+'"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(md?'0.5':'5')+'" value="'+q+'" data-change="mi-qty"'+da+' aria-label="Cantidad de '+esc(it.food)+'">'+
     '<select class="mi-u" data-change="mi-med"'+da+' aria-label="Unidad de '+esc(it.food)+'"><option value="g">'+u+'</option>'+
     ms.map((m,i)=>'<option value="'+i+'" data-g="'+(+m.g)+'" data-n="'+esc(m.n)+'"'+(m.est?' data-est="1"':'')+(i===sel?' selected':'')+'>'+esc(medFmt(m.n,1).replace(/^1\s+/,''))+(m.est?' ≈':'')+'</option>').join('')+'</select>'+
     (md&&rn&&!it.supp?'<span class="tiny">a</span><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="0.5" value="'+(+md.q2>+md.q?+md.q2:'')+'" placeholder="—" data-change="mi-q2"'+da+' aria-label="Hasta cuántas de '+esc(it.food)+'">':'')+
     (md?'<span class="tiny mi-gr"'+(md.est?' title="Peso estimado: revísalo"':'')+'>'+(md.est?'≈ ':'')+(rn&&!it.supp&&itRng(it)?fmtG(md.q*md.g)+'–'+fmtG(md.q2*md.g):fmtG(gr))+' '+u+'</span>':'')+
-    (!md&&rn&&!it.supp?'<span class="chip orange tiny" title="Elige una medida: con rangos tu atleta vería gramos">Sin medida</span>':'')+'</span>';
+    chip+'</span>';
 }
 function miMedSet(el){
   const ap=activePlanOf(el.dataset.aid),m=mealById(ap,el.dataset.meal);if(!m)return;
@@ -5535,7 +5547,7 @@ function dxaDet(){const box=document.getElementById('dx_det');if(!box)return;con
     sinPaso=sn&&s.mi==='g';/* gramos sin medida: solo la casilla vacía, los − y + enseñarían números */
   box.innerHTML='<div class="dxa-bg" data-act="dxa-close"></div>'+
     '<div class="dxa-det" role="dialog" aria-label="'+esc(fo.name)+'"><span class="dxa-asa" aria-hidden="true"></span>'+
-    '<div class="dxa-dh"><div><h4>'+esc(fo.name)+'</h4><span class="tiny">'+esc(fo.cat||'Otros')+(sn?'':' · '+fresKc(fo)+' kcal por 100 '+foodU(fo))+'</span></div>'+
+    '<div class="dxa-dh"><div><h4>'+esc(nomAtl(fo.name,sn))+'</h4><span class="tiny">'+esc(fo.cat||'Otros')+(sn?'':' · '+fresKc(fo)+' kcal por 100 '+foodU(fo))+'</span></div>'+
     '<button type="button" class="fpm-fav'+(fav?' on':'')+'" data-act="fpx-fav" data-name="'+esc(fo.name)+'" aria-pressed="'+fav+'" aria-label="'+favT+'" title="'+favT+'">'+(fav?'★':'☆')+'</button>'+
     '<button type="button" class="dxa-x" data-act="dxa-close" aria-label="Cerrar">'+I.x+'</button></div>'+
     '<div class="dxa-cant"><div><label for="dxa_u">Medida</label><select id="dxa_u">'+opts+'</select></div>'+
@@ -6808,9 +6820,9 @@ function startVersionWatch(){
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkAppVersion();});
 }
 function render(){
-  _revMemo={}; /* revNovedades se calcula una vez por atleta y por pintada (ver revNovedades) */
+  _snMemo={};_revMemo={}; /* revNovedades se calcula una vez por atleta y por pintada (ver revNovedades) */
   try{renderUnsafe();}catch(e){showRenderError(e);}
-  _revMemo=null;
+  _revMemo=null;_snMemo={};
 }
 /* ---- El shell se monta UNA vez; después solo se reemplaza lo que cambió ----
    Antes cada acción reconstruía el documento entero con un solo innerHTML sobre #app:
@@ -7261,7 +7273,7 @@ Object.assign(ACTIONS,{
   'dx-del':el=>{const aid=getSession().userId,d=athData(aid),l=(d.logs.meals||[]).find(m=>m.id===el.dataset.id);if(!l)return;
     d.logs.meals=d.logs.meals.filter(m=>m.id!==l.id);syncMealDel(aid,l.id);if(l.slot)dxTrasLog(aid,l.date,l.slot);saveStateCola();
     const pinta=()=>{if(document.getElementById('dx_added'))dxAddRefresh();else render();};pinta();
-    toastUndo('Quitado: '+(l.name||'').split(' · ')[0],()=>{const dd=athData(aid);dd.logs.meals=dd.logs.meals||[];if(dd.logs.meals.some(m=>m.id===l.id))return;dd.logs.meals.push(l);syncMealAdd(aid,l);if(l.slot)dxTrasLog(aid,l.date,l.slot);saveStateCola();pinta();});},
+    toastUndo('Quitado: '+nomAtl((l.name||'').split(' · ')[0],atlSinNumeros(aid)),()=>{const dd=athData(aid);dd.logs.meals=dd.logs.meals||[];if(dd.logs.meals.some(m=>m.id===l.id))return;dd.logs.meals.push(l);syncMealAdd(aid,l);if(l.slot)dxTrasLog(aid,l.date,l.slot);saveStateCola();pinta();});},
   'dx-adh':el=>{const aid=getSession().userId,iso=el.dataset.d||todayISO(),e=nutriEntryMake(aid,iso),c=document.getElementById('dx_cmt');
     if(c&&c.value.trim()){e.comment=c.value.trim();keepClear('dx_cmt_'+iso);}
     e.adherence=+el.dataset.v;e.adhManual=true;syncNutriRowE(aid,e);saveStateCola();toast('Guardado: '+e.adherence+' de 5. Tu coach la ve.');render();},
@@ -10025,7 +10037,7 @@ Object.assign(ACTIONS,{
   /* ---- planes por tipo de día ---- */
   'plan-select':el=>{const n=nutriOf(el.dataset.aid);n.activePlan=el.dataset.pid;saveState();render();},
   'plan-add':el=>{let opts='';Object.keys(PLAN_TYPES).forEach(k=>{opts+='<option value="'+k+'">'+PLAN_TYPES[k].lbl+'</option>';});const base=activePlanOf(el.dataset.aid),nb=(base.meals||[]).length;openModal('Nuevo plan de día','<div class="frow2"><div><label>Nombre</label><input id="pl_name" placeholder="Día pesado"></div><div><label>Tipo</label><select id="pl_type">'+opts+'</select></div></div><p class="tiny">El plan nuevo copia los macros de «'+esc(base.name)+'»; ajústalos después.</p>'+(nb?'<label class="chkl"><input type="checkbox" id="pl_copy" checked> Copiar también sus '+nb+' comidas (luego cambias lo que haga falta)</label>':''),'<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="plan-add-save" data-aid="'+el.dataset.aid+'">Crear</button>');},
-  'plan-add-save':el=>{const n=nutriOf(el.dataset.aid),base=activePlanOf(el.dataset.aid),tp=val('pl_type')||'custom';const nm=val('pl_name')||PLAN_TYPES[tp].lbl;const id=uid();n.plans.push({id,name:nm,type:tp,mode:base.mode||'macros',kcal:base.kcal||0,protein:base.protein||0,carbs:base.carbs||0,fat:base.fat||0,mealsPerDay:base.mealsPerDay||4,shape:base.shape||'igual',eqvDay:Object.assign({},base.eqvDay||{}),meals:(document.getElementById('pl_copy')||{}).checked?(base.meals||[]).map(mealCopy):[],notes:''});n.activePlan=id;saveState();closeModal();toast('Plan «'+nm+'» creado');render();},
+  'plan-add-save':el=>{const n=nutriOf(el.dataset.aid),base=activePlanOf(el.dataset.aid),tp=val('pl_type')||'custom';const nm=val('pl_name')||PLAN_TYPES[tp].lbl;const id=uid();n.plans.push({id,name:nm,type:tp,mode:base.mode||'macros',kcal:base.kcal||0,protein:base.protein||0,carbs:base.carbs||0,fat:base.fat||0,mealsPerDay:base.mealsPerDay||4,shape:base.shape||'igual',eqvDay:Object.assign({},base.eqvDay||{}),meals:(document.getElementById('pl_copy')||{}).checked?(base.meals||[]).map(mealCopy):[],notes:''});planRngApply(n.plans[n.plans.length-1]);/* Luis, 2026-12-18: el plan nuevo no copia `rangos`; sus gramos vuelven a q×g */n.activePlan=id;saveState();closeModal();toast('Plan «'+nm+'» creado');render();},
   'plan-rename':el=>{const p=activePlanOf(el.dataset.aid);let opts='';Object.keys(PLAN_TYPES).forEach(k=>{opts+='<option value="'+k+'"'+(p.type===k?' selected':'')+'>'+PLAN_TYPES[k].lbl+'</option>';});openModal('Renombrar plan','<div class="frow2"><div><label>Nombre</label><input id="pl_name" value="'+esc(p.name)+'"></div><div><label>Tipo</label><select id="pl_type">'+opts+'</select></div></div>','<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="plan-rename-save" data-aid="'+el.dataset.aid+'" data-pid="'+el.dataset.pid+'">Guardar</button>');},
   'plan-rename-save':el=>{const n=nutriOf(el.dataset.aid),p=n.plans.find(x=>x.id===el.dataset.pid);if(p){p.name=val('pl_name')||p.name;p.type=val('pl_type')||p.type;}saveState();closeModal();render();},
   'plan-del':el=>{const n=nutriOf(el.dataset.aid);if(n.plans.length<=1){toast('Debe quedar al menos un plan','err');return;}confirmModal('Eliminar plan','Se borrará este plan de día y su menú.','plan-del-do','data-aid="'+el.dataset.aid+'" data-pid="'+el.dataset.pid+'"');},
@@ -10033,8 +10045,8 @@ Object.assign(ACTIONS,{
   'pnutri-mode':el=>{const aid=el.dataset.aid;pnutriReadTargets(aid);const ap=activePlanOf(aid),to=el.dataset.mode,nI=to==='eqv'&&ap.mode!=='eqv'?smaeMenuItemsN(ap):0;
     if(nI){openModal('Pasar a equivalentes','<p class="muted">Este plan tiene <b>'+nI+' alimento'+(nI>1?'s':'')+'</b> en su menú. Si los conservas, quedan como alimentos fijos y se suman a las porciones de equivalentes: el plan casi duplicaría calorías.</p><p class="tiny mt8">Si empiezas sin ellos, los guardo aparte y reaparecen tal cual si vuelves a «Menú cerrado».</p>',
       '<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-g" data-act="smae-mode-go" data-aid="'+aid+'" data-keep="1">Conservarlos como fijos</button><button class="btn btn-p" data-act="smae-mode-go" data-aid="'+aid+'" data-keep="0">Empezar sin ellos</button>');return;}
-    smaeModeSwitch(ap,to);ap.mode=to;saveState();render();},
-  'smae-mode-go':el=>{const ap=activePlanOf(el.dataset.aid),keep=el.dataset.keep==='1';smaeModeSwitch(ap,'eqv',keep);ap.mode='eqv';closeModal();saveState();render();
+    smaeModeSwitch(ap,to);ap.mode=to;planRngApply(ap);/* Luis, 2026-12-18: rngOn depende del modo; los gramos se ajustan al nuevo estado */saveState();render();},
+  'smae-mode-go':el=>{const ap=activePlanOf(el.dataset.aid),keep=el.dataset.keep==='1';smaeModeSwitch(ap,'eqv',keep);ap.mode='eqv';planRngApply(ap);closeModal();saveState();render();
     toast(keep?'Los alimentos quedaron como fijos: revisa el total del plan':'Menú guardado aparte: vuelve a «Menú cerrado» y reaparece');},
   'pnutri-rangos':el=>{const aid=el.dataset.aid;pnutriReadTargets(aid);const ap=activePlanOf(aid);if(ap.mode!=='menu')return;
     if(ap.rangos)delete ap.rangos;else ap.rangos=true;planRngApply(ap);/* solo aquí: reescribe los gramos de todo renglón con medida */
@@ -10145,7 +10157,7 @@ Object.assign(ACTIONS,{
     openModal('Duplicar comida',rows,'<button class="btn btn-g" data-act="modal-close">Cancelar</button>');},
   'pmeal-dup-do':el=>{const aid=el.dataset.aid,n=nutriOf(aid),ap=activePlanOf(aid),ms=ap.meals||[],i=ms.findIndex(x=>x.id===el.dataset.meal);if(i<0)return;
     const to=n.plans.find(p=>p.id===el.dataset.to)||ap,c=mealCopy(ms[i]);
-    if(to===ap){c.name=c.name+' (copia)';ms.splice(i+1,0,c);}else{to.meals=to.meals||[];to.meals.push(c);toast('Copiada a «'+to.name+'»');}
+    if(to===ap){c.name=c.name+' (copia)';ms.splice(i+1,0,c);}else{to.meals=to.meals||[];to.meals.push(c);planRngApply(to);/* Luis, 2026-12-18: el destino aplica su propia regla de gramos (punto medio solo con rangos) */toast('Copiada a «'+to.name+'»');}
     saveState();closeModal();render();},
   'mq-add':el=>{const aid=el.dataset.aid,mid=el.dataset.meal,ap=activePlanOf(aid),m=mealById(ap,mid);if(!m)return;
     const qid='mq_'+mid,fname=val(qid),qty=medGrams(qid+'_g'),inp=document.getElementById(qid);
@@ -11187,7 +11199,7 @@ function hxNutriCard(aid){
     if(ss0&&sst&&(sst.s==='ok'||sst.s==='cambio'))sacRow='<div class="hx-sac"><div class="tiny">'+esc(ss0.name)+'</div>'+dxSacHTML(ss0,iso,sst)+'</div>';else _dxSacHoy=null;}
   if(!s)return card+sacRow+'<div class="hx-next"><div class="h"><span class="dx-k">Comidas de hoy</span></div><div>Ya marcaste todas tus comidas. Cierra el día con tu calificación y un comentario para tu coach.</div><div class="hx-btns"><button class="btn btn-g" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Cerrar el día</button></div></div>';
   const fijo=dxFijo(s),e=nutriEntryFor(aid,iso);let que='',kc=0;
-  if(fijo){const mh=mealHoy(s.meal,e&&e.swaps);kc=mealMacros(mh).kcal;que=mh.recipe?'<div class="hx-rec">'+recFotoHTML(mh.recipe.rid,'card')+'<div><b>'+esc(mh.recipe.name||s.name)+'</b><div class="hx-items"'+(sn?' data-sinnum-ok':'')+'>'+(mh.recipe.ingredients||[]).map(x=>{const q=dxIngQ(x);return '<span>'+esc(q[0])+(q[1]?' <i>'+esc(q[1])+'</i>':'')+'</span>';}).join('')+'</div></div></div>':(smaeHas(mh)?'<div>'+esc(smaeSummary(mh))+'</div>':'')+'<div class="hx-items">'+(mh.items||[]).map(it=>'<span'+(sn&&it.supp?' data-sinnum-ok':'')+'>'+esc(it.food)+(it.qty?' <i>'+esc(qtyAtlR(it,rngOn(athPlanOf(aid))))+'</i>':'')+'</span>').join('')+'</div>';que=dxOptHint(s.meal,mh)+que;}
+  if(fijo){const mh=mealHoy(s.meal,e&&e.swaps);kc=mealMacros(mh).kcal;que=mh.recipe?'<div class="hx-rec">'+recFotoHTML(mh.recipe.rid,'card')+'<div><b>'+esc(mh.recipe.name||s.name)+'</b><div class="hx-items"'+(sn?' data-sinnum-ok':'')+'>'+(mh.recipe.ingredients||[]).map(x=>{const q=dxIngQ(x);return '<span>'+esc(q[0])+(q[1]?' <i>'+esc(q[1])+'</i>':'')+'</span>';}).join('')+'</div></div></div>':(smaeHas(mh)?'<div>'+esc(smaeSummary(mh))+'</div>':'')+'<div class="hx-items">'+(mh.items||[]).map(it=>'<span'+(sn&&it.supp?' data-sinnum-ok':'')+'>'+esc(nomAtl(it.food,sn))+(it.qty?' <i>'+esc(qtyAtlR(it,rngOn(athPlanOf(aid))))+'</i>':'')+'</span>').join('')+'</div>';que=dxOptHint(s.meal,mh)+que;}
   else{const tt=dxTarget(n,s);kc=tt.kcal;que=sn?'Tu coach no puso menú en esta comida: anota lo que comas.':'Te toca ≈ '+dxN(tt.p)+' g de proteína, '+dxN(tt.c)+' g de carbos y '+dxN(tt.f)+' g de grasa.';}
   const pr=sn?null:dxProyeccion(aid);
   return card+sacRow+'<div class="hx-next"><div class="h"><span class="dx-k">Sigue · '+esc(s.name)+'</span>'+(sn?'':'<span class="tiny">'+(fijo?'':'≈ ')+kc+' kcal</span>')+'</div>'+(s.time?'<div class="dx-hora">'+I.reloj+esc(s.time)+'</div>':'')+'<div>'+que+'</div>'+
@@ -12087,8 +12099,8 @@ VIEWS['ath-nutri']=function(u){
       if(mh.recipe)rows=dxRecRow(mh,pm,esHoy,pzCerr,sn);
       else (mh.items||[]).forEach((it,ii)=>{const k=Math.round((it.p||0)*4+(it.c||0)*4+(it.f||0)*9);let bt='';
         if(esHoy)bt=it.swapped?'<button class="dx-ib" data-act="eqv-undo" data-mid="'+mh.id+'" data-idx="'+ii+'" aria-label="Volver a '+esc(it.orig.food)+'" title="Volver a lo de tu menú">↺</button>'
-          :(!pzCerr&&eqvOpts(aid,it,true).length?'<button class="dx-ib" data-act="eqv-open" data-mid="'+mh.id+'" data-idx="'+ii+'" aria-label="Cambiar '+esc(it.food)+' por un equivalente" title="Cambiar por un equivalente (solo hoy)">⇄</button>':'');
-        rows+='<div class="dx-it"'+(sn&&it.supp?' data-sinnum-ok':'')+'><div class="nm"><span>'+esc(it.food)+foodConflictChip(foodConflict(aid,it.food),true)+'</span><span class="q'+(it.swapped?' sw':'')+'">'+esc(qtyAtlR(it,rngOn(n)))+(it.swapped?' · hoy en lugar de '+esc(it.orig.food)+(it.orig.qty?' '+esc(qtyAtlR(it.orig,rngOn(n))):''):'')+'</span></div>'+(sn?'':'<span class="kc">'+k+'</span>')+bt+'</div>';});
+          :(!pzCerr&&eqvOpts(aid,it,true).length?'<button class="dx-ib" data-act="eqv-open" data-mid="'+mh.id+'" data-idx="'+ii+'" aria-label="Cambiar '+esc(nomAtl(it.food,sn))+' por un equivalente" title="Cambiar por un equivalente (solo hoy)">⇄</button>':'');
+        rows+='<div class="dx-it"'+(sn&&it.supp?' data-sinnum-ok':'')+'><div class="nm"><span>'+esc(nomAtl(it.food,sn))+foodConflictChip(foodConflict(aid,it.food),true)+'</span><span class="q'+(it.swapped?' sw':'')+'">'+esc(qtyAtlR(it,rngOn(n)))+(it.swapped?' · hoy en lugar de '+esc(nomAtl(it.orig.food,sn))+(it.orig.qty?' '+esc(qtyAtlR(it.orig,rngOn(n))):''):'')+'</span></div>'+(sn?'':'<span class="kc">'+k+'</span>')+bt+'</div>';});
       rows=ochips+rows;
     }else{
       const tt=dxTarget(n,s);kc=sl.length?extraK:(st&&st.kcal>0?st.kcal:tt.kcal);
@@ -12882,8 +12894,8 @@ Object.assign(ACTIONS,{
   'eqv-open':el=>{const aid=getSession().userId,m=mealById(athPlanOf(aid),el.dataset.mid),i=+el.dataset.idx,it=m&&(m.items||[])[i];if(!it)return;
     if(pzFrena(el,aid))return;
     const ops=eqvOpts(aid,it,true),kc0=Math.round((it.p||0)*4+(it.c||0)*4+(it.f||0)*9),sn=atlSinNumeros(aid);/* Luis, 2026-12-18: con rangos, ni kcal ni macros ni gramos */
-    let rows='';ops.forEach((o,k)=>{rows+='<button class="mcheck u-w100 u-tl" data-act="eqv-pick" data-mid="'+m.id+'" data-idx="'+i+'" data-k="'+k+'"><span class="mt2"><b>'+esc(o.food)+'</b> · '+esc(sn?qtyAtlR(o,true):o.qty)+(o.avoid?' <span class="badge orange">'+icx('prohibido')+'evitar</span>':'')+(sn?'':'<div class="tiny">'+o.kcal+' kcal ('+(o.dk>0?'+':'')+o.dk+') · P'+o.p+' C'+o.c+' G'+o.f+'</div>')+'</span></button>';});
-    openModal('Cambiar '+esc(it.food),'<p class="tiny mb8">En tu menú: <b>'+esc(it.food)+(it.qty?' · '+esc(sn?qtyAtlR(it,rngOn(athPlanOf(aid))):qtyAtl(it)):'')+'</b>'+(sn?'':' · '+kc0+' kcal · P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0))+'</p>'+(rows||'<div class="empty"><b>Sin equivalentes</b>No hay alimentos parecidos en la base de tu coach.</div>')+'<p class="tiny mt8">'+(sn?'Cantidades parecidas a las de tu menú.':'Cantidades calculadas para darte lo mismo de su macro principal con calorías parecidas.')+' Solo vale hoy; tu coach verá el cambio.</p>','<button class="btn btn-g" data-act="modal-close">Cancelar</button>');},
+    let rows='';ops.forEach((o,k)=>{rows+='<button class="mcheck u-w100 u-tl" data-act="eqv-pick" data-mid="'+m.id+'" data-idx="'+i+'" data-k="'+k+'"><span class="mt2"><b>'+esc(nomAtl(o.food,sn))+'</b> · '+esc(sn?qtyAtlR(o,true):o.qty)+(o.avoid?' <span class="badge orange">'+icx('prohibido')+'evitar</span>':'')+(sn?'':'<div class="tiny">'+o.kcal+' kcal ('+(o.dk>0?'+':'')+o.dk+') · P'+o.p+' C'+o.c+' G'+o.f+'</div>')+'</span></button>';});
+    openModal('Cambiar '+esc(nomAtl(it.food,sn)),'<p class="tiny mb8">En tu menú: <b>'+esc(nomAtl(it.food,sn))+(it.qty?' · '+esc(sn?qtyAtlR(it,rngOn(athPlanOf(aid))):qtyAtl(it)):'')+'</b>'+(sn?'':' · '+kc0+' kcal · P'+(it.p||0)+' C'+(it.c||0)+' G'+(it.f||0))+'</p>'+(rows||'<div class="empty"><b>Sin equivalentes</b>No hay alimentos parecidos en la base de tu coach.</div>')+'<p class="tiny mt8">'+(sn?'Cantidades parecidas a las de tu menú.':'Cantidades calculadas para darte lo mismo de su macro principal con calorías parecidas.')+' Solo vale hoy; tu coach verá el cambio.</p>','<button class="btn btn-g" data-act="modal-close">Cancelar</button>');},
   'eqv-pick':el=>{const aid=getSession().userId,m=mealById(athPlanOf(aid),el.dataset.mid),i=+el.dataset.idx,it=m&&(m.items||[])[i];if(!it)return;if(pzCerrado(aid)){pzFrena(el,aid);return;}const o=eqvOpts(aid,it,true)[+el.dataset.k];if(!o)return;
     const e=todayNutriEntry(aid);e.swaps=Object.assign({},e.swaps||{});e.swaps[m.id+'|'+i]=pzMarca(aid,Object.assign({from:it.food,food:o.food,qty:o.qty,grams:o.grams,p:o.p,c:o.c,f:o.f},o.med?{med:o.med}:{}));
     syncNutriRow(aid);saveStateCola();closeModal();render();toast('Hoy: '+o.food+' en lugar de '+it.food);},
@@ -13511,6 +13523,7 @@ function applyTplNutri(aid,t){
   if(!plans.length)plans.push({id:uid(),name:'Día normal',type:'normal',mode:'macros',kcal:0,protein:0,carbs:0,fat:0,mealsPerDay:4,meals:[],notes:''});
   const sups=dcopy(t.supplements||[]),_sm={};sups.forEach(s=>{const o=s.id;s.id=uid();_sm[o]=s.id;if(s.where){const w=String(s.where).split('|');s.where=(_pm[w[0]]&&_mm[w[1]])?_pm[w[0]]+'|'+_mm[w[1]]:'';}});
   plans.forEach(p=>(p.meals||[]).forEach(m=>(m.items||[]).forEach(it=>{if(it.supp){if(_sm[it.supp])it.supp=_sm[it.supp];else delete it.supp;}})));
+  plans.forEach(planRngApply);/* Luis, 2026-12-18: la plantilla puede venir de otro estado de `rangos`; gramos coherentes con su interruptor */
   d.nutrition={activePlan:actId||plans[0].id,plans:plans,supplements:sups};
   if(dp)d.nutrition.dietProfile=dp;/* el perfil de alimentación es del atleta, no se toca */
   if(cl)d.nutrition.clinico=cl;/* las consideraciones clínicas (suplementación) también son del atleta */
