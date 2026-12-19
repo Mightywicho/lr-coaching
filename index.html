@@ -5017,6 +5017,18 @@ function rngTotHTML(ap,tgt,pw){
     '<span class="tiny">Las barras de abajo cuentan el punto medio.</span></div>';
 }
 function qtyAtl(it){return qtyTxt(it).replace(/\s*\(\s*[\d.,]+\s*(g|ml)\s*\)\s*$/i,'');}
+/* Luis, 2026-12-18: un atleta con ALGÚN plan de Menú cerrado con rangos no ve kcal, macros ni gramos de alimento en
+   ninguna vista (ni en el plan de descanso sin rangos, ni en días pasados): si se mostraran en un día sí y en otro no,
+   se podría restar y recuperar la cifra. Por eso la decisión es por atleta, no por plan ni por fecha. Las vistas del
+   atleta preguntan aquí; el inventario de lugares está en verif/inventario.md. */
+function atlSinNumeros(aid){const pl=(nutriOf(aid)||{}).plans||[];return pl.some(rngOn);}
+/* Luis, 2026-12-18: `qty` solo guarda la cantidad «de» («2 tortillas»). Con rango el atleta lee «2 a 3 tortillas»:
+   número de la medida «de» + « a » + la medida «a» ya conjugada (plural) por medFmt. Sin rango = qtyAtl, idéntico a hoy. */
+function qtyAtlR(it){
+  const m=itRng(it);if(!m)return qtyAtl(it);
+  const a=medFmt(m.n,+m.q),b=medFmt(m.n,+m.q2),na=/^[\d.,]+(?=\s)/.exec(a);
+  return na&&/^[\d.,]+\s/.test(b)?na[0]+' a '+b:a+' a '+b;
+}
 function medOpts(fo,md){const ms=dxaMeds(fo).filter(m=>!/^1 porci[oó]n \(\s*100\s*(g|ml)\s*\)$/i.test(String(m.n||'').trim()));if(md&&!ms.some(m=>m.n===md.n&&+m.g===+md.g))ms.unshift({n:md.n,g:+md.g,est:md.est});return ms;}
 function miMedHTML(aid,mid,ii,it,fo){
   if(!fo)return '';
