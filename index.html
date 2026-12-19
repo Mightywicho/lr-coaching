@@ -356,6 +356,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .mi-in{width:74px;padding:4px 6px;min-height:32px;text-align:right}
 .mi-u{min-height:32px;padding:4px 6px;max-width:150px}
 .mi-gr{white-space:nowrap}
+/* Con rangos (Luis, 2026-12-18) la fila lleva «a» y «de–a g»: el bloque puede partirse en dos líneas y encoger, para no aplastar el nombre */
+.mi-q.mi-rg{flex:0 1 auto;flex-wrap:wrap;justify-content:flex-end;max-width:46%}
+.mi-q.mi-rg .mi-in{width:56px}
+.mi-q.mi-rg .mi-u{max-width:96px;min-width:0}
 .mq{display:flex;gap:6px;padding:2px 14px 10px;flex-wrap:wrap}
 .mq input[list]{flex:1 1 180px;min-width:0}
 .mq input[type=number]{width:92px;flex:none}
@@ -5035,12 +5039,12 @@ function miMedHTML(aid,mid,ii,it,fo){
   const md=itMed(it),ms=medOpts(fo,md);if(!ms.length)return '';
   const u=foodU(fo),sel=md?ms.findIndex(m=>m.n===md.n&&+m.g===+md.g):-1,q=md?md.q:piQty(it),gr=+it.grams||(md?md.q*md.g:0);
   const da=' data-aid="'+aid+'" data-meal="'+mid+'" data-idx="'+ii+'"',rn=rngOn(activePlanOf(aid));
-  return '<span class="mi-q"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(md?'0.5':'5')+'" value="'+q+'" data-change="mi-qty"'+da+' aria-label="Cantidad de '+esc(it.food)+'">'+
+  return '<span class="mi-q'+(rn&&!it.supp?' mi-rg':'')+'"><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="'+(md?'0.5':'5')+'" value="'+q+'" data-change="mi-qty"'+da+' aria-label="Cantidad de '+esc(it.food)+'">'+
     '<select class="mi-u" data-change="mi-med"'+da+' aria-label="Unidad de '+esc(it.food)+'"><option value="g">'+u+'</option>'+
     ms.map((m,i)=>'<option value="'+i+'" data-g="'+(+m.g)+'" data-n="'+esc(m.n)+'"'+(m.est?' data-est="1"':'')+(i===sel?' selected':'')+'>'+esc(medFmt(m.n,1).replace(/^1\s+/,''))+(m.est?' ≈':'')+'</option>').join('')+'</select>'+
     (md&&rn&&!it.supp?'<span class="tiny">a</span><input class="mi-in" type="number" inputmode="decimal" min="0.5" step="0.5" value="'+(+md.q2>+md.q?+md.q2:'')+'" placeholder="—" data-change="mi-q2"'+da+' aria-label="Hasta cuántas de '+esc(it.food)+'">':'')+
     (md?'<span class="tiny mi-gr"'+(md.est?' title="Peso estimado: revísalo"':'')+'>'+(md.est?'≈ ':'')+(rn&&!it.supp&&itRng(it)?fmtG(md.q*md.g)+'–'+fmtG(md.q2*md.g):fmtG(gr))+' '+u+'</span>':'')+
-    (!md&&rn&&!it.supp?'<span class="chip orange tiny" title="Con rangos el atleta no ve gramos">Elige una medida: tu atleta vería gramos</span>':'')+'</span>';
+    (!md&&rn&&!it.supp?'<span class="chip orange tiny" title="Elige una medida: con rangos tu atleta vería gramos">Sin medida</span>':'')+'</span>';
 }
 function miMedSet(el){
   const ap=activePlanOf(el.dataset.aid),m=mealById(ap,el.dataset.meal);if(!m)return;
