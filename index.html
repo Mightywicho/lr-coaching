@@ -1477,6 +1477,10 @@ input.meta-in.old{border-style:dashed}
 /* A1: respuesta de una comida en un toque. Tres (o dos) botones iguales que se parten en dos líneas si no caben. */
 .dx-resp{flex-basis:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dx-resp.dx-resp2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dx-sac{padding:8px 14px 0;display:flex;flex-direction:column;gap:6px}
+.dx-sac-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dx-sac .btn{min-height:44px;padding:6px 8px;white-space:normal;line-height:1.2;text-align:center;justify-content:center}
+.dx-sac .btn[aria-pressed="true"]{border-color:var(--volt);color:var(--volt);background:var(--volt-12)}
 .dx-resp .btn{min-height:44px;padding:6px 8px;white-space:normal;line-height:1.2;text-align:center;justify-content:center}
 .hx-next .dx-resp{margin-top:12px}
 .hx-q{font-size:var(--fs-3);color:var(--tx2);margin-top:12px}
@@ -5393,8 +5397,21 @@ function dxAddLog(a,name,mac){const d=athData(a.aid);if(!d.logs.meals)d.logs.mea
    menú, un extra no dice nada de si se comió lo del plan, así que no se toca la entrada del día. */
 /* A1: guarda la respuesta de una comida (v='' la quita). «Me la salté» no va en mealsDone: no se comió. */
 function dxStSet(aid,iso,sid,v){const e=nutriEntryMake(aid,iso);e.mealsDone=(e.mealsDone||[]).filter(x=>x!==sid);e.mealSt=Object.assign({},e.mealSt||{});
-  if(v){if(v!=='salte'){e.mealsDone.push(sid);_dxPop=sid;}e.mealSt[sid]=v;}else delete e.mealSt[sid];
+  const sac0=(dxSt(e,sid)||{}).sac||'';/* Luis, 2026-12-18: cambiar «Como estaba» ↔ «Cambié algo» conserva cómo quedó; cualquier otra respuesta la borra */
+  if(v){if(v!=='salte'){e.mealsDone.push(sid);_dxPop=sid;}e.mealSt[sid]=sac0&&(v==='ok'||v==='cambio')?{s:v,sac:sac0}:v;}else delete e.mealSt[sid];
   recomputeAdherenceFor(aid,iso);syncNutriRowE(aid,e);saveStateCola();}
+/* Saciedad (Luis, 2026-12-18): tras «Como estaba» o «Cambié algo» el atleta con rangos puede decir cómo quedó. Va dentro
+   de la misma respuesta ({s:'ok',sac:'hambre'}), así mealsDone, adherencia y todo lector de dxSt siguen igual; sin
+   saciedad la respuesta queda como texto simple, idéntica a antes. Vacío borra. */
+const DX_SAC={hambre:'Con hambre',bien:'Bien',lleno:'Muy lleno'};
+function dxSacSet(aid,iso,sid,sac){const e=nutriEntryMake(aid,iso),st=dxSt(e,sid);
+  if(!st||(st.s!=='ok'&&st.s!=='cambio'))return;if(sac&&!DX_SAC[sac])return;
+  e.mealSt=Object.assign({},e.mealSt||{});e.mealSt[sid]=sac?{s:st.s,sac}:st.s;
+  syncNutriRowE(aid,e);saveStateCola();}
+/* El botón elegido manda data-v vacío: volver a tocarlo quita la respuesta (es opcional). */
+function dxSacHTML(s,iso,st){const cur=st&&st.sac||'';
+  return '<div class="dx-sac" role="group" aria-label="¿Cómo quedaste?"><span class="tiny dx-sac-t">¿Cómo quedaste?</span><div class="dx-sac-b">'+
+    Object.keys(DX_SAC).map(k=>'<button class="btn btn-g" data-act="dx-sac" data-sid="'+esc(s.id)+'" data-d="'+iso+'" data-v="'+(cur===k?'':k)+'" aria-pressed="'+(cur===k)+'">'+DX_SAC[k]+'</button>').join('')+'</div></div>';}
 function dxKcalChange(el){const aid=getSession().userId,iso=el.dataset.d||todayISO(),sid=el.dataset.sid,e=nutriEntryMake(aid,iso),k=Math.round(+el.value||0);
   e.mealSt=Object.assign({},e.mealSt||{});e.mealSt[sid]=k>0?{s:'aprox',kcal:Math.min(5000,k)}:'aprox';
   if((e.mealsDone||[]).indexOf(sid)<0)e.mealsDone=(e.mealsDone||[]).concat([sid]);
@@ -7204,6 +7221,7 @@ Object.assign(ACTIONS,{
   'dx-st':el=>{const aid=getSession().userId,iso=el.dataset.d||todayISO(),v=el.dataset.v||'';dxStSet(aid,iso,el.dataset.sid,v);
     if(v==='salte')toast('Anotado: te la saltaste. Tu coach lo ve.');
     if(el.dataset.go)nav('ath-nutri',{});else render();},
+  'dx-sac':el=>{dxSacSet(getSession().userId,el.dataset.d||todayISO(),el.dataset.sid,el.dataset.v||'');render();},
   'dx-add-open':el=>{const aid=getSession().userId,iso=el.dataset.d||todayISO(),s=dxSlots(dxPlanFor(aid,iso)).find(x=>x.id===el.dataset.sid);if(!s)return;
     _dxAdd={aid,d:iso,sid:s.id,name:s.name,fijo:dxFijo(s)};_dxSel=null;
     _dxTab=(_fp||[]).some(x=>x.food&&x.used_at)?'rec':(dxFijo(s)?'res':'plan');
@@ -12065,7 +12083,7 @@ VIEWS['ath-nutri']=function(u){
       let extra='';
       if(k==='cambio')extra='<p class="tiny dx-sthint">Si quieres que cuente exacto, usa ⇄ en lo que cambiaste o «Añadir algo más». Si no, tu coach solo ve que hubo cambios.</p>';
       if(k==='aprox'&&!sn){/* Luis, 2026-12-18: con rangos no se pregunta cuántas kcal (sería contar por la puerta de atrás) */const tt=dxTarget(n,s);extra='<div class="dx-kc"><label for="dxk_'+esc(s.id)+'">¿Cuántas kcal fueron, más o menos? <span class="tiny">Opcional</span></label><input id="dxk_'+esc(s.id)+'" type="number" inputmode="numeric" min="0" max="5000" step="50" value="'+(st&&st.kcal>0?st.kcal:'')+'" placeholder="≈ '+tt.kcal+'" data-change="dx-kcal" data-sid="'+esc(s.id)+'" data-d="'+iso+'"></div>';}
-      ft='<div class="dx-stl"><span class="badge'+(k==='salte'?'':k==='cambio'?' orange':' green')+'">'+(k==='salte'?'':I.check+' ')+DX_RESP[k]+'</span><button class="hx-lnk" data-act="dx-st" data-sid="'+esc(s.id)+'" data-d="'+iso+'" data-v="">Cambiar respuesta</button></div>'+extra+(k==='salte'?'':'<div class="dx-ft">'+add+'</div>');
+      ft='<div class="dx-stl"><span class="badge'+(k==='salte'?'':k==='cambio'?' orange':' green')+'">'+(k==='salte'?'':I.check+' ')+DX_RESP[k]+'</span><button class="hx-lnk" data-act="dx-st" data-sid="'+esc(s.id)+'" data-d="'+iso+'" data-v="">Cambiar respuesta</button></div>'+extra+(sn&&(k==='ok'||k==='cambio')?dxSacHTML(s,iso,st):'')+(k==='salte'?'':'<div class="dx-ft">'+add+'</div>');
     }
     secs+='<section class="dx-sec'+(next?' next':'')+(salt?' skip':'')+'"><div class="dx-sh">'+ck+'<h3>'+esc(s.name)+(next?'<span class="dx-sigue">Sigue</span>':'')+(s.time?'<small class="dx-hora">'+I.reloj+esc(s.time)+'</small>':'')+'</h3>'+(sn&&!salt?'':'<span class="k'+(hecha?'':' pend')+'">'+(salt?'Saltada':(!fijo&&!sl.length?'≈ ':'')+kc+' kcal')+'</span>')+'</div>'+rows+ft+'</section>';
   });
