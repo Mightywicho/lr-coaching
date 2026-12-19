@@ -308,6 +308,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .macro-row .t span{color:var(--tx2);font-variant-numeric:tabular-nums}
 .mbar{height:9px;border-radius:var(--r-xs);background:var(--bg2);overflow:hidden}
 .mbar i{display:block;height:100%;border-radius:var(--r-xs)}
+.rngtot{display:flex;flex-direction:column;gap:2px;margin-bottom:12px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:var(--fs-3)}
 .gkg{margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
 .gkg-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:var(--fs-3)}
 .gkg-t{width:100%;border-collapse:collapse;font-size:var(--fs-3);font-variant-numeric:tabular-nums}
@@ -4996,6 +4997,24 @@ function rngTot(meals){
   const fin=t=>{const p=+t.p.toFixed(1),c=+t.c.toFixed(1),f=+t.f.toFixed(1);return{p:p,c:c,f:f,kcal:Math.round(p*4+c*4+f*9)};};
   return{min:fin(lo),max:fin(hi)};
 }
+/* Rango del día y de cada comida para el coach (Luis, 2026-12-18): las barras de progreso siguen en el punto medio
+   (así el objetivo se compara contra una sola cifra), y esta línea enseña hasta dónde puede irse el atleta hacia cada lado.
+   Devuelve '' si ningún renglón de la opción abierta tiene rango, para que el plan sin rangos se vea idéntico a hoy. */
+function rngHay(meals){return (meals||[]).some(m=>{const v=micOptVista(m);return !v.recipe&&(v.items||[]).some(it=>!it.supp&&itRng(it));});}
+function rngMealTxt(m){
+  if(!rngHay([m]))return '';
+  const t=rngTot([m]),f=n=>n.toLocaleString('es-MX');
+  return f(t.min.kcal)+'–'+f(t.max.kcal)+' kcal · P'+t.min.p+'–'+t.max.p+' C'+t.min.c+'–'+t.max.c+' G'+t.min.f+'–'+t.max.f;
+}
+function rngTotHTML(ap,tgt,pw){
+  if(!rngOn(ap)||!rngHay(ap.meals))return '';
+  const t=rngTot(ap.meals),f=n=>n.toLocaleString('es-MX'),kg=pw?+pw.kg:0,g=v=>(Math.round(v/kg*10)/10).toFixed(1);
+  const mm=k=>t.min[k]+' – '+t.max[k]+' g';
+  return '<div class="rngtot"><b>Con rangos el día va de '+f(t.min.kcal)+' – '+f(t.max.kcal)+' kcal</b>'+
+    '<span class="tiny">Proteína '+mm('p')+' · Carbohidratos '+mm('c')+' · Grasas '+mm('f')+'</span>'+
+    (kg>0?'<span class="tiny">g/kg: P '+g(t.min.p)+' – '+g(t.max.p)+' · C '+g(t.min.c)+' – '+g(t.max.c)+' · G '+g(t.min.f)+' – '+g(t.max.f)+'</span>':'')+
+    '<span class="tiny">Las barras de abajo cuentan el punto medio.</span></div>';
+}
 function qtyAtl(it){return qtyTxt(it).replace(/\s*\(\s*[\d.,]+\s*(g|ml)\s*\)\s*$/i,'');}
 function medOpts(fo,md){const ms=dxaMeds(fo).filter(m=>!/^1 porci[oó]n \(\s*100\s*(g|ml)\s*\)$/i.test(String(m.n||'').trim()));if(md&&!ms.some(m=>m.n===md.n&&+m.g===+md.g))ms.unshift({n:md.n,g:+md.g,est:md.est});return ms;}
 function miMedHTML(aid,mid,ii,it,fo){
@@ -8616,7 +8635,7 @@ function coachTabNutri(aid){
     const nM=(ap.meals||[]).length,dp0=n.dietProfile||{},kgRef=mtPeso(aid);
     const bt=(act,m,ic,tl,extra)=>'<button class="btn btn-g btn-sm btn-mi" data-act="'+act+'" data-aid="'+aid+'" data-meal="'+m.id+'"'+(extra||'')+' title="'+tl+'" aria-label="'+tl+' · '+esc(m.name)+'">'+ic+'</button>';
     const mHead=(m,i,x)=>{x=x||m;const mt=mealMacros(x);
-      return '<div class="meal-h"><span>'+(x.recipe?I.recipe+' ':'')+esc(m.name)+(x.recipe?' <span class="badge">receta</span>':'')+(m.snack?' <span class="badge">colación</span>':'')+'</span><span class="tm">'+(m.time?'<span class="mh-hora">'+I.reloj+esc(m.time)+'</span>':'')+mt.kcal+' kcal · P'+mt.p+' C'+mt.c+' G'+mt.f+(fibraFmt(fibraComida(aid,x))?' · Fib '+fibraFmt(fibraComida(aid,x)):'')+'</span><span class="sp">'+
+      return '<div class="meal-h"><span>'+(x.recipe?I.recipe+' ':'')+esc(m.name)+(x.recipe?' <span class="badge">receta</span>':'')+(m.snack?' <span class="badge">colación</span>':'')+'</span><span class="tm">'+(m.time?'<span class="mh-hora">'+I.reloj+esc(m.time)+'</span>':'')+(rngMealTxt(x)||(mt.kcal+' kcal · P'+mt.p+' C'+mt.c+' G'+mt.f))+(fibraFmt(fibraComida(aid,x))?' · Fib '+fibraFmt(fibraComida(aid,x)):'')+'</span><span class="sp">'+
         (i>0?bt('pmeal-move',m,I.up,'Subir',' data-dir="-1"'):'')+(i<nM-1?bt('pmeal-move',m,I.down,'Bajar',' data-dir="1"'):'')+
         ((m.opts||[]).length?'':'<button class="btn btn-g btn-sm" data-act="mopt-add" data-aid="'+aid+'" data-meal="'+m.id+'" title="Otra versión de esta comida con macros parecidos: el atleta elige cada día cuál come">'+I.plus+' Opción</button>')+
         bt('pmeal-dup',m,I.copy,'Duplicar o copiar a otro plan')+
@@ -8654,7 +8673,7 @@ function coachTabNutri(aid){
     menuHTML='<div class="card mb16"><datalist id="mqfoods">'+(S.foods||[]).map(fo=>'<option value="'+esc(fo.name)+'"></option>').join('')+'</datalist>'+
       '<div class="sect-h u-mb12"><h3 class="u-m0">Menú · «'+esc(ap.name)+'»</h3><span class="sp">'+nuUndoBtn(aid)+'<button class="btn btn-g btn-sm" data-act="pmeal-recipe-pick" data-aid="'+aid+'">'+I.recipe+' Asignar receta</button><button class="btn btn-p btn-sm" data-act="pmeal-add" data-aid="'+aid+'">'+I.plus+' Añadir comida</button></span></div>'+warn+
       '<div class="grid g2"><div>'+(ms||'<div class="empty"><b>Menú vacío</b>Añade la primera comida del plan.</div>')+'</div>'+
-      '<div><div class="mprog"><h4 class="mg-h">Progreso del día vs objetivo</h4>'+bars+fibraDiaHTML(fibraDia(aid,(ap.meals||[]).map(micOptVista)),tgt.kcal)+optNota+macroGkgHTML(tot,tgt,kgRef)+suppAislLine(aid,ap,tot)+'<p class="tiny mt8">Cada comida muestra sus kcal y macros; las barras dicen cuánto falta o sobra en el día. Cambia los gramos en la misma fila.</p></div></div></div></div>';
+      '<div><div class="mprog"><h4 class="mg-h">Progreso del día vs objetivo</h4>'+rngTotHTML(ap,tgt,kgRef)+bars+fibraDiaHTML(fibraDia(aid,(ap.meals||[]).map(micOptVista)),tgt.kcal)+optNota+macroGkgHTML(tot,tgt,kgRef)+suppAislLine(aid,ap,tot)+'<p class="tiny mt8">Cada comida muestra sus kcal y macros; las barras dicen cuánto falta o sobra en el día. Cambia los gramos en la misma fila.</p></div></div></div></div>';
   }
   if(ap.mode==='eqv')menuHTML=smaeCoachHTML(aid,ap);
   /* modo macros: comidas con P/C/G por comida (opcional, para precisión al marcar) */
