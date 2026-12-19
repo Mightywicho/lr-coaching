@@ -5032,7 +5032,7 @@ function qtyAtlR(it){
   const m=itRng(it);if(!m)return qtyAtl(it);
   /* medida sin número al inicio («cucharada»): medFmt da «2 × cucharada» o «cucharada»; el atleta lee «2 a 3 cucharadas» */
   const u=String(m.n||'').replace(/\s*\(\s*[\d.,\/]+\s*(g|ml)\s*\)\s*$/i,'').trim();
-  if(u&&!/^[\d.,\/]+\s/.test(u)){const w=u.split(' ')[0];return fmtG(+m.q)+' a '+fmtG(+m.q2)+' '+(+m.q2>1?esPlural(w)+u.slice(w.length):u);}
+  if(u&&!/^[\d.,\/¼⅓½⅔¾]+\s/.test(u)){const w=u.split(' ')[0];return fmtG(+m.q)+' a '+fmtG(+m.q2)+' '+(+m.q2>1?esPlural(w)+u.slice(w.length):u);}
   const a=medFmt(m.n,+m.q),b=medFmt(m.n,+m.q2),na=/^[\d.,]+(?=\s)/.exec(a);
   return na&&/^[\d.,]+\s/.test(b)?na[0]+' a '+b:a+' a '+b;
 }
@@ -8317,7 +8317,8 @@ function smaeQty(o,n,sn){n=+n||1;const g=Math.round(o[2]*n),pq=smaeParseQ(o[1]);
   let med=o[1]||'';if(pq&&/^\s*g\s*$/i.test(pq.u))med='';else if(pq&&n!==1)med=smaeFmtQ(pq.q*n)+' '+smaePlural(pq.u,pq.q*n);
   if(!g)return esc(med||o[1]||'');
   /* Luis, 2026-12-18: atleta con rangos = sin gramos de alimento; solo queda la medida casera */
-  if(sn)return esc(med);
+  /* si la opción solo se mide en gramos («30 g») no hay medida casera: se deja como hoy, una cantidad vacía es peor */
+  if(sn&&med)return esc(med);
   if(o[3]==='g'||!med)return g+' g';if(o[3]==='m')return esc(med);return esc(med)+' <span class="tiny">('+g+' g)</span>';}
 /* Porciones sugeridas a partir del objetivo del plan. Orden: fijos (verdura, fruta, leguminosa, leche) →
    cereal cubre los carbohidratos → AOA la proteína (con 2 de moderado = huevos) → grasas lo que falte.
