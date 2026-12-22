@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-22.5">
+<meta name="lr-build" content="2026-12-22.6">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -316,6 +316,13 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .gkg-t th:first-child,.gkg-t td:first-child{text-align:left}
 .gkg-t td{padding:3px 0;text-align:right;color:var(--tx2)}
 .gkg-t td b{color:var(--tx);font-weight:600}
+/* «Recomendado según el deporte»: en el teléfono las cuatro columnas no caben y la del plan, la que dice si va bajo,
+   quedaba fuera de la pantalla. Ahí cada renglón va en dos líneas: nombre y sugerido; rango y plan. */
+.ref-t{margin-top:10px;max-width:720px}.ref-t td,.ref-t th{padding-left:10px}.ref-t td:first-child,.ref-t th:first-child{padding-left:0}
+@media(max-width:600px){.ref-t,.ref-t tbody{display:block}.ref-t thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ref-t tr{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+  .ref-t td{padding:1px 0}.ref-t td:first-child{color:var(--tx)}.ref-t td:nth-child(2){grid-area:2/1;text-align:left}
+  .ref-t td[data-l]::before{content:attr(data-l) ' ';color:var(--tx3);font-size:var(--fs-2)}}
 .gkg-cho{margin:10px 0 0;padding:9px 11px;border-radius:var(--r-xs);background:var(--bg2);font-size:var(--fs-3);line-height:1.45}
 .kcal-big{font-family:var(--font-d);font-size:34px;font-weight:600;line-height:1}
 .kcal-big small{font-size:var(--fs-4);color:var(--tx2);font-weight:500}
@@ -5739,7 +5746,9 @@ function rmrTagTxt(k){
    cifra más alta (se hizo con universitarios de ~94 kg) y en un peleador ligero puede pasarse. El resto
    conserva su orden. */
 const RMR_COMB_ORD=['tinsley_ffm','cunningham','tenhaaf','jagim'];
-function rmrOrden(eqs,pel){const k=Object.keys(eqs);if(!pel)return k;const top=RMR_COMB_ORD.filter(x=>k.includes(x));return top.concat(k.filter(x=>!top.includes(x)));}
+const RMR_FIS_ORD=['tinsley_ffm','cunningham','tenhaaf_ffm','tinsley'];
+/* g = grupo del deporte (2026-12-22): antes solo sabía si era peleador */
+function rmrOrden(eqs,g){const k=Object.keys(eqs),L=g==='combate'?RMR_COMB_ORD:g==='fisico'?RMR_FIS_ORD:null;if(!L)return k;const top=L.filter(x=>k.includes(x));return top.concat(k.filter(x=>!top.includes(x)));}
 const PAL_LEVELS=[[1.2,'Sedentario · sin ejercicio'],[1.375,'Ligero · 1-3 d/sem'],[1.55,'Moderado · 3-5 d/sem'],[1.725,'Alto · 6-7 d/sem'],[1.9,'Muy alto · 2×/día o trabajo físico'],[2.1,'Extremo · atleta élite']];
 const KCAL_PER_KG=7700; /* equivalente energético aprox. de 1 kg de peso corporal */
 /* ⚠ Filtra adherence==null: todayNutriEntry crea la entrada del día en cuanto el atleta
@@ -7795,6 +7804,94 @@ document.addEventListener('change',e=>{
   }
 });
 
+/* ===== RECOMENDADO SEGÚN EL DEPORTE (2026-12-22, fase 2 de «Deporte», solo coach) =====
+   Rangos por población y dirección (−1 déficit, 0 mantenimiento, 1 superávit). Es referencia: «Usar estos valores» solo
+   llena el formulario del dietocálculo; nada guardado cambia hasta «Calcular» y «Aplicar».
+   Por renglón: p = proteína en g/kg de peso {u: valor sugerido, lo, hi}; pf = la misma en g/kg de MLG (si hay % de
+   grasa); f = grasa ('pct' de kcal o 'gkg'); c = carbohidratos en g/kg {lo, hi} o null (lo que reste); rate = %/semana.
+   Fuentes (PubMed, leídas en resumen):
+   - Combate: ISSN 2025 (Ricci, 10.1080/15502783.2025.2467909). Son PISOS en campamento: carbos 3-4, proteína 1.2-2.0 y
+     grasa 0.5-1.0 g/kg; por eso no hay tope. Boxeo, muay thai y MMA comparten rangos: la guía los trata juntos. El 0.7 %
+     es el límite verde de compCard (Garthe 2011). La ISSN no da superávit: se usa el ritmo de volumen.
+   - Físico en déficit: Roberts 2020 (10.2478/hukin-2019-0096: 1.8-2.7 g/kg, ≤0.5 %/sem, grasa 10-25 %) y Helms 2014
+     (10.1186/1550-2783-11-20: 2.3-3.1 g/kg MLG, grasa 15-30 %). Volumen: Iraki 2019 (10.3390/sports7070154).
+   - Fuerza en déficit: Ruiz-Castellano 2021 (10.3390/nu13093255; incluye powerlifting: 2.2-3.0 g/kg, carbos 2-5). Fuera de
+     déficit no hay guía propia: rangos de Iraki SIN piso de carbos (Henselmans 2022, 10.3390/nu14040856: 15 de 17
+     estudios largos no vieron efecto en la fuerza).
+   - Recreativo: ISSN proteína (Jäger 2017) y grasa 20-35 %, lo mismo que ya traía la guía de macros. */
+const REF_DEP=(function(){
+  const vol={rate:.25,rlo:.25,rhi:.5,p:{u:2,lo:1.6,hi:2.2},f:{m:'gkg',u:1,lo:.5,hi:1.5},c:{lo:3,hi:null}},man=Object.assign({},vol,{rate:0,rlo:0,rhi:0});
+  const cb={p:{u:2,lo:1.2,hi:null},f:{m:'gkg',u:.8,lo:.5,hi:null},c:{lo:3,hi:null}};
+  const rec={p:{u:1.6,lo:1.4,hi:2},f:{m:'pct',u:30,lo:20,hi:35},c:null};
+  return{
+    combate:{'-1':Object.assign({rate:.7,rlo:.5,rhi:1},cb),'0':Object.assign({rate:0},cb),'1':Object.assign({rate:.25,rlo:.25,rhi:.5},cb)},
+    fisico:{'-1':{rate:.5,rlo:.5,rhi:1,p:{u:2.2,lo:1.8,hi:2.7},pf:{u:2.6,lo:2.3,hi:3.1},f:{m:'pct',u:20,lo:10,hi:30},c:null},'0':man,'1':vol},
+    fuerza:{'-1':{rate:.5,rlo:.5,rhi:1,p:{u:2.2,lo:2.2,hi:3},f:{m:'pct',u:25,lo:20,hi:35},c:{lo:2,hi:5}},'0':Object.assign({},man,{c:null}),'1':Object.assign({},vol,{c:null})},
+    recreativo:{'-1':Object.assign({rate:.5,rlo:.5,rhi:1},rec),'0':Object.assign({rate:0},rec),'1':Object.assign({rate:.25,rlo:.25,rhi:.5},rec)}};
+})();
+const REF_SRC={
+  combate:[['ISSN combate 2025','10.1080/15502783.2025.2467909']],
+  fisico:[['Roberts 2020','10.2478/hukin-2019-0096'],['Helms 2014','10.1186/1550-2783-11-20'],['Iraki 2019','10.3390/sports7070154']],
+  fuerza:[['Ruiz-Castellano 2021','10.3390/nu13093255'],['Iraki 2019','10.3390/sports7070154'],['Henselmans 2022','10.3390/nu14040856']],
+  recreativo:[['ISSN proteína 2017','10.1186/s12970-017-0177-8']]};
+const REF_NOTA={
+  combate:'La proteína, los carbohidratos y la grasa son mínimos del campamento, no metas. Fuera de campamento, la guía pide mantenerse 12-15 % arriba de la categoría. El superávit no tiene guía propia en combate: usa el ritmo de volumen.',
+  fisico:'En déficit, la proteína va sobre masa libre de grasa si el atleta tiene % de grasa; si no, sobre peso. Los carbohidratos son lo que resta.',
+  fuerza:'El déficit sale de una revisión que incluye powerlifting. Mantenimiento y superávit no tienen guía propia: se usan los de físico, sin mínimo de carbohidratos.',
+  recreativo:'Rangos para personas activas, los mismos de la guía de macros de abajo.'};
+const REF_DIR={'-1':'Déficit','0':'Mantenimiento','1':'Superávit'};
+/* ecuación con la que empieza un cálculo nuevo: las marcadas en RMR_REC, según haya o no % de grasa */
+const REF_EQ={combate:['tinsley_ffm','tenhaaf'],fisico:['tinsley_ffm','tinsley'],fuerza:['cunningham','tenhaaf'],recreativo:['tenhaaf','tenhaaf']};
+/* dirección: la del dietocálculo guardado; si no hay, la que sugiere el objetivo de la ficha */
+function refDirOf(aid){
+  const p=(athData(aid)||{}).profile||{};
+  if(p.dietCalc)return Math.sign(parseInt(p.dietCalc.goal,10)||0);
+  const o=objetivoOf(p);return o==='bajar'?-1:o==='ganar'?1:0;
+}
+function refDep(aid,dir){const g=deporteGrupo(aid);return g?REF_DEP[g][String(dir)]:null;}
+/* en la semana de pelea los carbos bajan a propósito: manda el protocolo y estos mínimos no aplican */
+function refSemPelea(aid){const c=((athData(aid)||{}).profile||{}).comp;if(!c||!c.fecha)return false;const d=daysBetweenISO(todayISO(),c.fecha);return d>=0&&d<=7;}
+const refN=x=>String(+(+x).toFixed(2));
+const refRng=(o,u)=>o.hi==null?'mín. '+refN(o.lo)+u:refN(o.lo)+'–'+refN(o.hi)+u;
+/* aviso corto cuando los carbohidratos quedan bajo el mínimo de su deporte; '' si no toca */
+function refAvisoCho(aid,carbs,W){
+  const R=refDep(aid,refDirOf(aid));if(!R||!R.c||!(W>0)||!(carbs>0)||refSemPelea(aid))return'';
+  const g=carbs/W;return g<R.c.lo-.05?'carbohidratos en '+g.toFixed(1)+' g/kg, bajo el mínimo de '+refN(R.c.lo):'';
+}
+let _refDir={}; /* dirección que el coach está mirando en la tarjeta; solo en memoria */
+function refBf(aid){const e=document.getElementById('dc_bf'),b=dcN(e&&e.closest('#plc-nutcalc')?e.value:dcParams(aid).bf);return b>0&&b<70?b:0;}
+function refCardHTML(aid){
+  const k=deporteOf(athData(aid).profile),tit=k?'Recomendado para '+esc(DEPORTES[k].lbl.toLowerCase().replace('mma','MMA')):'Recomendado según su deporte';
+  const ini='<div class="card mb16" id="refcard" data-aid="'+aid+'"><h3>'+tit+' <span class="hint">'+(lastWeight(aid)?'con '+refN(lastWeight(aid).kg)+' kg · ':'')+'solo lo ves tú</span></h3>';
+  if(!k)return ini+'<p class="tiny u-m0">Elige su deporte en Resumen → «Perfil y notas del coach» para ver sus rangos de proteína, carbohidratos, grasa y ritmo.</p></div>';
+  const g=DEPORTES[k].g,dir=_refDir[aid]!=null?_refDir[aid]:refDirOf(aid),R=REF_DEP[g][String(dir)],lw=lastWeight(aid),W=lw?+lw.kg:dcN(dcParams(aid).w);
+  const seg='<div class="seg" role="group" aria-label="Dirección del peso">'+['-1','0','1'].map(d=>'<button type="button" data-act="ref-dir" data-aid="'+aid+'" data-v="'+d+'" aria-pressed="'+(+d===dir)+'"'+(+d===dir?' class="on"':'')+'>'+REF_DIR[d]+'</button>').join('')+'</div>';
+  if(!(W>0))return ini+seg+'<p class="tiny u-m0 u-mt8">Registra un pesaje del atleta para pasar los rangos a gramos.</p></div>';
+  const bf=refBf(aid),FFM=bf?W*(1-bf/100):0,usaF=!!(R.pf&&FFM),P=usaF?R.pf:R.p,pb=usaF?FFM:W,pu=usaF?' g/kg MLG':' g/kg';
+  const ap=activePlanOf(aid)||{},pp=+ap.protein||0,pc=+ap.carbs||0,pf=+ap.fat||0,pk=+ap.kcal||kcalFromMacros({protein:pp,carbs:pc,fat:pf}),hay=pp+pc+pf>0,sp=refSemPelea(aid);
+  /* estado del plan frente al rango: se escribe además del color, y con 5 % de holgura para no marcar redondeos */
+  const est=(v,o)=>!o||sp?'':v<o.lo*.95?' <span class="u-c-orange">bajo</span>':(o.hi!=null&&v>o.hi*1.05?' <span class="u-c-orange">alto</span>':'');
+  const cel=(gr,rel,u,o)=>hay?'<b>'+Math.round(gr)+' g</b> · '+rel.toFixed(u==='%'?0:1)+(u==='%'?' %':'')+est(rel,o):'—';
+  const pr=(athData(aid).profile||{}).targetRatePct,rt=pr!=null&&!isNaN(+pr)?(+pr>0?'+':+pr<0?'−':'')+refN(Math.abs(+pr))+' %/sem':'—',sg=dir<0?'−':'+';
+  const fila=(n,rg,su,pl)=>'<tr><td>'+n+'</td><td>'+rg+'</td><td data-l="Sugerido"><b>'+su+'</b></td><td data-l="Plan">'+pl+'</td></tr>';
+  const rows=fila('Ritmo',dir?sg+refN(R.rlo)+' a '+sg+refN(R.rhi)+' %/sem':'peso estable',dir?sg+refN(R.rate)+' %':'0 %',rt)+
+    fila('Proteína',refRng(P,pu),Math.round(P.u*pb)+' g',cel(pp,pp/pb,'g',P))+
+    fila('Carbohidratos',R.c?refRng(R.c,' g/kg'):'lo que reste',R.c?'≥ '+Math.round(R.c.lo*W)+' g':'resto',cel(pc,pc/W,'g',R.c))+
+    fila('Grasa',refRng(R.f,R.f.m==='pct'?' %':' g/kg'),R.f.m==='pct'?R.f.u+' %':Math.round(R.f.u*W)+' g',R.f.m==='pct'?cel(pf,pk>0?pf*9/pk*100:0,'%',R.f):cel(pf,pf/W,'g',R.f));
+  return ini+seg+
+    (sp?'<p class="tiny u-c-orange u-m0 u-mt8">Está en semana de pelea: manda el protocolo, no estos mínimos.</p>':'')+
+    '<table class="gkg-t ref-t"><thead><tr><th>Con '+refN(W)+' kg</th><th>Rango</th><th>Sugerido</th><th>Plan «'+esc(ap.name||'')+'»</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<div class="u-dflex u-jcsb u-aic u-gap8 u-wrap u-mt8"><details class="rt-how"><summary>De dónde salen</summary><p class="tiny">'+REF_NOTA[g]+' Fuentes: '+REF_SRC[g].map(x=>'<a href="https://doi.org/'+x[1]+'" target="_blank" rel="noopener">'+x[0]+'</a>').join(' · ')+'.</p></details>'+
+    '<button type="button" class="btn btn-g btn-sm" data-act="ref-usar" data-aid="'+aid+'">Usar estos valores</button></div></div>';
+}
+/* se repinta sola, sin render(): un render borraría lo que el coach lleva escrito en el dietocálculo */
+function refRepinta(aid){const c=document.getElementById('refcard');if(c&&c.dataset.aid===aid)c.outerHTML=refCardHTML(aid);}
+document.addEventListener('change',e=>{
+  const el=e.target,c=document.getElementById('refcard');if(!c||!el||!el.id)return;
+  if(el.id==='dc_goal'){_refDir[c.dataset.aid]=parseInt(el.value,10)||0;refRepinta(c.dataset.aid);}
+  else if(el.id==='dc_bf')refRepinta(c.dataset.aid);
+});
+
 /* ===== PANEL en filas (2026-11-11, pedido de Luis: «es mucha información al inicio y se pierde
    la atención muy fácil») =====
    Antes: una tarjeta por atleta con ~18 datos, cuatro cifras arriba y siete filtros. Medido con
@@ -9174,8 +9271,8 @@ function coachTabNutri(aid){
   /* Perfil, dietocálculo y guía se usan al empezar; al armar el menú estorbaban (4000 px antes del menú).
      Quedan plegados en una fila; abiertos si el plan aún no tiene macros. Se recuerda abierto/cerrado. */
   const calcOpen=plegadoSet().has('plc-nutcalc')||!((+ap.kcal||0)>0||(+ap.protein||0)>0);
-  const calcRes=(ap.kcal?ap.kcal+' kcal · P'+(ap.protein||0)+' C'+(ap.carbs||0)+' G'+(ap.fat||0):'sin macros todavía')+(dp.allergies?' · alergias: '+dp.allergies:'');
-  const calcSec='<details class="acc pleg ncalc" id="plc-nutcalc"'+(calcOpen?' open':'')+'><summary>'+I.food+' Cálculo y perfil de alimentación<span class="acc-tag">gustos y alergias · dietocálculo · guía</span><span class="pleg-res">'+esc(calcRes)+'</span>'+WK_CHEV+'</summary><div class="acc-body">'+dietCard+buildDietCalc(aid)+buildMacroGuide(aid)+'</div></details>';
+  const calcRes=(ap.kcal?ap.kcal+' kcal · P'+(ap.protein||0)+' C'+(ap.carbs||0)+' G'+(ap.fat||0):'sin macros todavía')+(dp.allergies?' · alergias: '+dp.allergies:'')+(function(){const lw=lastWeight(aid),a=lw?refAvisoCho(aid,+ap.carbs||0,+lw.kg):'';return a?' · '+a:'';})();
+  const calcSec='<details class="acc pleg ncalc" id="plc-nutcalc"'+(calcOpen?' open':'')+'><summary>'+I.food+' Cálculo y perfil de alimentación<span class="acc-tag">gustos y alergias · dietocálculo · guía</span><span class="pleg-res">'+esc(calcRes)+'</span>'+WK_CHEV+'</summary><div class="acc-body">'+dietCard+refCardHTML(aid)+buildDietCalc(aid)+buildMacroGuide(aid)+'</div></details>';
   return nsCoachCard(aid)+calcSec+planBar+editorCard+menuHTML+macMealsHTML+micDiaHTML(aid,ap)+suppCard;
 }
 
@@ -9244,7 +9341,7 @@ function dietCompute(dc){
     ratePct:+(+ratePct).toFixed(2)};
 }
 function dietResultHTML(aid,r){
-  let cmp='';rmrOrden(r.eqs,esPeleador(aid)).forEach(k=>{const e=r.eqs[k];cmp+='<tr'+(k===r.eqKey?' style="background:var(--volt-08)"':'')+'><td>'+esc(e.name)+(k===r.eqKey?' ✓':'')+rmrTagsHTML(k)+'</td><td class="num" style="white-space:nowrap"><b>'+e.val+'</b> kcal</td></tr>';});
+  let cmp='';rmrOrden(r.eqs,esPeleador(aid)?'combate':deporteGrupo(aid)).forEach(k=>{const e=r.eqs[k];cmp+='<tr'+(k===r.eqKey?' style="background:var(--volt-08)"':'')+'><td>'+esc(e.name)+(k===r.eqKey?' ✓':'')+rmrTagsHTML(k)+'</td><td class="num" style="white-space:nowrap"><b>'+e.val+'</b> kcal</td></tr>';});
   return '<hr class="hr"><div class="grid g4 mb16">'+
     '<div class="stat"><div class="k">TMB / RMR</div><div class="v">'+r.rmr+'<small> kcal</small></div><div class="sub">'+esc(r.chosen.name)+'</div></div>'+
     '<div class="stat"><div class="k">Gasto total (TDEE)</div><div class="v">'+r.tdee+'<small> kcal</small></div><div class="sub">'+esc(r.methodTxt)+'</div></div>'+
@@ -9252,7 +9349,7 @@ function dietResultHTML(aid,r){
     '<div class="stat"><div class="k">MLG usada</div><div class="v">'+(r.FFM>0?r.FFM+'<small> kg</small>':'—')+'</div><div class="sub">'+(r.bf>0?r.bf+'% grasa':'sin dato')+'</div></div></div>'+
     '<div class="grid g2"><div class="card"><h3>Macros propuestos <span class="hint">'+r.realKcal+' kcal reales</span></h3>'+
     macroBars({kcal:r.target,protein:r.protein,carbs:r.carbs,fat:r.fat},true)+
-    '<p class="tiny mt8">Proteína '+r.protein+' g ('+r.protGkg+' g/kg '+(r.protbase==='ffm'&&r.FFM>0?'MLG':'peso')+') · Grasa '+r.fat+' g ('+(r.fatmode==='gkg'?r.fatVal+' g/kg':r.fatVal+'%')+') · Carbohidratos '+r.carbs+' g (resto).</p>'+r.warn+
+    '<p class="tiny mt8">Proteína '+r.protein+' g ('+r.protGkg+' g/kg '+(r.protbase==='ffm'&&r.FFM>0?'MLG':'peso')+') · Grasa '+r.fat+' g ('+(r.fatmode==='gkg'?r.fatVal+' g/kg':r.fatVal+'%')+') · Carbohidratos '+r.carbs+' g (resto).</p>'+r.warn+(function(){const a=refAvisoCho(aid,r.carbs,r.W);return a?'<p class="tiny u-c-orange">'+icx('alerta')+a.charAt(0).toUpperCase()+a.slice(1)+' g/kg para su deporte. Baja el ritmo o la grasa.</p>':'';})()+
     '<button class="btn btn-p u-w100 u-mt8" data-act="diet-apply" data-aid="'+aid+'">Aplicar a los objetivos de macros</button></div>'+
     '<div class="card"><h3>Comparativa de fórmulas <span class="hint">misma TMB, distinta ecuación</span></h3><div class="tblwrap"><table class="tbl u-minwa"><thead><tr><th>Ecuación</th><th class="num">TMB</th></tr></thead><tbody>'+cmp+'</tbody></table></div>'+
     '<p class="tiny mt8">Ten-Haaf es la más precisa en atletas (O’Neill, Sports Med 2023). <b>Combate:</b> Cunningham y Tinsley MLG fueron las de menor error en 173 luchadores (Jagim, MSSE 2026) y casi coinciden: con % de grasa, apóyate en ellas. Jagim suele dar la cifra más alta (se hizo con universitarios de ~94 kg): tómala como techo; la ISSN 2025 cita Mifflin o Cunningham, pero Mifflin suele quedarse corta en atletas. <b>Físico:</b> Tinsley se hizo con fisicoculturistas (27 personas). Las que usan MLG requieren composición corporal fiable.</p></div></div>';
@@ -9331,6 +9428,12 @@ function buildMacroGuide(aid){
     [dot('#ffb45c')+'Grasa — rango habitual','20–35% de kcal','según objetivo','Se ajusta junto con los carbohidratos.'],
     [dot('#cdf563')+'Carbohidratos — rango total','3–12 g/kg',gw(3,12),'Depende de la carga de entrenamiento (ver tabla por intensidad).']
   ];
+  /* arriba, los rangos de SU deporte (REF_DEP) con la dirección de su dietocálculo u objetivo */
+  const _k=deporteOf(p),_dir=refDirOf(aid),_R=refDep(aid,_dir);
+  if(_R){const _t='<b>'+esc(DEPORTES[_k].lbl)+'</b> · '+REF_DIR[String(_dir)].toLowerCase()+' — ',_f=_R.pf&&FFM?_R.pf:_R.p,_b=_R.pf&&FFM?FFM:W,_g=(o,b)=>o.hi==null?'≥ '+r(o.lo*b)+' g':r(o.lo*b)+'–'+r(o.hi*b)+' g';
+    macroRows.unshift([dot('#8f9cff')+_t+'proteína',refRng(_f,_R.pf&&FFM?' g/kg MLG':' g/kg'),_g(_f,_b),'Según su deporte.'],
+      [dot('#cdf563')+_t+'carbohidratos',_R.c?refRng(_R.c,' g/kg'):'lo que reste',_R.c?_g(_R.c,W):'—','Según su deporte.'],
+      [dot('#ffb45c')+_t+'grasa',refRng(_R.f,_R.f.m==='pct'?' % de kcal':' g/kg'),_R.f.m==='pct'?'según kcal':_g(_R.f,W),'Según su deporte.']);}
   let mA='';macroRows.forEach(x=>{mA+='<tr><td>'+x[0]+'</td><td>'+x[1]+'</td><td class="num"><b>'+x[2]+'</b></td><td class="tiny">'+x[3]+'</td></tr>';});
 
   /* B · Carbohidratos por intensidad (g/kg/día) */
@@ -10246,7 +10349,7 @@ Object.assign(ACTIONS,{
       p.peleador=document.getElementById('f_pel').checked;
       if(lf)p.llamada={f:lf,h:lh||'',link:ll||''};else delete p.llamada;
     }
-    depGuardar(p,val('f_dep'));objGuardar(p,val('f_obj'),val('f_goal'));p.heightCm=num('f_h');p.sex=val('f_sex')||'M';p.age=num('f_age')||null;p.bodyFat=num('f_bf')||null;p.notes=val('f_notes');p.memStart=val('f_mstart')||p.memStart;p.memEnd=val('f_mend')||null;p.inactive=val('f_mact')==='inactivo';if(document.getElementById('f_service'))p.service=val('f_service')||p.service||'ambos';if(document.getElementById('f_inj')){p.training=p.training||{};p.training.injuries=val('f_inj');p.training.dislikes=val('f_exdis');p.training.likes=val('f_exlike');}
+    depGuardar(p,val('f_dep'));objGuardar(p,val('f_obj'),val('f_goal'));delete _refDir[aid];p.heightCm=num('f_h');p.sex=val('f_sex')||'M';p.age=num('f_age')||null;p.bodyFat=num('f_bf')||null;p.notes=val('f_notes');p.memStart=val('f_mstart')||p.memStart;p.memEnd=val('f_mend')||null;p.inactive=val('f_mact')==='inactivo';if(document.getElementById('f_service'))p.service=val('f_service')||p.service||'ambos';if(document.getElementById('f_inj')){p.training=p.training||{};p.training.injuries=val('f_inj');p.training.dislikes=val('f_exdis');p.training.likes=val('f_exlike');}
     const u=userById(aid);if(u)u.tag=p.goal;
     /* solo se estampa un pesaje nuevo si el número CAMBIÓ: si no, cada «Guardar perfil» metería el peso
        viejo con la fecha de hoy y ensuciaría la gráfica de tendencia con puntos que nadie midió */
@@ -10390,11 +10493,23 @@ Object.assign(ACTIONS,{
   'diet-calc':el=>{
     const aid=el.dataset.aid,dc=dcRead(),r=dietCompute(dc);
     if(r.err){toast(r.err,'err');return;}
-    athData(aid).profile.dietCalc=dc;
-    saveState();
+    athData(aid).profile.dietCalc=dc;delete _refDir[aid];
+    saveState();refRepinta(aid);
     DIETRES={aid,kcal:r.target,protein:r.protein,carbs:r.carbs,fat:r.fat,ratePct:r.ratePct};
     const box=document.getElementById('dietResult');
     if(box){box.innerHTML=dietResultHTML(aid,r);box.scrollIntoView({behavior:'smooth',block:'nearest'});}
+  },
+  'ref-dir':el=>{const aid=el.dataset.aid;_refDir[aid]=+el.dataset.v;refRepinta(aid);const b=document.querySelector('#refcard [data-act="ref-dir"][data-v="'+el.dataset.v+'"]');if(b)b.focus();},
+  /* llena el formulario y ahí se queda: el coach revisa y toca «Calcular». La fórmula de TMB solo se propone si no había
+     un cálculo guardado, para no cambiarle el gasto a quien ya se le afinó. */
+  'ref-usar':el=>{
+    const aid=el.dataset.aid,g=deporteGrupo(aid),dir=_refDir[aid]!=null?_refDir[aid]:refDirOf(aid),R=refDep(aid,dir);if(!R||!document.getElementById('dc_goal'))return;
+    const bf=refBf(aid),usaF=!!(R.pf&&bf),P=usaF?R.pf:R.p,put=(i,v)=>{const e=document.getElementById(i);if(e)e.value=v;};
+    put('dc_goal',String(dir));put('dc_adjtype','pct');if(dir)put('dc_adjval',R.rate);
+    put('dc_prot',P.u);put('dc_protbase',usaF?'ffm':'bw');put('dc_fat',R.f.u);put('dc_fatmode',R.f.m);
+    if(!athData(aid).profile.dietCalc)put('dc_eq',REF_EQ[g][bf?0:1]);
+    const t=document.getElementById('dc_prot');if(t)t.scrollIntoView({behavior:'smooth',block:'center'});
+    toast('Dietocálculo lleno: revisa la actividad y toca «Calcular»');
   },
   'diet-clear':el=>{
     const aid=el.dataset.aid;
@@ -17205,23 +17320,30 @@ function nutriTargets(aid){
   if(!p.heightCm)return{err:'Falta la altura del atleta (pestaña Resumen → perfil).'};
   const sex=p.sex||'M',A=p.age||25,H=p.heightCm,bf=p.bodyFat||0;
   const FFM=bf>0?+(W*(1-bf/100)).toFixed(1):0;
-  const eqs=rmrEquations(W,H,A,sex,FFM);
-  const rmrObj=eqs.tenhaaf||eqs.mifflin||eqs.delorenzo||eqs.harris;
+  const eqs=rmrEquations(W,H,A,sex,FFM),g=deporteGrupo(aid),nutr=!svcOf(aid).tr,dcs=p.dietCalc||null;
+  /* con deporte, la ecuación de su población (REF_EQ); sin deporte, la de siempre */
+  const rmrObj=(g&&eqs[REF_EQ[g][FFM>0?0:1]])||eqs.tenhaaf||eqs.mifflin||eqs.delorenzo||eqs.harris;
   const rmr=rmrObj.val;
-  const nd=d.routine.days.length;
-  const pal=nd>=5?1.725:nd>=3?1.55:1.375;
+  /* «Solo nutrición» (2026-12-22): su rutina y su fase son las del alta y no dicen nada (un boxeador en corte seguía en
+     «Acumulación» y salía en superávit). La actividad y la dirección salen del dietocálculo o del objetivo. */
+  const nd=d.routine.days.length,palD=dcs?(dcN(dcs.palman)||dcN(dcs.pal)):0;
+  const pal=nutr?(palD||1.55):nd>=5?1.725:nd>=3?1.55:1.375;
+  const palTxt=nutr?'actividad ×'+pal+(palD?' (la de su dietocálculo)':' (supuesta: ajústala en el dietocálculo)'):nd+' días/sem de entreno';
   const tdee=Math.round(rmr*pal);
-  const tgt=RATE_TARGET[p.phase]||RATE_TARGET.mantenimiento;
-  let delta=0,goalTxt='Mantenimiento',pctUsed=0;
-  if(tgt.dir<0){pctUsed=0.6;const kgWk=W*pctUsed/100;delta=-Math.round(kgWk*KCAL_PER_KG/7);goalTxt='Déficit · '+pctUsed+'%/sem';}
-  else if(tgt.dir>0){pctUsed=0.3;const kgWk=W*pctUsed/100;delta=Math.round(kgWk*KCAL_PER_KG/7);goalTxt='Superávit · '+pctUsed+'%/sem';}
+  const dir=nutr?refDirOf(aid):(RATE_TARGET[p.phase]||RATE_TARGET.mantenimiento).dir,R=refDep(aid,dir);
+  const pctUsed=dir?(R?R.rate:dir<0?0.6:0.3):0,delta=dir*Math.round(W*pctUsed/100*KCAL_PER_KG/7);
+  const goalTxt=dir?(dir<0?'Déficit':'Superávit')+' · '+pctUsed+'%/sem':'Mantenimiento';
   const target=Math.max(1200,tdee+delta);
-  const protRef=(FFM>0&&tgt.dir<0)?FFM:W;
-  const protGkg=tgt.dir<0?2.2:2.0;
+  /* macros de su deporte (REF_DEP); sin deporte, los genéricos de antes: 2.0-2.2 g/kg y grasa 25 % */
+  const usaF=R?!!(R.pf&&FFM>0):(FFM>0&&dir<0);
+  const protRef=usaF?FFM:W;
+  const protGkg=R?(usaF?R.pf.u:R.p.u):dir<0?2.2:2.0;
   const protein=Math.round(protGkg*protRef);
-  const fat=Math.round(target*0.25/9);
+  const F=R?R.f:{m:'pct',u:25};
+  const fat=F.m==='gkg'?Math.round(F.u*W):Math.round(target*F.u/100/9);
   let carbs=Math.round((target-(protein*4+fat*9))/4);if(carbs<0)carbs=0;
-  return {tdee,rmr:rmrObj.name,pal,target,goalTxt,protein,carbs,fat,fromW:W,pctUsed,dir:tgt.dir,protGkg};
+  const macTxt='proteína '+protGkg+' g/kg'+(usaF?' de masa libre de grasa':'')+', grasa '+F.u+(F.m==='gkg'?' g/kg':' %')+(R?' (rangos de '+DEPORTES[deporteOf(p)].lbl.toLowerCase().replace('mma','MMA')+')':'');
+  return {tdee,rmr:rmrObj.name,pal,target,goalTxt,protein,carbs,fat,fromW:W,pctUsed,dir,protGkg,palTxt,macTxt,dirTxt:nutr?(dcs?'dirección de su dietocálculo':'objetivo de su ficha'):'fase <b>'+esc(phaseName(p.phase))+'</b>'};
 }
 /* Nota automática: REEMPLAZA la etiqueta [..] que dejó una generación anterior en vez de apilarla
    (correr el generador dos veces dejaba la misma frase repetida en la vista del atleta) y conserva
@@ -17633,13 +17755,13 @@ Object.assign(ACTIONS,{
         '<div class="grid g2 mb16">'+
         '<div class="stat"><div class="k">Los de este plan</div><div class="v">'+ownKcal+'<small> kcal</small></div><div class="sub">P'+Math.round(+ap.protein||0)+' · C'+Math.round(+ap.carbs||0)+' · G'+Math.round(+ap.fat||0)+'</div></div>'+
         '<div class="stat"><div class="k">Calculado del perfil</div><div class="v">'+tg.target+'<small> kcal</small></div><div class="sub">P'+tg.protein+' · C'+tg.carbs+' · G'+tg.fat+'</div></div></div>'+
-        '<p class="tiny u-mb12">El cálculo del perfil parte de: peso <b>'+lw.kg+' kg</b>, '+(d.profile.bodyFat?'<b>'+d.profile.bodyFat+'%</b> grasa, ':'')+'fase <b>'+esc(phaseName(d.profile.phase))+'</b>, <b>'+d.routine.days.length+'</b> días/sem → '+esc(tg.goalTxt)+', proteína '+tg.protGkg+' g/kg.</p>';
+        '<p class="tiny u-mb12">El cálculo del perfil parte de: peso <b>'+lw.kg+' kg</b>, '+(d.profile.bodyFat?'<b>'+d.profile.bodyFat+'%</b> grasa, ':'')+tg.dirTxt+', '+esc(tg.palTxt)+' → '+esc(tg.goalTxt)+', '+esc(tg.macTxt)+'.</p>';
     }else if(own){
       body+='<p class="muted u-mb12">Se armará un menú de <b>'+N+'</b> comidas con los objetivos de este plan: <b>'+ownKcal+' kcal</b> · P'+Math.round(+ap.protein||0)+' · C'+Math.round(+ap.carbs||0)+' · G'+Math.round(+ap.fat||0)+'.</p>'+
         '<p class="tiny u-mb12">No se puede calcular desde el perfil: falta '+miss.join(' y ')+' (pestaña Resumen → perfil).</p>';
     }else{
-      body+='<p class="muted u-mb12">Se calculará a partir de: peso <b>'+lw.kg+' kg</b>, '+(d.profile.bodyFat?'<b>'+d.profile.bodyFat+'%</b> grasa, ':'')+'fase <b>'+esc(phaseName(d.profile.phase))+'</b>, <b>'+d.routine.days.length+'</b> días/sem de entreno.</p>'+
-        '<ul class="tiny" style="margin:0 0 12px 18px"><li>Calorías objetivo (TDEE ± ritmo de la fase)</li><li>Macros: proteína 2–2,2 g/kg, grasa 25%, resto carbohidratos</li><li>Menú de '+N+' comidas con alimentos de tu base, en gramos</li></ul>';
+      body+='<p class="muted u-mb12">Se calculará a partir de: peso <b>'+lw.kg+' kg</b>, '+(d.profile.bodyFat?'<b>'+d.profile.bodyFat+'%</b> grasa, ':'')+tg.dirTxt+', '+esc(tg.palTxt)+'.</p>'+
+        '<ul class="tiny" style="margin:0 0 12px 18px"><li>'+esc(tg.goalTxt)+'</li><li>Macros: '+esc(tg.macTxt)+', resto carbohidratos</li><li>Menú de '+N+' comidas con alimentos de tu base, en gramos</li></ul>';
     }
     body+='<p class="tiny u-c-orange">'+icx('alerta')+'En cualquier caso se reemplaza el menú del plan «'+esc(ap.name)+'» y queda en «Menú cerrado». No toca otros planes de día. Ajustas lo que quieras después.</p>';
     let foot='<button class="btn btn-g" data-act="modal-close">Cancelar</button>';
