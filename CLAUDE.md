@@ -10,7 +10,7 @@ La documentación interna sigue viviendo fuera del repo, en `C:\dev\lr-coaching-
 
 ## Estructura
 
-Es una app de un solo archivo: `index.html` (~800 KB) lleva el HTML, el CSS y **todo** el JS
+Es una app de un solo archivo: `index.html` (más de 1.5 MB) lleva el HTML, el CSS y **todo** el JS
 en un único `<script>` inline. No hay build, ni `package.json`, ni bundler. Se edita el
 archivo y ya. `sw.js` es el service worker de la PWA; `recetario-base.json` son los datos de
 recetas.
@@ -18,11 +18,13 @@ recetas.
 Comprobar la sintaxis del JS después de editar (no hay linter ni tests):
 
 ```bash
-python3 -c "
-import io,re
-s=io.open('index.html',encoding='utf-8').read()
-io.open('/tmp/app.js','w',encoding='utf-8').write(max(re.findall(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>',s,re.S),key=len))
-" && node --check /tmp/app.js
+node -e '
+const s = require("fs").readFileSync("index.html", "utf8");
+const js = [...s.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
+  .map(m => m[1]).sort((a, b) => b.length - a.length)[0];
+new (require("vm").Script)(js, {filename: "index.html"});
+console.log("sintaxis OK");
+'
 ```
 
 `grep` trata `index.html` como binario; usa `grep -a`.
@@ -32,7 +34,7 @@ io.open('/tmp/app.js','w',encoding='utf-8').write(max(re.findall(r'<script(?![^>
 GitHub Pages publica **`main`** desde la raíz (hay `.nojekyll`, no hay workflow de Actions).
 
 ⚠ **Cada deploy que toque `index.html` sube la marca `<meta name="lr-build" content="AAAA-MM-DD.N">`**
-(línea 4). Con ella la app sabe qué versión es ella misma y se recarga sola cuando el servidor
+(en el `<head>`). Con ella la app sabe qué versión es ella misma y se recarga sola cuando el servidor
 tiene otra (`checkAppVersion`, que lee solo los primeros 2 KB con `Range`). Si no se sube, el
 cambio sigue llegando, pero puede tardar varias aperturas en verse.
 Push a `main` = publicar de inmediato. **Se trabaja directo contra `main`, sin rama `claude/*`
@@ -41,12 +43,12 @@ revertir con `git revert` si algo se rompe.
 
 ⚠ **Editar `index.html` con `git` real, nunca con las tools de escritura de la API de GitHub
 (`create_or_update_file`/`push_files` de un MCP, o equivalentes).** Esas tools mandan el
-archivo COMPLETO inline como parámetro de texto (no hay diff), así que un archivo de ~800 KB
+archivo COMPLETO inline como parámetro de texto (no hay diff), así que un archivo de más de 1.5 MB
 se tiene que leer y reescribir en fragmentos — carísimo y, peor, riesgoso: el 2026-09-22 un
 push por esa vía dejó en una rama un commit con el mensaje correcto pero el contenido de
 `index.html` reemplazado por un string placeholder roto, y se coló porque nadie lo verificó
 con un diff antes de fusionar. Clona con `git clone`, edita el archivo local, corre la
-comprobación de sintaxis de abajo, y `git push` — así el archivo viaja tal cual, sin pasar
+comprobación de sintaxis de arriba, y `git push` — así el archivo viaja tal cual, sin pasar
 por texto reconstruido a mano. Verifica siempre el resultado clonando de nuevo (`git clone
 --depth 1` a otra carpeta) y comparando con `diff` contra el archivo que editaste, antes de
 darlo por publicado.
@@ -68,9 +70,9 @@ publicado bajo otro SHA y aparecer igual como "pendiente". Confirma por contenid
 git show origin/main:index.html | grep -ac "<nombre de una función nueva>"
 ```
 
-Desde este entorno **no se puede abrir el sitio en vivo**: el proxy de salida rechaza
-`mightywicho.github.io` con 403 en el CONNECT. Verifica contra `origin/main`, no contra el
-servidor, y dilo así de claro cuando reportes.
+En las sesiones en la nube **no se puede abrir el sitio en vivo**: el proxy de salida rechaza
+`mightywicho.github.io` con 403 en el CONNECT. Verifica siempre contra `origin/main` y, al
+reportar, di con claridad si además viste el sitio en vivo o no.
 
 Publicar no es verlo al instante: el service worker sirve el HTML de su caché y revalida por
 detrás, así que la versión nueva entra en la **siguiente** apertura de la app (o cuando salte
@@ -116,9 +118,8 @@ se atasca: se le añade una línea y se sube.
   bloque entero sin querer. Se separó visualmente (caja de aviso aparte) y el modal de
   confirmación lleva una advertencia explícita antes de archivar. Si vuelves a tocar ese panel,
   no los juntes de nuevo.
-- **Revisión del coach** (antes vista `coach-mon` «Monitoreo», 2026-10-27; fundida en el Panel el 2026-11-22:
-  sus grupos ya salían de `revGrupos`, igual que los del Panel; nota y frecuencia viven en `revCard` del Historial):
-  la última revisión del coach por atleta vive en
+- **Revisión del coach**: los grupos del Panel salen de `revGrupos`; nota y frecuencia viven en
+  `revCard` del Historial. La última revisión del coach por atleta vive en
   `profile.revision` {cada, ult, vistos}, clave **privada** en `splitProfile` (como `notes`/`datosOk`).
   «Qué es nuevo» lo decide `revNuevoFn(aid)`; úsala en vez de comparar fechas a mano. El Historial
   es el archivo de registros; todo lo que compara vive en la pestaña Progreso.
