@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-22.3">
+<meta name="lr-build" content="2026-12-22.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -6182,9 +6182,13 @@ function rebEps(aid){
   return eps;
 }
 function rebTxt(ep){const n=daysBetweenISO(ep.base.date,ep.max.date);return 'Subió '+rebR1(ep.max.kg-ep.base.kg)+' kg en '+plural(n,'día','días');}
+/* Subidas ya revisadas una por una (profile.revision.reb, privado del coach). Revisar la subida NO marca lo demás del
+   atleta: al principio el botón del detalle usaba «rev-ok» y podía dar por vista una falta o una fatiga alta que el
+   coach no había leído. La palomita del Panel sí sigue marcando todo, subidas incluidas. */
+function rebVistas(aid){const r=(athData(aid).profile.revision||{}).reb;return Array.isArray(r)?r:[];}
 function rebPanel(aid,nuevo,items,chips){
-  if(!svcOf(aid).nu)return;let ult=null;
-  rebEps(aid).forEach(ep=>{const key='rb:'+ep.ini;if(!nuevo(ep.ini,key))return;ult=ep;
+  if(!svcOf(aid).nu)return;let ult=null;const vistas=rebVistas(aid);
+  rebEps(aid).forEach(ep=>{const key='rb:'+ep.ini;if(!nuevo(ep.ini,key)||vistas.indexOf(ep.ini)>=0)return;ult=ep;
     items.push({key,date:ep.ini,k:'reb',cls:'orange',urg:1,txt:rebTxt(ep)+' ('+rebKg(ep.base.kg)+' → '+rebKg(ep.max.kg)+' kg): revisa qué cambió antes'});});
   if(ult)chips.unshift({cls:'orange',k:'reb',act:'reb-open',tt:'Ver qué cambió en su plan y qué registró esos días',txt:rebTxt(ult)});
 }
@@ -6347,7 +6351,7 @@ let _rebAb=null;
 async function rebOpen(aid,ini){
   const eps=rebEps(aid),ep=eps.find(e=>e.ini===ini)||eps[eps.length-1];if(!ep){toast('Ya no hay una subida que mostrar');return;}
   const k=_rebAb=aid+'|'+ep.ini+'|'+Date.now(),nm=(userById(aid)||{}).name||'';
-  const foot='<button class="btn btn-g" data-act="modal-close">Cerrar</button><button class="btn btn-p" data-act="reb-ok" data-aid="'+esc(aid)+'" title="Marca revisadas todas sus novedades">'+I.check+' Marcar revisado</button>';
+  const foot='<button class="btn btn-g" data-act="modal-close">Cerrar</button><button class="btn btn-p" data-act="reb-ok" data-aid="'+esc(aid)+'" data-d="'+ep.ini+'">'+I.check+' Subida revisada</button>';
   openModal('Subida de peso · '+esc(nm),'<div id="reb_b" data-k="'+esc(k)+'"><p class="tiny">Buscando qué cambió…</p></div>',foot,{cls:'reb-modal',nofocus:true});
   const pinta=()=>{const b=document.getElementById('reb_b');if(!b||b.dataset.k!==k)return false;const ab=Array.from(b.querySelectorAll('details')).map(x=>x.open);
     try{b.innerHTML=rebHTML(aid,ep);}catch(e){console.error(e);b.innerHTML='<div class="empty"><b>No pude armar el detalle</b>Cierra y vuelve a intentarlo.</div>';}
@@ -10028,10 +10032,12 @@ Object.assign(ACTIONS,{
     const hoy=revNovedadesCalc(aid).items.filter(x=>x.date===t).map(x=>x.key);
     const ta=el.dataset.nota?document.getElementById(el.dataset.nota):null,txt=ta?ta.value.trim().slice(0,600):'';
     const notas=txt?[{date:t,txt}].concat(rv.notas).slice(0,20):rv.notas;
-    p.revision={cada:rv.cada,ult:t,vistos:(rv.ult===t?rv.vistos:[]).concat(hoy),notas};
+    p.revision=Object.assign({},p.revision,{cada:rv.cada,ult:t,vistos:(rv.ult===t?rv.vistos:[]).concat(hoy),notas});
     saveState();toast(txt?'Revisado, con nota':'Marcado como revisado');render();},
   'reb-open':el=>rebOpen(el.dataset.aid,el.dataset.d),
-  'reb-ok':el=>{closeModal();ACTIONS['rev-ok'](el);},
+  'reb-ok':el=>{const aid=el.dataset.aid,p=athData(aid).profile,L=rebVistas(aid);
+    p.revision=Object.assign({},p.revision,{reb:L.filter(x=>x!==el.dataset.d).concat(el.dataset.d).slice(-20)});
+    saveState();closeModal();toast('Subida revisada; sus otros avisos siguen igual');render();},
   'rev-ir-dr':el=>{nav('coach-ath',{aid:el.dataset.aid,tab:'resumen'});setTimeout(()=>{const c=document.getElementById('dr-card');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'start'});},80);},
   'dr-ok':el=>{const p=athData(el.dataset.aid).profile;p.datosOk=p.datosOk||{};p.datosOk[el.dataset.key]=todayISO();saveState();toast('Marcado como revisado');render();},
   'dr-ok-all':el=>{const aid=el.dataset.aid,p=athData(aid).profile;p.datosOk=p.datosOk||{};const t=todayISO();drPendientes(aid).forEach(x=>{p.datosOk[x.key]=t;});saveState();toast('Todo marcado como revisado');render();},
@@ -13655,7 +13661,7 @@ document.addEventListener('change',e=>{
   else if(el.dataset.change==='prog-ex'){route.params.ex=el.value;render();}
   else if(el.dataset.change==='rm-ex'){route.params.rmEx=el.value;render();}
   else if(el.dataset.change==='cmp-day'){route.params.cmpDay=el.value;render();}
-  else if(el.dataset.change==='rev-cada'){const p=athData(el.dataset.aid).profile,rv=revOf(el.dataset.aid);p.revision={cada:+el.value||7,ult:rv.ult,vistos:rv.vistos,notas:rv.notas};saveState();render();}
+  else if(el.dataset.change==='rev-cada'){const p=athData(el.dataset.aid).profile,rv=revOf(el.dataset.aid);p.revision=Object.assign({},p.revision,{cada:+el.value||7,ult:rv.ult,vistos:rv.vistos,notas:rv.notas});saveState();render();}
   else if(el.dataset.change==='pg-range'){route.params.pgRange=el.value;if(el.value==='custom'){const wkNow=weekOf(el.dataset.aid);if(!route.params.pgWkA)route.params.pgWkA=Math.max(1,wkNow-3);if(!route.params.pgWkB)route.params.pgWkB=wkNow;}render();}
   else if(el.dataset.change==='pg-wka'){route.params.pgWkA=parseInt(el.value,10)||1;render();}
   else if(el.dataset.change==='pg-wkb'){route.params.pgWkB=parseInt(el.value,10)||1;render();}
