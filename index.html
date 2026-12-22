@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-22.2">
+<meta name="lr-build" content="2026-12-22.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -6229,8 +6229,15 @@ function rebMismo(a,b){if(a===b)return true;if(Math.min(a.length,b.length)<4)ret
   const pre=(x,y)=>x.startsWith(y)&&!/[a-z0-9]/.test(x.charAt(y.length)),A=a.split('·').map(x=>x.trim()),B=b.split('·').map(x=>x.trim());
   return pre(a,b)||pre(b,a)||A.some(x=>x.length>3&&x===B[0])||B.some(x=>x.length>3&&x===A[0]);}
 function rebBusca(M,k){return M[k]||M[Object.keys(M).find(x=>rebMismo(x,k))]||null;}
+/* Lo que suma de verdad el menú (opción 1). El objetivo escrito puede quedarse viejo: en un plan real decía 50 g de
+   carbohidratos y los alimentos sumaban 153 (2026-12-22). Si alguna comida no trae contenido, vale el objetivo. */
+function rebTot(p){const o=dxTgt(p),ms=(p&&p.meals)||[];
+  if(p.mode==='menu'&&ms.length&&ms.every(m=>dxFijo({meal:m}))){const t={p:0,c:0,f:0};ms.forEach(m=>{const x=mealMacros(mealHoy(m));t.p+=x.p;t.c+=x.c;t.f+=x.f;});
+    t.kcal=Math.round(t.p*4+t.c*4+t.f*9);t.p=Math.round(t.p);t.c=Math.round(t.c);t.f=Math.round(t.f);t.obj=o;t.lejos=Math.abs(t.c-o.c)>=Math.max(25,o.c*0.2)||Math.abs(t.kcal-o.kcal)>=Math.max(150,o.kcal*0.12);return t;}
+  return Object.assign(o,{c:Math.round(o.c)});}
+function rebLejos(t){return t.lejos?'Ojo: su objetivo escrito dice '+t.obj.kcal+' kcal y '+Math.round(t.obj.c)+' g de carbohidratos, pero los alimentos suman '+t.kcal+' kcal y '+t.c+' g.':'';}
 function planCmp(a,b){
-  const A=rebPlanFoods(a),B=rebPlanFoods(b),ta=a?dxTgt(a):{kcal:0,p:0,c:0,f:0},tb=b?dxTgt(b):{kcal:0,p:0,c:0,f:0};
+  const A=rebPlanFoods(a),B=rebPlanFoods(b),ta=rebTot(a),tb=rebTot(b);
   const mas=Object.keys(B).filter(k=>!rebBusca(A,k)).map(k=>B[k].food),menos=Object.keys(A).filter(k=>!rebBusca(B,k)).map(k=>A[k].food);
   const cant=Object.keys(B).map(k=>{const x=rebBusca(A,k),y=B[k];return x&&x.g>0&&y.g>0&&Math.abs(y.g-x.g)/x.g>=0.2?{food:y.food,de:Math.round(x.g),a:Math.round(y.g),u:foodU(y.food)}:null;}).filter(Boolean);
   const mac=['kcal','p','c','f'].some(k=>Math.abs(ta[k]-tb[k])>=1);
@@ -6274,7 +6281,7 @@ function rebDia(aid,iso){
   ((e&&e.copia&&e.copia.x)||[]).forEach(m=>com.push({name:(m.name||'Comida')+' (de otro plan)',st:'ok',foods:rebMealFoods(mealHoy(m,sw))}));
   const n=com.filter(c=>c.st!=='sin').length,mac=doneMealsMacrosFor(aid,iso,p),ex=intakeForDate(aid,iso);
   return{iso,kg:w?+w.kg:null,p,src,e,com,logs,sw:Object.values(sw).filter(x=>x&&x.food),reg:!n&&!logs.length?'nada':n<com.length?'parcial':'completo',n,tot:com.length,
-    kcal:mac.kcal+ex.kcal,c:Math.round(mac.c+ex.c),tg:dxTgt(p)};
+    kcal:mac.kcal+ex.kcal,c:Math.round(mac.c+ex.c),tg:rebTot(p)};
 }
 /* fibra y sodio del plan; null si menos del 60 % de sus kcal tiene dato (sería culpa del dato, no del menú) */
 function rebMic(aid,p){const D=micDiaPlan(aid,p),eq=p.mode==='eqv'&&!(p.meals||[]).some(smaeHas)?p.eqvDay:null,F=fibraDia(aid,p.meals||[],eq);
@@ -6283,10 +6290,11 @@ function rebLst(a,n){return esc(a.slice(0,n).join(', '))+(a.length>n?' y '+(a.le
 function rebCambioHTML(aid,c){
   const cab='<b>'+fmtDate(c.date)+', '+rebHora(c.t)+'</b> · ',otro=c.otro.length?'<p class="tiny u-m0 u-mt8">'+(c.pr?'También ':'')+esc(c.otro.join(', '))+'.</p>':'';
   if(!c.pr)return '<div class="reb-c">'+cab+esc(c.otro.join(', '))+'. Su plan activo quedó igual.</div>';
-  const x=c.pr,ma=rebMic(aid,x.a),mb=rebMic(aid,x.b),f=(l,a,b,u)=>a==null||b==null?'':'<tr><td>'+l+'</td><td class="num">'+a+'</td><td class="num">'+b+' '+u+'</td><td class="num">'+(b===a?'igual':(b>a?'+':'−')+Math.abs(b-a))+'</td></tr>';
+  const x=c.pr,ma=rebMic(aid,x.a),mb=rebMic(aid,x.b),f=(l,a,b,u)=>a==null||b==null||a===b?'':'<tr><td>'+l+'</td><td class="num">'+a+'</td><td class="num">'+b+' '+u+'</td><td class="num">'+(b>a?'+':'−')+Math.abs(b-a)+'</td></tr>',
+    filas=f('Calorías',x.ta.kcal,x.tb.kcal,'kcal')+f('Carbohidratos',x.ta.c,x.tb.c,'g')+f('Fibra ≈',ma.fib,mb.fib,'g')+f('Sodio de los alimentos ≈',ma.na,mb.na,'mg'),lj=rebLejos(x.tb);
   return '<div class="reb-c">'+cab+(x.a.id!==x.b.id?'pasó de «'+esc(x.a.name)+'» a «'+esc(x.b.name)+'»':'editaste «'+esc(x.b.name)+'»')+
-    '<div class="tblwrap u-mt8"><table class="tbl"><thead><tr><th></th><th class="num">Antes</th><th class="num">Después</th><th class="num">Diferencia</th></tr></thead><tbody>'+
-    f('Calorías',x.ta.kcal,x.tb.kcal,'kcal')+f('Carbohidratos',Math.round(x.ta.c),Math.round(x.tb.c),'g')+f('Fibra ≈',ma.fib,mb.fib,'g')+f('Sodio de los alimentos ≈',ma.na,mb.na,'mg')+'</tbody></table></div>'+
+    (filas?'<div class="tblwrap u-mt8"><table class="tbl"><thead><tr><th></th><th class="num">Antes</th><th class="num">Después</th><th class="num">Diferencia</th></tr></thead><tbody>'+filas+'</tbody></table></div>':'<p class="tiny u-m0 u-mt8">Mismas calorías y carbohidratos.</p>')+
+    (lj?'<p class="tiny u-m0 u-mt8">'+lj+'</p>':'')+
     (x.mas.length?'<p class="u-m0 u-mt8"><b>Alimentos nuevos:</b> '+rebLst(x.mas,14)+'</p>':'')+
     (x.menos.length?'<p class="tiny u-m0 u-mt8">Ya no van: '+rebLst(x.menos,14)+'</p>':'')+
     (x.cant.length?'<p class="tiny u-m0 u-mt8">Cambió la cantidad: '+rebLst(x.cant.map(q=>q.food+' '+q.de+' → '+q.a+' '+q.u),10)+'</p>':'')+otro+'</div>';
@@ -6302,7 +6310,7 @@ function rebDiaHTML(d,nuevos,base,ult,cam){
     (cam&&d.src==='hist'?'<p class="tiny u-m0 u-mb8">Ese día cambiaste su plan a las '+rebHora(cam.t)+': aquí sale el de antes del cambio.</p>':'')+
     (d.src==='actual'?'<p class="tiny u-m0 u-mb8">De este día no quedó copia del plan: se muestra con el plan de hoy y puede no ser el que tenía.</p>':'')+
     '<ul>'+com+(d.logs.length?'<li><b>Anotó aparte:</b> '+d.logs.map(l=>mk({food:l.name,q:mealKcal(l)+' kcal'})).join(', ')+'</li>':'')+(d.sw.length?'<li><b>Cambios de ese día:</b> '+esc(d.sw.map(x=>(x.kind==='rec'?x.fromName||'':x.from)+' → '+x.food).join(', '))+'</li>':'')+'</ul>'+
-    '<p class="tiny u-m0">Plan: '+d.tg.kcal+' kcal, '+Math.round(d.tg.c)+' g de carbohidratos.'+(d.reg==='nada'?'':' Lo que registró suma '+d.kcal+' kcal y '+d.c+' g.')+'</p>'+(d.e&&d.e.comment?'<p class="u-m0 u-mt8">«'+esc(d.e.comment)+'»</p>':'')+'</div></details>';
+    '<p class="tiny u-m0">Plan: '+d.tg.kcal+' kcal, '+d.tg.c+' g de carbohidratos.'+(d.tg.lejos?' '+rebLejos(d.tg):'')+(d.reg==='nada'?'':' Lo que registró suma '+d.kcal+' kcal y '+d.c+' g.')+'</p>'+(d.e&&d.e.comment?'<p class="u-m0 u-mt8">«'+esc(d.e.comment)+'»</p>':'')+'</div></details>';
 }
 function rebLectura(aid,ep,dias,cs,hOk){
   const L=[],dk=ep.max.kg-ep.base.kg,n=Math.max(1,daysBetweenISO(ep.base.date,ep.max.date)),kc=dk*REB.kcalKg,com=dias.filter(d=>d.iso>=ep.base.date&&d.iso<ep.max.date);
@@ -6315,6 +6323,8 @@ function rebLectura(aid,ep,dias,cs,hOk){
     if(ini&&ini.kg&&(ep.ini<c.date||(ep.ini===c.date&&new Date(c.t).getHours()>=11)))L.push('El '+fmtDate(ep.ini)+' ya pesaba '+rebKg(ini.kg)+' kg. Si se pesó en la mañana, esa parte de la subida es anterior a tu cambio de plan ('+fmtDate(c.date)+', '+rebHora(c.t)+').');
     if(dc>=30)L.push('Tu cambio sumó '+dc+' g de carbohidratos al día. Cada gramo que se guarda como glucógeno retiene unos '+REB.aguaG+' g de agua: puede subir hasta ≈'+(dc*(1+REB.aguaG)/1000).toFixed(1)+' kg por día mientras se llenan las reservas (estimado).');
   }else if(hOk&&!cs.some(c=>c.pr))L.push('No cambiaste su plan activo en estos días.');
+  /* el atleta pudo elegir otro plan del que tenías activo */
+  const lj=com.find(d=>d.tg.lejos&&d.tg.c>d.tg.obj.c);if(lj)L.push('El '+fmtDate(lj.iso)+' su plan «'+(lj.p.name||'')+'» tenía '+lj.tg.c+' g de carbohidratos en los alimentos, aunque su objetivo escrito decía '+Math.round(lj.tg.obj.c)+' g.');
   const lg=com.reduce((a,d)=>a.concat(d.logs.map(l=>l.name)),[]);if(lg.length)L.push('Fuera de su plan anotó: '+lg.slice(0,8).join(', ')+(lg.length>8?' y '+(lg.length-8)+' más':'')+'.');
   const nt=wmarksOf(aid).filter(m=>m.man&&m.date>=addDaysISO(ep.base.date,-1)&&m.date<=ep.max.date);if(nt.length)L.push('Tus notas: '+nt.map(m=>fmtDate(m.date)+', '+m.lbl).join('; ')+'.');
   const inc=com.filter(d=>d.reg!=='completo');
