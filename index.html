@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-22.4">
+<meta name="lr-build" content="2026-12-22.5">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -7717,6 +7717,84 @@ const adhBadge=v=>{if(v==null)return'<span class="badge">sin datos</span>';const
 const SERVICES={ambos:{lbl:'Entrenamiento y nutrición',short:'Entreno + nutrición',cls:'volt',tr:true,nu:true},entrenamiento:{lbl:'Solo entrenamiento',short:'Solo entreno',cls:'blue',tr:true,nu:false},nutricion:{lbl:'Solo nutrición',short:'Solo nutrición',cls:'orange',tr:false,nu:true}};
 const svcOf=aid=>{const p=athData(aid)&&athData(aid).profile;return SERVICES[(p&&p.service)||'ambos']||SERVICES.ambos;};
 
+/* ===== DEPORTE Y OBJETIVO DE LISTA (2026-12-22, pedido de Luis: «para no estarlos escribiendo, y para perfilarlos
+   mejor») =====
+   «Categoría» y «Objetivo» eran texto libre: «Recomp», «Hipertrofia», «Muay thai»… servían para leerlos, no para que la
+   app supiera con quién trata. Ahora se eligen de una lista y se guarda la clave: profile.deporte y profile.objetivo.
+   - `category` y `goal` SIGUEN siendo el texto que se pinta (cabecera, tag del atleta). Se reescriben solo cuando el
+     coach cambia la selección: quien ya decía «Hipertrofia» lo sigue diciendo hasta que se elija otra cosa.
+   - Un perfil sin clave se deduce del texto SOLO si es exacto (deporteOf/objetivoOf). No se migra nada en la base: la
+     clave se escribe la primera vez que se guarda la ficha. «General», «Salud» y el vacío no dicen un deporte: salen con
+     una sugerencia que el coach confirma.
+   - «Es peleador» NO se deduce del deporte (decisión de Luis, 2026-12-11): hay quien entrena box y no compite. El deporte
+     solo decide si se enseñan esa casilla y los datos del pesaje.
+   `g` (grupo) es la población con la que se eligen las referencias de nutrición: usa deporteGrupo(aid), no el texto. */
+const DEP_GRUPOS={combate:'Combate',fisico:'Físico',fuerza:'Fuerza',recreativo:'Recreativo'};
+const DEPORTES={
+  boxeo:{lbl:'Boxeo',g:'combate',de:['box']},
+  muaythai:{lbl:'Muay thai',g:'combate',de:['muay','muaythai']},
+  kickboxing:{lbl:'Kickboxing',g:'combate',de:['kick boxing']},
+  mma:{lbl:'MMA',g:'combate',de:['artes marciales mixtas']},
+  combate:{lbl:'Otro deporte de combate',g:'combate',de:[]},
+  culturismo:{lbl:'Bodybuilding',g:'fisico',de:['culturismo','fisicoculturismo','fisicoculturista']},
+  powerlifting:{lbl:'Powerlifting',g:'fuerza',de:['powerlifter']},
+  fitness:{lbl:'Fitness',g:'recreativo',de:['recreativo']},
+  salud:{lbl:'Salud y bienestar',g:'recreativo',de:[]}};
+const OBJETIVOS={
+  bajar:{lbl:'Bajar grasa',de:['perdida de peso','perdida de grasa','bajar de peso','deficit']},
+  ganar:{lbl:'Ganar músculo',de:['hipertrofia','ganar masa muscular','volumen']},
+  recomp:{lbl:'Recomposición',de:['recomp','recomposicion corporal']},
+  rend:{lbl:'Rendimiento',de:['performance']},
+  salud:{lbl:'Salud',de:[]}};
+const lsNorm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function lsDeTexto(L,t){const n=lsNorm(t);return n?Object.keys(L).find(k=>lsNorm(L[k].lbl)===n||L[k].de.indexOf(n)>=0)||'':'';}
+function deporteOf(p){if(!p)return'';return DEPORTES[p.deporte]?p.deporte:lsDeTexto(DEPORTES,p.category);}
+function deporteGrupo(aid){const d=athData(aid),k=deporteOf(d&&d.profile);return k?DEPORTES[k].g:'';}
+/* 'otro' = texto propio del coach; '' = todavía sin definir */
+function objetivoOf(p){if(!p)return'';if(OBJETIVOS[p.objetivo]||p.objetivo==='otro')return p.objetivo;
+  const n=lsNorm(p.goal);return !n||n==='por definir'?'':(lsDeTexto(OBJETIVOS,p.goal)||'otro');}
+function depOpts(sel){return'<option value="">Elige…</option>'+Object.keys(DEP_GRUPOS).map(g=>'<optgroup label="'+DEP_GRUPOS[g]+'">'+Object.keys(DEPORTES).filter(k=>DEPORTES[k].g===g).map(k=>'<option value="'+k+'"'+(sel===k?' selected':'')+'>'+DEPORTES[k].lbl+'</option>').join('')+'</optgroup>').join('');}
+function objCampo(pre,sel,txt){
+  return'<label for="'+pre+'_obj">Objetivo</label><select id="'+pre+'_obj" data-change="obj-sel" data-pre="'+pre+'"><option value="">Por definir</option>'+
+    Object.keys(OBJETIVOS).map(k=>'<option value="'+k+'"'+(sel===k?' selected':'')+'>'+OBJETIVOS[k].lbl+'</option>').join('')+
+    '<option value="otro"'+(sel==='otro'?' selected':'')+'>Otro (escribirlo)</option></select>'+
+    '<div id="'+pre+'_objw" class="u-mt8"'+(sel==='otro'?'':' hidden')+'><input id="'+pre+'_goal" aria-label="Objetivo, con tus palabras" placeholder="Escribe el objetivo" value="'+esc(sel==='otro'?txt:'')+'"></div>';
+}
+/* sugerencia bajo el selector cuando el texto viejo no dice un deporte: un toque la elige, y se guarda con la ficha */
+function depSugHTML(p){
+  if(deporteOf(p))return'';
+  const t=String(p.category||'').trim(),k=lsNorm(t)==='salud'?'salud':'fitness';
+  return'<p class="tiny u-m0 u-mt4" id="f_depsug">'+(t?'Antes decía «'+esc(t)+'». ':'')+'<button type="button" class="exlink" data-act="dep-sug" data-k="'+k+'">Usar «'+DEPORTES[k].lbl+'» (recreativo)</button></p>';
+}
+/* La competencia se enseña con un deporte de combate, o si ya hay algo capturado: cambiar el deporte nunca debe
+   esconder un pesaje que sigue vivo. Con el bloque oculto los campos siguen en la página, así que guardar no borra nada. */
+function compHayDatos(p){return!!(p.peleador===true||p.comp||p.llamada);}
+function compSeVe(p){return compHayDatos(p)||(DEPORTES[deporteOf(p)]||{}).g==='combate';}
+/* deja en el perfil lo elegido. Si la selección no cambió, el texto que ya había se respeta. */
+function depGuardar(p,k){
+  const antes=deporteOf(p);
+  if(DEPORTES[k]){if(k!==antes||!p.category)p.category=DEPORTES[k].lbl;p.deporte=k;}
+  else if(antes){delete p.deporte;p.category='General';}
+}
+function objGuardar(p,k,txt){
+  const antes=objetivoOf(p);txt=String(txt||'').trim();
+  if(k==='otro'&&!txt)k='';
+  if(k==='otro'){p.goal=txt;p.objetivo='otro';}
+  else if(OBJETIVOS[k]){if(k!==antes||!p.goal)p.goal=OBJETIVOS[k].lbl;p.objetivo=k;}
+  else if(antes){delete p.objetivo;p.goal='Por definir';}
+}
+document.addEventListener('change',e=>{
+  const el=e.target,c=el&&el.dataset&&el.dataset.change;
+  if(c==='dep-sel'){
+    const cb=(DEPORTES[el.value]||{}).g==='combate',box=document.getElementById(el.id==='na_dep'?'na_pelw':'f_compw'),sg=document.getElementById('f_depsug');
+    if(box)box.hidden=!(cb||box.dataset.datos==='1');
+    if(sg&&el.id==='f_dep')sg.hidden=!!el.value;
+  }else if(c==='obj-sel'){
+    const w=document.getElementById(el.dataset.pre+'_objw');if(!w)return;
+    w.hidden=el.value!=='otro';if(!w.hidden)w.querySelector('input').focus();
+  }
+});
+
 /* ===== PANEL en filas (2026-11-11, pedido de Luis: «es mucha información al inicio y se pierde
    la atención muy fácil») =====
    Antes: una tarjeta por atleta con ~18 datos, cuatro cifras arriba y siete filtros. Medido con
@@ -7978,16 +8056,16 @@ function coachTabResumen(aid){
     (feed?'<div class="sect-h"><h2>Comentarios recientes del atleta</h2></div>'+feed+'<div class="mb16"></div>':'')+
     progressCard(aid,false)+compCard(aid)+((_sinTasa&&_sinGraf)?'':weightTrendCard(aid)+
     '<div class="card mb16"><h3>Evolución del peso corporal <span class="hint">'+d.logs.weight.length+' registros</span></h3>'+svgWeight(pts,{stalls:weightWeeksStatus(aid).stalls,goal:d.profile.goalWeight})+'</div>')+
-    secPleg('plc-perfil','Perfil y notas del coach','','categoría, objetivo, plan, acceso y notas internas','<div>'+
-    '<div class="frow2"><div><label>Categoría</label><input id="f_cat" value="'+esc(d.profile.category)+'"></div><div><label>Altura (cm)</label><input id="f_h" type="number" value="'+esc(d.profile.heightCm)+'"></div></div>'+
+    secPleg('plc-perfil','Perfil y notas del coach','','deporte, objetivo, plan, acceso y notas internas','<div>'+
+    '<div class="frow2"><div><label for="f_dep">Deporte</label><select id="f_dep" data-change="dep-sel">'+depOpts(deporteOf(d.profile))+'</select>'+depSugHTML(d.profile)+'</div><div><label>Altura (cm)</label><input id="f_h" type="number" value="'+esc(d.profile.heightCm)+'"></div></div>'+
     '<div class="frow4"><div><label>Peso actual (kg)</label><input id="f_w" type="number" step="0.1" value="'+esc(lw?lw.kg:'')+'"></div><div><label>Sexo</label><select id="f_sex"><option value="M"'+(d.profile.sex!=='F'?' selected':'')+'>Hombre</option><option value="F"'+(d.profile.sex==='F'?' selected':'')+'>Mujer</option></select></div><div><label>Edad (años)</label><input id="f_age" type="number" value="'+esc(d.profile.age||'')+'"></div><div><label>% grasa (opcional)</label><input id="f_bf" type="number" step="0.1" value="'+esc(d.profile.bodyFat||'')+'"></div></div>'+
     '<p class="tiny" style="margin:-6px 0 12px">'+(lw?('Último peso: <b>'+lw.kg+' kg</b> · '+fmtDateFull(lw.date)+(lw.fromProfile?' (capturado por ti)':' (registrado por el atleta)')+'. Si lo cambias se guarda como el pesaje de hoy.'):'Sin peso registrado. Al capturarlo se usa en el Dietocálculo y en la guía de macros.')+'</p>'+
-    '<div class="frow3"><div><label>Objetivo actual</label><input id="f_goal" value="'+esc(d.profile.goal)+'"></div><div><label>Peso meta (kg, opcional)</label><input id="f_gw" type="number" step="0.1" value="'+esc(d.profile.goalWeight||'')+'"></div><div><label>Modo de asesoría</label><select id="f_service">'+['ambos','entrenamiento','nutricion'].map(k=>'<option value="'+k+'"'+((d.profile.service||'ambos')===k?' selected':'')+'>'+SERVICES[k].lbl+'</option>').join('')+'</select></div></div>'+
-    (function(){const c=d.profile.comp||{};return'<div class="frow"><label>Competencia (deportes de combate)</label><p class="tiny u-m0">Solo si tiene que dar un peso en una fecha. Márgenes, cálculos y palancas los ves solo tú. Déjalo vacío si no compite.</p>'+pgmCoachCampos(d.profile)+'</div>'+
+    '<div class="frow3"><div>'+objCampo('f',objetivoOf(d.profile),d.profile.goal)+'</div><div><label>Peso meta (kg, opcional)</label><input id="f_gw" type="number" step="0.1" value="'+esc(d.profile.goalWeight||'')+'"></div><div><label>Modo de asesoría</label><select id="f_service">'+['ambos','entrenamiento','nutricion'].map(k=>'<option value="'+k+'"'+((d.profile.service||'ambos')===k?' selected':'')+'>'+SERVICES[k].lbl+'</option>').join('')+'</select></div></div>'+
+    '<div id="f_compw" data-datos="'+(compHayDatos(d.profile)?1:0)+'"'+(compSeVe(d.profile)?'':' hidden')+'>'+(function(){const c=d.profile.comp||{};return'<div class="frow"><label>Competencia (deportes de combate)</label><p class="tiny u-m0">Solo si tiene que dar un peso en una fecha. Márgenes, cálculos y palancas los ves solo tú. Déjalo vacío si no compite.</p>'+pgmCoachCampos(d.profile)+'</div>'+
       '<div class="frow4"><div><label>Límite de la categoría (kg)</label><input id="f_clim" type="number" step="0.1" value="'+esc(c.lim||'')+'"></div>'+(function(){const ap=compAprox(c),y0=+todayISO().slice(0,4),am=ap?+c.aprox.slice(5,7):0,ay=ap?+c.aprox.slice(0,4):0,ys=[y0,y0+1,y0+2];if(ay&&ys.indexOf(ay)<0)ys.unshift(ay);return'<div class="cmp-fdate" data-modo="'+(ap?'mes':'dia')+'"><label for="'+(ap?'f_cmes':'f_cfecha')+'">Fecha del pesaje</label>'+'<input id="f_cfecha" type="date" min="'+todayISO()+'" value="'+esc(c.fecha||'')+'"'+(ap?' hidden':'')+'>'+'<div class="cmp-fmes"'+(ap?'':' hidden')+'><select id="f_cmes" aria-label="Mes del pesaje"><option value="">Mes…</option>'+COMP_MES.map((m,i)=>'<option value="'+(i+1)+'"'+(am===i+1?' selected':'')+'>'+m[0].toUpperCase()+m.slice(1)+'</option>').join('')+'</select>'+'<select id="f_canio" aria-label="Año del pesaje">'+ys.map(y=>'<option'+((ay||y0)===y?' selected':'')+'>'+y+'</option>').join('')+'</select></div>'+'<div class="supp-seg cmp-fsel" role="group" aria-label="Qué tan segura es la fecha"><button type="button" class="'+(ap?'':'on')+'" aria-pressed="'+!ap+'" data-act="cmp-fmodo" data-v="dia">Día exacto</button><button type="button" class="'+(ap?'on':'')+'" aria-pressed="'+ap+'" data-act="cmp-fmodo" data-v="mes">Solo el mes</button></div>'+'</div>';})()+
       '<div><label>Pesaje antes de pelear</label><select id="f_ctipo"><option value="">Elige…</option>'+Object.keys(COMP_PESAJE).map(k=>'<option value="'+k+'"'+(c.tipo===k?' selected':'')+'>'+COMP_PESAJE[k].lbl+' ('+COMP_PESAJE[k].ej+')</option>').join('')+'</select></div>'+
       '<div><label>Margen de corte (%)</label><input id="f_cmar" type="number" step="0.5" min="0" max="10" placeholder="según el pesaje" value="'+esc(c.mar!=null?c.mar:'')+'"></div></div>'+
-      '<div class="frow2"><div><label for="f_chora">Hora del pesaje (opcional)</label><input id="f_chora" type="time" value="'+esc(c.hora||'')+'"></div><div><label for="f_crmax">Ritmo máximo (%/sem, opcional)</label><input id="f_crmax" type="number" step="0.1" min="0.3" max="2" placeholder="1 (guía ISSN)" value="'+esc(c.rmax!=null?c.rmax:'')+'"></div></div>'+pgmLlamadaCampos(d.profile);})()+
+      '<div class="frow2"><div><label for="f_chora">Hora del pesaje (opcional)</label><input id="f_chora" type="time" value="'+esc(c.hora||'')+'"></div><div><label for="f_crmax">Ritmo máximo (%/sem, opcional)</label><input id="f_crmax" type="number" step="0.1" min="0.3" max="2" placeholder="1 (guía ISSN)" value="'+esc(c.rmax!=null?c.rmax:'')+'"></div></div>'+pgmLlamadaCampos(d.profile);})()+'</div>'+
     '<div class="frow3"><div><label>Inicio del plan</label><input id="f_mstart" type="date" value="'+esc(d.profile.memStart||'')+'"></div><div><label>Fin del plan</label><input id="f_mend" type="date" value="'+esc(d.profile.memEnd||'')+'"></div><div><label>Estado</label><select id="f_mact"><option value="activo"'+(!d.profile.inactive?' selected':'')+'>Activo</option><option value="inactivo"'+(d.profile.inactive?' selected':'')+'>Inactivo</option></select></div></div>'+
     '<p class="tiny" style="margin:-6px 0 14px">'+(function(){const st=athStatus(aid);return'<span class="badge '+st.cls+'">'+st.lbl+'</span>'+(st.hint?' '+esc(st.hint)+' · ':' ');})()+'<button class="exlink" data-act="mem-renew" data-aid="'+aid+'">Renovar +4 semanas</button></p>'+
     accesoAtletaHTML(aid)+
@@ -10057,12 +10135,12 @@ Object.assign(ACTIONS,{
   'ath-new-modal':()=>{
     openModal('Nuevo atleta',
       '<div class="frow"><label>Nombre</label><input id="na_name" placeholder="Nombre del atleta"></div>'+
-      '<div class="frow2"><div><label>Categoría</label><input id="na_cat" placeholder="Culturismo, fitness…"></div><div><label>Altura (cm)</label><input id="na_h" type="number" placeholder="175"></div></div>'+
+      '<div class="frow2"><div><label for="na_dep">Deporte</label><select id="na_dep" data-change="dep-sel">'+depOpts('')+'</select></div><div><label>Altura (cm)</label><input id="na_h" type="number" placeholder="175"></div></div>'+
       '<div class="frow4"><div><label>Peso (kg)</label><input id="na_w" type="number" step="0.1" placeholder="80"></div><div><label>Sexo</label><select id="na_sex"><option value="M" selected>Hombre</option><option value="F">Mujer</option></select></div><div><label>Edad (años)</label><input id="na_age" type="number" placeholder="30"></div><div><label>% grasa</label><input id="na_bf" type="number" step="0.1" placeholder="opcional"></div></div>'+
       '<p class="tiny" style="margin:-6px 0 12px">Peso, sexo y edad son los que necesita el Dietocálculo. El % grasa es opcional: sin él se usan las fórmulas que no piden masa libre de grasa. Todo se puede editar luego en su ficha.</p>'+
-      '<div class="frow"><label>Objetivo</label><input id="na_goal" placeholder="Hipertrofia, recomposición…"></div>'+
+      '<div class="frow">'+objCampo('na','','')+'</div>'+
       '<div class="frow"><label>Modo de asesoría</label><select id="na_service"><option value="ambos" selected>Entrenamiento y nutrición</option><option value="entrenamiento">Solo entrenamiento</option><option value="nutricion">Solo nutrición</option></select></div>'+
-      '<label class="chkl" style="margin:0 0 4px"><input type="checkbox" id="na_pel"> Es peleador</label><p class="tiny" style="margin:0 0 16px">Compite y tiene que dar un peso. Verá «Mi programa» en su app.</p>'+
+      '<div id="na_pelw" hidden><label class="chkl" style="margin:0 0 4px"><input type="checkbox" id="na_pel"> Es peleador</label><p class="tiny" style="margin:0 0 16px">Compite y tiene que dar un peso. Verá «Mi programa» en su app.</p></div>'+
       '<div class="frow2"><div><label>Días de entrenamiento / semana</label><select id="na_days"><option value="1">1 día</option><option value="2">2 días</option><option value="3">3 días</option><option value="4" selected>4 días</option><option value="5">5 días</option><option value="6">6 días</option><option value="7">7 días</option></select></div><div><label>Modo de nutrición</label><select id="na_mode"><option value="macros">Macros flexibles</option><option value="menu">Menú cerrado</option></select></div></div>'+
       '<p class="tiny" style="margin-top:-6px">Según el modo se mostrarán u ocultarán las secciones de entrenamiento o nutrición (lo puedes cambiar luego en el perfil).</p>',
       '<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="ath-new-save">Crear atleta</button>');
@@ -10073,16 +10151,19 @@ Object.assign(ACTIONS,{
     if(nw&&(nw<25||nw>300)){toast('El peso debe estar entre 25 y 300 kg','err','na_w');return;}
     const nbf=num('na_bf');
     if(nbf&&(nbf<=0||nbf>=70)){toast('El % de grasa debe estar entre 1 y 70','err','na_bf');return;}
+    if(val('na_obj')==='otro'&&!val('na_goal')){toast('Escribe el objetivo o elige uno de la lista','err','na_goal');return;}
     const id=uid();
     const initials=name.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
     const color=PALETTE[athleteUsers().length%PALETTE.length];
-    S.users.push({id,name,role:'athlete',initials,color,tag:val('na_goal')||'Atleta'});
+    S.users.push({id,name,role:'athlete',initials,color,tag:'Atleta'});
     S.athletes[id]={
-      profile:{category:val('na_cat')||'General',goal:val('na_goal')||'Por definir',heightCm:num('na_h')||0,sex:val('na_sex')||'M',age:num('na_age')||null,bodyFat:nbf||null,notes:'',service:(val('na_service')||'ambos'),peleador:!!(document.getElementById('na_pel')||{}).checked,training:{injuries:'',dislikes:'',likes:''},memStart:todayISO(),memEnd:null,inactive:false},
+      profile:{category:'General',goal:'Por definir',heightCm:num('na_h')||0,sex:val('na_sex')||'M',age:num('na_age')||null,bodyFat:nbf||null,notes:'',service:(val('na_service')||'ambos'),peleador:(DEPORTES[val('na_dep')]||{}).g==='combate'&&!!(document.getElementById('na_pel')||{}).checked,training:{injuries:'',dislikes:'',likes:''},memStart:todayISO(),memEnd:null,inactive:false},
       routine:{name:'Programa inicial',weekNote:'',startDate:todayISO(),days:(function(){const p=parseInt(val('na_days'),10);const n=isNaN(p)?4:Math.min(7,Math.max(1,p));const arr=[];for(let i=1;i<=n;i++)arr.push({id:uid(),name:'Día '+i,exercises:[],plan:{}});return arr;})()},
       nutrition:(function(){const pid=uid();return{activePlan:pid,plans:[{id:pid,name:'Día normal',type:'normal',mode:val('na_mode')||'macros',kcal:0,protein:0,carbs:0,fat:0,mealsPerDay:4,meals:[],notes:''}],supplements:[]};})(),
       logs:{weight:[],workouts:[],nutrition:[]}
     };
+    const pf=S.athletes[id].profile;depGuardar(pf,val('na_dep'));objGuardar(pf,val('na_obj'),val('na_goal'));
+    if(pf.goal!=='Por definir')userById(id).tag=pf.goal;
     ensureAthletesShape(S);
     /* el peso va por setCoachWeight, no dentro del objeto de arriba: tiene que quedar en el perfil Y en
        logs.weight. Aquí el atleta nunca tiene cuenta todavía, así que no hay fila en weight_logs — la sube
@@ -10131,9 +10212,12 @@ Object.assign(ACTIONS,{
     if(hasW&&document.getElementById('f_w').value.trim()&&(!fw||fw<25||fw>300)){toast('El peso debe estar entre 25 y 300 kg','err','f_w');return;}
     const gwEl=document.getElementById('f_gw'),gw=gwEl?num('f_gw'):0;
     if(gwEl&&gwEl.value.trim()&&(!gw||gw<25||gw>300)){toast('El peso meta debe estar entre 25 y 300 kg','err','f_gw');return;}
+    if(val('f_obj')==='otro'&&!val('f_goal')){toast('Escribe el objetivo o elige uno de la lista','err','f_goal');return;}
     /* competencia (compCard): todo vacío = no compite y se borra; si hay algo, límite, fecha y tipo son obligatorios */
-    let compNuevo;
-    if(document.getElementById('f_clim')){
+    /* bloque oculto = deporte que no es de combate y nada capturado antes: lo que se haya tecleado y luego escondido
+       al cambiar de deporte no cuenta, para no guardar un pesaje que no está a la vista */
+    let compNuevo;const compVer=!(document.getElementById('f_compw')||{}).hidden;
+    if(compVer&&document.getElementById('f_clim')){
       const fdw=document.querySelector('.cmp-fdate'),porMes=!!(fdw&&fdw.dataset.modo==='mes');
       const cl=val('f_clim').trim(),cf=porMes?'':val('f_cfecha'),cmes=porMes?val('f_cmes'):'',ct=val('f_ctipo'),cm=val('f_cmar').trim();
       const cap=cmes?val('f_canio')+'-'+String(cmes).padStart(2,'0'):'';
@@ -10156,13 +10240,13 @@ Object.assign(ACTIONS,{
     if(compNuevo===null){if(compOld.hist&&compOld.hist.length)p.comp={hist:compOld.hist};else delete p.comp;}
     else if(compNuevo){p.comp=Object.assign({},compNuevo);if(compOld.fw)p.comp.fw=compOld.fw;if(compOld.hist)p.comp.hist=compOld.hist;if(compOld.mapa)p.comp.mapa=compOld.mapa;if(compOld.mapaPub)p.comp.mapaPub=compOld.mapaPub;if(compOld.proto)p.comp.proto=compOld.proto;if(compOld.protoPub)p.comp.protoPub=compOld.protoPub;if(compOld.lock===false)p.comp.lock=false;if(compOld.urg!=null&&(compNuevo.aprox?compNuevo.aprox===compOld.aprox&&!compOld.fecha:compNuevo.fecha===compOld.fecha||(compOld.aprox&&!compOld.fecha&&String(compNuevo.fecha).slice(0,7)===compOld.aprox)))p.comp.urg=compOld.urg;}
     }
-    if(document.getElementById('f_pel')){
+    if(compVer&&document.getElementById('f_pel')){
       const lf=val('f_llf'),lh=val('f_llh'),ll=normUrl(val('f_lll'));
       if(!lf&&(lh||ll)){toast('Falta la fecha de la videollamada','err','f_llf');return;}
       p.peleador=document.getElementById('f_pel').checked;
       if(lf)p.llamada={f:lf,h:lh||'',link:ll||''};else delete p.llamada;
     }
-    p.category=val('f_cat');p.heightCm=num('f_h');p.sex=val('f_sex')||'M';p.age=num('f_age')||null;p.bodyFat=num('f_bf')||null;p.goal=val('f_goal');p.notes=val('f_notes');p.memStart=val('f_mstart')||p.memStart;p.memEnd=val('f_mend')||null;p.inactive=val('f_mact')==='inactivo';if(document.getElementById('f_service'))p.service=val('f_service')||p.service||'ambos';if(document.getElementById('f_inj')){p.training=p.training||{};p.training.injuries=val('f_inj');p.training.dislikes=val('f_exdis');p.training.likes=val('f_exlike');}
+    depGuardar(p,val('f_dep'));objGuardar(p,val('f_obj'),val('f_goal'));p.heightCm=num('f_h');p.sex=val('f_sex')||'M';p.age=num('f_age')||null;p.bodyFat=num('f_bf')||null;p.notes=val('f_notes');p.memStart=val('f_mstart')||p.memStart;p.memEnd=val('f_mend')||null;p.inactive=val('f_mact')==='inactivo';if(document.getElementById('f_service'))p.service=val('f_service')||p.service||'ambos';if(document.getElementById('f_inj')){p.training=p.training||{};p.training.injuries=val('f_inj');p.training.dislikes=val('f_exdis');p.training.likes=val('f_exlike');}
     const u=userById(aid);if(u)u.tag=p.goal;
     /* solo se estampa un pesaje nuevo si el número CAMBIÓ: si no, cada «Guardar perfil» metería el peso
        viejo con la fecha de hoy y ensuciaría la gráfica de tendencia con puntos que nadie midió */
@@ -10174,6 +10258,7 @@ Object.assign(ACTIONS,{
     saveState();toast('Perfil guardado'+wMsg);render();
   },
   'dietprofile-save':el=>{const n=nutriOf(el.dataset.aid);n.dietProfile=n.dietProfile||{};n.dietProfile.likes=val('dp_likes');n.dietProfile.dislikes=val('dp_dislikes');n.dietProfile.allergies=val('dp_allerg');n.dietProfile.intolerances=val('dp_intol');n.dietProfile.notes=val('dp_notes');saveState();toast('Perfil de alimentación guardado');render();},
+  'dep-sug':el=>{const s=document.getElementById('f_dep');if(!s)return;s.value=el.dataset.k;s.dispatchEvent(new Event('change',{bubbles:true}));s.focus();toast('Deporte elegido: toca «Guardar perfil» para que quede');},
   'mem-renew':el=>{
     const p=athData(el.dataset.aid).profile,t=todayISO();
     const base=(p.memEnd&&p.memEnd>t)?p.memEnd:t;
