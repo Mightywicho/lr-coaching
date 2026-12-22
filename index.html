@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-22.1">
+<meta name="lr-build" content="2026-12-22.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -589,6 +589,13 @@ select.revsel{width:auto;flex:none;padding:6px 10px;font-size:var(--fs-3)}
 .revbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .revit{display:flex;gap:8px;align-items:baseline;padding:4px 0;font-size:var(--fs-3);border-bottom:1px solid var(--line)}
 .revit .badge{flex:none}
+.modal.reb-modal{max-width:720px}.reb-h{margin:0 0 4px;font-size:var(--fs-4)}.reb-h span{color:var(--tx2);font-size:var(--fs-3)}
+.reb-l{margin:0;padding-left:18px;font-size:var(--fs-3)}.reb-l li{margin:0 0 6px}
+.reb-c{border:1px solid var(--line);border-radius:var(--r-s);padding:12px 14px;margin-bottom:8px;font-size:var(--fs-3)}
+.reb-c .tbl{min-width:0;width:100%}.reb-c .tbl th,.reb-c .tbl td{padding:7px 8px}
+.reb-d{border-top:1px solid var(--line);font-size:var(--fs-3)}.reb-d summary{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:10px 0;cursor:pointer;min-height:44px}
+.reb-d summary>b{min-width:52px}.reb-kg{min-width:112px;font-variant-numeric:tabular-nums}.reb-kg small{color:var(--tx3)}.reb-pl{color:var(--tx2);flex:1 1 120px;min-width:0}
+.reb-b{padding:0 0 14px}.reb-b ul{margin:0 0 8px;padding-left:18px}.reb-b li{margin:0 0 4px}
 .revnota{font-size:var(--fs-3);color:var(--tx2);background:var(--card2);border-radius:var(--r-s);padding:7px 10px}
 .pgexrow{cursor:pointer}.pgexrow:hover td{background:var(--card2)}.pgexrow.on td{background:var(--volt-08)}.pgexrow.on .exname{box-shadow:inset 3px 0 0 var(--volt)}
 .spark{display:block}
@@ -5428,8 +5435,8 @@ function sacLineaTxt(rs){return 'Saciedad (7 días): '+rs.map(r=>r.name+': '+[r.
 function sacLineaHTML(aid){const rs=sacResumen(aid,7);return rs.length?'<div class="tiny u-mb12">'+esc(sacLineaTxt(rs))+'</div>':'';}
 function dxTgt(n){const p=+n.protein||0,c=+n.carbs||0,f=+n.fat||0;return{kcal:+n.kcal||Math.round(p*4+c*4+f*9),p,c,f};}
 function dxN(x){x=+x||0;return String(Math.abs(x)>=10?Math.round(x):Math.round(x*10)/10);}
-function doneMealsMacrosFor(aid,iso){
-  const p=dxPlanFor(aid,iso),e=nutriEntryFor(aid,iso)||{},done=e.mealsDone||[],logs=dxLogsOf(aid,iso),t={p:0,c:0,f:0};
+function doneMealsMacrosFor(aid,iso,plan){
+  const p=plan||dxPlanFor(aid,iso),e=nutriEntryFor(aid,iso)||{},done=e.mealsDone||[],logs=dxLogsOf(aid,iso),t={p:0,c:0,f:0};
   dxSlots(p).forEach(s=>{if(done.indexOf(s.id)<0)return;let mt;
     if(dxFijo(s))mt=mealMacros(mealHoy(s.meal,e.swaps));
     else{if(logs.some(l=>l.slot===s.id))return;mt=dxTarget(p,s);const st=dxSt(e,s.id);if(st&&st.kcal>0&&mt.kcal>0){const k=st.kcal/mt.kcal;mt={p:mt.p*k,c:mt.c*k,f:mt.f*k};}}
@@ -6140,11 +6147,204 @@ function revNovedadesCalc(aid){
   sacAviso(aid).forEach(x=>{const key='sa:'+x.sid+':'+x.date;
     chips.push({cls:'orange',txt:x.name+' con hambre '+x.n+' de 7 días'});
     if(nuevo(x.date,key))items.push({key,date:x.date,k:'sac',cls:'orange',urg:1,txt:x.name+' con hambre '+x.n+' de 7 días: considera subir el rango'});});
+  /* Subida rápida de peso (rebEps): pide revisar qué cambió antes */
+  rebPanel(aid,nuevo,items,chips);
   if(p.peleador===true)pelPanel(aid,p,cmp,nuevo,items,chips);
   const unread=chatUnread(aid,'coach');if(unread)chips.push({cls:'',txt:plural(unread,'mensaje','mensajes')});
   const dias=rv.ult?Math.max(0,daysBetweenISO(rv.ult,t)):null;
   const nivel=items.some(x=>x.rg)?'riesgo':items.some(x=>x.urg)?'decision':(dias==null||dias>=rv.cada)?'toca':(items.length||unread)?'novedades':'aldia';
   return{aid,rv,items,chips,dias,nivel,sm};
+}
+/* ===== Subida rápida de peso: qué cambió antes (pedido de Luis, 2026-12-22) =====
+   «Que me avise cuando hubo cambios en el plan, para analizar el posible rebote […], ver qué alimentos distintos metió
+   días previos». Avisar de cada cambio de plan serían varios avisos por semana sin nada que decidir, así que Luis
+   eligió avisar cuando SUBE EL PESO: un pesaje 2 % o más arriba del mínimo de los 3 días previos (unas 4 veces al mes
+   entre todos). Varios días seguidos subiendo son un solo aviso. Solo lo ve el coach.
+   El detalle junta lo que puede explicar la subida: cambios del plan, lo que registró y lo que no, y los pesajes. No
+   dice qué la causó si faltan registros: un día sin registro es un día sin datos, no un día en que siguió el plan.
+   De dónde sale el plan de cada día (rebPlanDia), en orden: la copia guardada con el registro (copiaPlanDia) → la
+   versión que estaba puesta a las 14:00 de ese día, del historial del servidor (RPC coach_planes_historial: 90 días,
+   guarda la versión anterior a cada racha de edición, no cada edición) → el plan actual. */
+const REB={pct:2,ref:3,dias:60,kcalKg:7700,aguaG:3,histDesde:'2026-11-29'};
+const rebR1=v=>Math.round(Math.round(v*100)/10)/10,rebKg=v=>String(+(+v).toFixed(2));
+const rebISO=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const rebHora=ms=>{const d=new Date(ms);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');};
+function rebEps(aid){
+  const m={};(athData(aid).logs.weight||[]).forEach(w=>{if(w&&w.date&&+w.kg>0)m[w.date]=+w.kg;});
+  const w=Object.keys(m).sort().map(d=>({date:d,kg:m[d]})),eps=[];
+  w.forEach((x,i)=>{const a=addDaysISO(x.date,-REB.ref);let b=null;
+    for(let j=i-1;j>=0&&w[j].date>=a;j--)if(!b||w[j].kg<b.kg)b=w[j];
+    if(!b||(x.kg-b.kg)/b.kg*100<REB.pct)return;
+    const u=eps[eps.length-1];
+    /* misma subida si su mínimo es anterior al último pesaje alto; si bajó y vuelve a subir, es otra */
+    if(u&&b.date<u.fin.date){u.fin=x;if(x.kg>u.max.kg)u.max=x;}
+    else eps.push({ini:x.date,base:b,fin:x,max:x});});
+  return eps;
+}
+function rebTxt(ep){const n=daysBetweenISO(ep.base.date,ep.max.date);return 'Subió '+rebR1(ep.max.kg-ep.base.kg)+' kg en '+plural(n,'día','días');}
+function rebPanel(aid,nuevo,items,chips){
+  if(!svcOf(aid).nu)return;let ult=null;
+  rebEps(aid).forEach(ep=>{const key='rb:'+ep.ini;if(!nuevo(ep.ini,key))return;ult=ep;
+    items.push({key,date:ep.ini,k:'reb',cls:'orange',urg:1,txt:rebTxt(ep)+' ('+rebKg(ep.base.kg)+' → '+rebKg(ep.max.kg)+' kg): revisa qué cambió antes'});});
+  if(ult)chips.unshift({cls:'orange',k:'reb',act:'reb-open',tt:'Ver qué cambió en su plan y qué registró esos días',txt:rebTxt(ult)});
+}
+/* Lista bajo la gráfica de peso, para volver a abrir una subida ya revisada */
+function rebLista(aid){
+  if(!svcOf(aid).nu)return '';const desde=addDaysISO(todayISO(),-REB.dias),L=rebEps(aid).filter(e=>e.fin.date>=desde).reverse();
+  if(!L.length)return '';
+  return '<h4 class="mg-h u-mt16">Subidas rápidas <small class="u-c-tx3" style="font-weight:400">2 % o más sobre el mínimo de los 3 días previos</small></h4><ul class="wm-list u-m0">'+L.map(e=>
+    '<li><span>'+fmtDate(e.max.date)+' · '+rebTxt(e)+' ('+rebKg(e.base.kg)+' → '+rebKg(e.max.kg)+' kg)</span><button class="btn btn-g btn-sm" data-act="reb-open" data-aid="'+esc(aid)+'" data-d="'+e.ini+'">Ver qué cambió</button></li>').join('')+'</ul>';
+}
+/* --- historial de planes --- */
+let _planHist={};/* aid → {t, ok, rows, p} */
+function planHistCarga(aid,fresco){
+  const h=_planHist[aid];if(h&&h.p)return h.p;
+  if(h&&!fresco&&Date.now()-h.t<3e5)return Promise.resolve(h);
+  const o=_planHist[aid]={t:Date.now(),ok:!!(h&&h.ok),rows:(h&&h.rows)||[]};
+  o.p=(async()=>{try{
+      const r=await conPlazo(supa.rpc('coach_planes_historial',{p_athlete_id:aid,p_desde:new Date(Date.now()-90*864e5).toISOString()}),15000);
+      if(r&&r.error)throw r.error;
+      o.rows=((r&&r.data)||[]).map(x=>{const n=migrateNutrition({plans:(x.data&&x.data.plans)||[],activePlan:x.data&&x.data.activePlan});
+        return{desde:Date.parse(x.vigente_desde),hasta:Date.parse(x.reemplazado_at),plans:n.plans,act:n.activePlan};});o.ok=true;}
+    catch(e){console.warn('historial de planes',e);o.ok=false;}
+    o.t=Date.now();o.p=null;return o;})();
+  return o.p;
+}
+/* Estados del plan en orden: cada versión guardada estuvo puesta hasta `hasta`; el último es el plan de hoy. */
+function planEstados(aid){const h=_planHist[aid],n=nutriOf(aid),R=(h&&h.rows)||[];
+  return R.concat([{desde:R.length?R[R.length-1].hasta:0,hasta:Infinity,plans:n.plans,act:n.activePlan}]);}
+function planAct(E){return E.plans.find(p=>p.id===E.act)||E.plans[0]||null;}
+/* Alimentos de una comida: [{food,q,g}]. Las porciones de equivalentes salen con el nombre del grupo. */
+function rebMealFoods(m){if(!m)return[];const out=[];
+  if(m.recipe&&(m.recipe.ingredients||[]).length)m.recipe.ingredients.forEach(x=>{const q=dxIngQ(x);if(q[0])out.push({food:q[0],q:q[1],g:x&&typeof x==='object'&&(!x.unit||x.unit==='g')?+x.grams||0:0});});
+  else if(m.recipe)out.push({food:m.recipe.name||m.name||'Receta',q:'',g:0});
+  else(m.items||[]).forEach(it=>out.push({food:it.food,q:qtyTxt(it),g:+it.grams||0}));
+  if(smaeHas(m))Object.keys(m.eqv).forEach(k=>{const g=SMAE_BY[k],n=+m.eqv[k]||0;if(g&&n>0)out.push({food:g.n,q:plural(n,'porción','porciones'),g:0});});
+  return out;}
+function rebPlanFoods(p){const M={};((p&&p.meals)||[]).forEach(m=>[m].concat(mealOpts(m)).forEach((o,i)=>rebMealFoods(o).forEach(f=>{const k=normTxt(f.food).trim();if(!k)return;
+  const x=M[k]||(M[k]={food:f.food,g:0,opt:true});if(!i)x.opt=false;x.g+=i?0:f.g;})));return M;}
+/* ¿el mismo alimento con otro nombre? «Avena» / «Avena cruda», «Gatorade» / «Bebida deportiva · Gatorade». Sin esto,
+   cambiar de ficha contaba como alimento nuevo (visto con el plan de una atleta real, 2026-12-22). */
+function rebMismo(a,b){if(a===b)return true;if(Math.min(a.length,b.length)<4)return false;
+  const pre=(x,y)=>x.startsWith(y)&&!/[a-z0-9]/.test(x.charAt(y.length)),A=a.split('·').map(x=>x.trim()),B=b.split('·').map(x=>x.trim());
+  return pre(a,b)||pre(b,a)||A.some(x=>x.length>3&&x===B[0])||B.some(x=>x.length>3&&x===A[0]);}
+function rebBusca(M,k){return M[k]||M[Object.keys(M).find(x=>rebMismo(x,k))]||null;}
+function planCmp(a,b){
+  const A=rebPlanFoods(a),B=rebPlanFoods(b),ta=a?dxTgt(a):{kcal:0,p:0,c:0,f:0},tb=b?dxTgt(b):{kcal:0,p:0,c:0,f:0};
+  const mas=Object.keys(B).filter(k=>!rebBusca(A,k)).map(k=>B[k].food),menos=Object.keys(A).filter(k=>!rebBusca(B,k)).map(k=>A[k].food);
+  const cant=Object.keys(B).map(k=>{const x=rebBusca(A,k),y=B[k];return x&&x.g>0&&y.g>0&&Math.abs(y.g-x.g)/x.g>=0.2?{food:y.food,de:Math.round(x.g),a:Math.round(y.g),u:foodU(y.food)}:null;}).filter(Boolean);
+  const mac=['kcal','p','c','f'].some(k=>Math.abs(ta[k]-tb[k])>=1);
+  return{a,b,ta,tb,mas,menos,cant,cambia:mac||!!(mas.length||menos.length||cant.length)};
+}
+/* Cambios del plan con efecto en lo que come. Las ediciones con menos de 1 hora entre sí son un solo cambio. */
+function planCambios(aid){
+  const E=planEstados(aid),out=[];let i=0;
+  while(i<E.length-1){
+    let j=i;while(j<E.length-2&&E[j+1].hasta-E[j].hasta<=36e5)j++;
+    const A=E[i],B=E[j+1],a=planAct(A),b=planAct(B),t=E[i].hasta;i=j+1;
+    const act=a&&b?planCmp(a,b):null,otro=[];
+    B.plans.forEach(p=>{if(b&&p.id===b.id)return;const q=A.plans.find(x=>x.id===p.id);
+      if(!q)otro.push('creaste «'+p.name+'»');else if(planCmp(q,p).cambia)otro.push('editaste «'+p.name+'»');});
+    A.plans.forEach(q=>{if(!B.plans.some(x=>x.id===q.id))otro.push('borraste «'+q.name+'»');});
+    const pr=act&&(act.cambia||a.id!==b.id)?act:null;
+    if(pr||otro.length)out.push({t,date:rebISO(t),pr,otro});
+  }
+  return out;
+}
+/* Para la gráfica: solo si cambió de plan o movió kcal o carbohidratos de forma que el peso lo note; uno por día. */
+function planMarcas(aid){const h=_planHist[aid];if(!h||!h.ok)return[];const vis={};
+  planCambios(aid).forEach(c=>{const x=c.pr;if(!x||!(x.a.id!==x.b.id||Math.abs(x.tb.kcal-x.ta.kcal)>=50||Math.abs(x.tb.c-x.ta.c)>=15))return;
+    vis[c.date]={date:c.date,lbl:x.a.id!==x.b.id&&x.a.name!==x.b.name?'→ '+x.b.name+' (antes '+x.a.name+')':'Cambio en «'+x.b.name+'»: '+x.ta.kcal+' → '+x.tb.kcal+' kcal',auto:true};});
+  return Object.values(vis);}
+function rebPlanDia(aid,iso){
+  const e=nutriEntryFor(aid,iso);if(e&&e.copia&&e.copia.plan)return{p:e.copia.plan,src:'copia'};
+  if(iso===todayISO())return{p:dxPlanFor(aid,iso),src:'hoy'};
+  const h=_planHist[aid];if(h&&h.ok&&iso>=REB.histDesde){
+    const[y,m,d]=iso.split('-').map(Number),t=new Date(y,m-1,d,14).getTime(),E=planEstados(aid).find(x=>t<x.hasta),done=(e&&e.mealsDone)||[];
+    if(E){let p=e&&e.planId&&E.plans.find(x=>x.id===e.planId);
+      if(!p&&done.length){let bn=0;E.plans.forEach(x=>{const k=(x.meals||[]).filter(q=>done.indexOf(q.id)>=0).length;if(k>bn){bn=k;p=x;}});}
+      p=p||planAct(E);if(p)return{p,src:'hist'};}}
+  return{p:dxPlanFor(aid,iso),src:'actual'};
+}
+/* Un día: qué plan tenía, qué respondió por comida y qué anotó aparte. reg: nada | parcial | completo */
+function rebDia(aid,iso){
+  const{p,src}=rebPlanDia(aid,iso),e=nutriEntryFor(aid,iso),logs=dxLogsOf(aid,iso),sw=(e&&e.swaps)||{},w=(athData(aid).logs.weight||[]).filter(x=>x&&x.date===iso).pop();
+  const ss=dxSlots(p),com=ss.map(s=>{const st=dxSt(e,s.id),hecha=dxHecha(s,e,logs);
+    return{name:s.name,st:st&&st.s==='salte'&&!hecha?'salte':hecha?(st&&st.s==='cambio'?'cambio':'ok'):'sin',foods:rebMealFoods(s.meal?mealHoy(s.meal,sw):null)};});
+  ((e&&e.copia&&e.copia.x)||[]).forEach(m=>com.push({name:(m.name||'Comida')+' (de otro plan)',st:'ok',foods:rebMealFoods(mealHoy(m,sw))}));
+  const n=com.filter(c=>c.st!=='sin').length,mac=doneMealsMacrosFor(aid,iso,p),ex=intakeForDate(aid,iso);
+  return{iso,kg:w?+w.kg:null,p,src,e,com,logs,sw:Object.values(sw).filter(x=>x&&x.food),reg:!n&&!logs.length?'nada':n<com.length?'parcial':'completo',n,tot:com.length,
+    kcal:mac.kcal+ex.kcal,c:Math.round(mac.c+ex.c),tg:dxTgt(p)};
+}
+/* fibra y sodio del plan; null si menos del 60 % de sus kcal tiene dato (sería culpa del dato, no del menú) */
+function rebMic(aid,p){const D=micDiaPlan(aid,p),eq=p.mode==='eqv'&&!(p.meals||[]).some(smaeHas)?p.eqvDay:null,F=fibraDia(aid,p.meals||[],eq);
+  return{fib:F.k>0&&F.kd/F.k>=0.6?Math.round(F.g):null,na:D.kTot>0&&(D.kc.na||0)/D.kTot>=0.6?Math.round((D.tot.na||0)/50)*50:null};}
+function rebLst(a,n){return esc(a.slice(0,n).join(', '))+(a.length>n?' y '+(a.length-n)+' más':'');}
+function rebCambioHTML(aid,c){
+  const cab='<b>'+fmtDate(c.date)+', '+rebHora(c.t)+'</b> · ',otro=c.otro.length?'<p class="tiny u-m0 u-mt8">'+(c.pr?'También ':'')+esc(c.otro.join(', '))+'.</p>':'';
+  if(!c.pr)return '<div class="reb-c">'+cab+esc(c.otro.join(', '))+'. Su plan activo quedó igual.</div>';
+  const x=c.pr,ma=rebMic(aid,x.a),mb=rebMic(aid,x.b),f=(l,a,b,u)=>a==null||b==null?'':'<tr><td>'+l+'</td><td class="num">'+a+'</td><td class="num">'+b+' '+u+'</td><td class="num">'+(b===a?'igual':(b>a?'+':'−')+Math.abs(b-a))+'</td></tr>';
+  return '<div class="reb-c">'+cab+(x.a.id!==x.b.id?'pasó de «'+esc(x.a.name)+'» a «'+esc(x.b.name)+'»':'editaste «'+esc(x.b.name)+'»')+
+    '<div class="tblwrap u-mt8"><table class="tbl"><thead><tr><th></th><th class="num">Antes</th><th class="num">Después</th><th class="num">Diferencia</th></tr></thead><tbody>'+
+    f('Calorías',x.ta.kcal,x.tb.kcal,'kcal')+f('Carbohidratos',Math.round(x.ta.c),Math.round(x.tb.c),'g')+f('Fibra ≈',ma.fib,mb.fib,'g')+f('Sodio de los alimentos ≈',ma.na,mb.na,'mg')+'</tbody></table></div>'+
+    (x.mas.length?'<p class="u-m0 u-mt8"><b>Alimentos nuevos:</b> '+rebLst(x.mas,14)+'</p>':'')+
+    (x.menos.length?'<p class="tiny u-m0 u-mt8">Ya no van: '+rebLst(x.menos,14)+'</p>':'')+
+    (x.cant.length?'<p class="tiny u-m0 u-mt8">Cambió la cantidad: '+rebLst(x.cant.map(q=>q.food+' '+q.de+' → '+q.a+' '+q.u),10)+'</p>':'')+otro+'</div>';
+}
+const REB_ST={ok:'',cambio:' (cambió algo)',salte:' (se la saltó)',sin:' (sin respuesta)'};
+function rebDiaHTML(d,nuevos,base,ult,cam){
+  const reg=d.reg==='nada'?'<span class="badge">sin registro</span>':'<span class="badge '+(d.reg==='completo'?'green':'')+'">registró '+d.n+' de '+d.tot+' comidas</span>';
+  const mk=f=>(nuevos.has(normTxt(f.food).trim())?'<b class="u-c-orange">'+esc(f.food)+'</b>':esc(f.food))+(f.q?' '+esc(f.q):'');
+  const com=d.com.map(c=>'<li'+(c.st==='salte'||(c.st==='sin'&&d.reg!=='nada')?' class="u-c-tx3"':'')+'><b>'+esc(c.name)+'</b>'+(d.reg==='nada'?'':REB_ST[c.st])+(c.foods.length?': '+c.foods.map(mk).join(', '):'')+'</li>').join('');
+  return '<details class="reb-d"><summary><b>'+fmtDate(d.iso)+'</b><span class="reb-kg">'+(d.kg?rebKg(d.kg)+' kg'+(d.kg!==base.kg&&d.iso>base.date?' <small>'+(d.kg>base.kg?'+':'−')+rebR1(Math.abs(d.kg-base.kg))+'</small>':''):'<span class="u-c-tx3">sin pesaje</span>')+'</span><span class="reb-pl">'+esc(d.p.name||'Plan')+'</span>'+reg+(nuevos.size?'<span class="badge orange">'+plural(nuevos.size,'alimento nuevo','alimentos nuevos')+'</span>':'')+'</summary>'+
+    '<div class="reb-b">'+(d.reg==='nada'?'<p class="tiny u-m0 u-mb8">No registró: esto es lo que decía su plan, no lo que comió.</p>':'')+
+    (ult?'<p class="tiny u-m0 u-mb8">Si se pesó en la mañana, lo de este día ya no cuenta en ese pesaje.</p>':'')+
+    (cam&&d.src==='hist'?'<p class="tiny u-m0 u-mb8">Ese día cambiaste su plan a las '+rebHora(cam.t)+': aquí sale el de antes del cambio.</p>':'')+
+    (d.src==='actual'?'<p class="tiny u-m0 u-mb8">De este día no quedó copia del plan: se muestra con el plan de hoy y puede no ser el que tenía.</p>':'')+
+    '<ul>'+com+(d.logs.length?'<li><b>Anotó aparte:</b> '+d.logs.map(l=>mk({food:l.name,q:mealKcal(l)+' kcal'})).join(', ')+'</li>':'')+(d.sw.length?'<li><b>Cambios de ese día:</b> '+esc(d.sw.map(x=>(x.kind==='rec'?x.fromName||'':x.from)+' → '+x.food).join(', '))+'</li>':'')+'</ul>'+
+    '<p class="tiny u-m0">Plan: '+d.tg.kcal+' kcal, '+Math.round(d.tg.c)+' g de carbohidratos.'+(d.reg==='nada'?'':' Lo que registró suma '+d.kcal+' kcal y '+d.c+' g.')+'</p>'+(d.e&&d.e.comment?'<p class="u-m0 u-mt8">«'+esc(d.e.comment)+'»</p>':'')+'</div></details>';
+}
+function rebLectura(aid,ep,dias,cs,hOk){
+  const L=[],dk=ep.max.kg-ep.base.kg,n=Math.max(1,daysBetweenISO(ep.base.date,ep.max.date)),kc=dk*REB.kcalKg,com=dias.filter(d=>d.iso>=ep.base.date&&d.iso<ep.max.date);
+  const grasa='Para que '+(rebR1(dk)===1?'fuera 1 kg':'fueran '+rebR1(dk)+' kg')+' de grasa harían falta unas '+(Math.round(kc/1000)*1000).toLocaleString('es-MX')+' kcal de más en '+plural(n,'día','días')+'. ';
+  L.push(grasa+(kc/n>=1500?'Lo más probable es que sea sobre todo agua, glucógeno y comida en el intestino.':'Parte puede ser grasa; el resto, agua y comida en el intestino.'));
+  const p=athData(aid).profile.comp||{},f=Array.from(new Set([p.fecha].concat((p.hist||[]).map(h=>h.fecha)))).filter(x=>x&&x>=addDaysISO(ep.base.date,-1)&&x<=ep.max.date);
+  if(f.length)L.push('Tuvo pesaje el '+f.map(fmtDate).join(' y el ')+': recuperar agua y carbohidratos después de dar el peso es lo esperado.');
+  const ev=cs.filter(c=>c.pr&&c.date>=ep.base.date);
+  if(ev.length){const c=ev[0],ini=dias.find(d=>d.iso===ep.ini),dc=Math.round(c.pr.tb.c-c.pr.ta.c);
+    if(ini&&ini.kg&&(ep.ini<c.date||(ep.ini===c.date&&new Date(c.t).getHours()>=11)))L.push('El '+fmtDate(ep.ini)+' ya pesaba '+rebKg(ini.kg)+' kg. Si se pesó en la mañana, esa parte de la subida es anterior a tu cambio de plan ('+fmtDate(c.date)+', '+rebHora(c.t)+').');
+    if(dc>=30)L.push('Tu cambio sumó '+dc+' g de carbohidratos al día. Cada gramo que se guarda como glucógeno retiene unos '+REB.aguaG+' g de agua: puede subir hasta ≈'+(dc*(1+REB.aguaG)/1000).toFixed(1)+' kg por día mientras se llenan las reservas (estimado).');
+  }else if(hOk&&!cs.some(c=>c.pr))L.push('No cambiaste su plan activo en estos días.');
+  const lg=com.reduce((a,d)=>a.concat(d.logs.map(l=>l.name)),[]);if(lg.length)L.push('Fuera de su plan anotó: '+lg.slice(0,8).join(', ')+(lg.length>8?' y '+(lg.length-8)+' más':'')+'.');
+  const nt=wmarksOf(aid).filter(m=>m.man&&m.date>=addDaysISO(ep.base.date,-1)&&m.date<=ep.max.date);if(nt.length)L.push('Tus notas: '+nt.map(m=>fmtDate(m.date)+', '+m.lbl).join('; ')+'.');
+  const inc=com.filter(d=>d.reg!=='completo');
+  if(inc.length)L.push('Faltan registros: '+inc.map(d=>fmtDate(d.iso)+(d.reg==='nada'?' nada':' '+d.n+' de '+d.tot+' comidas')).join(', ')+'. Con esto no se puede saber qué causó la subida; pregúntale qué comió esos días.');
+  return L;
+}
+function rebHTML(aid,ep){
+  const h=_planHist[aid]||{},dias=[],vis=new Set();for(let x=addDaysISO(ep.base.date,-REB.ref);x<=ep.max.date;x=addDaysISO(x,1))dias.push(rebDia(aid,x));
+  const cs=(h.ok?planCambios(aid):[]).filter(c=>c.date>=dias[0].iso&&(c.date<ep.max.date||(c.date===ep.max.date&&new Date(c.t).getHours()<11)));
+  const w=(athData(aid).logs.weight||[]).filter(x=>x&&+x.kg>0).slice().sort((a,b)=>a.date<b.date?-1:1).pop();
+  const filas=dias.map((d,i)=>{const fs=[];d.com.forEach(c=>{if(c.st!=='salte')c.foods.forEach(f=>fs.push(normTxt(f.food).trim()));});d.logs.forEach(l=>fs.push(normTxt(l.name).trim()));
+    const nv=new Set(i?fs.filter(k=>k&&!Array.from(vis).some(v=>rebMismo(v,k))):[]);fs.forEach(k=>vis.add(k));return rebDiaHTML(d,nv,ep.base,d.iso===ep.max.date,cs.find(c=>c.date===d.iso&&new Date(c.t).getHours()>=14));}).reverse();
+  return '<p class="reb-h"><b>'+rebTxt(ep)+'</b> <span>'+rebKg(ep.base.kg)+' → '+rebKg(ep.max.kg)+' kg, del '+fmtDate(ep.base.date)+' al '+fmtDate(ep.max.date)+'</span></p>'+
+    (w&&w.date>ep.max.date?'<p class="tiny u-m0">Último pesaje: '+rebKg(w.kg)+' kg el '+fmtDate(w.date)+' ('+(w.kg>=ep.base.kg?rebR1(w.kg-ep.base.kg)+' kg arriba de donde empezó':'ya por debajo de donde empezó')+').</p>':'')+
+    '<h4 class="mg-h u-mt16">Lectura</h4><ul class="reb-l">'+rebLectura(aid,ep,dias,cs,h.ok).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+
+    '<h4 class="mg-h u-mt16">Qué cambiaste en su plan</h4>'+(!h.ok?'<p class="tiny">No pude leer el historial de planes. Revisa tu conexión y vuelve a abrirlo.</p>':cs.length?cs.map(c=>rebCambioHTML(aid,c)).join(''):'<p class="tiny">Nada entre el '+fmtDate(dias[0].iso)+' y el '+fmtDate(ep.max.date)+'.</p>')+
+    '<h4 class="mg-h u-mt16">Día por día</h4><p class="tiny u-mb8">Del más reciente al más viejo. En naranja, los alimentos que no salían en los días anteriores de esta lista.</p>'+filas.join('');
+}
+let _rebAb=null;
+async function rebOpen(aid,ini){
+  const eps=rebEps(aid),ep=eps.find(e=>e.ini===ini)||eps[eps.length-1];if(!ep){toast('Ya no hay una subida que mostrar');return;}
+  const k=_rebAb=aid+'|'+ep.ini+'|'+Date.now(),nm=(userById(aid)||{}).name||'';
+  const foot='<button class="btn btn-g" data-act="modal-close">Cerrar</button><button class="btn btn-p" data-act="reb-ok" data-aid="'+esc(aid)+'" title="Marca revisadas todas sus novedades">'+I.check+' Marcar revisado</button>';
+  openModal('Subida de peso · '+esc(nm),'<div id="reb_b" data-k="'+esc(k)+'"><p class="tiny">Buscando qué cambió…</p></div>',foot,{cls:'reb-modal',nofocus:true});
+  const pinta=()=>{const b=document.getElementById('reb_b');if(!b||b.dataset.k!==k)return false;const ab=Array.from(b.querySelectorAll('details')).map(x=>x.open);
+    try{b.innerHTML=rebHTML(aid,ep);}catch(e){console.error(e);b.innerHTML='<div class="empty"><b>No pude armar el detalle</b>Cierra y vuelve a intentarlo.</div>';}
+    b.querySelectorAll('details').forEach((x,i)=>{if(ab[i])x.open=true;});return true;};
+  await planHistCarga(aid,true);
+  /* fibra y sodio salen del catálogo, que se pide aparte: se repinta al llegar */
+  for(let i=0;i<4&&pinta()&&_micPend;i++)await _micPend;
 }
 /* ===== Datos de nutrición de la última semana para el Panel (auditoría 2026-11-24, C2) =====
    Un día sin registro no es un día sin cumplir: es un día SIN DATOS, y así se cuenta (los promedios ya ignoran los
@@ -7576,6 +7776,7 @@ function pnFila(a,nv,g,etq){
   const aid=a.id,st=athStatus(aid),un=chatUnread(aid,'coach');
   const ir='data-act="nav" data-view="coach-ath" data-params=\'{"aid":"'+aid+'","tab":"resumen"}\'';
   const btn=g==='riesgo'?'<button class="btn btn-o btn-sm" data-act="nav" data-view="coach-chat" data-params=\'{"aid":"'+aid+'"}\'>Escribirle</button>'
+    :g==='decision'&&nv.items.some(x=>x.k==='reb')?'<button class="btn btn-g btn-sm" data-act="reb-open" data-aid="'+aid+'">Ver qué cambió</button>'
     :g==='decision'?'<button class="btn btn-g btn-sm" '+ir+'>Abrir</button>'
     :g==='toca'?'<button class="btn btn-g btn-sm" data-act="rev-ok" data-aid="'+aid+'">Revisado</button>':'';
   const ok=(g==='riesgo'||g==='decision')?'<button class="btn btn-g btn-ic" data-act="rev-ok" data-aid="'+aid+'" title="Marcar revisado" aria-label="Marcar revisado a '+esc(a.name)+'">'+I.check+'</button>':'';
@@ -7645,16 +7846,20 @@ VIEWS['coach-dash']=function(u){
   const est=[];Object.values(G).forEach(L=>L.forEach(x=>{const c=x.nv.chips.find(c=>c.k==='est');if(c)est.push({a:x.a,n:c.n});}));
   est.sort((x,y)=>y.n-x.n||x.a.name.localeCompare(y.a.name));
   const estNotice=est.length?'<div class="card mb16"><b>'+plural(est.length,'atleta','atletas')+' con peso estancado</b><div class="planchips u-mt12">'+est.map(x=>'<button class="planchip" data-act="nav" data-view="coach-ath" data-params=\'{"aid":"'+x.a.id+'","tab":"resumen"}\'>'+esc(x.a.name)+' · '+x.n+' sem</button>').join('')+'</div></div>':'';
+  /* Subida rápida de peso sin revisar: también arriba, porque si el atleta ya está en «Necesitan atención» por otra cosa
+     su fila enseña ese motivo y la subida quedaba escondida (2026-12-22) */
+  const reb=[];Object.values(G).forEach(L=>L.forEach(x=>{const c=x.nv.chips.find(c=>c.k==='reb');if(c)reb.push({a:x.a,txt:c.txt});}));
+  const rebNotice=reb.length?'<div class="card mb16"><b>'+plural(reb.length,'atleta','atletas')+' con subida rápida de peso</b><div class="planchips u-mt12">'+reb.map(x=>'<button class="planchip" data-act="reb-open" data-aid="'+x.a.id+'">'+esc(x.a.name)+' · '+esc(x.txt.toLowerCase())+'</button>').join('')+'</div></div>':'';
   const tel=window.innerWidth<=700;
   const filas=(L,g)=>L.map(x=>pnFila(x.a,x.nv,g,etq));
   const grupos=pnGrupo('riesgo',REV_NIVELES.riesgo.lbl,'No registran, faltaron o reportaron fatiga alta. Escríbeles hoy.',filas(G.riesgo,'riesgo'),false)+
-    pnGrupo('decision',REV_NIVELES.decision.lbl,'Hay cambios de ejercicio o datos dudosos nuevos.',filas(G.decision,'decision'),false)+
+    pnGrupo('decision',REV_NIVELES.decision.lbl,'Cambios de ejercicio, datos dudosos o subidas rápidas de peso.',filas(G.decision,'decision'),false)+
     pnGrupo('toca',REV_NIVELES.toca.lbl,'Van bien; solo venció su frecuencia de revisión.',filas(G.toca,'toca'),tel)+
     pnGrupo('aldia',REV_NIVELES.aldia.lbl,'Sin pendientes desde tu última revisión.',filas(G.novedades.concat(G.aldia),'aldia'),tel)+
     pnGrupo('inact','Inactivos','',inact.map(a=>pnFila(a,null,'inact',etq)),true);
   let body;
   if(!aths.length)body='<div class="empty"><b>Aún no tienes atletas</b>Crea el primero con «Nuevo atleta».</div>';
-  else body=renNotice+estNotice+msgNotice+
+  else body=renNotice+rebNotice+estNotice+msgNotice+
     '<div class="pn-bar"><input type="search" id="pn_q" placeholder="Buscar atleta" aria-label="Buscar atleta" autocomplete="off">'+selSvc+'</div>'+
     '<div class="acc pleg pn-g" id="pn_res" hidden></div>'+
     '<div id="pn_grupos">'+(nAct&&!G.riesgo.length&&!G.decision.length?'<div class="notebox mb16 u-bl-green">Nadie necesita atención ni espera una decisión tuya.</div>':'')+grupos+'</div>';
@@ -9815,6 +10020,8 @@ Object.assign(ACTIONS,{
     const notas=txt?[{date:t,txt}].concat(rv.notas).slice(0,20):rv.notas;
     p.revision={cada:rv.cada,ult:t,vistos:(rv.ult===t?rv.vistos:[]).concat(hoy),notas};
     saveState();toast(txt?'Revisado, con nota':'Marcado como revisado');render();},
+  'reb-open':el=>rebOpen(el.dataset.aid,el.dataset.d),
+  'reb-ok':el=>{closeModal();ACTIONS['rev-ok'](el);},
   'rev-ir-dr':el=>{nav('coach-ath',{aid:el.dataset.aid,tab:'resumen'});setTimeout(()=>{const c=document.getElementById('dr-card');if(c&&c.scrollIntoView)c.scrollIntoView({behavior:'smooth',block:'start'});},80);},
   'dr-ok':el=>{const p=athData(el.dataset.aid).profile;p.datosOk=p.datosOk||{};p.datosOk[el.dataset.key]=todayISO();saveState();toast('Marcado como revisado');render();},
   'dr-ok-all':el=>{const aid=el.dataset.aid,p=athData(aid).profile;p.datosOk=p.datosOk||{};const t=todayISO();drPendientes(aid).forEach(x=>{p.datosOk[x.key]=t;});saveState();toast('Todo marcado como revisado');render();},
@@ -15412,19 +15619,21 @@ function wvTexto(v){
   if(v.nOut)t+=' '+v.nOut+' pesaje'+(v.nOut>1?'s':'')+' marcado'+(v.nOut>1?'s':'')+' como salto probable de agua (sal, carbohidratos, ciclo).';
   return t;
 }
-/* Notas de contexto en la gráfica (fase 3): las del coach (perfil privado) + cada cambio del ritmo del plan */
+/* Notas de contexto en la gráfica (fase 3): las del coach (perfil privado) + cada cambio del ritmo del plan + los
+   cambios del plan de nutrición que mueven el peso (planMarcas, 2026-12-22; salen al llegar el historial) */
 /* regla (2026-12-07, opción «a» de Luis): día 1 del sangrado, lo anota el coach; la atleta no registra nada nuevo */
 const WMARK_T={recarga:'Recarga de carbohidratos',fuera:'Comida fuera o salada',viaje:'Viaje',enfermo:'Enfermedad',regla:'Regla (día 1)',entreno:'Cambio de entreno',otro:'Otro'};
 function wmarksOf(aid){
   const p=athData(aid).profile,out=(Array.isArray(p.wmarks)?p.wmarks:[]).filter(m=>m&&m.date).map(m=>({date:m.date,lbl:(WMARK_T[m.t]||'Nota')+(m.txt?': '+m.txt:''),man:true}));
   const rl=(p.rateLog||[]).filter(x=>x&&x.date&&x.pct!=null);
   rl.forEach((x,i)=>{if(i&&+rl[i-1].pct!==+x.pct)out.push({date:x.date,lbl:'Plan '+rtPct(+rl[i-1].pct)+' → '+rtPct(+x.pct)+' %/sem',auto:true});});
+  planMarcas(aid).forEach(m=>out.push(m));
   return out.sort((a,b)=>a.date<b.date?-1:1);
 }
 function wmarksHTML(aid){
   const p=athData(aid).profile,man=(Array.isArray(p.wmarks)?p.wmarks:[]).filter(m=>m&&m.date).slice().sort((a,b)=>a.date<b.date?1:-1),hoy=todayISO();
   return '<details class="rt-how wm"><summary>Notas en la gráfica'+(man.length?' ('+man.length+')':'')+'</summary>'+
-    '<p class="tiny">Marca lo que explica un salto de peso: recarga, comida fuera, viaje, enfermedad, día 1 de la regla (el agua suele subir esos días). Solo tú las ves. Los cambios del ritmo del plan se marcan solos.</p>'+
+    '<p class="tiny">Marca lo que explica un salto de peso: recarga, comida fuera, viaje, enfermedad, día 1 de la regla (el agua suele subir esos días). Solo tú las ves. Los cambios de plan y de ritmo se marcan solos.</p>'+
     '<div class="frow3"><div><label for="wm_date">Fecha</label><input id="wm_date" type="date" max="'+hoy+'" value="'+hoy+'"></div>'+
     '<div><label for="wm_t">Qué pasó</label><select id="wm_t">'+Object.keys(WMARK_T).map(k=>'<option value="'+k+'">'+WMARK_T[k]+'</option>').join('')+'</select></div>'+
     '<div><label for="wm_txt">Detalle (opcional)</label><input id="wm_txt" maxlength="60" placeholder="ej. boda, 2 días"></div></div>'+
@@ -15473,11 +15682,11 @@ function svgPesoCoach(aid,v){
   pts.forEach(p=>{const sal=v.out&&v.out[p.d];g+='<circle cx="'+X(p.t+D/2).toFixed(1)+'" cy="'+Y(p.kg).toFixed(1)+'" r="'+(sal?4.2:2.8)+'" fill="'+(sal?WCOL.orange:WCOL.tx3)+'"'+(sal?' stroke="'+WCOL.card+'" stroke-width="2"':' fill-opacity=".75"')+'/>';});
   [0,.5,1].forEach((k,i)=>{const t=t0+(t1-D-t0)*k;g+=wchT(X(t+D/2),H-6,fmtDate(new Date(t).toISOString().slice(0,10)),'text-anchor="'+(i===0?'start':i===2?'end':'middle')+'" '+ax);});
   const dp=pts.map(p=>{const tv=trAt(p.t),y=tv!=null?tv:p.kg;return X(p.t+D/2).toFixed(1)+'|'+Y(y).toFixed(1)+'|'+Y(y).toFixed(1)+'|'+p.d+'|'+p.kg+'|'+y.toFixed(2)+'|'+(v.out&&v.out[p.d]?1:'');}).join(';');
-  const hayM=wmarksOf(aid).some(m=>{const t=Date.parse(m.date);return t>=t0&&t<t1;});
+  const enG=wmarksOf(aid).filter(m=>{const t=Date.parse(m.date);return t>=t0&&t<t1;}),hayM=enG.some(m=>m.man),hayA=enG.some(m=>m.auto);
   return '<div class="wch-box"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" data-p="'+dp+'" data-lbl="Tendencia" role="img" aria-label="Peso de las últimas 8 semanas: '+pts.length+' pesajes con tendencia y camino del plan">'+g+
     '<g class="wch-cur" style="display:none"><line y1="'+padT+'" y2="'+bot+'" stroke="'+WCOL.tx3+'" stroke-width="1"/><circle r="5" fill="'+WCOL.blue+'" stroke="'+WCOL.card+'" stroke-width="2.5"/></g></svg><div class="wch-tip"></div>'+
     '<div class="wch-leg wch-cap"><span><i class="d"></i>Pesaje</span>'+(v.nOut?'<span><i class="d" style="background:'+WCOL.orange+';opacity:1"></i>Salto probable de agua</span>':'')+'<span><i class="l" style="background:'+WCOL.blue+'"></i>Tendencia</span><span><i class="l" style="background:'+WCOL.tx2+'"></i>Media de la semana</span>'+
-    (fan?'<span><i class="bz" style="background:'+WCOL.blue+';opacity:.3"></i>Recta de 3 semanas y su margen</span>':'')+(plan?'<span><i class="l" style="background:repeating-linear-gradient(90deg,'+WCOL.tx2+' 0 4px,transparent 4px 7px)"></i>Camino del plan</span>':'')+(hayM?'<span><i class="l" style="background:'+WCOL.purple+'"></i>Nota</span>':'')+'</div></div>';
+    (fan?'<span><i class="bz" style="background:'+WCOL.blue+';opacity:.3"></i>Recta de 3 semanas y su margen</span>':'')+(plan?'<span><i class="l" style="background:repeating-linear-gradient(90deg,'+WCOL.tx2+' 0 4px,transparent 4px 7px)"></i>Camino del plan</span>':'')+(hayM?'<span><i class="l" style="background:'+WCOL.purple+'"></i>Nota</span>':'')+(hayA?'<span><i class="l" style="background:repeating-linear-gradient(90deg,'+WCOL.blue+' 0 2px,transparent 2px 5px)"></i>Cambio de plan o de ritmo</span>':'')+'</div></div>';
 }
 /* Semana a semana con margen (fase 2): una diferencia menor que su margen es ruido */
 function wvTabla(aid,ws,v){
@@ -16467,7 +16676,8 @@ function weightTrendCard(aid){
   const semana='<h4 class="mg-h u-mt16">Semana a semana</h4>'+
     (barras?'<div class="wv-sw" data-v="'+vista+'"><div class="seg wv-seg u-mb8">'+[['tabla','Tabla con margen'],['barras','Barras 16 semanas']].map(b=>'<button class="'+(b[0]===vista?'on':'')+'" data-act="wv-vista" data-v="'+b[0]+'">'+b[1]+'</button>').join('')+'</div>'+
       '<div class="wv-tabla">'+wvTabla(aid,ws,v)+'</div><div class="wv-barras">'+barras+'</div></div>':wvTabla(aid,ws,v));
-  const graf='<h4 class="mg-h u-mt16">Últimas 8 semanas</h4>'+svgPesoCoach(aid,v);
+  if(getSession().userId==='coach'&&_supabaseUser&&!_planHist[aid])planHistCarga(aid).then(h=>{if(h.ok&&h.rows.length)liveRender();});
+  const graf='<h4 class="mg-h u-mt16">Últimas 8 semanas</h4>'+svgPesoCoach(aid,v)+rebLista(aid);
   const como='<details class="rt-how"><summary>Cómo se calcula</summary><p class="tiny">El ritmo es la recta de los pesajes de los últimos 21 días, con su margen al 90 %: el rango donde casi seguro está el ritmo real, dado lo que se mueve el peso de este atleta de un día a otro (agua, sal, glucógeno, ciclo). Estancado: con 90 % de seguridad avanza menos del 40 % del ritmo objetivo (mínimo 0.1 %/sem). «Aún no se sabe»: el margen no deja decidir; se resuelve con más pesajes (4 o más por semana). La pendiente robusta es la mediana de las pendientes entre cada par de pesajes, para que un pesaje raro no la mueva. Un salto se marca cuando un pesaje se aleja de la recta más de 2.5 veces lo normal para ese atleta y más de 0.8 % del peso. La tendencia de la gráfica es una recta local de ±5 días. La zona objetivo deriva de '+(tgt.src==='plan'?'el ritmo fijado en el plan de nutrición':'la fase «'+esc(phaseName(p.phase))+'» (fija un ritmo en Nutrición para afinarlo)')+'.</p></details>';
   if(v.pct==null)return '<div class="card mb16"><h3>Tasa de cambio de peso</h3><div class="empty"><b>Aún sin tendencia</b>Hay '+v.n+' pesaje'+(v.n===1?'':'s')+' en las últimas 3 semanas; con tan pocos pesa más el vaivén diario de agua que el cambio real. Faltan '+esc(v.falta)+'.</div>'+graf+semana+wmarksHTML(aid)+como+'</div>';
   const e=WV_EST[v.est],col={green:WCOL.green,orange:WCOL.orange,red:WCOL.red,mut:WCOL.tx3}[e[2]];
