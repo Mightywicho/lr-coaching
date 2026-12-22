@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-19.1">
+<meta name="lr-build" content="2026-12-22.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -3224,9 +3224,29 @@ function swapCandidates(ex,day,reason){
     .slice(0,12);
 }
 /* ---- NutritionLog + MealLog: 3ª serie migrada del blob ---- */
-function nutriCloudRow(aid,e){const auid=_athleteUidByAppId[aid];if(!auid)return null;return{athlete_uid:auid,coach_uid:_coachUid,date:e.date,adherence:(e.adherence!=null?e.adherence:null),comment:e.comment||'',meals_done:e.mealsDone||[],plan_followed:(e.planFollowed==null?null:e.planFollowed),swaps:e.swaps||{},supps:e.supps||{},adh_manual:!!e.adhManual,plan_id:e.planId||null,meal_st:e.mealSt||{}};}
+function nutriCloudRow(aid,e){const auid=_athleteUidByAppId[aid];if(!auid)return null;return Object.assign({athlete_uid:auid,coach_uid:_coachUid,date:e.date,adherence:(e.adherence!=null?e.adherence:null),comment:e.comment||'',meals_done:e.mealsDone||[],plan_followed:(e.planFollowed==null?null:e.planFollowed),swaps:e.swaps||{},supps:e.supps||{},adh_manual:!!e.adhManual,plan_id:e.planId||null,meal_st:e.mealSt||{}},e.copia?{plan_copia:e.copia}:{});}
+/* ===== Copia del plan de cada día (pedido de Luis, 2026-12-22) =====
+   De un día solo se guardaba QUÉ comida se marcó (su id), no qué traía. Los días pasados se pintaban con el plan de
+   HOY, así que editar o borrar un plan cambiaba lo que el atleta «había comido» la semana anterior, y no había forma
+   de revisar un rebote. Ahora cada vez que el atleta registra algo se guarda con el día una copia del plan que tenía
+   (`e.copia`, columna nutrition_logs.plan_copia; un plan pesa 2-7 KB) y dxPlanFor la prefiere para los días pasados.
+   {plan, r:[ids ya respondidos], x:[comidas respondidas de otro plan], t}.
+   Hoy la copia se va poniendo al día, menos las comidas que ya respondió: si el coach edita a media tarde, el desayuno
+   se queda como estaba cuando se lo comió. Un día pasado que ya tiene copia no se toca.
+   La clave solo viaja si hay copia: mandar null borraría la que subió otro dispositivo. */
+function copiaPlanDia(aid,e){
+  if(!e||!e.date)return;const hoy=e.date===todayISO(),c=e.copia&&e.copia.plan?e.copia:null;
+  if(!hoy&&c)return;
+  const p=dxPlanFor(aid,e.date);if(!p||(!(p.meals||[]).length&&planSinObjetivos(p)))return;
+  const plan=JSON.parse(JSON.stringify(p)),r=Array.from(new Set((e.mealsDone||[]).concat(Object.keys(e.mealSt||{})))),x=[];
+  if(c){const antes=(c.plan.meals||[]).concat(c.x||[]);
+    (c.r||[]).forEach(id=>{if(r.indexOf(id)<0)return;const m=antes.find(q=>q.id===id);if(!m)return;
+      plan.meals=plan.meals||[];const i=plan.meals.findIndex(q=>q.id===id);
+      if(i>=0)plan.meals[i]=m;else if(c.plan.id===plan.id)plan.meals.push(m);else x.push(m);});}
+  e.copia={plan,r,x,t:new Date().toISOString()};
+}
 /* Las tres van por la cola de envíos (outboxAdd): se guardan al instante y suben solas. */
-function syncNutriRowE(aid,e){if(!_supabaseUser)return;const row=nutriCloudRow(aid,e);if(!row){toast('Nutri no sincronizó: sin athlete_uid','err');return;}outboxAdd('nutrition','nutrition_logs',row.date,'athlete_uid,date',row,e);}
+function syncNutriRowE(aid,e){if(!_supabaseUser)return;try{copiaPlanDia(aid,e);}catch(x){console.warn('copia del plan',x);}const row=nutriCloudRow(aid,e);if(!row){toast('Nutri no sincronizó: sin athlete_uid','err');return;}outboxAdd('nutrition','nutrition_logs',row.date,'athlete_uid,date',row,e);}
 function syncNutriRow(aid){if(!_supabaseUser)return;syncNutriRowE(aid,todayNutriEntry(aid));}
 function syncMealAdd(aid,m){if(!_supabaseUser)return;const auid=_athleteUidByAppId[aid];if(!auid)return;outboxAdd('meal','meal_logs',m.id,'id',{id:m.id,athlete_uid:auid,coach_uid:_coachUid,date:m.date,name:m.name||'',p:m.p||0,c:m.c||0,f:m.f||0,slot:m.slot||null},m);}
 function syncMealDel(aid,id){if(!_supabaseUser)return;const auid=_athleteUidByAppId[aid];if(!auid)return;outboxAdd('mealDel','meal_logs',id,'id',{athlete_uid:auid},{id});}
@@ -3245,10 +3265,10 @@ async function backfillNutritionLogs(){
 async function hydrateNutritionLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;
   try{
-    const{data,error}=await supa.from('nutrition_logs').select('athlete_uid,date,adherence,comment,meals_done,plan_followed,swaps,supps,adh_manual,plan_id,meal_st').order('date',{ascending:true});
+    const{data,error}=await supa.from('nutrition_logs').select('athlete_uid,date,adherence,comment,meals_done,plan_followed,swaps,supps,adh_manual,plan_id,meal_st,plan_copia').order('date',{ascending:true});
     if(error||!data)return;
     const byUid={};
-    data.forEach(r=>{(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push({date:r.date,adherence:(r.adherence!=null?+r.adherence:null),comment:r.comment||'',mealsDone:r.meals_done||[],planFollowed:(r.plan_followed==null?null:r.plan_followed),swaps:r.swaps||{},supps:r.supps||{},adhManual:!!r.adh_manual,planId:r.plan_id||null,mealSt:r.meal_st||{}});});
+    data.forEach(r=>{(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push({date:r.date,adherence:(r.adherence!=null?+r.adherence:null),comment:r.comment||'',mealsDone:r.meals_done||[],planFollowed:(r.plan_followed==null?null:r.plan_followed),swaps:r.swaps||{},supps:r.supps||{},adhManual:!!r.adh_manual,planId:r.plan_id||null,mealSt:r.meal_st||{},copia:r.plan_copia||null});});
     Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.nutrition=byUid[uid];});outboxOverlay();
   }catch(e){}
 }
@@ -5329,9 +5349,9 @@ function superOpen(aid){
    Dos clases de sección (dxFijo): con contenido del coach (alimentos o receta) la ✓ suma ese contenido y lo
    añadido es un «Extra»; sin contenido (objetivo de macros o reparto del día) lo que registra el atleta ES la
    comida, así que registrar algo la da por cumplida y su objetivo deja de sumarse (si no, contaría dos veces).
-   Se puede mirar y corregir hasta DX_DIAS días atrás. La app no guarda qué plan usó cada fecha (nutriPick es
-   solo la elección actual): para un día pasado se toma el plan cuyas comidas casan con las marcadas ese día
-   (dxPlanFor); sin marcas, el plan actual. */
+   Se puede mirar y corregir hasta DX_DIAS días atrás. Un día pasado se pinta con la copia del plan que se guardó al
+   registrarlo (copiaPlanDia, 2026-12-22). Los de antes de esa fecha no la tienen: se toma el plan cuyas comidas
+   casan con las marcadas ese día (dxPlanFor); sin marcas, el plan actual. */
 const DX_DIAS=6;
 let _dxPop=null,_dxAdd=null,_dxSacHoy=null;/* _dxSacHoy: comida recién respondida desde Hoy a la que aún se le puede preguntar cómo quedó (Luis, 2026-12-18) */
 const _dxLast={};
@@ -5341,6 +5361,7 @@ function nutriEntryMake(aid,iso){if(iso===todayISO())return todayNutriEntry(aid)
 function dxPlanFor(aid,iso){
   if(iso===todayISO())return athPlanOf(aid);
   const e=nutriEntryFor(aid,iso),done=(e&&e.mealsDone)||[];let best=null,bn=0;
+  if(e&&e.copia&&e.copia.plan)return e.copia.plan;/* lo que tenía ese día, no el plan de hoy (copiaPlanDia) */
   const g=e&&e.planId&&(nutriOf(aid).plans||[]).find(p=>p.id===e.planId);if(g)return g;
   (nutriOf(aid).plans||[]).forEach(p=>{const k=(p.meals||[]).filter(m=>done.indexOf(m.id)>=0).length;if(k>bn){bn=k;best=p;}});
   return best||athPlanOf(aid);}
@@ -9397,7 +9418,7 @@ function coachTabRegistros(aid){
      deshacerlo la deja con swaps {}. Sin este filtro salía en el Historial como «sin datos · Adherencia», un día
      que parecía registrado. Se muestra solo si tiene datos (nutriHasData) o cambios vivos, y la de solo cambios
      va rotulada como tal, sin la etiqueta de adherencia (2026-10-27). */
-  d.logs.nutrition.slice().reverse().forEach(n=>{const soloSw=!nutriHasData(n);if(soloSw&&!Object.keys(n.swaps||{}).length)return;const pl=n.planId&&(nutriOf(aid).plans||[]).find(p=>p.id===n.planId),rs=dxStResumen(aid,n),md=(pl?'<span class="tiny">'+esc(pl.name)+' · </span>':'')+(rs?'<span class="tiny">Comidas: '+esc(rs)+'</span>':(n.mealsDone&&n.mealsDone.length)?'<span class="tiny">'+n.mealsDone.length+' comidas del plan seguidas</span>':(n.planFollowed!=null?'<span class="tiny">'+(n.planFollowed?'siguió su plan':'no siguió del todo')+'</span>':''));const sws=Object.values(n.swaps||{});const swTxt=sws.length?'<div class="tiny">⇄ Cambió: '+sws.map(x=>x.kind==='opt'?esc(x.from)+': eligió la '+esc(x.food):x.kind==='rec'?esc(x.fromName||'')+' → '+esc(x.food):esc(x.from)+' → '+esc(x.food)+' '+esc(x.qty||'')).join(' · ')+'</div>':'';nCards.push({date:n.date,log:n,html:'<div class="logitem"><div class="lh">'+(!soloSw&&esNuevo(n.date,'n:'+n.date)?nuevoB:'')+(soloSw?'<b>Cambio en su menú</b><span class="tiny">no registró su nutrición</span>':adhBadge(n.adherence)+'<b>Adherencia</b>'+md)+'<span class="dt">'+fmtDateFull(n.date)+'</span></div>'+(n.comment?'<div class="cm">'+esc(n.comment)+'</div>':'')+swTxt+'</div>'});});
+  d.logs.nutrition.slice().reverse().forEach(n=>{const soloSw=!nutriHasData(n);if(soloSw&&!Object.keys(n.swaps||{}).length)return;const pl=(n.copia&&n.copia.plan)||(n.planId&&(nutriOf(aid).plans||[]).find(p=>p.id===n.planId)),rs=dxStResumen(aid,n),md=(pl?'<span class="tiny">'+esc(pl.name)+' · </span>':'')+(rs?'<span class="tiny">Comidas: '+esc(rs)+'</span>':(n.mealsDone&&n.mealsDone.length)?'<span class="tiny">'+n.mealsDone.length+' comidas del plan seguidas</span>':(n.planFollowed!=null?'<span class="tiny">'+(n.planFollowed?'siguió su plan':'no siguió del todo')+'</span>':''));const sws=Object.values(n.swaps||{});const swTxt=sws.length?'<div class="tiny">⇄ Cambió: '+sws.map(x=>x.kind==='opt'?esc(x.from)+': eligió la '+esc(x.food):x.kind==='rec'?esc(x.fromName||'')+' → '+esc(x.food):esc(x.from)+' → '+esc(x.food)+' '+esc(x.qty||'')).join(' · ')+'</div>':'';nCards.push({date:n.date,log:n,html:'<div class="logitem"><div class="lh">'+(!soloSw&&esNuevo(n.date,'n:'+n.date)?nuevoB:'')+(soloSw?'<b>Cambio en su menú</b><span class="tiny">no registró su nutrición</span>':adhBadge(n.adherence)+'<b>Adherencia</b>'+md)+'<span class="dt">'+fmtDateFull(n.date)+'</span></div>'+(n.comment?'<div class="cm">'+esc(n.comment)+'</div>':'')+swTxt+'</div>'});});
   let nut='';
   blockGroupsOf(aid,nCards).forEach((b,bi)=>{
     const sem=b.weeks.map((g,i)=>wkAcc('wkacc','wkh-nu-'+aid+'-'+b.key+'-s'+g.week,'Semana '+g.week,
