@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-26.1">
+<meta name="lr-build" content="2026-12-26.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -54,6 +54,12 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||/^(localhost|127
   navigator.serviceWorker.addEventListener('message',function(e){
     if(e&&e.data&&e.data.tipo==='VERSION_NUEVA'){
       if(window.lrVersionNueva)window.lrVersionNueva();else window._lrVersionPendiente=true;
+    }
+    /* Tocaron una notificación con la app ya abierta: sw.js solo puede enfocarla, así que manda aquí
+       qué abrir. Si la app aún arranca, se guarda y lo atiende hidratarResto al terminar. */
+    if(e&&e.data&&e.data.tipo==='ABRIR'){
+      window._lrAbrir=e.data.que;
+      if(window.lrAbrirAviso)window.lrAbrirAviso();
     }
   });
 }
@@ -1770,6 +1776,11 @@ input.meta-in.old{border-style:dashed}
 .hx-tile .v{font-family:var(--font-d);font-size:var(--fs-6);font-weight:700;line-height:1.25}.hx-tile .v small{font-size:var(--fs-2);color:var(--tx2);font-weight:600}
 .hx-tile .s{font-size:var(--fs-2);color:var(--tx2)}
 .hx-tile.soft .v{color:var(--tx2)}
+/* recordatorio del check-in de fatiga, hasta arriba de «Hoy» */
+.fqa{border-color:var(--line2)}.fqa.toca{border-color:var(--orange)}
+.fqa h3{margin:0 0 6px;text-wrap:balance}.fqa p{margin:0 0 14px;color:var(--tx2);font-size:var(--fs-3)}
+.fqa-push{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:var(--fs-2);color:var(--tx2)}
+.fqa-push>span{flex:1;min-width:170px}
 .hx-tile.pend{border-color:var(--orange);background:var(--card2)}.hx-tile.pend .k{color:var(--orange)}.hx-tile.pend .v{font-size:var(--fs-5)}
 .hx-week{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.hx-week .stat{padding:12px 14px}
 @media (prefers-reduced-motion:reduce){.hx-ring-v,.dx-bar i,.dx-mb i,.dx-ck{transition:none}.dx-ck.pop{animation:none}}
@@ -3435,12 +3446,12 @@ async function hydrateStepsLogs(){
 }
 async function backfillFatigueLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;const rows=[];
-  Object.keys(_athleteUidByAppId).forEach(appId=>{const ath=S.athletes[appId];if(!ath||!ath.logs||!Array.isArray(ath.logs.fatigue))return;const auid=_athleteUidByAppId[appId];ath.logs.fatigue.forEach(e=>{if(e&&e.week!=null)rows.push({athlete_uid:auid,coach_uid:_coachUid,week:e.week,date:e.date||null,data:e});});});
+  Object.keys(_athleteUidByAppId).forEach(appId=>{const ath=S.athletes[appId];if(!ath||!ath.logs||!Array.isArray(ath.logs.fatigue))return;const auid=_athleteUidByAppId[appId];ath.logs.fatigue.forEach(e=>{if(e&&e.week!=null)rows.push({athlete_uid:auid,coach_uid:_coachUid,week:fqSlot(e),date:e.date||null,data:e});});});
   if(!rows.length)return;try{await supa.from('fatigue_logs').upsert(rows,{onConflict:'athlete_uid,week'});}catch(e){}
 }
 async function hydrateFatigueLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;
-  try{const{data,error}=await supa.from('fatigue_logs').select('athlete_uid,week,data').order('week',{ascending:true});if(error||!data)return;const byUid={};data.forEach(r=>{if(!r.data)return;(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push(r.data);});Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.fatigue=byUid[uid];});outboxOverlay();}catch(e){}
+  try{const{data,error}=await supa.from('fatigue_logs').select('athlete_uid,week,data').order('week',{ascending:true});if(error||!data)return;const byUid={};data.forEach(r=>{if(!r.data)return;(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push(r.data);});Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.fatigue=byUid[uid].sort(fqPorFecha);});outboxOverlay();}catch(e){}
 }
 /* ---- FormLog: respuestas a los cuestionarios personalizados del coach ---- */
 async function hydrateFormLogs(){
@@ -11535,7 +11546,7 @@ const OUTBOX_KINDS={
   workout:{list:'workouts',mk:'id'},   weight:{list:'weight',mk:'date'},
   steps:{list:'steps',mk:'date'},      nutrition:{list:'nutrition',mk:'date'},
   meal:{list:'meals',mk:'id'},         mealDel:{list:'meals',mk:'id',del:true},
-  measure:{list:'measures',mk:'date'}, fatigue:{list:'fatigue',mk:'week'},
+  measure:{list:'measures',mk:'date'}, fatigue:{list:'fatigue',mk:'id'}, /* no por semana: dos bloques repiten número (ver fqSlot) */
   form:{list:'forms',mk:'k'},
   chat:{list:'chat',mk:'id',top:true},
   /* Copia del borrador de entreno en el servidor (salvaguarda 4, ver wdraftCloud). `quiet`: no
@@ -11600,8 +11611,7 @@ function outboxOverlay(){
     const i=L.findIndex(x=>x&&x[K.mk]===it.mem[K.mk]);
     if(K.del){if(i>=0)L.splice(i,1);return;}
     if(i>=0)L[i]=it.mem;else L.push(it.mem);
-    if(K.mk==='week')L.sort((a,b)=>a.week-b.week);
-    else if(K.list==='chat')L.sort((a,b)=>a.ts-b.ts);
+    if(K.list==='chat')L.sort((a,b)=>a.ts-b.ts);
     else if(L.every(x=>x&&x.date))L.sort((a,b)=>a.date<b.date?-1:1);
   });
 }
@@ -11958,7 +11968,9 @@ VIEWS['ath-hoy']=function(u){
     todayW?'anotado hoy':'en ayunas, al despertar',todayW?'':'soft')); /* el ritmo kg/sem ya sale en «Tu semana» (A5, 2026-11-24) */
   tiles.push(tile('data-act="acc-open" data-acc="acc-peso"','Pasos de hoy',todayS?String(todayS.steps):'Anotar',ls&&!todayS?'último '+ls.steps:'',todayS?'':'soft'));
   if(sv.nu){const sc=suppAthCard(aid);if(sc&&sc.tot)tiles.push(tile('data-act="nav" data-view="ath-nutri" data-params=\'{}\'','Suplementos',sc.n+' <small>de '+sc.tot+'</small>',sc.n<sc.tot?'toca para marcarlos':'todos tomados',''));}
-  if(sv.tr&&fatiguePending(aid))tiles.push(tile('data-act="acc-open" data-acc="acc-fatiga"','Pendiente','Check-in de fatiga','1 min · tu coach ajusta tus series con él','pend'));
+  /* con el recordatorio semanal encendido lo pide el aviso de arriba (fqAvisoCard); el cuadrito además
+     lo pediría desde el primer día de la semana, cuando todavía no hay nada que contar */
+  if(sv.tr&&!fqRemCfg(aid).on&&fatiguePending(aid))tiles.push(tile('data-act="acc-open" data-acc="acc-fatiga"','Pendiente','Check-in de fatiga','1 min · tu coach ajusta tus series con él','pend'));
   formsPending(aid).forEach(f=>tiles.push(tile('data-act="form-open" data-fid="'+esc(f.id)+'"','Pendiente',esc(f.title),'cuestionario de tu coach','pend')));
   if(fotoPend(aid))tiles.push(tile('data-act="foto-subir" data-aid="'+aid+'"','Pendiente','Fotos de progreso','frente, lado y espalda · te las pide tu coach','pend'));
   const tilesUI='<div class="hx-sec">Registro rápido</div><div class="hx-tiles">'+tiles.join('')+'</div>';
@@ -11989,10 +12001,17 @@ VIEWS['ath-hoy']=function(u){
     (lm?'<p class="tiny mt8">Último registro: '+fmtDate(lm.date)+'</p>':'');
 
   const fatInner=sv.tr?(function(){
-    const pf=fatiguePending(aid),last=fatigueLast(aid);
+    const rc=fqRemCfg(aid),av=fqAviso(aid),last=fatigueLast(aid);
+    const pf=rc.on?!!(av&&av.k==='toca'):fatiguePending(aid);
+    /* encendido, sin nada pendiente y sin respuesta en la semana en curso: no está «completado», solo no le toca aún */
+    if(rc.on&&!pf&&fatiguePending(aid)){
+      const nx=fqProxima(rc);
+      return '<div class="u-dflex u-gap12 u-aic u-wrap"><span class="badge volt">Te toca el '+fqDia(nx)+'</span><p class="muted" style="flex:1;min-width:160px">Tu coach lo usa para decidir si subir, mantener o bajar tus series.</p>'+
+        '<button class="btn btn-g" data-act="fq-open">'+(av?'Contestar hoy':'Abrir')+'</button></div>';
+    }
     /* La semana pasada sin responder se dice AQUÍ y con su propio botón. */
     const wks=fqWeeksOpen(aid),prevW=wks.length>1?wks[1]:null;
-    const faltaPrev=prevW&&!fatigueLogs(aid).some(e=>e.week===prevW);
+    const faltaPrev=prevW&&!fqEntry(aid,prevW)&&!(av&&av.w===prevW);
     return '<div class="u-dflex u-gap12 u-aic u-wrap">'+
     (pf?'<span class="badge orange">Pendiente esta semana</span><p class="muted" style="flex:1;min-width:160px">Tu coach lo usa para decidir si subir, mantener o bajar tus series.</p>':
       '<span class="badge green">Completado · '+(last?last.gs+'/25':'')+'</span><p class="muted" style="flex:1;min-width:160px">Puedes actualizarlo si algo cambió esta semana.</p>')+
@@ -12013,7 +12032,7 @@ VIEWS['ath-hoy']=function(u){
   const hxCrumb=fmtDateFull(hoyISO)+(_ty?' · <button type="button" class="hx-tipo" data-act="nav" data-view="ath-nutri" title="Cambiar el tipo de día en Comidas"><span class="badge '+_ty.cls+'">'+_ty.lbl+'</span></button>':'');
   const hxChat='<button type="button" class="btn btn-g btn-ic hx-chat" data-act="nav" data-view="ath-chat" aria-label="Mensajes de tu coach'+(_un?' · '+_un+' sin leer':'')+'" title="Mensajes">'+ICON_CHAT+(_un?'<span class="hx-dot" aria-hidden="true"></span>':'')+'</button>';
   return{title:'Hoy',crumb:hxCrumb,actions:hxChat,
-    body:pgmFranja(aid)+coachnote+wdUI+(sv.nu?hxNutriCard(aid)+nsAthCard(aid,true):'')+entreno+weighReminder(aid)+tilesUI+statStrip+'<div class="hx-sec">Registros</div>'+accs.join('')};
+    body:fqAvisoCard(aid)+pgmFranja(aid)+coachnote+wdUI+(sv.nu?hxNutriCard(aid)+nsAthCard(aid,true):'')+entreno+weighReminder(aid)+tilesUI+statStrip+'<div class="hx-sec">Registros</div>'+accs.join('')};
 };
 /* Recordatorio de pesaje: de miércoles a domingo, si la semana lleva menos de 2 pesajes.
    Con 1 pesaje la media semanal es un dato suelto y el semáforo del coach pierde fiabilidad. */
@@ -17691,7 +17710,7 @@ function coachTabSemanas(aid){
   const cmp=blockCompareCard(aid)+histCard;
   return decVista(aid)+'<div class="sect-h"><h2>Más datos</h2></div>'+
     secPleg('plc-dec-blq','Bloque y fase','','<span class="badge">'+esc(phaseName(p.phase))+' · Bloque '+p.block+' · Semana '+week+'</span>',head)+
-    secPleg('plc-dec-fq','Respuestas del cuestionario de fatiga','','desglose e historial',fatigueCard(aid))+
+    secPleg('plc-dec-fq','Respuestas del cuestionario de fatiga','','desglose, historial y recordatorio',fatigueCard(aid))+
     secPleg('plc-dec-vol','Volumen del bloque','','inicial, semana a semana y actual',volCard)+
     secPleg('plc-dec-chg','Ajustes del bloque','',NETN?plural(NETN,'ejercicio con cambio neto','ejercicios con cambio neto'):'sin ajustes',chgCard)+
     secPleg('plc-dec-acwr','Carga aguda y crónica (ACWR)','','sRPE y tonelaje',acwrCard(aid))+
@@ -18268,7 +18287,132 @@ Object.assign(ACTIONS,{
  }
 });
 const fatigueLast=aid=>{const f=fatigueLogs(aid);return f.length?f[f.length-1]:null;};
-const fatiguePending=aid=>{const w=weekOf(aid);return !fatigueLogs(aid).some(e=>e.week===w);};
+/* ⚠ El número de semana NO identifica un check-in: cada bloque vuelve a empezar en la 1. Con un bloque
+   nuevo (visto en datos reales, 2026-12-26: 14 semanas contestadas y bloque nuevo el 20 de diciembre) las
+   semanas 1-14 salían «ya contestadas» y responder habría pisado la fila del bloque anterior, porque la
+   llave de fatigue_logs es (athlete_uid, week). Por eso:
+   - fqEntry busca por semana Y porque su fecha caiga de verdad en esa semana del bloque en curso.
+   - La columna `week` de la tabla es solo la llave de la fila (fqSlot). Vale el número de semana, como
+     siempre, salvo que otro bloque ya lo ocupe: entonces lleva el primer día de esa semana como AAAAMMDD.
+     La semana que se enseña es siempre data.week. No se cambió la llave en la base para no romper a los
+     teléfonos que sigan con una versión guardada de la app. */
+const fqSlot=e=>e.slot||e.week;
+const fqPorFecha=(a,b)=>a.date<b.date?-1:a.date>b.date?1:fqSlot(a)-fqSlot(b);
+function fqEntry(aid,w){
+  const r=athData(aid).routine,st=r.startDate||todayISO();
+  return fatigueLogs(aid).find(e=>e.week===w&&e.date>=st&&weekOfDate(r,e.date)===w)||null;
+}
+const fatiguePending=aid=>!fqEntry(aid,weekOf(aid));
+/* ===== RECORDATORIO SEMANAL DEL CHECK-IN DE FATIGA (2026-12-26, pedido de Luis) =====
+   Para sus atletas de hipertrofia: el día elegido (domingo) sale un aviso grande hasta arriba de «Hoy» y se
+   queda hasta que contesten; dos días antes (viernes) sale uno más chico para que lo vean venir. La
+   notificación al teléfono es el complemento: la manda la Edge Function form-reminders.
+   - Se enciende por atleta en «Decisión semanal» → «Más datos» → «Respuestas del cuestionario de fatiga»; la app no sabe qué rutina es «de hipertrofia» y
+     adivinarlo por el deporte dejaría gente fuera o dentro sin que Luis lo decida. Nace apagado.
+   - profile.fatRem = {dow (1 = lunes … 7 = domingo), hora 'HH:MM', prev (días antes, 0 = sin aviso previo),
+     start}. Que exista = encendido. Va en lo compartido del perfil: lo leen el atleta y la Edge Function.
+   - Qué semana se contesta: la del BLOQUE en la que caía 3 días antes del día que toca, o sea la que ocupa la
+     mayor parte de los últimos 7 días. A quien su bloque le arranca en sábado o domingo, «la semana en
+     curso» del domingo acaba de empezar: su respuesta contaba para una semana que aún no entrenaba.
+   Si cambian fqRemCfg, fqVence o fqSemanaDe, cambian también en form-reminders. */
+const FQ_REM={dow:7,hora:'10:00',prev:2};
+function fqRemCfg(aid){
+  const d=athData(aid),p=(d&&d.profile)||{},c=p.fatRem;
+  const dow=c?Math.floor(+c.dow||0):0,prev=c?Math.floor(+c.prev):NaN;
+  return{on:!!c&&!p.inactive&&svcOf(aid).tr,
+    dow:dow>=1&&dow<=7?dow:FQ_REM.dow,
+    hora:c&&/^\d{2}:\d{2}$/.test(c.hora||'')?c.hora:FQ_REM.hora,
+    prev:prev>=0&&prev<=3?prev:FQ_REM.prev,
+    start:(c&&c.start)||null};
+}
+/* último día que tocó (hoy incluido) y el siguiente */
+const fqVence=(c,t)=>addDaysISO(t,-((isoDow(t)-c.dow+7)%7));
+const fqDia=iso=>FM_DOW[isoDow(iso)-1]+' '+(+iso.slice(8)); /* «domingo 28» */
+const fqProxima=(c,t)=>addDaysISO(fqVence(c,t||todayISO()),7);
+/* semana del bloque que se contesta el día `dia`; null si el bloque es tan nuevo que no hay semana que contar */
+function fqSemanaDe(r,dia){
+  const ref=addDaysISO(dia,-3);
+  return r&&r.startDate&&r.startDate<=ref?weekOfDate(r,ref):null;
+}
+/* {k:'toca'|'previo', dia, w} o null si no hay nada que avisar */
+function fqAviso(aid,t){
+  const c=fqRemCfg(aid);if(!c.on)return null;
+  t=t||todayISO();
+  const r=athData(aid).routine,dia=fqVence(c,t),sig=addDaysISO(dia,7);
+  if(c.prev&&t>=addDaysISO(sig,-c.prev)){
+    const w=fqSemanaDe(r,sig);
+    return w&&!fqEntry(aid,w)?{k:'previo',dia:sig,w}:null;
+  }
+  if(c.start&&dia<c.start)return null; /* recién encendido: el primero es el próximo, no el que ya pasó */
+  const w=fqSemanaDe(r,dia);
+  return w&&!fqEntry(aid,w)?{k:'toca',dia,w}:null;
+}
+function fqAvisoCard(aid){
+  const av=fqAviso(aid);if(!av)return'';
+  const st=pushEstado();
+  const push=st==='off'||st==='ios-install'?'<div class="fqa-push"><span>'+(st==='off'?'¿Quieres que te avisemos en el teléfono?':'Para recibir avisos en iPhone, primero instala la app en tu pantalla de inicio.')+'</span>'+
+    '<button class="btn btn-g btn-sm" data-act="push-enable">'+(st==='off'?icx('campana')+'Activar avisos':'Cómo instalarla')+'</button></div>':'';
+  if(av.k==='previo'){
+    const man=daysBetweenISO(todayISO(),av.dia)===1;
+    return'<section class="card fqa mb16"><h3>'+(man?'Mañana':'El '+fqDia(av.dia))+' te toca tu check-in de fatiga</h3>'+
+      '<p>Es 1 minuto. Si ya terminaste tus entrenos de la semana, puedes contestarlo desde hoy.</p>'+
+      '<button class="btn btn-g u-w100 u-jcc" data-act="fq-open">Contestar hoy</button>'+push+'</section>';
+  }
+  return'<section class="card fqa toca mb16"><h3>'+(av.dia===todayISO()?'Hoy te toca':'Te falta')+' tu check-in de fatiga</h3>'+
+    '<p>Es 1 minuto. Con tus respuestas tu coach decide si sube, mantiene o baja tus series.</p>'+
+    '<button class="btn btn-p u-w100 u-jcc" data-act="fq-open">Contestar ahora</button>'+push+'</section>';
+}
+/* Al tocar la notificación se abre el formulario: por la dirección (?abrir=fatiga) si la app estaba
+   cerrada, o por mensaje de sw.js si ya estaba abierta. */
+function lrAbrirAviso(){
+  let que=window._lrAbrir;
+  if(!que)try{que=new URLSearchParams(location.search).get('abrir');}catch(e){}
+  if(que!=='fatiga'||_hidratando||!_supabaseUser)return;
+  window._lrAbrir=null;
+  try{
+    const q=new URLSearchParams(location.search);
+    if(q.has('abrir')){q.delete('abrir');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}
+  }catch(e){}
+  const u=userById(getSession().userId);
+  if(!u||u.role!=='athlete'||!svcOf(u.id).tr)return;
+  if(document.querySelector('#modal-root .modal'))return; /* a media captura no se le quita lo que tiene abierto */
+  nav('ath-hoy',{});
+  const av=fqAviso(u.id);if(av)ACTIONS['fq-open']();
+}
+window.lrAbrirAviso=lrAbrirAviso;
+/* coach: el interruptor, al pie de «Cuestionario de fatiga» */
+function fqRemCoach(aid){
+  const p=athData(aid).profile||{},c=fqRemCfg(aid),enc=!!p.fatRem,auid=_athleteUidByAppId[aid],nDev=auid?(_pushDev[auid]||0):0;
+  const op=(v,sel,l)=>'<option value="'+v+'"'+(sel?' selected':'')+'>'+l+'</option>';
+  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
+  const fld=(id,l,inner)=>'<div class="fld"><label for="'+id+'">'+l+'</label>'+inner+'</div>';
+  const sel=(id,opts)=>'<select id="'+id+'" data-change="fq-rem" data-aid="'+aid+'">'+opts+'</select>';
+  let est='<p class="tiny u-mt8">Apagado: el atleta solo ve el check-in como pendiente en «Registro rápido».</p>';
+  if(enc&&p.inactive)est='<p class="tiny u-mt8">El atleta está inactivo: no se le recuerda.</p>';
+  else if(enc){
+    const av=fqAviso(aid);
+    est='<p class="tiny u-mt8">'+(av&&av.k==='toca'?'<span class="u-c-orange">Le falta contestar la semana '+av.w+'.</span> ':'')+
+      'Próximo: <b>'+fqDia(fqProxima(c))+'</b>. '+
+      (nDev?icx('movil')+'Tiene las notificaciones activadas en '+plural(nDev,'dispositivo','dispositivos')+'.':icx('movilNo')+'Aún no activa las notificaciones: lo ve solo dentro de la app, arriba en «Hoy», y ahí mismo se le ofrece activarlas.')+'</p>';
+  }
+  return'<hr class="hr"><h4 class="mg-h">Recordatorio semanal</h4><div class="ctx-bar">'+
+    fld('fr_on','Recordarle contestar',sel('fr_on',op('0',!enc,'Apagado')+op('1',enc,'Encendido')))+
+    (enc?fld('fr_dow','Día',sel('fr_dow',FM_DOW.map((d,i)=>op(i+1,c.dow===i+1,cap(d))).join('')))+
+      fld('fr_hora','Hora de la notificación','<input type="time" id="fr_hora" value="'+esc(c.hora)+'" data-change="fq-rem" data-aid="'+aid+'">')+
+      fld('fr_prev','Aviso previo en la app',sel('fr_prev',[[0,'Sin aviso previo'],[1,'1 día antes'],[2,'2 días antes'],[3,'3 días antes']].map(o=>op(o[0],c.prev===o[0],o[1])).join(''))):'')+
+    '</div>'+est;
+}
+document.addEventListener('change',e=>{
+  const el=e.target;if(!el||!el.dataset||el.dataset.change!=='fq-rem')return;
+  const aid=el.dataset.aid,p=athData(aid).profile,old=fqRemCfg(aid),habia=!!p.fatRem;
+  if(val('fr_on')!=='1')delete p.fatRem;
+  else{
+    const h=habia?val('fr_hora'):'',dow=habia?(+val('fr_dow')||old.dow):old.dow;
+    p.fatRem={dow,hora:/^\d{2}:\d{2}$/.test(h||'')?h:old.hora,prev:habia?+val('fr_prev'):old.prev,
+      start:habia&&old.dow===dow&&old.start?old.start:todayISO()};
+  }
+  saveState();render();toast(p.fatRem?'Recordatorio encendido: '+FM_DOW[p.fatRem.dow-1]+' a las '+p.fatRem.hora:'Recordatorio apagado');
+});
 /* Semanas que el atleta puede responder: la actual y, si existe, la inmediatamente anterior.
    Más atrás no: un check-in de fatiga se contesta de memoria, y a dos semanas vista lo que
    se rellena ya no es una señal, es una suposición que después mueve series de verdad. */
@@ -18377,7 +18521,7 @@ function acwrCard(aid){
     '<p class="tiny mt8">ACWR «acoplada»: carga de los últimos 7 días ÷ media semanal de los últimos 28. Bandas de Gabbett (0,8–1,3 = óptimo; >1,5 = riesgo alto). Es una guía poblacional con limitaciones metodológicas en debate (sensible al método de cálculo); intégrala con el check-in de fatiga y el criterio clínico, no de forma aislada.</p></div>';
 }
 function fatigueCard(aid){
- const last=fatigueLast(aid),pend=fatiguePending(aid);
+ const last=fatigueLast(aid),pend=fqRemCfg(aid).on?(fqAviso(aid)||{}).k==='toca':fatiguePending(aid);
  let body='';
  if(!last)body='<div class="empty"><b>Sin check-ins todavía</b>El atleta responde el cuestionario semanal desde su panel; aquí verás el puntaje y la decisión de ajuste sugerida.</div>';
  else{
@@ -18425,7 +18569,7 @@ function fatigueCard(aid){
      (pts.length>=2?'<hr class="hr">'+svgLine(pts,{color:'#e58cff',unit:'/25',h:150}):'')+
      (hist?'<div class="tblwrap mt16"><table class="tbl u-minwa"><thead><tr><th>Sem.</th><th>Fecha</th><th>Global</th><th>Total</th><th>Decisión</th></tr></thead><tbody>'+hist+'</tbody></table></div>':'');
  }
- return '<div class="card mb16"><h3>Cuestionario de fatiga <span class="hint">cuestionario de monitoreo · ≤6 sube 2 · 7-9 sube 1 · 10-12 mantén · ≥13 reduce</span></h3>'+body+'</div>';
+ return '<div class="card mb16"><h3>Cuestionario de fatiga <span class="hint">cuestionario de monitoreo · ≤6 sube 2 · 7-9 sube 1 · 10-12 mantén · ≥13 reduce</span></h3>'+body+fqRemCoach(aid)+'</div>';
 }
 Object.assign(ACTIONS,{
  'fq-open':el=>{
@@ -18434,12 +18578,13 @@ Object.assign(ACTIONS,{
    /* Los botones de semana reabren ESTE mismo modal con `data-week`: así el formulario se
       repinta ya precargado con lo que respondió esa semana, sin un segundo camino que mantener. */
    let w=parseInt(el&&el.dataset&&el.dataset.week,10);
+   /* Sin semana elegida manda la del recordatorio, que no siempre es la que corre (ver fqSemanaDe) */
+   if(!w){const av=fqAviso(u.id);if(av)w=av.w;}
    if(!w||open.indexOf(w)<0)w=cur;
-   const logs=fatigueLogs(u.id);
-   const prev=logs.find(e=>e.week===w)||null;
+   const prev=fqEntry(u.id,w);
    let picker='';
    if(open.length>1){
-     const opt=n=>'<button class="btn btn-sm '+(n===w?'btn-p':'btn-g')+'" data-act="fq-open" data-week="'+n+'">'+(n===cur?'Semana actual':'Semana anterior')+' · S'+n+(logs.some(e=>e.week===n)?' ✓':'')+'</button>';
+     const opt=n=>'<button class="btn btn-sm '+(n===w?'btn-p':'btn-g')+'" data-act="fq-open" data-week="'+n+'">'+(n===cur?'Semana actual':'Semana anterior')+' · S'+n+(fqEntry(u.id,n)?' ✓':'')+'</button>';
      picker='<div class="frow"><label>¿De qué semana es este check-in?</label>'+
        '<div class="u-dflex u-gap8 u-wrap">'+open.map(opt).join('')+'</div>'+
        '<p class="tiny mt8 u-c-tx3">'+(prev
@@ -18464,16 +18609,19 @@ Object.assign(ACTIONS,{
    let wk=parseInt(val('fq_week'),10);
    if(!wk||open.indexOf(wk)<0)wk=open[0];
    const logs=fatigueLogs(u.id);
-   const old=logs.find(x=>x.week===wk)||null;
+   const old=fqEntry(u.id,wk);
    /* Al reeditar se conservan id y fecha del original: es la misma respuesta corregida, y
       cambiarle la fecha la movería de sitio en la gráfica y en el cruce con las sesiones. */
    const e={id:(old&&old.id)||uid(),date:(old&&old.date)||fqWeekDateISO(u.id,wk),week:wk,g,gs,gl:fqGlobalLevel(gs),loc,rpe,rl:fqRpeLevel(rpe),perf,injRaw,risk:fqRiskLevel(injRaw),hunger,comment:val('fq_c')};
    e.total=e.gl+e.loc+e.rl+e.perf+e.risk;
-   const i=logs.findIndex(x=>x.week===e.week);
+   /* la fila que ya tenía, o su número de semana, o —si lo ocupa otro bloque— el día en que empezó (ver fqSlot) */
+   if(old){if(old.slot)e.slot=old.slot;}
+   else if(logs.some(x=>fqSlot(x)===wk))e.slot=+addDaysISO(athData(u.id).routine.startDate||todayISO(),(wk-1)*7).replace(/-/g,'');
+   const i=old?logs.indexOf(old):-1;
    if(i>=0)logs[i]=e;else logs.push(e);
-   logs.sort((a,b)=>a.week-b.week);
+   logs.sort(fqPorFecha);
    const auid=_athleteUidByAppId[u.id];
-   if(auid&&_supabaseUser)outboxAdd('fatigue','fatigue_logs',e.week,'athlete_uid,week',{athlete_uid:auid,coach_uid:_coachUid,week:e.week,date:e.date,data:e},e);
+   if(auid&&_supabaseUser)outboxAdd('fatigue','fatigue_logs',fqSlot(e),'athlete_uid,week',{athlete_uid:auid,coach_uid:_coachUid,week:fqSlot(e),date:e.date,data:e},e);
    saveStateCola();closeModal();toast('Check-in de la semana '+e.week+' guardado — puntaje '+e.gs+'/25');render();
  }
 });
@@ -18575,10 +18723,14 @@ async function pushRefresh(){
     else _pushSt='off';
   }catch(e){_pushSt='off';}
 }
+/* Estado de los avisos en este teléfono; la primera vez lo averigua y repinta (null mientras tanto) */
+function pushEstado(){
+  if(_pushSt===null&&!_pushKick){_pushKick=true;pushRefresh().then(()=>liveRender());}
+  return _pushSt;
+}
 function athPushBox(aid,force){
   if(!force&&!formsOf(aid).some(f=>f&&f.active!==false&&f.remind)&&!fotoCfg(aid).cada)return'';
-  if(_pushSt===null&&!_pushKick){_pushKick=true;pushRefresh().then(()=>liveRender());}
-  const st=_pushSt;
+  const st=pushEstado();
   if(st==='on')return'<div class="notebox mb8 u-bl-green">'+icx('campana')+'<b>Avisos activados en este teléfono.</b> Te llegará una notificación el día que te toque responder o tomarte tus fotos. <button class="btn btn-g btn-sm u-mt8" data-act="push-test">Mandarme un aviso de prueba</button></div>';
   if(st==='ios-install')return'<div class="notebox mb8 u-bl-orange"><b>Para recibir avisos en iPhone</b> primero instala la app en tu pantalla de inicio y ábrela desde ahí. <button class="btn btn-g btn-sm u-mt8" data-act="push-enable">Cómo instalarla</button></div>';
   if(st==='denied')return'<div class="notebox mb8 u-bl-red"><b>Bloqueaste las notificaciones de esta app.</b> Para recibir los avisos de tu coach, permítelas en los ajustes del navegador o del teléfono.</div>';
@@ -19262,6 +19414,7 @@ async function hidratarResto(){
   try{identSave(_supabaseUser.id,_coachUid,_currentUserId);}catch(e){}
   try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}
   _hidratando=false;
+  lrAbrirAviso(); /* si entró tocando una notificación; aquí y no antes: necesita sus respuestas ya cargadas */
 }
 /* Dos vigilantes de la sesión, no uno: supabase-js avisa por su canal entre pestañas cuando el
    token cambia o desaparece, y el listener de `storage` es la red de seguridad por si ese canal

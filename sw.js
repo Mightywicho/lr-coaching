@@ -336,8 +336,13 @@ self.addEventListener('push', ev => {
 self.addEventListener('notificationclick', ev => {
   ev.notification.close();
   const url = new URL((ev.notification.data && ev.notification.data.url) || './', self.registration.scope).href;
+  /* Enfocar no cambia la dirección: a la app ya abierta se le dice por mensaje qué pantalla toca. */
+  const que = new URL(url).searchParams.get('abrir');
   ev.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(ws => {
-    for (const c of ws) if (c.url.indexOf(self.registration.scope) === 0 && 'focus' in c) return c.focus();
+    for (const c of ws) if (c.url.indexOf(self.registration.scope) === 0 && 'focus' in c) {
+      if (que) c.postMessage({ tipo: 'ABRIR', que });
+      return c.focus();
+    }
     return self.clients.openWindow(url);
   }));
 });
