@@ -118,6 +118,11 @@ se atasca: se le añade una línea y se sube.
   bloque entero sin querer. Se separó visualmente (caja de aviso aparte) y el modal de
   confirmación lleva una advertencia explícita antes de archivar. Si vuelves a tocar ese panel,
   no los juntes de nuevo.
+- ⚠ **El número de semana no identifica un check-in de fatiga**: cada bloque vuelve a la 1. Busca con
+  `fqEntry(aid,w)` (semana Y fecha dentro del bloque en curso), nunca con `logs.fatigue.find(e=>e.week===w)`.
+  La columna `week` de `fatigue_logs` es solo la llave de la fila (`fqSlot`); la semana real es `data.week`.
+- **Recordatorio semanal de fatiga**: `profile.fatRem` (compartido; que exista = encendido). `fqAviso` decide qué
+  se avisa y qué semana se contesta; la Edge Function `form-reminders` copia esa cuenta: si cambia una, cambia la otra.
 - **Revisión del coach**: los grupos del Panel salen de `revGrupos`; nota y frecuencia viven en
   `revCard` del Historial. La última revisión del coach por atleta vive en
   `profile.revision` {cada, ult, vistos}, clave **privada** en `splitProfile` (como `notes`/`datosOk`).
