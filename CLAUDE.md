@@ -127,7 +127,13 @@ se atasca: se le añade una línea y se sube.
   `revCard` del Historial. La última revisión del coach por atleta vive en
   `profile.revision` {cada, ult, vistos}, clave **privada** en `splitProfile` (como `notes`/`datosOk`).
   «Qué es nuevo» lo decide `revNuevoFn(aid)`; úsala en vez de comparar fechas a mano. El Historial
-  es el archivo de registros; todo lo que compara vive en la pestaña Progreso.
+  es el archivo de registros; todo lo que compara vive en la pestaña Progreso, salvo la semana contra
+  semana de «Decisión semanal».
+- **Decisión semanal** (antes «Ajustes semanales», `decVista`): qué toca → dónde → semana contra semana → toda la
+  rutina. La app solo sugiere; aplica el coach. Lo que toca sale de `decPlan(total,fase)`, no de `fqDecision` a
+  secas: la fase manda sobre el puntaje (en mantenimiento no se suben series, se acerca al fallo; en regeneración
+  se baja). +1 es por CADA músculo prioritario. El volumen de partida se guarda en `profile.revision.sem`, ligado al
+  cuestionario que motivó la decisión (privado): si lo recalculas por semana, el lunes vuelve a pedir la misma subida.
 - El panel del coach va **siempre en kg**, aunque el atleta capture en libras.
 - **Un atleta nuevo nace igual sin importar por dónde llegue.** Todo el estado se normaliza con
   `ensureAll(S)` (única cadena de `ensure*`; no la copies) y cualquier sitio que cree o reponga un

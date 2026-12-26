@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-26.1">
+<meta name="lr-build" content="2026-12-26.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -780,6 +780,65 @@ label.fm-opt{display:inline-flex;margin:0;text-transform:none;letter-spacing:0;f
 .daytab .n{font-weight:400;font-size:var(--fs-2);color:var(--tx3)}
 .daytab .pd{width:7px;height:7px;border-radius:50%;background:var(--orange);flex:0 0 auto}
 .daytab.add{border-style:dashed;color:var(--tx3)}
+/* Decisión semanal del coach (2026-12-25) */
+.dec-top{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:16px;margin-bottom:24px}
+.dec-top.solo{grid-template-columns:minmax(0,1fr)}
+.dec-cab{background:var(--volt);border-color:var(--volt);color:var(--on-volt);display:flex;flex-direction:column;justify-content:space-between;gap:20px;align-self:start}
+.dec-cab.sin{background:var(--card);border-color:var(--line);color:var(--tx);align-items:flex-start;gap:12px}
+.dec-cab h2{font-size:28px;line-height:1.15;margin-top:6px}
+.dec-cab.sin h2{font-size:var(--fs-7)}
+.dec-k{font-weight:600;font-size:var(--fs-3)}
+.dec-esc{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;font-size:var(--fs-3);font-weight:600}
+.dec-esc span{border-top:8px solid rgba(0,0,0,.22);padding-top:4px}
+.dec-esc .on{border-color:var(--on-volt)}
+.dec-l{display:grid;gap:12px;align-content:start}
+.dec-h{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;justify-content:space-between}
+.dec-h h3{margin:0}
+.dec-p{font-family:var(--font-d);font-weight:600;font-size:var(--fs-6);line-height:1.3;margin:8px 0 4px}
+.dec-p.ok{color:var(--green)}
+.dec-g ul{margin:4px 0 0;padding-left:18px;color:var(--tx2);font-size:var(--fs-3)}
+.dec-g li{margin-top:3px}
+.dec-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dec-alt{margin-top:12px}
+.dec-alt>div{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;font-size:var(--fs-3)}
+.dec-alt>div:last-child{padding-bottom:0}
+.dec-r{width:100%;display:grid;grid-template-columns:minmax(0,2.4fr) repeat(2,minmax(0,1.1fr)) minmax(0,2fr) 16px;gap:4px 12px;align-items:center;text-align:left;border-top:1px solid var(--line);padding:12px 0;font-size:var(--fs-3)}
+.dec-cmp>.dec-r:first-child{border-top:0}
+.dec-r em{display:block;font-style:normal;font-size:var(--fs-2);color:var(--tx3)}
+.dec-r small,.dec-e small,.dec-t small{display:block;font-size:var(--fs-2);font-weight:400;color:var(--tx3)}
+.dec-r small.u-c-orange,.dec-t small.u-c-orange{color:var(--orange)}
+.dec-r .chev{color:var(--tx3)}.dec-r[aria-expanded=true] .chev{transform:rotate(180deg)}
+.dec-det{padding:0 0 16px}
+.dec-det .tbl{min-width:0}
+.dec-m{padding:8px 16px}
+.dec-m .tblwrap{border:0}
+.dec-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:var(--fs-3)}
+.dec-t th,.dec-t td{padding:7px 5px;text-align:center;border-top:1px solid var(--line)}
+.dec-t thead th{border-top:0;font-size:var(--fs-2);color:var(--tx3);font-weight:600}
+.dec-t th:first-child,.dec-t td:first-child{text-align:left}
+.dec-t .pie td{color:var(--tx3);font-size:var(--fs-2)}
+.dec-dia{width:100%;min-height:44px;border:1px solid var(--line2);border-radius:var(--r-s);padding:4px 6px;color:var(--tx2);font-size:var(--fs-2)}
+.dec-dia b{display:block;font-size:var(--fs-3);color:var(--tx)}
+.dec-dia span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;margin:auto}
+.dec-dia.on{border-color:var(--volt)}.dec-dia.on b{color:var(--volt)}
+.dec-c{display:grid;place-items:center;height:34px;max-width:92px;margin:auto;border-radius:var(--r-xs)}
+.dec-l .card+.card{margin-top:0}
+.dec-c.dec-aqui{outline:2px dashed var(--volt);outline-offset:1px}
+.dec-e{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0;font-size:var(--fs-3)}
+.dec-h+.dec-e{margin-top:10px}
+.dec-s{display:flex;align-items:center;gap:10px;flex:none}
+.dec-s .setpm{width:34px;height:34px;font-size:var(--fs-5)}
+.dec-s b{min-width:16px;text-align:center}
+@media(max-width:900px){.dec-top{grid-template-columns:minmax(0,1fr)}.dec-cab h2{font-size:var(--fs-8)}}
+@media(max-width:600px){
+  .dec-r{grid-template-columns:repeat(2,minmax(0,1fr)) 16px;row-gap:8px}
+  .dec-r .dec-d{grid-column:1/3}.dec-r .chev{grid-column:3;grid-row:1}
+  .dec-r>span:nth-child(4){grid-column:1/3}
+  .dec-m{padding:4px 8px}.dec-t th,.dec-t td{padding:6px 2px}.dec-dia{padding:4px 2px}.dec-dia span{display:none}
+  .dec-t td:first-child{font-size:var(--fs-2);min-width:74px}
+  .dec-det .tbl th,.dec-det .tbl td{padding:8px 5px;font-size:var(--fs-2)}
+  .dec-s .setpm,.dec-b .btn,.dec-alt .btn{min-height:44px}.dec-s .setpm{width:44px}
+}
 /* Días en columnas (computadora): todas las sesiones a la vista, lado a lado. En pantallas
    angostas no caben, así que ahí vuelven las pestañas y se ve un día a la vez (.off). */
 .daygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:start}
@@ -6208,7 +6267,7 @@ function revNovedadesCalc(aid){
     const baja=n.adherence!=null&&n.adherence<=2.5;
     items.push({key,date:n.date,k:'nutri',cls:baja?'orange':'',txt:'Nutrición'+(n.adherence!=null?' · adherencia '+n.adherence+'/5':'')+(n.comment?' · «'+n.comment+'»':'')});});
   fatigueLogs(aid).forEach(f=>{const key='q:'+f.date;if(!nuevo(f.date,key))return;const alta=f.total>=13;
-    items.push({key,date:f.date,k:'fatiga',cls:alta?'red':fqDecision(f.total).cls,urg:alta?1:0,rg:alta?1:0,txt:'Check-in de fatiga · '+f.total+'/15 · '+fqDecision(f.total).short});});
+    items.push({key,date:f.date,k:'fatiga',cls:alta?'red':fqDecision(f.total).cls,urg:alta?1:0,rg:alta?1:0,txt:'Check-in de fatiga · '+f.total+'/15 · '+decPlan(f.total,p.phase).short});});
   /* cierre antes del pesaje (pzZona): lo que cambió con aviso y lo que pide en semana de pelea esperan tu decisión */
   let pzN=0,pzP=0;
   d.logs.nutrition.forEach(n=>{const L=Object.values(n.swaps||{}).filter(x=>x&&x.pz!=null);const key='pz:'+n.date;if(!L.length||!nuevo(n.date,key))return;pzN++;
@@ -8189,7 +8248,7 @@ VIEWS['coach-dash']=function(u){
 };
 
 /* pestañas visibles según el modo de asesoría del atleta */
-const COACH_TABS_ALL=[['resumen','Resumen',1],['entrenamiento','Entrenamiento','tr'],['semanas','Ajustes semanales','tr'],['nutricion','Nutrición','nu'],['cuestionarios','Cuestionarios',1],['historial','Historial',1],['progreso','Progreso','tr'],['fotos','Fotos',1],['reporte','Reporte',1]];
+const COACH_TABS_ALL=[['resumen','Resumen',1],['entrenamiento','Entrenamiento','tr'],['semanas','Decisión semanal','tr'],['nutricion','Nutrición','nu'],['cuestionarios','Cuestionarios',1],['historial','Historial',1],['progreso','Progreso','tr'],['fotos','Fotos',1],['reporte','Reporte',1]];
 const COACH_TAB_IDS=COACH_TABS_ALL.map(t=>t[0]);
 function coachTabList(aid){
   const sv=svcOf(aid);
@@ -9639,7 +9698,7 @@ function buildMacroGuide(aid){
    primera sesión registrada. Con la fecha bien puesta el ancla ES el inicio declarado y la
    numeración sale idéntica a la de la pestaña Progreso, que es lo que se quería conservar;
    cuando la fecha falta o llegó tarde, el historial se sigue partiendo en semanas en vez de
-   aplastarse, y el encabezado del bloque lo avisa para que se corrija en «Ajustes semanales».
+   aplastarse, y el encabezado del bloque lo avisa para que se corrija en «Decisión semanal».
    No se toca blockInfoForDate: Progreso y la comparación de sesiones siguen con su criterio.
 
    Los elementos entran ya ordenados (más reciente primero) y el agrupado respeta ese orden
@@ -9698,13 +9757,13 @@ function wkAcc(cls,id,title,tag,extra,inner,open){
 function wkRange(g){return g.from===g.to?fmtDate(g.to):fmtDate(g.from)+' – '+fmtDate(g.to);}
 function plural(n,uno,varios){return n+' '+(n===1?uno:varios);}
 /* El aviso de fecha de inicio va en el encabezado del bloque y no en un toast: es un dato del
-   perfil que hay que ir a corregir a «Ajustes semanales» (antes «Semana a semana»), no algo que se resuelva al vuelo. */
+   perfil que hay que ir a corregir a «Decisión semanal» → «Bloque y fase» (antes «Ajustes semanales»), no algo que se resuelva al vuelo. */
 function blkTitulo(b){return 'Bloque '+b.block+(b.cur?' · en curso':b.dup?' · archivado':'');}
 function blkAviso(b){
   if(!b.fechaMala)return '';
   const t=b.fechaMala==='falta'
-    ?'Este bloque no tiene fecha de inicio. Las semanas se cuentan desde la primera sesión registrada ('+fmtDate(b.from)+'). Ponla en la pestaña «Ajustes semanales» para que cuadren con las de Progreso.'
-    :'El bloque arranca el '+fmtDate(b.start)+', pero hay sesiones desde el '+fmtDate(b.from)+'. Las semanas se cuentan desde la primera sesión para no aplastarlas todas en la semana 1. Revisa la fecha en «Ajustes semanales».';
+    ?'Este bloque no tiene fecha de inicio. Las semanas se cuentan desde la primera sesión registrada ('+fmtDate(b.from)+'). Ponla en «Decisión semanal», sección «Bloque y fase», para que cuadren con las de Progreso.'
+    :'El bloque arranca el '+fmtDate(b.start)+', pero hay sesiones desde el '+fmtDate(b.from)+'. Las semanas se cuentan desde la primera sesión para no aplastarlas todas en la semana 1. Revisa la fecha en «Decisión semanal», sección «Bloque y fase».';
   return '<span class="badge orange" title="'+esc(t)+'">'+icx('alerta')+'revisar fecha de inicio</span>';
 }
 /* ===== Indicación rápida por ejercicio (2026-11-08) =====
@@ -14005,6 +14064,7 @@ document.addEventListener('change',e=>{
   else if(el.dataset.change==='prog-ex'){route.params.ex=el.value;render();}
   else if(el.dataset.change==='rm-ex'){route.params.rmEx=el.value;render();}
   else if(el.dataset.change==='cmp-day'){route.params.cmpDay=el.value;render();}
+  else if(el.dataset.change==='dec-a'||el.dataset.change==='dec-b'){route.params[el.dataset.change==='dec-a'?'decA':'decB']=el.value;render();}
   else if(el.dataset.change==='rev-cada'){const p=athData(el.dataset.aid).profile,rv=revOf(el.dataset.aid);p.revision=Object.assign({},p.revision,{cada:+el.value||7,ult:rv.ult,vistos:rv.vistos,notas:rv.notas});saveState();render();}
   else if(el.dataset.change==='pg-range'){route.params.pgRange=el.value;if(el.value==='custom'){const wkNow=weekOf(el.dataset.aid);if(!route.params.pgWkA)route.params.pgWkA=Math.max(1,wkNow-3);if(!route.params.pgWkB)route.params.pgWkB=wkNow;}render();}
   else if(el.dataset.change==='pg-wka'){route.params.pgWkA=parseInt(el.value,10)||1;render();}
@@ -17645,7 +17705,16 @@ function coachTabSemanas(aid){
     '<div class="logdetail">'+sg+'<h4 class="mg-h">Volumen por grupo: inicial → final</h4><div class="tblwrap"><table class="tbl u-minwa"><thead><tr><th>Grupo</th><th>Inicial</th><th>Final</th><th>Δ</th></tr></thead><tbody>'+rows2+'</tbody></table></div></div></div>';
   });
   const histCard=hist?'<div class="sect-h"><h2>Bloques anteriores</h2><span class="tiny">resumen + volumen inicial vs final — para decidir el siguiente bloque</span></div>'+hist:'';
-  return fatigueCard(aid)+head+blockCompareCard(aid)+acwrCard(aid)+applyCard(aid)+volCard+chgCard+histCard;
+  /* Hasta el 2026-12-25 esto eran ocho tarjetas una tras otra y la decisión quedaba en la quinta. Ahora la
+     decisión abre la pestaña (decVista) y el resto se consulta plegado; nada se quitó. */
+  const cmp=blockCompareCard(aid)+histCard;
+  return decVista(aid)+'<div class="sect-h"><h2>Más datos</h2></div>'+
+    secPleg('plc-dec-blq','Bloque y fase','','<span class="badge">'+esc(phaseName(p.phase))+' · Bloque '+p.block+' · Semana '+week+'</span>',head)+
+    secPleg('plc-dec-fq','Respuestas del cuestionario de fatiga','','desglose, historial y recordatorio',fatigueCard(aid))+
+    secPleg('plc-dec-vol','Volumen del bloque','','inicial, semana a semana y actual',volCard)+
+    secPleg('plc-dec-chg','Ajustes del bloque','',NETN?plural(NETN,'ejercicio con cambio neto','ejercicios con cambio neto'):'sin ajustes',chgCard)+
+    secPleg('plc-dec-acwr','Carga aguda y crónica (ACWR)','','sRPE y tonelaje',acwrCard(aid))+
+    (cmp?secPleg('plc-dec-hist','Comparar con bloques anteriores','',plural((r.history||[]).length,'bloque archivado','bloques archivados'),cmp):'');
 }
 
 /* ===== MENÚ CON IA (Edge Function nutri-ia) =====
@@ -18238,7 +18307,7 @@ const fatiguePending=aid=>!fqEntry(aid,weekOf(aid));
    Para sus atletas de hipertrofia: el día elegido (domingo) sale un aviso grande hasta arriba de «Hoy» y se
    queda hasta que contesten; dos días antes (viernes) sale uno más chico para que lo vean venir. La
    notificación al teléfono es el complemento: la manda la Edge Function form-reminders.
-   - Se enciende por atleta en «Ajustes semanales»; la app no sabe qué rutina es «de hipertrofia» y
+   - Se enciende por atleta en «Decisión semanal» → «Más datos» → «Respuestas del cuestionario de fatiga»; la app no sabe qué rutina es «de hipertrofia» y
      adivinarlo por el deporte dejaría gente fuera o dentro sin que Luis lo decida. Nace apagado.
    - profile.fatRem = {dow (1 = lunes … 7 = domingo), hora 'HH:MM', prev (días antes, 0 = sin aviso previo),
      start}. Que exista = encendido. Va en lo compartido del perfil: lo leen el atleta y la Edge Function.
@@ -18311,7 +18380,7 @@ function lrAbrirAviso(){
   const av=fqAviso(u.id);if(av)ACTIONS['fq-open']();
 }
 window.lrAbrirAviso=lrAbrirAviso;
-/* coach: el interruptor, al pie de «Fatiga global y decisión semanal» */
+/* coach: el interruptor, al pie de «Cuestionario de fatiga» */
 function fqRemCoach(aid){
   const p=athData(aid).profile||{},c=fqRemCfg(aid),enc=!!p.fatRem,auid=_athleteUidByAppId[aid],nDev=auid?(_pushDev[auid]||0):0;
   const op=(v,sel,l)=>'<option value="'+v+'"'+(sel?' selected':'')+'>'+l+'</option>';
@@ -18456,7 +18525,7 @@ function fatigueCard(aid){
  let body='';
  if(!last)body='<div class="empty"><b>Sin check-ins todavía</b>El atleta responde el cuestionario semanal desde su panel; aquí verás el puntaje y la decisión de ajuste sugerida.</div>';
  else{
-   const dec=fqDecision(last.total);
+   const pl=decPlan(last.total,athData(aid).profile.phase);
    const chips='<div class="muschips mt8">'+
      '<span class="chip" title="Dolor muscular entre sesiones">Local '+last.loc+'/3</span>'+
      '<span class="chip" title="RPE medio reportado">RPE '+last.rpe+' · '+last.rl+'/3</span>'+
@@ -18486,21 +18555,21 @@ function fatigueCard(aid){
      (prevF?'':'<p class="tiny mt8 u-c-tx3">Las flechas ▲▼ aparecerán cuando haya un check-in previo para comparar.</p>');
    let flags='';
    if(last.risk>=3)flags+='<div class="notebox mt16 u-bl-red"><b>Riesgo de lesión en 3:</b> considera un microciclo de descarga o reducir 1-2 series en el grupo afectado; cuidado especial con lesiones previas.</div>';
-   if(dec.k==='sube2')flags+='<p class="tiny mt8">Si el 20% supone más de 4 series, limita el incremento a +4 semanales; si el riesgo de lesión marca más de 1, mantén el volumen.</p>';
-   if(dec.k==='manten')flags+='<p class="tiny mt8">Estandariza el estímulo (mismas series; progresa reps/carga). Si estás cerca del VMR y llevas 2 semanas estancado, es el momento de transicionar a mantenimiento.</p>';
+   if(pl.k==='sube'&&pl.n===2)flags+='<p class="tiny mt8">Si el 20% supone más de 4 series, limita el incremento a +4 semanales; si el riesgo de lesión marca más de 1, mantén el volumen.</p>';
+   if(pl.k==='manten')flags+='<p class="tiny mt8">Estandariza el estímulo (mismas series; progresa reps/carga). Si estás cerca del VMR y llevas 2 semanas estancado, es el momento de transicionar a mantenimiento.</p>';
    let hist='';
    fatigueLogs(aid).slice(-6).reverse().forEach(e=>{const dd=fqDecision(e.total);hist+='<tr><td class="num">S'+e.week+'</td><td>'+fmtDate(e.date)+'</td><td class="num">'+e.gs+'/25</td><td class="num"><b>'+e.total+'</b></td><td><span class="badge '+dd.cls+'">'+dd.short+'</span></td></tr>';});
    const pts=fatigueLogs(aid).map(e=>({x:e.date,y:e.gs}));
    body='<div class="u-dflex u-gap20 u-aic u-wrap">'+
      '<div class="stat" style="margin:0;min-width:150px"><div class="k">Marco de progresión</div><div class="v">'+last.total+'<small> / 15</small></div><div class="sub">S'+last.week+' · '+fmtDate(last.date)+'</div></div>'+
-     '<div><span class="badge '+dec.cls+'" style="font-size:var(--fs-3);padding:6px 14px">'+dec.lbl+'</span>'+chips+'</div></div>'+
+     '<div><span class="badge '+pl.cls+'" style="font-size:var(--fs-3);padding:6px 14px">'+pl.lbl+'</span>'+chips+'</div></div>'+
      '<h4 class="mg-h mt16">Desglose del check-in <span class="hint">1-5 · ▲▼ vs semana previa · Global '+last.gs+'/25</span></h4>'+breakdown+
      (last.comment?'<div class="cm u-mt12">'+esc(last.comment)+'</div>':'')+flags+
      (pend?'<p class="tiny mt8 u-c-orange">El check-in de esta semana sigue pendiente — este es el de la semana '+last.week+'.</p>':'')+
      (pts.length>=2?'<hr class="hr">'+svgLine(pts,{color:'#e58cff',unit:'/25',h:150}):'')+
      (hist?'<div class="tblwrap mt16"><table class="tbl u-minwa"><thead><tr><th>Sem.</th><th>Fecha</th><th>Global</th><th>Total</th><th>Decisión</th></tr></thead><tbody>'+hist+'</tbody></table></div>':'');
  }
- return '<div class="card mb16"><h3>Fatiga global y decisión semanal <span class="hint">cuestionario de monitoreo · ≤6 sube 2 · 7-9 sube 1 · 10-12 mantén · ≥13 reduce</span></h3>'+body+fqRemCoach(aid)+'</div>';
+ return '<div class="card mb16"><h3>Cuestionario de fatiga <span class="hint">cuestionario de monitoreo · ≤6 sube 2 · 7-9 sube 1 · 10-12 mantén · ≥13 reduce</span></h3>'+body+fqRemCoach(aid)+'</div>';
 }
 Object.assign(ACTIONS,{
  'fq-open':el=>{
@@ -18923,89 +18992,281 @@ function estSessionMin(day){
   day.exercises.forEach(e=>{const sets=parseInt(e.sets,10)||0;t+=sets*(0.75+parseRestMin(e.rest));});
   return Math.round(t);
 }
-function realSessionStats(aid,dayId){
-  const ws=athData(aid).logs.workouts.filter(w=>w.dayId===dayId&&(w.dur||w.rpe)).slice(-3);
-  if(!ws.length)return{n:0};
-  const durs=ws.filter(w=>w.dur),rpes=ws.filter(w=>w.rpe);
-  return{n:ws.length,
-    dur:durs.length?Math.round(durs.reduce((a,w)=>a+w.dur,0)/durs.length):null,
-    rpe:rpes.length?+(rpes.reduce((a,w)=>a+w.rpe,0)/rpes.length).toFixed(1):null};
+/* ===== DECISIÓN SEMANAL EN UNA SOLA VISTA (Luis, 2026-12-25) =====
+   Luis decide cada semana con el puntaje de fatiga (subir, mantener o bajar series según la fase) y para eso
+   tenía que cruzar esta pestaña, Historial y Progreso: «por los demás ejercicios de otros grupos musculares»
+   no sabía qué más tocaba al mover una serie, porque la tarjeta anterior (applyCard) enseñaba un músculo a la
+   vez. Ahora va junto y en el orden en que lo piensa: qué toca → dónde la pondría la app y por qué → semana
+   contra semana → toda la rutina en series por músculo y día. Lo demás de la pestaña quedó plegado en «Más datos».
+   La app solo SUGIERE: aplicar, elegir otra sesión o dejar igual es siempre del coach.
+
+   Reglas acordadas:
+   · +1 / +2 es por CADA músculo prioritario, no en total (lo eligió Luis; también era como calculaba antes).
+   · La fase manda sobre el puntaje: en mantenimiento, con fatiga baja no se suben series, se acerca al fallo;
+     en regeneración se baja al rango de descarga. Antes sugería «+2 series» en cualquier fase, en contra de
+     lo que dicen las propias descripciones de PHASES. */
+const DEC_DIAS=10; /* días que un cuestionario sigue sirviendo para decidir (el mismo margen que semaforo) */
+function decPlan(total,phase){
+  const d=fqDecision(total),sube=d.k==='sube2'||d.k==='sube1',n=d.k==='sube2'?2:1;
+  if(phase==='regeneracion')return{k:'descarga',cls:'blue',short:'Descarga',lbl:'Baja al volumen de descarga',por:'Está en regeneración: toca reducir volumen y carga, sin importar el puntaje.'};
+  if(sube&&phase==='mantenimiento')return{k:'fallo',cls:'volt',short:'Más cerca del fallo',lbl:'Mantén las series y acércate más al fallo',por:'La fatiga da margen, pero en mantenimiento se sube la proximidad al fallo y no las series.'};
+  if(sube)return{k:'sube',n,cls:d.cls,short:d.short,lbl:'Sube '+plural(n,'serie','series')+' en cada músculo prioritario',por:phase==='perdida'?'La fatiga da margen. En pérdida de peso el volumen va apenas arriba del mínimo efectivo: sube solo si lo necesita.':phase==='introduccion'?'La fatiga da margen y está en introducción: ajusta antes de acumular.':'La fatiga da margen y está en acumulación: toca sumar volumen.'};
+  if(d.k==='manten')return{k:'manten',cls:d.cls,short:d.short,lbl:'Mantén las series',por:'La fatiga no deja margen para más volumen: progresa con repeticiones o carga.'};
+  return{k:'reduce',cls:d.cls,short:d.short,lbl:'Baja el volumen de 10 a 20 %',por:'La fatiga es alta: quita series donde más cuestan.'};
 }
-function applyCard(aid){
-  const d=athData(aid),p=d.profile,last=fatigueLast(aid);
-  const dec=last?fqDecision(last.total):null;
-  const elig=GROUPS.filter(g=>p.priorities[g]===4||p.priorities[g]===1).sort((a,b)=>(p.priorities[a]===4?0:1)-(p.priorities[b]===4?0:1));
-  let inner='';
-  if(!elig.length)inner='<div class="empty"><b>Sin músculos primarios o máximos</b>El incremento o la reducción semanal aplica a las prioridades altas; asígnalas en «Volumen y fase».</div>';
-  else{
-    if(!dec)inner+='<p class="muted u-mb12">Aún sin check-in de fatiga esta semana — ajusta con tu criterio de coach; cada cambio queda registrado.</p>';
-    else if(dec.k==='manten')inner+='<div class="notebox u-mb12">La recomendación es <b>no incrementar</b> (mantén series y progresa con reps/carga). La decisión final es tuya: conoces a tu atleta, y cualquier ajuste que hagas aquí queda registrado.</div>';
-    elig.forEach(g=>{
-      const cur=volMap(aid)[g]||0,base=weekBaseVol(aid,g);
-      const sug=!dec||dec.k==='manten'?base:dec.k==='sube2'?(base+2):dec.k==='sube1'?(base+1):Math.max(0,Math.round(base*0.85));
-      /* Lo que falta o sobra para cumplir la decisión de ESTA semana, para que sepas cuándo
-         has terminado de repartir en vez de perseguir un número que se aleja solo. */
-      const left=sug-cur;
-      let volTxt;
-      if(!dec||dec.k==='manten')volTxt=cur+' series/sem · recomendado mantener'+(cur!==base?' · <span class="u-c-orange">la semana empezó en '+base+'</span>':'');
-      else volTxt=cur+' series/sem · sugerido <b>'+sug+'</b> (desde '+base+' al empezar la semana'+(dec.k==='reduce'?', −10-20%':'')+') · '+
-        (left===0?'<span class="u-c-green">✓ objetivo de la semana cumplido</span>'
-         :left>0?'falta'+(left>1?'n':'')+' <b>'+left+'</b> serie'+(left>1?'s':'')
-         :'<b>'+(-left)+'</b> serie'+(-left>1?'s':'')+' por encima del sugerido');
-      let rows='';
-      d.routine.days.forEach((day,di)=>{
-        const exs=day.exercises.filter(e=>{const l=e.libId?libById(e.libId):null;return l&&l.group===g;});
-        if(!exs.length)return;
-        const gsets=exs.reduce((a,e)=>a+(parseInt(e.sets,10)||0),0);
-        const est=estSessionMin(day),rs=realSessionStats(aid,day.id);
-        /* Con varios ejercicios del grupo el mismo día, un solo botón por sesión obligaba a
-           que el código eligiera el ejercicio por el coach. Ahora la sesión se despliega en
-           una fila por ejercicio, cada una con sus botones: la serie va donde tú decidas. */
-        const multi=exs.length>1;
-        const pmBtns=ex=>'<span class="dcell"><button class="setpm" title="Quitar una serie de '+esc(ex?ex.name:g)+' aquí" data-act="apply-sets" data-aid="'+aid+'" data-day="'+day.id+'" data-group="'+esc(g)+'"'+(ex?' data-ex="'+ex.id+'"':'')+' data-d="-1">−</button><button class="setpm" title="Añadir una serie de '+esc(ex?ex.name:g)+' aquí" data-act="apply-sets" data-aid="'+aid+'" data-day="'+day.id+'" data-group="'+esc(g)+'"'+(ex?' data-ex="'+ex.id+'"':'')+' data-d="1">+</button></span>';
-        rows+='<tr><td><b>D'+(di+1)+'</b> <span class="tiny">'+esc(day.name)+'</span><div class="tiny u-mt4 u-c-tx2">'+(multi?exs.length+' ejercicios de '+esc(g)+' — elige abajo en cuál aplicarla':esc(exs[0].name))+'</div></td>'+
-          '<td class="num u-tc"><b>'+gsets+'</b></td>'+
-          '<td class="num u-tc" title="Duración estimada de la sesión completa (series × ejecución + descansos)">≈'+est+'′</td>'+
-          '<td class="num u-tc" title="Duración real media (últimos registros)">'+(rs.dur?rs.dur+'′':'—')+'</td>'+
-          '<td class="num u-tc" title="RPE medio reportado en esta sesión">'+(rs.rpe!=null?rs.rpe:'—')+'</td>'+
-          '<td class="u-tc">'+(multi?'<span class="tiny u-c-tx3">por ejercicio ↓</span>':pmBtns(exs[0]))+'</td></tr>';
-        if(multi)exs.forEach(ex=>{
-          rows+='<tr style="background:var(--card2)"><td style="padding-left:28px"><span class="u-c-tx3">↳</span> '+esc(ex.name)+'</td>'+
-            '<td class="num u-tc">'+(parseInt(ex.sets,10)||0)+'</td>'+
-            '<td colspan="3"></td>'+
-            '<td class="u-tc">'+pmBtns(ex)+'</td></tr>';
-        });
-      });
-      if(!rows)rows='<tr><td colspan="6" class="tiny">Este grupo aún no tiene ejercicios en la rutina — añádelos en la pestaña Rutina.</td></tr>';
-      const pr=PRIOS[p.priorities[g]]||PRIOS[-1];
-      inner+='<div class="sect-h u-m0 u-mt16 u-mb8"><h2 class="u-fs4">'+esc(g)+'</h2><span class="badge '+(pr.cls||'')+'">'+pr.lbl+'</span><span class="tiny">'+volTxt+'</span></div>'+
-        '<div class="tblwrap"><table class="tbl" style="min-width:560px"><thead><tr><th>Sesión y ejercicios del grupo</th><th class="u-w60">Series</th><th class="u-w64">Est.</th><th class="u-w64">Real</th><th class="u-w56">RPE</th><th style="width:88px">Aplicar</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-    });
-    inner+='<p class="tiny mt8">Coloca la serie extra en la sesión con menor duración y RPE (más margen de calidad). Si la sesión tiene varios ejercicios del grupo, elige en su propia fila a cuál se la sumas o quitas; con uno solo, «+» y «−» van directos a él. El sugerido se calcula sobre el volumen con el que empezó la semana, así que no se mueve mientras repartes las series: cuando llegas a él verás el ✓. Al aplicar, la meta semanal del grupo y el plan de esa sesión (pestaña Entrenamiento) se mueven solos con la serie, y todo cambio queda registrado en los ajustes de la semana. Recuerda el tope de +4 series semanales y que con riesgo de lesión alto conviene mantener.</p>';
+const decSets=e=>parseInt(e.sets,10)||0;
+const decLib=e=>e.libId?libById(e.libId):null;
+const decElig=aid=>{const pr=athData(aid).profile.priorities||{};return GROUPS.filter(g=>pr[g]===4||pr[g]===1).sort((a,b)=>(pr[a]===4?0:1)-(pr[b]===4?0:1));};
+/* Sirve el último cuestionario POR FECHA y del bloque en curso. Por fecha, porque el número de semana se repite
+   entre bloques y no ordena nada; y no por «semana en curso», porque se contesta el domingo y Luis decide el lunes,
+   ya en la siguiente. Uno del bloque anterior no cuenta: habla de una rutina y un volumen que ya no existen. */
+const decUltimo=aid=>fatigueLogs(aid).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)[0]||null;
+const decOtroBloque=(aid,l)=>!!athData(aid).routine.startDate&&l.date<athData(aid).routine.startDate;
+function decCheck(aid){const l=decUltimo(aid);return l&&!decOtroBloque(aid,l)&&daysBetweenISO(l.date,todayISO())<=DEC_DIAS?l:null;}
+/* ¿sube, igual o baja? Un ejercicio sube desde +1 % de 1RM estimado (una repetición más ya son ~2 %) y baja
+   solo si cae más de 4 %: una repetición o un RIR menos (~3 %) es variación normal de un día a otro, y marcarla
+   en rojo llenaba Progreso de «Regresión» falsas. Sin peso (dominadas, planchas) se comparan repeticiones. */
+function decTr(a,b){
+  if(!a||!b||!a.length||!b.length)return null;
+  const x=bestSetE1RM(a).e1rm,y=bestSetE1RM(b).e1rm;
+  if(x>0&&y>0){const p=(y-x)/x;return p>=.01?1:p<-.04?-1:0;}
+  if(x>0||y>0)return null;
+  const r=ss=>Math.max.apply(null,ss.map(s=>+s.r||0)),d=r(b)-r(a);return d>=1?1:d<=-2?-1:0;
+}
+const DEC_TR={'1':['sube','u-c-green'],'0':['igual',''],'-1':['baja','u-c-orange'],d:['dudoso','u-c-orange']};
+const decTrTxt=t=>t==null?'<span class="tiny">sin comparar</span>':'<span class="'+DEC_TR[t][1]+'">'+DEC_TR[t][0]+'</span>';
+/* última vez de cada ejercicio contra la anterior; «d» = una de las dos tiene un dato por revisar */
+function decTend(aid,dud){
+  const u={},out={};
+  athData(aid).logs.workouts.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(w=>{if(isMissed(w))return;
+    Object.keys(w.entries||{}).forEach(id=>{const ss=w.entries[id];if(ss&&ss.length)(u[id]=u[id]||[]).push({w,ss});});});
+  Object.keys(u).forEach(id=>{const L=u[id],b=L[L.length-1],a=L[L.length-2];if(!a)return;
+    out[id]=(dud.has(a.w.id+'|'+id)||dud.has(b.w.id+'|'+id))?'d':decTr(a.ss,b.ss);});
+  return out;
+}
+/* último entreno de cada día: su RPE y duración; sin duración registrada se usa la estimada */
+function decDias(aid){
+  const ws=athData(aid).logs.workouts.filter(w=>!isMissed(w)).slice().sort((a,b)=>a.date<b.date?1:-1);
+  return (athData(aid).routine.days||[]).map((day,i)=>{const L=ws.filter(w=>w.dayId===day.id),r=L.find(w=>+w.rpe>0),t=L.find(w=>+w.dur>0);
+    return{day,i,rpe:r?+r.rpe:null,min:t?+t.dur:estSessionMin(day),real:!!t};});
+}
+/* Volumen del que parte la decisión. Se guarda al primer movimiento, ligado al cuestionario que la motivó:
+   antes salía del arranque de la semana en curso, y aplicar el domingo y volver el lunes (ya otra semana, mismo
+   cuestionario) pedía subir otra vez. Va en profile.revision, que es privado del coach. */
+function decClave(aid){const l=decCheck(aid);return l?(athData(aid).routine.startDate||'')+'|'+l.week:null;}
+function decSem(aid){const s=(athData(aid).profile.revision||{}).sem,k=decClave(aid);return k&&s&&s.k===k?s:null;}
+/* sin nada guardado: el volumen de hoy menos las series que ya moviste después del cuestionario desde otra pestaña */
+function decBaseHoy(aid,g){
+  const l=decCheck(aid);let n=volMap(aid)[g]||0;if(!l)return n;
+  const deG={};athData(aid).routine.days.forEach(d=>d.exercises.forEach(e=>{const x=decLib(e);if(x&&x.group===g)deG[e.id]=1;}));
+  (athData(aid).routine.changelog||[]).forEach(c=>{const m=c.meta;if(c.type!=='ajuste'||!(c.date>l.date)||!m||!deG[m.exId]||!m.from||!m.to)return;
+    n-=(parseInt(m.to.sets,10)||0)-(parseInt(m.from.sets,10)||0);});
+  return Math.max(0,n);
+}
+function decBase(aid,g){const s=decSem(aid);return s&&s.base&&s.base[g]!=null?s.base[g]:decBaseHoy(aid,g);}
+function decAnota(aid,fn){
+  const k=decClave(aid);if(!k)return;
+  const p=athData(aid).profile,s=decSem(aid)||{k,base:{},igual:{}},n={k,base:Object.assign({},s.base),igual:Object.assign({},s.igual)};
+  decElig(aid).forEach(g=>{if(n.base[g]==null)n.base[g]=decBaseHoy(aid,g);});
+  if(fn)fn(n);p.revision=Object.assign({},p.revision,{sem:n});
+}
+function decMeta(aid,g,plan){
+  const p=athData(aid).profile,b=decBase(aid,g);
+  if(plan.k==='sube')return b+plan.n;
+  if(plan.k==='reduce')return Math.max(0,Math.min(b-1,Math.round(b*.85)));
+  if(plan.k==='descarga'){const r=volumeRecMatrix(p.priorities[g],p.experience,'regeneracion');return r?Math.min(b,r.hi):b;}
+  return b;
+}
+/* Dónde mover `n` series del grupo, una por una: cada paso ya cuenta las anteriores, así +2 no cae siempre en el
+   mismo sitio. Al subir gana el día con menos series del grupo, menor RPE y sesión más corta; pasar de 10 series
+   en un día pesa en contra (SESSION_REF), igual que un ejercicio que viene bajando, con lesión o por evitar. Al
+   bajar, al revés, y repartido: quitar tres series al mismo ejercicio lo deja en nada. Un dato dudoso no suma ni resta. */
+function decPasos(aid,g,n,C){
+  const sim={},sg=n>0?1:-1,out=[];
+  C.dias.forEach(d=>d.day.exercises.forEach(e=>{sim[e.id]=decSets(e);}));
+  const cand=[];C.dias.forEach(d=>d.day.exercises.forEach(e=>{const l=decLib(e);if(l&&l.group===g)cand.push({d,e,l,fl:exFlags(aid,e.name)});}));
+  const enDia=d=>cand.filter(c=>c.d===d).reduce((t,c)=>t+sim[c.e.id],0);
+  const pts=c=>{const t=C.tend[c.e.id],s=enDia(c.d),costo=s+((c.d.rpe==null?7.5:c.d.rpe)-7)*2+(c.d.min-50)*.1;
+    return sg>0?costo+(s>=10?5:0)+(t===-1?6:t===1?-1:0)+(c.fl.injury||c.fl.avoid?8:0)+sim[c.e.id]*.5
+      :-(costo+(t===-1?3:t===1?-1:0)+(c.fl.injury?4:0)+sim[c.e.id]*1.5);};
+  for(let i=0;i<Math.abs(n);i++){
+    const L=cand.filter(c=>sg>0||sim[c.e.id]>1).sort((a,b)=>pts(a)-pts(b));if(!L.length)break;
+    const c=L[0],ya=out.find(o=>o.c===c);
+    if(ya)ya.n+=sg;else out.push({c,n:sg});
+    sim[c.e.id]+=sg;
   }
-  return '<div class="card mb16"><h3>Aplicar la decisión semanal <span class="hint">'+(dec?dec.lbl:'sin check-in esta semana')+' · en músculos primarios y máximos</span></h3>'+inner+'</div>';
+  return{pasos:out,cand};
+}
+function decPorque(g,P,C,sg){
+  const o=P.pasos[0].c,W=[],nDia=d=>P.cand.filter(c=>c.d===d).reduce((t,c)=>t+decSets(c.e),0),gl=g.toLowerCase();
+  const ds=C.dias.filter(d=>P.cand.some(c=>c.d===d)).sort((a,b)=>nDia(a)-nDia(b)),mio=nDia(o.d),mn=ds[0],mx=ds[ds.length-1];
+  if(sg>0){
+    if(ds.length>1&&mio<nDia(mx))W.push('Ese día lleva '+plural(mio,'serie','series')+' de '+gl+'; el D'+(mx.i+1)+' ya tiene '+nDia(mx)+'.');
+    else if(ds.length>1&&mio>nDia(mn)){const x=P.cand.find(c=>c.d===mn);
+      W.push('El D'+(mn.i+1)+' tiene menos series, pero '+(C.tend[x.e.id]===-1?'«'+x.e.name+'» viene bajando'+(mn.rpe!=null?' y su RPE fue '+mn.rpe:''):mn.rpe!=null&&o.d.rpe!=null&&mn.rpe>o.d.rpe?'su RPE fue más alto ('+mn.rpe+')':'esa sesión ya es más pesada o más larga')+'.');}
+    else if(ds.length===1)W.push('Es el único día con '+gl+', con '+plural(mio,'serie','series')+'.');
+  }else if(ds.length>1&&mio===nDia(mx))W.push('Es el día con más series de '+gl+' ('+mio+').');
+  const t=C.tend[o.e.id],rpes=C.dias.map(d=>d.rpe).filter(x=>x!=null);
+  const ej=t===1?'el ejercicio va subiendo':t===-1?'el ejercicio viene bajando':t===0?'el ejercicio se mantiene':t==='d'?'el ejercicio tiene un dato por revisar':'';
+  const se=o.d.rpe==null?'':'la última sesión salió en RPE '+o.d.rpe+(rpes.length>1&&sg>0&&o.d.rpe===Math.min.apply(null,rpes)&&rpes.some(x=>x>o.d.rpe)?', el más bajo de la semana':rpes.length>1&&sg<0&&o.d.rpe===Math.max.apply(null,rpes)&&rpes.some(x=>x<o.d.rpe)?', el más alto de la semana':'');
+  const tx=[ej,se].filter(Boolean).join(' y ');if(tx)W.push(tx[0].toUpperCase()+tx.slice(1)+'.');
+  const dd={};P.pasos.forEach(p=>{const k=p.c.d.i;(dd[k]=dd[k]||{d:p.c.d,m:0}).m+=p.n*(0.75+parseRestMin(p.c.e.rest));});
+  const ind={};P.pasos.forEach(p=>(p.c.l.secondary||[]).forEach(m=>{ind[m]=(ind[m]||0)+p.n;}));const ik=Object.keys(ind);
+  W.push('Impacto: '+Object.keys(dd).map(k=>'D'+(+k+1)+' pasa de unos '+dd[k].d.min+' a '+Math.round(dd[k].d.min+dd[k].m)+' min').join(', ')+
+    (ik.length?'. También '+(sg>0?'carga':'descarga')+' de forma indirecta: '+ik.map(m=>m.toLowerCase()+' ('+(ind[m]>0?'+':'−')+Math.abs(ind[m])+')').join(', '):' y no toca otros músculos')+'.');
+  if(sg>0&&o.fl.injury)W.push('Ojo: posible conflicto con su lesión («'+o.fl.injury+'»).');
+  if(sg>0&&o.fl.avoid)W.push('Ojo: está en su lista de ejercicios por evitar.');
+  return W;
+}
+/* Último movimiento por músculo, para «Deshacer». Solo en memoria: al recargar, las series se corrigen con − y +. */
+const _decUndo={};let _decAlt={};
+function decMueve(aid,dayId,exId,delta){
+  const day=athData(aid).routine.days.find(d=>d.id===dayId),ex=day&&day.exercises.find(e=>e.id===exId);if(!ex)return 0;
+  /* Mismo suelo que en Rutina: a 0 series el ejercicio no queda ni quitado ni programado. */
+  const a=decSets(ex),b=Math.max(1,a+delta);if(a===b)return 0;
+  decAnota(aid);ex.sets=String(b);
+  const l=decLib(ex),sync=l?syncPlanToSets(aid,day,l.group,b-a):null;
+  logChange(aid,'ajuste','Series '+a+'→'+b+(sync?' · '+sync:''),day.name,ex.name,null,
+    {exId:ex.id,from:{sets:a,reps:ex.reps,rir:ex.rir,name:ex.name},to:{sets:b,reps:ex.reps,rir:ex.rir,name:ex.name}});
+  if(l){const k=aid+'|'+l.group;(_decUndo[k]=_decUndo[k]||[]).push({day:dayId,ex:exId,n:b-a});}
+  return b-a;
+}
+function decCtx(aid){return{dud:drDudSet(aid),dias:decDias(aid),get tend(){const v=decTend(aid,this.dud);Object.defineProperty(this,'tend',{value:v});return v;}};}
+function decCab(aid,last,plan,res,tot){
+  const p=athData(aid).profile,ctx=phaseName(p.phase)+' · Bloque '+p.block+' · Semana '+weekOf(aid);
+  if(!plan){const u=decUltimo(aid);
+    return '<div class="card dec-cab sin"><div><p class="dec-k">'+esc(ctx)+'</p><h2>Falta el cuestionario de fatiga</h2></div><p class="tiny">'+(u?'El último es del '+fmtDate(u.date)+' ('+u.total+'/15)'+(decOtroBloque(aid,u)?', del bloque anterior, y no sirve para decidir en este.':' y ya no sirve para decidir esta semana.'):'Aún no ha respondido ninguno.')+' Mientras tanto puedes comparar las semanas y mover series a mano abajo.</p>'+
+      '<button class="btn btn-g btn-sm" data-act="nav" data-view="coach-chat" data-params=\'{"aid":"'+aid+'"}\'>Pedírselo por chat</button></div>';}
+  const on=fqDecision(last.total).k,B=[['sube2','+2'],['sube1','+1'],['manten','Mantén'],['reduce','Baja']];
+  const ojo=[];
+  if(last.risk>=3)ojo.push('Riesgo de lesión alto: considera mantener o descargar.');
+  else if(last.risk===2&&plan.k==='sube'&&plan.n===2)ojo.push('Riesgo de lesión medio: con +2 conviene mantener o subir solo 1.');
+  return '<div class="card dec-cab"><div><p class="dec-k">Fatiga '+last.total+' de 15 · '+fmtDate(last.date)+'</p><h2>'+esc(plan.lbl)+'</h2></div><div>'+
+    /* la escala es la del puntaje: cuando la fase manda otra cosa, marcar «+1» contradiría el título */
+    (plan.k==='fallo'||plan.k==='descarga'?'':'<div class="dec-esc" role="img" aria-label="Puntaje '+last.total+' de 15: '+esc(fqDecision(last.total).short)+'">'+B.map(b=>'<span'+(b[0]===on?' class="on"':'')+'>'+b[1]+'</span>').join('')+'</div>')+
+    '<p class="u-mt12">'+esc(plan.por)+'</p>'+ojo.map(o=>'<p class="u-mt8 u-fw7">'+esc(o)+'</p>').join('')+
+    '<p class="dec-k u-mt12">'+esc(ctx)+(tot?' · '+(res===tot?'decisión completa':res+' de '+plural(tot,'músculo resuelto','músculos resueltos')):'')+'</p></div></div>';
+}
+function decGrupo(aid,g,plan,C,sug){
+  const d=athData(aid),p=d.profile,cur=volMap(aid)[g]||0,base=decBase(aid,g),meta=decMeta(aid,g,plan),falta=meta-cur;
+  const igual=!!((decSem(aid)||{}).igual||{})[g],un=_decUndo[aid+'|'+g]||[],r=volumeRecMatrix(p.priorities[g],p.experience,p.phase),LM=landmarks(g,p.experience);
+  const cab='<div class="dec-h"><h3>'+esc(g)+'</h3><span class="tiny">'+PRIOS[p.priorities[g]].lbl+' · '+cur+' series/sem'+(r?' · rango '+r.lo+' a '+r.hi:'')+'</span></div>';
+  const des=un.length||igual?'<div class="dec-b"><button class="btn btn-g btn-sm" data-act="dec-undo" data-aid="'+aid+'" data-group="'+esc(g)+'">Deshacer</button></div>':'';
+  const fin=(t,s)=>({listo:true,html:'<div class="card dec-g">'+cab+'<p class="dec-p ok">'+t+'</p><p class="tiny">'+s+'</p>'+des+'</div>'});
+  if(igual)return fin('Se queda igual: '+plural(cur,'serie','series'),'Lo decidiste tú para esta semana.');
+  const sg=plan.k==='sube'?1:-1;
+  if(falta*sg<=0){
+    if(cur===base)return fin('Sin cambios: '+plural(cur,'serie','series'),plan.k==='descarga'?'Ya está en el volumen de descarga.':'No queda volumen por bajar.');
+    return fin(base+' → '+cur+' series por semana',falta?'Moviste más de lo sugerido ('+meta+').':'Listo para esta semana.');}
+  const P=decPasos(aid,g,falta,C);
+  if(!P.pasos.length)return{listo:false,html:'<div class="card dec-g">'+cab+'<p class="tiny u-mt8">'+(sg>0?'No tiene ejercicios en la rutina: añádelos en «Entrenamiento».':'Todos sus ejercicios están en 1 serie: para bajar más, quita alguno en «Entrenamiento».')+'</p></div>'};
+  P.pasos.forEach(x=>{sug[x.c.d.day.id+'|'+g]=1;});
+  const abierto=!!_decAlt[aid+'|'+g],otros=P.cand.filter(c=>!P.pasos.some(x=>x.c===c)&&(sg>0||decSets(c.e)>1));
+  const alt=!abierto?'':'<div class="dec-alt">'+otros.map(c=>{const n=P.cand.filter(x=>x.d===c.d).reduce((t,x)=>t+decSets(x.e),0);
+    return '<div><span><b>D'+(c.d.i+1)+' · '+esc(c.e.name)+'</b><span class="tiny u-dblock">'+plural(n,'serie','series')+' de '+esc(g.toLowerCase())+' ese día'+(c.d.rpe!=null?' · RPE '+c.d.rpe:'')+' · '+decTrTxt(C.tend[c.e.id])+'</span></span>'+
+      '<button class="btn btn-g btn-sm" data-act="dec-put" data-aid="'+aid+'" data-day="'+c.d.day.id+'" data-ex="'+c.e.id+'" data-d="'+sg+'">'+(sg>0?'Sumar aquí':'Quitar aquí')+'</button></div>';}).join('')+'</div>';
+  const hecho=cur!==base?'<p class="tiny u-mt4">Llevas '+base+' → '+cur+'; '+(Math.abs(falta)===1?'falta 1 serie':'faltan '+Math.abs(falta)+' series')+'.</p>':'';
+  const tope=sg>0&&LM&&meta>LM.vmr?'<li class="u-c-orange">Llegaría a '+meta+' series, arriba de su máximo recuperable ('+LM.vmr+').</li>':sg>0&&r&&meta>r.hi?'<li>Llegaría a '+meta+' series, arriba del rango recomendado.</li>':'';
+  return{listo:false,html:'<div class="card dec-g">'+cab+hecho+P.pasos.map(x=>{const a=decSets(x.c.e);return '<p class="dec-p">D'+(x.c.d.i+1)+' · '+esc(x.c.e.name)+', '+a+' → '+(a+x.n)+' series</p>';}).join('')+
+    '<ul>'+tope+decPorque(g,P,C,sg).map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'+
+    '<div class="dec-b"><button class="btn btn-p btn-sm" data-act="dec-apply" data-aid="'+aid+'" data-group="'+esc(g)+'">Aplicar</button>'+
+    (otros.length?'<button class="btn btn-g btn-sm" data-act="dec-alt" data-aid="'+aid+'" data-group="'+esc(g)+'" aria-expanded="'+abierto+'">Elegir otra sesión</button>':'')+
+    '<button class="btn btn-g btn-sm" data-act="dec-igual" data-aid="'+aid+'" data-group="'+esc(g)+'">Dejar igual</button></div>'+alt+'</div>'};
+}
+/* Sin series que mover (mantener, o mantenimiento con margen): en qué ejercicios apretar. */
+function decApretar(aid,plan,C,elig){
+  const p=athData(aid).profile,rir=rirFor(p.phase,p.experience),hi=+String(rir).split('-').pop(),L=[];
+  const ult={};athData(aid).logs.workouts.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(w=>{if(!isMissed(w))Object.keys(w.entries||{}).forEach(id=>{if((w.entries[id]||[]).length)ult[id]=w.entries[id];});});
+  C.dias.forEach(d=>d.day.exercises.forEach(e=>{const l=decLib(e),ss=ult[e.id];if(!l||elig.indexOf(l.group)<0||!ss)return;
+    const s=bestSetE1RM(ss).set||topSetOf(ss),ri=drRir(s),t=C.tend[e.id],tx='D'+(d.i+1)+' · '+e.name;
+    if(plan.k==='fallo'){if(ri!=null&&ri>hi)L.push([tx,drSerieTxt(s)+': le quedaban '+ri+' repeticiones, el objetivo es RIR '+rir]);}
+    else if(t===0||t===-1)L.push([tx,(t===0?'igual que la vez pasada':'bajó')+' ('+drSerieTxt(s)+')']);}));
+  const tit=plan.k==='fallo'?'Dónde acercarse más al fallo':'Dónde progresar con repeticiones o carga';
+  return '<div class="card dec-g"><h3>'+tit+'</h3>'+(L.length?'<ul>'+L.slice(0,8).map(x=>'<li><b>'+esc(x[0])+'</b>: '+esc(x[1])+'</li>').join('')+'</ul>'+(L.length>8?'<p class="tiny u-mt8">y '+(L.length-8)+' más, en la comparación de abajo.</p>':''):'<p class="tiny u-mt8">'+(plan.k==='fallo'?'Los ejercicios de sus músculos prioritarios ya van en RIR '+rir+', o no registró el RIR.':'Ninguno de sus músculos prioritarios está estancado.')+'</p>')+'</div>';
+}
+/* Semana contra semana. Abre en «la última vez de cada día contra la anterior»: con la semana a medias, comparar
+   semanas completas dejaría días vacíos. Las semanas salen de blockGroupsOf (la agrupación del Historial), que
+   aguanta fechas de inicio vacías o tardías y bloques con el mismo número. */
+function decCompara(aid,C){
+  const d=athData(aid),todos=d.logs.workouts.slice().sort((a,b)=>a.date<b.date?-1:1),ws=todos.filter(w=>!isMissed(w));
+  if(!ws.length)return '<div class="empty"><b>Aún no hay entrenos registrados</b>Cuando registre dos veces el mismo día, aquí verás la comparación.</div>';
+  const bl=blockGroupsOf(aid,ws),sem=[];
+  bl.forEach(b=>b.weeks.forEach(w=>sem.push({v:b.key+'|'+w.week,l:(bl.length>1?'B'+b.block+(b.dup?(b.cur?' actual':' anterior'):'')+' · ':'')+'S'+w.week,r:wkRange(w),it:w.items})));
+  let B=route.params.decB||'u',A=route.params.decA||'p';
+  if(!sem.some(s=>s.v===B))B='u';if(!sem.some(s=>s.v===A))A='p';
+  const op=(v,o0,t0)=>'<option value="'+o0+'">'+t0+'</option>'+sem.slice(0,16).map(s=>'<option value="'+esc(s.v)+'"'+(s.v===v?' selected':'')+'>'+esc(s.l+' ('+s.r+')')+'</option>').join('');
+  const et=w=>{const s=sem.find(s=>s.it.indexOf(w)>=0);return s?s.l:'';},de=(v,id)=>sem.find(s=>s.v===v).it.filter(w=>w.dayId===id).sort((a,b)=>a.date<b.date?-1:1).pop();
+  const ab=route.params.decSes,ar=(a,b,u)=>a||b?'<span class="tiny">'+(a||'—')+' →</span> <b>'+(b||'—')+'</b>'+(b?u:''):'<span class="tiny">sin dato</span>';
+  const filas=C.dias.map(({day,i})=>{
+    const L=ws.filter(w=>w.dayId===day.id),b=B==='u'?L[L.length-1]:de(B,day.id),prev=b?L.filter(w=>w!==b&&w.date<=b.date&&L.indexOf(w)<L.indexOf(b)).pop():null,a=A==='p'?prev:de(A,day.id);
+    const cab='<span class="dec-d"><b>D'+(i+1)+'</b> '+esc(day.name);
+    if(!b){const f=todos.filter(w=>w.dayId===day.id&&isMissed(w)).pop();return '<div class="dec-r sin">'+cab+'<small>'+(f?'No entrenó el '+fmtDate(f.date):'Sin registro')+'</small></span></div>';}
+    const falta=todos.filter(w=>w.dayId===day.id&&isMissed(w)&&w.date>b.date).pop();
+    const ids=Object.keys(b.entries||{}),cmp=a&&a!==b?ids.filter(x=>(a.entries||{})[x]):[];
+    const T=cmp.map(x=>C.dud.has(a.id+'|'+x)||C.dud.has(b.id+'|'+x)?'d':decTr(a.entries[x],b.entries[x])),c=k=>T.filter(t=>t===k).length;
+    const res=[c(1)?'<span class="u-c-green">'+plural(c(1),'sube','suben')+'</span>':'',c(0)?c(0)+' igual':'',c(-1)?'<span class="u-c-orange">'+plural(c(-1),'baja','bajan')+'</span>':'',c('d')?'<span class="u-c-orange">'+plural(c('d'),'dudoso','dudosos')+'</span>':''].filter(Boolean).join(' · ')||'<span class="tiny">sin comparar</span>';
+    const on=ab===day.id,sub=[(a&&a!==b?et(a)+' → ':'')+et(b),fmtDate(b.date),b.status==='partial'?'<span class="u-c-orange">incompleta</span>':'',falta?'<span class="u-c-orange">faltó el '+fmtDate(falta.date)+'</span>':''].filter(Boolean).join(' · ');
+    const S=ss=>{if(!ss||!ss.length)return '—';const s=bestSetE1RM(ss).set||ss.slice().sort((x,y)=>(+y.r||0)-(+x.r||0))[0];return drSerieTxt(s);};
+    const todosId=ids.concat(a&&a!==b?Object.keys(a.entries||{}).filter(x=>ids.indexOf(x)<0):[]);
+    const det=!on?'':'<div class="dec-det">'+(b.comment?'<p class="u-mb8">Comentó: «'+esc(b.comment)+'»</p>':'')+(todosId.length?'<table class="tbl"><thead><tr><th>Ejercicio</th><th>'+(a&&a!==b?esc(et(a)):'Antes')+'</th><th>'+esc(et(b))+'</th><th>Cambio</th></tr></thead><tbody>'+todosId.map(x=>{const q=cmp.indexOf(x),ea=a&&a!==b?(a.entries||{})[x]:null,eb=(b.entries||{})[x];
+        return '<tr><td class="exname">'+esc(exNameOf(d,x))+'</td><td class="num">'+S(ea)+'</td><td class="num">'+S(eb)+'</td><td>'+(q>=0?decTrTxt(T[q]):'<span class="tiny">'+(eb?'nuevo':'no lo hizo')+'</span>')+'</td></tr>';}).join('')+'</tbody></table><p class="tiny u-mt8">La mejor serie de cada ejercicio: kg × repeticiones y RIR.</p>':'<p class="tiny">Sin detalle de series.</p>')+'</div>';
+    return '<button type="button" class="dec-r" data-act="dec-ses" data-day="'+day.id+'" aria-expanded="'+on+'">'+cab+'<small>'+sub+'</small></span><span><em>Duración</em>'+ar(a&&a!==b&&+a.dur,+b.dur,' min')+'</span><span><em>RPE</em>'+ar(a&&a!==b&&+a.rpe,+b.rpe,'')+'</span><span><em>Ejercicios</em>'+res+'</span>'+WK_CHEV+'</button>'+det;
+  }).join('');
+  return '<div class="ctx-bar u-mb12"><div class="fld"><label for="dec_b">Ver</label><select id="dec_b" data-change="dec-b">'+op(B,'u','La última vez de cada día')+'</select></div><div class="fld"><label for="dec_a">Contra</label><select id="dec_a" data-change="dec-a">'+op(A,'p','La vez anterior')+'</select></div></div><div class="dec-cmp">'+filas+'</div>';
+}
+/* Toda la rutina: series por músculo y día. Solo avisa en color de lo que cambia una decisión (un prioritario o
+   secundario corto, o cualquiera arriba de su máximo recuperable); una terciaria con series de más va en gris. */
+function decMapa(aid,C,sug){
+  const d=athData(aid),p=d.profile,pr=p.priorities||{},vol={};muscleVolume(aid).forEach(v=>{vol[v.m]=v;});
+  const ord={4:0,1:1,2:2,3:3,'-1':4,0:5},gs=GROUPS.filter(g=>(vol[g]&&vol[g].d)||(!prioOff(pr[g]))).sort((a,b)=>(ord[pr[a]]??4)-(ord[pr[b]]??4)||GROUPS.indexOf(a)-GROUPS.indexOf(b));
+  if(!C.dias.length||!gs.length)return '<div class="empty"><b>Sin rutina todavía</b>Ármala en la pestaña «Entrenamiento».</div>';
+  const sel=(C.dias.find(x=>x.day.id===route.params.decDay)||C.dias.find(x=>gs.some(g=>sug[x.day.id+'|'+g]))||C.dias[0]).day.id;
+  const enDia=(day,g)=>day.exercises.reduce((t,e)=>{const l=decLib(e);return t+(l&&l.group===g?decSets(e):0);},0);
+  const cab='<tr><th>Músculo</th>'+C.dias.map(x=>'<th><button type="button" class="dec-dia'+(sel===x.day.id?' on':'')+'" data-act="dec-dia" data-day="'+x.day.id+'" aria-pressed="'+(sel===x.day.id)+'" title="Ver los ejercicios de '+esc(x.day.name)+'"><b>D'+(x.i+1)+'</b><span>'+esc(x.day.name)+'</span></button></th>').join('')+'<th>Semana</th></tr>';
+  const filas=gs.map(g=>{
+    const v=vol[g]||{d:0,i:0},r=volumeRecMatrix(pr[g],p.experience,p.phase),LM=landmarks(g,p.experience),mt=(p.volTargets||{})[g],lo=mt!=null&&mt!==''&&r?+mt:r?r.lo:null,hi=r?Math.max(r.hi,lo):null;
+    let st='',c='';
+    if(LM&&v.d>LM.vmr){st='pasa su máximo ('+LM.vmr+')';c='u-c-orange';}
+    else if(r){const m=mt!=null&&mt!=='';if(v.d<lo){st='faltan '+(lo-v.d);if(pr[g]!==3)c='u-c-orange';}else st=m?(v.d>lo?(v.d-lo)+' sobre tu meta':'en tu meta'):v.d>hi?(v.d-hi)+' sobre el rango':'en rango';}
+    return '<tr><td>'+esc(g)+'<small>'+(PRIOS[pr[g]]||PRIOS[-1]).lbl+'</small></td>'+C.dias.map(x=>{const n=enDia(x.day,g);
+      return '<td>'+(n?'<b class="dec-c'+(sug[x.day.id+'|'+g]?' dec-aqui':'')+'" style="background:rgba(0,174,239,'+Math.min(.12+n*.045,.6).toFixed(2)+')"'+(n>10?' title="Más de 10 series del mismo músculo en un día"':'')+'>'+n+'</b>':'<span class="tiny">·</span>')+'</td>';}).join('')+
+      '<td><b>'+v.d+'</b><small class="'+c+'">'+st+'</small>'+(v.i?'<small>+'+v.i+' indirectas</small>':'')+'</td></tr>';}).join('');
+  const pie='<tr class="pie"><td>Total del día</td>'+C.dias.map(x=>'<td>'+x.day.exercises.reduce((t,e)=>t+decSets(e),0)+' series<br>'+(x.real?'':'≈')+x.min+' min</td>').join('')+'<td></td></tr>';
+  const D=C.dias.find(x=>x.day.id===sel),sw={};swapsOf(aid).forEach(s=>{if(s.scope==='always')sw[s.exId]=s;});
+  const ej=D.day.exercises.map(e=>{const l=decLib(e),pm=n=>'<button type="button" class="setpm" data-act="dec-sets" data-aid="'+aid+'" data-day="'+D.day.id+'" data-ex="'+e.id+'" data-d="'+n+'" aria-label="'+(n>0?'Sumar una serie a ':'Quitar una serie de ')+esc(e.name)+'">'+(n>0?'+':'−')+'</button>';
+    return '<div class="dec-e"><span><b>'+esc(e.name)+'</b>'+exFlagChips(exFlags(aid,e.name))+exSwapChip(sw,e)+'<small>'+(l?esc(l.group)+((l.secondary||[]).length?', también '+esc(l.secondary.join(', ').toLowerCase()):''):'sin vincular a la biblioteca: no suma volumen')+' · '+decTrTxt(C.tend[e.id])+'</small></span><span class="dec-s">'+pm(-1)+'<b>'+decSets(e)+'</b>'+pm(1)+'</span></div>';}).join('')||'<p class="tiny">Sin ejercicios de fuerza en este día.</p>';
+  return '<div class="card mb16 dec-m"><div class="tblwrap"><table class="dec-t"><thead>'+cab+'</thead><tbody>'+filas+pie+'</tbody></table></div></div>'+
+    '<div class="card mb16"><div class="dec-h"><h3>D'+(D.i+1)+' · '+esc(D.day.name)+'</h3><span class="tiny">'+(D.real?'última vez ':'estimado ')+D.min+' min'+(D.rpe!=null?' · RPE '+D.rpe:'')+'</span></div>'+ej+
+    '<button class="btn btn-g btn-sm u-mt12" data-act="nav" data-view="coach-ath" data-params=\'{"aid":"'+aid+'","tab":"entrenamiento","rday":"'+D.day.id+'"}\'>Editar este día en Entrenamiento</button></div>';
+}
+function decVista(aid){
+  const p=athData(aid).profile,last=decCheck(aid),plan=last?decPlan(last.total,p.phase):null,C=decCtx(aid),elig=decElig(aid),sug={};
+  let der='',res=0,tot=0;
+  if(!elig.length)der='<div class="card dec-g"><h3>Sin músculos prioritarios</h3><p class="tiny u-mt8">La decisión semanal se aplica a los músculos con prioridad primaria o máxima. Asígnalos en «Entrenamiento».</p><div class="dec-b"><button class="btn btn-g btn-sm" data-act="nav" data-view="coach-ath" data-params=\'{"aid":"'+aid+'","tab":"entrenamiento"}\'>Asignar prioridades</button></div></div>';
+  else if(plan&&(plan.k==='manten'||plan.k==='fallo'))der=decApretar(aid,plan,C,elig);
+  else if(plan){const L=elig.map(g=>decGrupo(aid,g,plan,C,sug));tot=L.length;res=L.filter(x=>x.listo).length;der=L.map(x=>x.html).join('');}
+  return '<div class="dec-top'+(der?'':' solo')+'">'+decCab(aid,last,plan,res,tot)+(der?'<div class="dec-l">'+der+'</div>':'')+'</div>'+
+    '<div class="sect-h"><h2>Semana contra semana</h2><span class="tiny">toca un día para ver cada ejercicio</span></div><div class="card mb16">'+decCompara(aid,C)+'</div>'+
+    '<div class="sect-h"><h2>Toda la rutina</h2><span class="tiny">series por músculo y día · toca un día para ver sus ejercicios y mover series</span></div>'+decMapa(aid,C,sug);
 }
 Object.assign(ACTIONS,{
-  'apply-sets':el=>{
-    const aid=el.dataset.aid,g=el.dataset.group,delta=parseInt(el.dataset.d,10);
-    const day=athData(aid).routine.days.find(d=>d.id===el.dataset.day);
-    if(!day)return;
-    const exs=day.exercises.filter(e=>{const l=e.libId?libById(e.libId):null;return l&&l.group===g;});
-    if(!exs.length)return;
-    /* Si el botón trae `data-ex` manda el coach: es el ejercicio de esa fila. Sin él — un
-       único ejercicio del grupo ese día — no hay nada que elegir y se resuelve solo. */
-    let ex=el.dataset.ex?exs.find(e=>e.id===el.dataset.ex):null;
-    if(!ex){exs.sort((a,b)=>(parseInt(a.sets)||0)-(parseInt(b.sets)||0));ex=delta>0?exs[0]:exs[exs.length-1];}
-    /* Mismo suelo que en la pestaña Rutina: bajar a 0 dejaba el ejercicio en la sesión sin
-       series, que no es ni quitarlo ni programarlo. Para eliminarlo se usa Rutina. */
-    const oldS=parseInt(ex.sets,10)||0,newS=Math.max(1,oldS+delta);
-    if(newS===oldS){toast('Mínimo 1 serie — para quitar el ejercicio, hazlo en la pestaña Rutina','err');return;}
-    ex.sets=String(newS);
-    const sync=syncPlanToSets(aid,day,g,newS-oldS);
-    logChange(aid,'ajuste','Series '+oldS+'→'+newS+(sync?' · '+sync:''),day.name,ex.name,null,
-      {exId:ex.id,from:{sets:oldS,reps:ex.reps,rir:ex.rir,name:ex.name},to:{sets:newS,reps:ex.reps,rir:ex.rir,name:ex.name}});
-    saveState();render();toast((delta>0?'Serie añadida a ':'Serie quitada de ')+ex.name);
+  'dec-apply':el=>{
+    const aid=el.dataset.aid,g=el.dataset.group,l=decCheck(aid);if(!l)return;
+    const plan=decPlan(l.total,athData(aid).profile.phase),P=decPasos(aid,g,decMeta(aid,g,plan)-(volMap(aid)[g]||0),decCtx(aid));
+    let n=0;P.pasos.forEach(x=>{n+=decMueve(aid,x.c.d.day.id,x.c.e.id,x.n);});
+    if(!n)return;
+    delete _decAlt[aid+'|'+g];saveState();render();toast(g+': '+(n>0?'+':'−')+plural(Math.abs(n),'serie','series'));
   },
+  'dec-put':el=>{const aid=el.dataset.aid,n=decMueve(aid,el.dataset.day,el.dataset.ex,+el.dataset.d);if(!n)return;_decAlt={};saveState();render();toast(n>0?'Serie añadida':'Serie quitada');},
+  'dec-sets':el=>{const n=decMueve(el.dataset.aid,el.dataset.day,el.dataset.ex,+el.dataset.d);
+    if(!n){toast('Mínimo 1 serie. Para quitar el ejercicio, hazlo en «Entrenamiento»','err');return;}
+    route.params.decDay=el.dataset.day;saveState();render();},
+  'dec-igual':el=>{const g=el.dataset.group;decAnota(el.dataset.aid,s=>{s.igual[g]=1;});saveState();render();},
+  'dec-undo':el=>{const aid=el.dataset.aid,g=el.dataset.group,k=aid+'|'+g,L=(_decUndo[k]||[]).slice().reverse();
+    decAnota(aid,s=>{delete s.igual[g];});L.forEach(x=>decMueve(aid,x.day,x.ex,-x.n));delete _decUndo[k];saveState();render();toast('Cambio deshecho');},
+  'dec-alt':el=>{const k=el.dataset.aid+'|'+el.dataset.group;_decAlt[k]=!_decAlt[k];render();},
+  'dec-dia':el=>{route.params.decDay=el.dataset.day;render();},
+  'dec-ses':el=>{route.params.decSes=route.params.decSes===el.dataset.day?'':el.dataset.day;render();},
 });
 
 // ── ARRANQUE ─────────────────────────────────────────────────────────────────
