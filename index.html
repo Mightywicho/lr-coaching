@@ -18865,7 +18865,12 @@ function decPlan(total,phase){
 const decSets=e=>parseInt(e.sets,10)||0;
 const decLib=e=>e.libId?libById(e.libId):null;
 const decElig=aid=>{const pr=athData(aid).profile.priorities||{};return GROUPS.filter(g=>pr[g]===4||pr[g]===1).sort((a,b)=>(pr[a]===4?0:1)-(pr[b]===4?0:1));};
-function decCheck(aid){const l=fatigueLast(aid);return l&&daysBetweenISO(l.date,todayISO())<=DEC_DIAS?l:null;}
+/* Sirve el último cuestionario POR FECHA y del bloque en curso. Por fecha, porque el número de semana se repite
+   entre bloques y no ordena nada; y no por «semana en curso», porque se contesta el domingo y Luis decide el lunes,
+   ya en la siguiente. Uno del bloque anterior no cuenta: habla de una rutina y un volumen que ya no existen. */
+const decUltimo=aid=>fatigueLogs(aid).slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)[0]||null;
+const decOtroBloque=(aid,l)=>!!athData(aid).routine.startDate&&l.date<athData(aid).routine.startDate;
+function decCheck(aid){const l=decUltimo(aid);return l&&!decOtroBloque(aid,l)&&daysBetweenISO(l.date,todayISO())<=DEC_DIAS?l:null;}
 /* ¿sube, igual o baja? Un ejercicio sube desde +1 % de 1RM estimado (una repetición más ya son ~2 %) y baja
    solo si cae más de 4 %: una repetición o un RIR menos (~3 %) es variación normal de un día a otro, y marcarla
    en rojo llenaba Progreso de «Regresión» falsas. Sin peso (dominadas, planchas) se comparan repeticiones. */
@@ -18977,8 +18982,8 @@ function decMueve(aid,dayId,exId,delta){
 function decCtx(aid){return{dud:drDudSet(aid),dias:decDias(aid),get tend(){const v=decTend(aid,this.dud);Object.defineProperty(this,'tend',{value:v});return v;}};}
 function decCab(aid,last,plan,res,tot){
   const p=athData(aid).profile,ctx=phaseName(p.phase)+' · Bloque '+p.block+' · Semana '+weekOf(aid);
-  if(!plan){const u=fatigueLast(aid);
-    return '<div class="card dec-cab sin"><div><p class="dec-k">'+esc(ctx)+'</p><h2>Falta el cuestionario de fatiga</h2></div><p class="tiny">'+(u?'El último es del '+fmtDate(u.date)+' ('+u.total+'/15) y ya no sirve para decidir esta semana.':'Aún no ha respondido ninguno.')+' Mientras tanto puedes comparar las semanas y mover series a mano abajo.</p>'+
+  if(!plan){const u=decUltimo(aid);
+    return '<div class="card dec-cab sin"><div><p class="dec-k">'+esc(ctx)+'</p><h2>Falta el cuestionario de fatiga</h2></div><p class="tiny">'+(u?'El último es del '+fmtDate(u.date)+' ('+u.total+'/15)'+(decOtroBloque(aid,u)?', del bloque anterior, y no sirve para decidir en este.':' y ya no sirve para decidir esta semana.'):'Aún no ha respondido ninguno.')+' Mientras tanto puedes comparar las semanas y mover series a mano abajo.</p>'+
       '<button class="btn btn-g btn-sm" data-act="nav" data-view="coach-chat" data-params=\'{"aid":"'+aid+'"}\'>Pedírselo por chat</button></div>';}
   const on=fqDecision(last.total).k,B=[['sube2','+2'],['sube1','+1'],['manten','Mantén'],['reduce','Baja']];
   const ojo=[];
