@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-26.2">
+<meta name="lr-build" content="2026-12-26.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -664,10 +664,7 @@ select.revsel{width:auto;flex:none;padding:6px 10px;font-size:var(--fs-3)}
 .reb-d summary>b{min-width:52px}.reb-kg{min-width:112px;font-variant-numeric:tabular-nums}.reb-kg small{color:var(--tx3)}.reb-pl{color:var(--tx2);flex:1 1 120px;min-width:0}
 .reb-b{padding:0 0 14px}.reb-b ul{margin:0 0 8px;padding-left:18px}.reb-b li{margin:0 0 4px}
 .revnota{font-size:var(--fs-3);color:var(--tx2);background:var(--card2);border-radius:var(--r-s);padding:7px 10px}
-.pgexrow{cursor:pointer}.pgexrow:hover td{background:var(--card2)}.pgexrow.on td{background:var(--volt-08)}.pgexrow.on .exname{box-shadow:inset 3px 0 0 var(--volt)}
 .spark{display:block}
-.pgextbl{min-width:auto}.pgextbl td,.pgextbl th{vertical-align:middle}.pgextbl .delta-pill,.pgextbl .num b{white-space:nowrap}
-@media(max-width:560px){.pgextbl .pgx-op{display:none}.pgextbl .spark{width:64px}}
 .pgsemtbl td,.pgsemtbl th{white-space:nowrap}.pgsemtbl .wknb{border-left:2px solid var(--line2)}.wkd{font-size:var(--fs-1);color:var(--tx3);font-weight:500}
 button.revchip-btn{cursor:pointer;font-family:inherit;line-height:inherit;background:none}.revchip-btn:hover{filter:brightness(1.25)}
 .revhist{margin-top:10px}.revhist summary{cursor:pointer}
@@ -838,6 +835,46 @@ label.fm-opt{display:inline-flex;margin:0;text-transform:none;letter-spacing:0;f
   .dec-t td:first-child{font-size:var(--fs-2);min-width:74px}
   .dec-det .tbl th,.dec-det .tbl td{padding:8px 5px;font-size:var(--fs-2)}
   .dec-s .setpm,.dec-b .btn,.dec-alt .btn{min-height:44px}.dec-s .setpm{width:44px}
+}
+/* Progreso e Historial del coach (2026-12-26). Las tarjetas de arriba reusan .dec-top y .dec-cab de Decisión semanal. */
+.pgx-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:16px}
+.pgx-bar .seg button{min-height:36px}.pgx-bar .fld{width:130px}
+.pgx-b{display:flex;gap:3px;font-size:var(--fs-3);font-weight:600}
+.pgx-b span{border-top:8px solid rgba(0,0,0,.22);padding-top:4px;min-width:74px;white-space:nowrap}.pgx-b .on{border-color:var(--on-volt)}
+.pgx-top .dec-cab{align-self:stretch}.pgx-a h3{margin-bottom:4px}.pgx-a{margin:0!important}
+.pgx-m{display:block;width:100%;text-align:left;padding:9px 0;border-top:1px solid var(--line);font-size:var(--fs-3)}
+h3+.pgx-m{border-top:0}
+.pgx-m small,.pgx-r small,.hs-r small,.hs-e>div>small,.hs-no{display:block;font-size:var(--fs-2);font-weight:400;color:var(--tx3);overflow-wrap:anywhere}
+.pgx-m small{color:var(--tx2)}
+.pgx-rec{margin:0;padding-left:18px;font-size:var(--fs-3);color:var(--tx2)}
+.pgx-lk{color:var(--blue);font-weight:600;text-decoration:underline}
+.pgx{padding-top:4px;padding-bottom:4px}
+.pgx-g{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 0 8px}.pgx-g h3{margin:0}
+.pgx-r{width:100%;display:grid;grid-template-columns:minmax(0,2.4fr) 100px minmax(0,1.4fr) minmax(0,1.1fr) minmax(0,1fr) 16px;gap:4px 14px;align-items:center;text-align:left;border-top:1px solid var(--line);padding:9px 0;font-size:var(--fs-3);font-variant-numeric:tabular-nums}
+.pgx-r .chev,.hs-r .chev{color:var(--tx3)}.pgx-r[aria-expanded=true] .chev,.hs-r[aria-expanded=true] .chev{transform:rotate(180deg)}
+.pgx-r .spark{max-width:100%}
+.pgx-det{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px;padding:6px 0 18px}
+.pgx-det .tbl{min-width:0;width:100%}.pgx-det .tbl td,.pgx-det .tbl th{padding:8px 8px 8px 0}
+.pgx-sin{border-top:1px solid var(--line);padding:12px 0}
+.hs-hoy{padding-top:4px;padding-bottom:4px}
+.hs-l>*{border-top:1px solid var(--line)}.hs-l>*:first-child{border-top:0}
+.hs-r{width:100%;display:grid;grid-template-columns:72px minmax(0,2.2fr) minmax(0,.9fr) minmax(0,1.5fr) 16px;gap:4px 14px;align-items:center;text-align:left;padding:11px 0;font-size:var(--fs-3)}
+.hs-r .hs-d{font-weight:600}.hs-r .hs-p{font-variant-numeric:tabular-nums}
+.hs-r small.u-c-orange{color:var(--orange)}.hs-no{color:var(--orange)}
+.hs-f{white-space:nowrap}.hs-nv{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--volt);margin-left:6px;vertical-align:middle}
+.hs-det{display:none;padding:0 0 14px}.hs-s.open .hs-det{display:block}
+.hs-e{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:11px 0;font-size:var(--fs-3)}
+.hs-e>div:first-child{flex:1 1 260px}.hs-e .indgrp{max-width:440px;min-width:0}
+.rev-mas{margin-top:12px;border-top:1px solid var(--line)}.rev-mas summary{cursor:pointer;padding:10px 0;font-size:var(--fs-3);font-weight:600}
+@media(max-width:900px){.pgx-det{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+  .pgx-bar .seg{width:100%}.pgx-bar .seg button{flex:1 1 auto;min-height:44px;padding:6px 8px}
+  .pgx-r{grid-template-columns:minmax(0,1fr) 70px minmax(72px,auto);row-gap:0}
+  .pgx-r .n{grid-column:1;grid-row:1}.pgx-r .n small{display:none}.pgx-r .s{grid-column:1;grid-row:2;color:var(--tx3);font-size:var(--fs-2)}
+  .pgx-r .c{grid-column:2;grid-row:1/3}.pgx-r .k{grid-column:3;grid-row:1;text-align:right}.pgx-r .t{grid-column:3;grid-row:2;text-align:right}
+  .pgx-r .chev,.pgx-op{display:none}
+  .hs-r{grid-template-columns:62px minmax(0,1fr) auto}.hs-r .hs-c{grid-column:2/4;grid-row:2}.hs-r .chev{display:none}
+  .hs-r.sin .hs-d{grid-column:2/4}.hs-e .indc{min-height:40px;padding:4px 11px}
 }
 /* Días en columnas (computadora): todas las sesiones a la vista, lado a lado. En pantallas
    angostas no caben, así que ahí vuelven las pestañas y se ve un día a la vez (.off). */
@@ -6116,33 +6153,6 @@ function rememberExName(aid,ex){
   if(!ex||!ex.id||!ex.name)return;
   const r=athData(aid).routine;r.exNames=r.exNames||{};r.exNames[ex.id]=ex.name;
 }
-/* serie completa de un ejercicio (todo el historial) con calidad (reps/RIR del top set) y PRs acumulados */
-function exSeries(aid,exId){
-  const out=[];athData(aid).logs.workouts.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(w=>{
-    const ss=(w.entries||{})[exId];if(!ss||!ss.length)return;
-    const b=bestSetE1RM(ss),t=topSetOf(ss)||{};if(b.e1rm<=0)return;
-    out.push({date:w.date,wid:w.id,ex:exId,dayId:w.dayId,e1rm:b.e1rm,topW:+t.w||0,topR:+t.r||0,topRir:(t.rir!=null&&t.rir!=='')?+t.rir:null,ton:Math.round(exTonnage(ss)),sets:ss.length});
-  });
-  let mE=0,mW=0,mT=0;
-  out.forEach(o=>{o.prE1=o.e1rm>mE+0.001;o.prW=o.topW>mW+0.001;o.prTon=o.ton>mT+0.001;if(o.e1rm>mE)mE=o.e1rm;if(o.topW>mW)mW=o.topW;if(o.ton>mT)mT=o.ton;o.pr=o.prE1||o.prW||o.prTon;});
-  return out;
-}
-/* estado de progreso de un ejercicio sobre una serie (ya filtrada al rango). 1RM est. ya pondera reps+RIR */
-function exStatusCore(series){
-  if(!series.length)return null;
-  const n=series.length,last=series[n-1];
-  if(last.prE1)return{k:'pr',cls:'volt',lbl:'Récord de 1RM estimado',detail:'Nuevo máximo: '+last.e1rm+' kg (mejor serie '+last.topW+'×'+last.topR+(last.topRir!=null?' @RIR '+last.topRir:'')+').'};
-  if(n<2)return{k:'inicio',cls:'',lbl:'Primera medición del rango',detail:'Aún sin sesión previa para comparar.'};
-  const prev=series[n-2],de=Math.round((last.e1rm-prev.e1rm)*10)/10;
-  if(de>0){
-    if(last.topW<=prev.topW)return{k:'calidad',cls:'green',lbl:'Progresa por calidad',detail:'Mismo peso o menos pero mejores reps/RIR: 1RM est. +'+de+' kg ('+prev.topW+'×'+prev.topR+(prev.topRir!=null?'@'+prev.topRir:'')+' → '+last.topW+'×'+last.topR+(last.topRir!=null?'@'+last.topRir:'')+').'};
-    return{k:'progresa',cls:'green',lbl:'Progresando',detail:'1RM est. +'+de+' kg vs sesión anterior.'};
-  }
-  const w3=series.slice(-3),flat=w3.length>=3&&Math.abs(w3[2].e1rm-w3[0].e1rm)/(w3[0].e1rm||1)<0.01;
-  if(de<0)return{k:'regresion',cls:'red',lbl:'Regresión',detail:'1RM est. '+de+' kg vs anterior. Revisa fatiga, técnica o sueño.'};
-  if(flat)return{k:'estancado',cls:'orange',lbl:'Estancado',detail:'Sin avance de 1RM (peso, reps ni RIR) en las últimas 3 sesiones. Considera variar carga/reps o intensificar.'};
-  return{k:'manten',cls:'',lbl:'Sostenido',detail:'1RM est. estable vs anterior.'};
-}
 /* ===== Datos a revisar (2026-10-13, pedido de un coach del equipo) =====
    El 1RM estimado suma el RIR a las reps (8 reps @RIR 2 cuentan como 10), y de él salen
    «🏆 Récord», «Estancado» y «Regresión». Un RIR mal anotado no solo se ve raro: enciende
@@ -6160,6 +6170,8 @@ function exStatusCore(series){
 function drRir(s){return(s&&s.rir!==''&&s.rir!=null&&!isNaN(+s.rir))?+s.rir:null;}
 function drKg(x){return Math.round((+x||0)*10)/10;}
 function drSerieTxt(s){const ri=drRir(s);return drKg(s.w)+'×'+(+s.r||0)+(ri!=null?' @RIR '+ri:'');}
+/* Sin peso (dominadas, plancha) «0×12» parece un dato roto: se dicen solo las repeticiones. */
+function serieTxt(s){return +s.w?drSerieTxt(s):(+s.r||0)+' reps'+(drRir(s)!=null?' @RIR '+drRir(s):'');}
 function datosRaros(aid){
   const d=athData(aid);if(!d)return[];
   const ok=d.profile.datosOk||{},out=[],prevTop={};
@@ -6191,13 +6203,6 @@ function datosRaros(aid){
 function drPendientes(aid){return datosRaros(aid).filter(x=>!x.ok).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);}
 /* «wid|exId» de cada sesión-ejercicio con algo sin revisar: lo que vuelve dudosa una etiqueta */
 function drDudSet(aid){const st=new Set();drPendientes(aid).forEach(x=>st.add(x.wid+'|'+x.exId));return st;}
-function exStatus(series,dud){
-  const st=exStatusCore(series);
-  if(!st||!dud||!dud.size||!['pr','calidad','progresa','regresion','estancado'].includes(st.k))return st;
-  const tramo=series.slice(st.k==='estancado'?-3:-2);
-  if(!tramo.some(o=>dud.has(o.wid+'|'+o.ex)))return st;
-  return Object.assign({},st,{dudoso:true,lbl:st.lbl+' · dudoso',detail:st.detail+' Ojo: una de estas sesiones tiene un dato a revisar (ver «Datos a revisar» en Resumen), y el 1RM estimado depende de él.'});
-}
 function drCard(aid){
   const all=datosRaros(aid),pend=all.filter(x=>!x.ok).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0),nOk=all.length-pend.length;
   if(!pend.length)return '';
@@ -6570,12 +6575,16 @@ function revCadaSel(aid,nv){return '<select class="revsel" data-change="rev-cada
    Desde que Monitoreo se fundió en el Panel (2026-11-22), nota y frecuencia solo se tocan aquí. */
 function revCard(aid){
   const nv=revNovedades(aid),n=nv.items.length,niv=REV_NIVELES[nv.nivel];
-  const list=nv.items.slice(0,12).map(x=>'<div class="revit"><span class="badge '+x.cls+'">'+(x.k==='sinreg'||x.k==='nutsin'?'hoy':fmtDate(x.date))+'</span><span>'+esc(x.txt)+'</span></div>').join('');
+  const fila=x=>'<div class="revit"><span class="badge '+x.cls+'">'+(x.k==='sinreg'||x.k==='nutsin'?'hoy':fmtDate(x.date))+'</span><span>'+esc(x.txt)+'</span></div>';
+  /* A la vista solo lo que espera una decisión; el resto ya está resumido en las fichas y abajo, en cada registro
+     (2026-12-26). Los datos a revisar tampoco: su ficha ya dice cuántos son y lleva a confirmarlos. */
+  const esUrg=x=>x.urg&&x.k!=='dato',urg=nv.items.filter(esUrg).map(fila).join(''),resto=nv.items.filter(x=>!esUrg(x));
   return '<div class="card mb16" style="border-left:3px solid var('+niv.bd+')"><div class="revrow-h u-mb12"><h3 class="u-m0 u-f1">Desde tu última revisión <span class="hint">'+revUltTxt(nv)+'</span></h3><span class="badge '+niv.cls+'">'+niv.uno+'</span></div>'+
     (nv.chips.length?'<div class="revchips mb8">'+revChipsHTML(nv)+'</div>':'')+
-    revNotaHTML(nv)+
-    (n?list+(n>12?'<p class="tiny mt8">… y '+(n-12)+' más abajo, marcadas «nuevo».</p>':''):'<div class="tiny">Nada nuevo desde tu última revisión.</div>')+
-    '<div class="frow u-m0 u-mt12"><label>Nota de esta revisión (opcional)</label><textarea id="rev_nota_h" rows="2" placeholder="Qué decidiste o qué queda pendiente"></textarea></div>'+
+    revNotaHTML(nv)+urg+
+    (n?'':'<div class="tiny">Nada nuevo desde tu última revisión.</div>')+
+    (resto.length?'<details class="rev-mas"><summary>Ver '+(urg?'lo demás':'lo nuevo')+' ('+resto.length+')</summary>'+resto.slice(0,12).map(fila).join('')+(resto.length>12?'<p class="tiny mt8">… y '+(resto.length-12)+' más abajo, con un punto azul.</p>':'')+'</details>':'')+
+    '<details class="rev-mas"><summary>Añadir nota a esta revisión</summary><textarea id="rev_nota_h" rows="2" aria-label="Nota de esta revisión" placeholder="Qué decidiste o qué queda pendiente"></textarea></details>'+
     '<div class="revbtns u-mt8 u-aic"><span class="tiny">Revisar</span>'+revCadaSel(aid,nv)+'<button class="btn btn-p btn-sm" data-act="rev-ok" data-aid="'+aid+'" data-nota="rev_nota_h">'+I.check+' Marcar revisado</button></div>'+
     (nv.rv.notas.length>1?'<details class="revhist"><summary class="tiny">Revisiones anteriores con nota ('+(nv.rv.notas.length-1)+')</summary>'+nv.rv.notas.slice(1).map(x=>'<div class="revit"><span class="badge">'+fmtDate(x.date)+'</span><span>'+esc(x.txt)+'</span></div>').join('')+'</details>':'')+'</div>';
 }
@@ -9841,7 +9850,7 @@ function indGrupoHTML(aid,exId,w,ss,abrirNota){
       h+='<div class="indinfo">'+(hecha?'Última indicación':'Vigente')+': '+esc(x.k?IND_TIPOS[x.k].lbl:'nota')+(sw?', desde la sesión del '+fmtDate(sw.date):'')+(hecha?' · ya la entrenó el '+fmtDate(hecha.date):'')+'</div>';
     }
   }
-  /* data-act en el contenedor: la tarjeta entera de la sesión lleva log-toggle, y sin esto tocar la
+  /* data-act en el contenedor: el atajo de clic busca el data-act más cercano, y sin esto tocar la
      casilla de la nota (o el hueco entre botones) plegaba la sesión. */
   return '<div class="indgrp" data-act="ind-stop"'+dat+'>'+h+'</div>';
 }
@@ -9912,101 +9921,81 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Enter'){ev.preventDefault();ACTIONS['ind-nota-ok']({dataset:el.dataset});}
   else if(ev.key==='Escape'){ev.preventDefault();indRefrescar(el.dataset.aid,el.dataset.ex,null);}
 });
-function coachTabRegistros(aid){
+/* ===== HISTORIAL (Luis, 2026-12-26: «hay demasiadas cosas revueltas que no uso») =====
+   Entrenos, nutrición y peso iban juntos en dos columnas, y cada sesión era una tarjeta con hasta siete etiquetas,
+   casi todas para decir que todo iba bien («100% del día», «✓ 5»). Ahora cada tipo de registro tiene su vista y cada
+   sesión es una línea: fecha, día, RPE, minutos y cuántos ejercicios subieron o bajaron. Solo lleva aviso lo que se
+   salió del plan. La semana más reciente va a la vista; las demás, plegadas. Al tocar una sesión salen sus series y
+   las indicaciones para la próxima vez. */
+function hsVistas(aid){const sv=svcOf(aid);return [sv.tr?['tr','Entrenos']:null,sv.nu?['nu','Nutrición']:null,['pe','Peso y medidas']].filter(Boolean);}
+function hsVista(aid){const V=hsVistas(aid),v=route.params.hTab;return V.some(x=>x[0]===v)?v:V[0][0];}
+function hsSeg(aid){const on=hsVista(aid);
+  return '<div class="seg u-wrap mb16" role="group" aria-label="Qué registros ver">'+hsVistas(aid).map(x=>'<button type="button" class="'+(x[0]===on?'on':'')+'" data-act="hs-tab" data-v="'+x[0]+'" aria-pressed="'+(x[0]===on)+'">'+x[1]+'</button>').join('')+'</div>';}
+function coachTabRegistros(aid){const v=hsVista(aid);return hsSeg(aid)+(v==='tr'?hsEntrenos(aid):v==='nu'?hsNutricion(aid):hsPeso(aid));}
+/* Cada ejercicio de cada sesión contra la vez anterior que lo hizo (decTr), en una sola pasada. */
+function hsCambios(aid,dud){
+  const ult={},out={};
+  athData(aid).logs.workouts.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(w=>{if(isMissed(w))return;
+    Object.keys(w.entries||{}).forEach(id=>{const ss=w.entries[id],k=w.id+'|'+id;if(!ss||!ss.length)return;
+      const p=ult[id];if(p)out[k]=dud.has(k)||dud.has(p.k)?'d':decTr(p.ss,ss);ult[id]={k,ss};});});
+  return out;
+}
+/* Lo que el atleta reportó como NO cumplido (s62) va en la línea de la sesión y no dentro del detalle: es por lo que
+   el coach abre esta pestaña cuando la semana salió mal, y esconderlo tras un toque lo vuelve invisible. */
+function hsNoCumplio(d,w){
+  const sk=skipsOfLog(w);
+  return Object.keys(sk).map(id=>{const s=sk[id]||{},n=Object.keys(s.sets||{}).length;
+    const q=s.k==='none'?'no lo hizo':s.k==='partial'?'a medias':'',por=s.k?skipLbl(s.why).toLowerCase():'';
+    return '<span class="hs-no"><b>'+esc(exNameOf(d,id))+'</b>: '+esc([q,por,n?plural(n,'serie','series')+' sin completar':''].filter(Boolean).join(', '))+(s.cm?'. «'+esc(s.cm)+'»':'')+'</span>';}).join('');
+}
+function hsDetalle(aid,w,X){
+  const d=athData(aid),dia=d.routine.days.find(x=>x.id===w.dayId)||d.routine.days.find(x=>x.name===w.dayName),ids=Object.keys(w.entries||{});
+  let series=0,ton=0;
+  const ej=ids.map(id=>{
+    const ss=w.entries[id]||[],drL=X.dr[w.id+'|'+id]||[];
+    let pr=dia&&dia.exercises.find(e=>e.id===id);if(!pr)d.routine.days.forEach(x=>{if(!pr)pr=x.exercises.find(e=>e.id===id);});
+    /* exTonnage y no una suma suelta: es la única forma de que las mini-series de las técnicas cuenten igual que en las gráficas */
+    series+=ss.length;ton+=exTonnage(ss);
+    const pill=ss.map((s,i)=>{const dr=drL.filter(x=>x.i===i);
+      return '<span class="setpill"'+(dr.length?' style="border-color:var(--orange)" title="'+esc(dr.map(x=>x.txt).join(' '))+'"':s.sk==='partial'?' style="border-color:var(--orange);color:var(--orange)" title="El atleta la marcó como no terminada"':'')+'>'+(dr.length?icx('alerta'):'')+(s.w||0)+'×'+(s.r||0)+(s.rir!=null&&s.rir!==''?' <small>RIR '+s.rir+'</small>':'')+(s.sk==='partial'?' ½':'')+
+        ((s.sub&&s.sub.length)?' <small title="Mini-series de la técnica: no cuentan como series">+'+s.sub.map(m=>(m.w?m.w+'×':'')+(m.r||0)).join('+')+'</small>':'')+'</span>';}).join('')+
+      drL.filter(x=>x.i<0).map(x=>'<span class="badge orange" title="'+esc(x.txt)+'">'+icx('alerta')+'salto de carga</span>').join('');
+    const faltan=pr?(parseInt(pr.sets,10)||0)-ss.length:0,t=X.cam[w.id+'|'+id];
+    return '<div class="hs-e"><div><b>'+esc(pr?pr.name:exNameOf(d,id))+'</b> '+(t==null?'':decTrTxt(t))+(pr?'<small>Objetivo '+esc(pr.sets)+'×'+esc(pr.reps)+', RIR '+esc(pr.rir)+(pr.rest?', descanso '+esc(pr.rest):'')+(faltan>0?' · <span class="u-c-orange">'+(faltan===1?'faltó 1 serie':'faltaron '+faltan+' series')+'</span>':'')+'</small>':'')+
+      '<div class="u-mt4">'+pill+'</div></div>'+indGrupoHTML(aid,id,w,ss)+'</div>';}).join('');
+  return bqLogHTML(w)+ej+(ids.length?'<p class="tiny u-mt8">'+[ids.length+(dia&&dia.exercises.length?' de '+dia.exercises.length:'')+' ejercicios',plural(series,'serie','series'),ton?'tonelaje '+Math.round(ton).toLocaleString('es-MX')+' kg':''].filter(Boolean).join(' · ')+'</p>':'');
+}
+function hsFila(aid,w,X){
+  const d=athData(aid),nv=X.nuevo(w.date,'w:'+w.id)?'<i class="hs-nv" role="img" aria-label="Nuevo" title="Registrado después de tu última revisión"></i>':'';
+  const fecha='<span class="hs-f">'+fmtDate(w.date)+nv+'</span>',com=w.comment?'<small>«'+esc(w.comment)+'»</small>':'';
+  if(isMissed(w))return '<div class="hs-r sin">'+fecha+'<span class="hs-d">'+esc(w.dayName||'')+com+'</span><span class="hs-c u-c-red">No entrenó'+(w.reason?' · '+esc(missLbl(w.reason)):'')+'</span></div>';
+  const ids=Object.keys(w.entries||{}),T=ids.map(id=>X.cam[w.id+'|'+id]),c=k=>T.filter(t=>t===k).length;
+  /* Una sesión corregida días después cambia números de una semana que quizá ya diste por cerrada. */
+  const mk=editMarkOf(w),av=[w.status==='partial'?'Sesión incompleta'+(w.reason?' · '+missLbl(w.reason):''):'',mk?'Corregida el '+fmtDate(mk.at):''].filter(Boolean).join(' · ');
+  const res=[c(1)?'<span class="u-c-green">'+plural(c(1),'sube','suben')+'</span>':'',c(-1)?'<span class="u-c-orange">'+plural(c(-1),'baja','bajan')+'</span>':'',c('d')?'<span class="u-c-orange">'+plural(c('d'),'dudoso','dudosos')+'</span>':''].filter(Boolean).join(' · ')||(c(0)?'todo igual':'');
+  const det=ids.length||Object.keys(w.bloques||{}).length;
+  const in_=fecha+'<span class="hs-d">'+esc(w.dayName||'Entreno')+com+(av?'<small class="u-c-orange">'+esc(av)+'</small>':'')+hsNoCumplio(d,w)+'</span><span class="hs-p">RPE '+(w.rpe||'—')+(+w.dur?'<small>'+w.dur+' min</small>':'')+'</span><span class="hs-c">'+(res||(ids.length?'':'<span class="tiny">sin detalle de series</span>'))+'</span>';
+  return det?'<div class="hs-s"><button type="button" class="hs-r" data-act="hs-ses" aria-expanded="false">'+in_+WK_CHEV+'</button><div class="hs-det">'+hsDetalle(aid,w,X)+'</div></div>':'<div class="hs-r sin">'+in_+'</div>';
+}
+function hsEntrenos(aid){
+  const d=athData(aid),dr={},X={dr,nuevo:revNuevoFn(aid),cam:hsCambios(aid,drDudSet(aid))};
+  drPendientes(aid).forEach(x=>{(dr[x.wid+'|'+x.exId]=dr[x.wid+'|'+x.exId]||[]).push(x);});
+  const ws=d.logs.workouts.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  if(!ws.length)return '<div class="empty"><b>Sin entrenamientos registrados</b>Cuando registre su primera sesión, aparecerá aquí.</div>';
+  const G=blockGroupsOf(aid,ws),plan=d.routine.days.length;
+  const res=(b,g)=>{const h=g.items.filter(w=>!isMissed(w)),n=h.length,falto=g.items.length-n,R=h.filter(w=>+w.rpe>0),de=b.cur&&plan>=n?' de '+plan:'';
+    return n+de+(n===1&&!de?' sesión':' sesiones')+' · '+wkRange(g)+(R.length?' · RPE medio '+Math.round(R.reduce((t,w)=>t+ +w.rpe,0)/R.length*10)/10:'')+(falto?' · <span class="u-c-red">'+plural(falto,'falta','faltas')+'</span>':'');};
+  const L=g=>'<div class="hs-l">'+g.items.map(w=>hsFila(aid,w,X)).join('')+'</div>';
+  const acc=(b,g)=>wkAcc('wkacc','wkh-tr-'+aid+'-'+b.key+'-s'+g.week,'Semana '+g.week,'','<span class="tiny">'+res(b,g)+'</span>',L(g),false);
+  const b0=G[0],g0=b0.weeks[0],resto=b0.weeks.slice(1);
+  return '<div class="sect-h u-mt0"><h2>'+(b0.cur?'':'Bloque '+b0.block+' · ')+'Semana '+g0.week+'</h2><span class="tiny">'+res(b0,g0)+'</span>'+blkAviso(b0)+'</div><div class="card mb16 hs-hoy">'+L(g0)+'</div>'+
+    (resto.length||G.length>1?'<div class="sect-h"><h2>Semanas anteriores</h2></div>':'')+resto.map(g=>acc(b0,g)).join('')+
+    G.slice(1).map(b=>wkAcc('blkacc u-mt12','wkh-tr-'+aid+'-'+b.key,blkTitulo(b),plural(b.items.length,'sesión','sesiones')+' · '+plural(b.weeks.length,'semana','semanas')+' · '+wkRange(b),blkAviso(b),b.weeks.map(g=>acc(b,g)).join(''),false)).join('');
+}
+function hsNutricion(aid){
   const d=athData(aid);
-  const drM={};drPendientes(aid).forEach(x=>{(drM[x.wid+'|'+x.exId]=drM[x.wid+'|'+x.exId]||[]).push(x);});
   /* «nuevo» = posterior a tu última revisión (misma regla que el Panel) */
   const esNuevo=revNuevoFn(aid),nuevoB='<span class="badge blue" title="Registrado después de tu última revisión">nuevo</span>';
-  const wCards=[];
-  d.logs.workouts.slice().reverse().forEach(w=>{
-    let detail='';
-    const keys=Object.keys(w.entries||{});
-    const doneN=(w.done||[]).length;
-    /* localiza el día prescrito de esta sesión para comparar objetivo vs realizado */
-    const planDay=d.routine.days.find(dd=>dd.id===w.dayId)||d.routine.days.find(dd=>dd.name===w.dayName);
-    let totalSets=0,tonnage=0,exDoneCount=0;
-    if(keys.length){
-      let rows='';
-      keys.forEach(exId=>{
-        let presc=null,exName='';
-        if(planDay){const f=planDay.exercises.find(e=>e.id===exId);if(f){presc=f;exName=f.name;}}
-        if(!presc){d.routine.days.forEach(day=>{const f=day.exercises.find(e=>e.id===exId);if(f){presc=presc||f;exName=f.name;}});}
-        if(!exName)exName=exNameOf(d,exId); /* ejercicio ya retirado de la rutina: su nombre de entonces */
-        const ss=w.entries[exId];
-        totalSets+=ss.length;
-        /* Pasa por exTonnage y no por una suma suelta: es la única forma de que las mini-series
-           de las técnicas cuenten aquí igual que en las gráficas. */
-        const exTon=exTonnage(ss);tonnage+=exTon;
-        const drL=drM[w.id+'|'+exId]||[];
-        const setsTxt=ss.map((s,i)=>{const dr=drL.filter(x=>x.i===i);return '<span class="setpill"'+(dr.length?' style="border-color:var(--orange)" title="'+esc(dr.map(x=>x.txt).join(' '))+'"':s.sk==='partial'?' style="border-color:var(--orange);color:var(--orange)" title="El atleta la marcó como no terminada"':'')+'>'+(dr.length?icx('alerta'):'')+'S'+(i+1)+' '+(s.w||0)+'×'+(s.r||0)+(s.rir!=null?' <small>@RIR '+s.rir+'</small>':'')+(s.sk==='partial'?' ½':'')+((s.sub&&s.sub.length)?' <small title="Mini-series de la técnica — no cuentan como series">+'+s.sub.map(m=>(m.w?m.w+'×':'')+(m.r||0)).join('+')+'</small>':'')+'</span>';}).join(' ')+drL.filter(x=>x.i<0).map(x=>' <span class="badge orange" title="'+esc(x.txt)+'">'+icx('alerta')+'salto de carga</span>').join('');
-        const tgt=presc?('<span class="tiny">'+esc(presc.sets)+'×'+esc(presc.reps)+' · RIR '+esc(presc.rir)+(presc.rest?' · '+esc(presc.rest):'')+'</span>'):'<span class="tiny">—</span>';
-        const fb=presc?(ss.length<(parseInt(presc.sets,10)||0)?'<span class="badge orange" title="Hizo menos series que las prescritas">'+ss.length+'/'+presc.sets+' series</span>':'<span class="badge green">'+ss.length+' series</span>'):('<span class="badge">'+ss.length+' series</span>');
-        rows+='<tr><td class="exname">'+esc(exName)+'<div>'+tgt+'</div></td><td>'+setsTxt+'</td><td class="u-nowrap">'+fb+'</td><td class="num">'+(exTon?Math.round(exTon)+' kg':'—')+'</td><td>'+indGrupoHTML(aid,exId,w,ss)+'</td></tr>';
-      });
-      detail='<div class="logdetail"><div class="tblwrap"><table class="tbl u-minwa"><thead><tr><th>Ejercicio · objetivo</th><th>Series realizadas (kg×reps@RIR)</th><th>Cumpl.</th><th class="num">Tonelaje</th><th>Indicación / ajuste</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-        '<div class="grid g4 u-mt12"><div class="stat"><div class="k">Ejercicios</div><div class="v u-fs7">'+keys.length+(planDay?'<small> / '+planDay.exercises.length+'</small>':'')+'</div><div class="sub">registrados / prescritos</div></div>'+
-        '<div class="stat"><div class="k">Series totales</div><div class="v u-fs7">'+totalSets+'</div><div class="sub">series de trabajo</div></div>'+
-        '<div class="stat"><div class="k">Tonelaje</div><div class="v u-fs7">'+Math.round(tonnage)+'<small> kg</small></div><div class="sub">Σ peso × reps</div></div>'+
-        '<div class="stat"><div class="k">RPE / duración</div><div class="v u-fs7">'+(w.rpe||'—')+(w.dur?'<small> · '+w.dur+'′</small>':'')+'</div><div class="sub">sesión completa</div></div></div></div>';
-    }
-    /* ---- lo que el atleta reportó como NO cumplido (s62) ----
-       Se pinta fuera del detalle plegable: es justo la información por la que el coach abre
-       esta pestaña cuando la semana salió mal, y esconderla tras un clic la vuelve invisible. */
-    const sk=skipsOfLog(w),skIds=Object.keys(sk),sc=skipCounts(w);
-    let skHTML='';
-    if(skIds.length){
-      let li='';
-      skIds.forEach(exId=>{
-        const s=sk[exId]||{};
-        let nm='';
-        if(planDay){const f=planDay.exercises.find(e=>e.id===exId);if(f)nm=f.name;}
-        if(!nm)nm=exNameOf(d,exId);
-        const nSets=Object.keys(s.sets||{}).length;
-        const cab=s.k==='none'?'<span class="badge red">✕ no lo hizo</span>':s.k==='partial'?'<span class="badge orange">½ a medias</span>':'<span class="badge orange">series sueltas</span>';
-        const det=[s.k?skipLbl(s.why):'',nSets?nSets+(nSets===1?' serie':' series')+' sin completar':''].filter(Boolean).join(' · ');
-        li+='<div class="logitem u-m0 u-mb8"><div class="lh">'+cab+'<b>'+esc(nm)+'</b><span class="tiny">'+esc(det)+'</span></div>'+(s.cm?'<div class="cm">'+esc(s.cm)+'</div>':'')+'</div>';
-      });
-      skHTML='<div class="u-mt8"><div class="tiny u-mb4 u-fw7 u-c-tx2">Lo que no se cumplió</div>'+li+'</div>';
-    }
-    const miss=isMissed(w),part=w.status==='partial';
-    /* Una sesión corregida días después cambia números de una semana que quizá ya diste por
-       cerrada. Verlo aquí es la diferencia entre «este dato es raro» y «ah, la corrigió». */
-    const _mk=editMarkOf(w);
-    const edBadge=_mk?'<span class="badge blue" title="El atleta corrigió este registro el '+esc(fmtDateFull(_mk.at))+(_mk.n>1?' — '+_mk.n+' correcciones en total':'')+', después del día que entrenó">✎ corregida '+esc(fmtDate(_mk.at))+'</span>':'';
-    const stBadge=miss?'<span class="badge red">✕ No entrenó</span>':part?'<span class="badge orange">Sesión incompleta</span>':'';
-    const stWhy=(miss||part)&&w.reason?'<span class="tiny">'+esc(missLbl(w.reason))+'</span>':'';
-    const skBadge=(!miss&&sc.ex+sc.sets)?'<span class="badge orange" title="Reportado por el atleta">'+(sc.ex?sc.ex+' ej.':'')+(sc.ex&&sc.sets?' · ':'')+(sc.sets?sc.sets+' series':'')+' sin hacer</span>':'';
-    const pct=planDay&&planDay.exercises.length?Math.round((keys.length/planDay.exercises.length)*100):null;
-    const meta=miss?'<span class="tiny">no se registró trabajo</span>'
-      :'<b>RPE '+(w.rpe||'—')+'</b>'+(w.dur?'<span class="tiny">'+w.dur+' min</span>':'')+(keys.length?'<span class="tiny">'+keys.length+' ejercicios'+(pct!=null?' · '+pct+'% del día':'')+' · clic para ver detalle</span>':(Object.keys(w.bloques||{}).length?'':'<span class="tiny">sin detalle de series</span>'));
-    wCards.push({date:w.date,log:w,html:'<div class="logitem"'+(miss?'':' data-act="log-toggle"')+'><div class="lh"><span class="badge volt">'+esc(w.dayName)+'</span>'+(esNuevo(w.date,'w:'+w.id)?nuevoB:'')+stBadge+stWhy+edBadge+skBadge+(doneN?'<span class="badge green" title="Ejercicios marcados como hechos">✓ '+doneN+'</span>':'')+meta+'<span class="dt">'+fmtDateFull(w.date)+'</span></div>'+(w.comment?'<div class="cm">'+esc(w.comment)+'</div>':'')+bqLogHTML(w)+skHTML+detail+'</div>'});
-  });
-  /* El bloque en curso se abre solo, y dentro de él sus dos semanas más recientes: es lo que el
-     coach viene a mirar al entrar. Los bloques archivados quedan plegados enteros — se abren
-     para comparar, no para leerlos de corrido. */
-  const avisos=g=>{
-    let nMiss=0,nPart=0,rpeSum=0,rpeN=0,minSum=0,h='';
-    g.items.forEach(x=>{
-      const w=x.log;
-      if(isMissed(w))nMiss++;else if(w.status==='partial')nPart++;
-      if(+w.rpe>0){rpeSum+=+w.rpe;rpeN++;}
-      minSum+=+w.dur||0;
-    });
-    if(nMiss)h+='<span class="badge red" title="Sesiones que el atleta marcó como no entrenadas">✕ '+nMiss+' sin entrenar</span>';
-    if(nPart)h+='<span class="badge orange" title="Sesiones que el atleta cerró a medias">½ '+nPart+' incompleta'+(nPart>1?'s':'')+'</span>';
-    const carga=[rpeN?'RPE medio '+(Math.round(rpeSum/rpeN*10)/10):'',minSum?minSum+' min':''].filter(Boolean).join(' · ');
-    if(carga)h+='<span class="tiny">'+carga+'</span>';
-    return h;
-  };
-  let wk='';
-  blockGroupsOf(aid,wCards).forEach((b,bi)=>{
-    const sem=b.weeks.map((g,i)=>wkAcc('wkacc','wkh-tr-'+aid+'-'+b.key+'-s'+g.week,'Semana '+g.week,
-      plural(g.items.length,'sesión','sesiones')+' · '+wkRange(g),avisos(g),g.items.map(x=>x.html).join(''),bi===0&&i<2)).join('');
-    wk+=wkAcc('blkacc','wkh-tr-'+aid+'-'+b.key,blkTitulo(b),
-      plural(b.items.length,'sesión','sesiones')+' · '+plural(b.weeks.length,'semana','semanas')+' · '+wkRange(b),
-      blkAviso(b)+avisos(b),sem,bi===0);
-  });
-  if(!wk)wk='<div class="empty"><b>Sin entrenamientos registrados</b></div>';
   const nCards=[];
   /* Un cambio de alimento (equivalentes) crea la entrada del día aunque el atleta no haya registrado nada, y
      deshacerlo la deja con swaps {}. Sin este filtro salía en el Historial como «sin datos · Adherencia», un día
@@ -10022,19 +10011,23 @@ function coachTabRegistros(aid){
       blkAviso(b),sem,bi===0);
   });
   if(!nut)nut='<div class="empty"><b>Sin registros de nutrición</b></div>';
-  let wt='';
-  d.logs.weight.slice().reverse().slice(0,10).forEach(w=>{wt+='<tr><td>'+fmtDateFull(w.date)+'</td><td class="num">'+w.kg+' kg</td></tr>';});
-  return '<div class="grid g2"><div><div class="sect-h u-mt0"><h2>Entrenamientos</h2></div>'+wk+'</div>'+
-  '<div><div class="sect-h u-mt0"><h2>Nutrición</h2></div>'+sacLineaHTML(aid)+nut+
-  '<div class="sect-h"><h2>Peso corporal</h2></div><div class="tblwrap"><table class="tbl u-minwa"><thead><tr><th>Fecha</th><th>Peso</th></tr></thead><tbody>'+(wt||'<tr><td colspan="2" class="tiny">Sin registros</td></tr>')+'</tbody></table>'+measuresCard(aid)+'</div></div></div>';
+  return sacLineaHTML(aid)+nut;
 }
+function hsPeso(aid){
+  const wt=athData(aid).logs.weight.slice().reverse().slice(0,10).map(w=>'<tr><td>'+fmtDateFull(w.date)+'</td><td class="num">'+w.kg+' kg</td></tr>').join('');
+  return '<div class="sect-h u-mt0"><h2>Peso corporal</h2></div><div class="tblwrap mb16"><table class="tbl u-minwa"><thead><tr><th>Fecha</th><th>Peso</th></tr></thead><tbody>'+(wt||'<tr><td colspan="2" class="tiny">Sin registros</td></tr>')+'</tbody></table></div>'+measuresCard(aid);
+}
+Object.assign(ACTIONS,{
+  'hs-tab':el=>{route.params.hTab=el.dataset.v;render();},
+  /* sin render(): repintar plegaría las demás sesiones abiertas y movería el scroll */
+  'hs-ses':el=>{el.setAttribute('aria-expanded',String(el.parentNode.classList.toggle('open')));}
+});
 
-/* ================= PESTAÑA RENDIMIENTO (1RM · comparación de sesiones) ================= */
-function coachTabRendimiento(aid,soloCalc){
+/* ================= CALCULADORA DE 1RM (Progreso → Más datos) ================= */
+function pgCalc1RM(aid){
   const d=athData(aid);
   const histEx=[],seen={};
   d.routine.days.forEach(day=>day.exercises.forEach(e=>{if(!seen[e.id]&&e1rmHistory(aid,e.id).length){seen[e.id]=1;histEx.push(e);}}));
-  /* 1) calculadora de 1RM */
   let pickOpts='<option value="">— Entrada manual —</option>';
   histEx.forEach(e=>{pickOpts+='<option value="'+e.id+'">'+esc(e.name)+'</option>';});
   const calc='<div class="card mb16"><h3>'+I.chart+' Calculadora de 1RM estimado <span class="hint">peso × reps (+ RIR) → 1RM · Epley y Brzycki promediadas</span></h3>'+
@@ -10045,35 +10038,16 @@ function coachTabRendimiento(aid,soloCalc){
     '<div><label>Ajuste por RIR</label><select id="rm_userir"><option value="1" selected>Sí — usa reps efectivas</option><option value="0">No — solo reps hechas</option></select></div></div>'+
     '<div class="u-tr"><button class="btn btn-p" data-act="rm-calc" data-aid="'+aid+'">Calcular 1RM</button></div>'+
     '<div id="rmResult"></div></div>';
-  /* 2) progresión de 1RM estimado por ejercicio */
-  let trend;
-  if(!histEx.length)trend='<div class="card mb16"><h3>Progresión de 1RM estimado</h3><div class="empty"><b>Sin series registradas</b>Cuando el atleta registre entrenamientos con peso y repeticiones, aquí verás la curva de fuerza por ejercicio.</div></div>';
-  else{
-    const selId=route.params.rmEx&&histEx.some(e=>e.id===route.params.rmEx)?route.params.rmEx:histEx[0].id;
-    let topts='';histEx.forEach(e=>{topts+='<option value="'+e.id+'"'+(e.id===selId?' selected':'')+'>'+esc(e.name)+'</option>';});
-    const hist=e1rmHistory(aid,selId);
-    let chart='<div class="empty"><b>1 sesión registrada</b>Registra otra para ver la curva.</div>',tbl='';
-    if(hist.length>=2)chart=svgLine(hist.map(h=>({x:h.date,y:h.e1rm})),{color:'#e58cff',unit:'kg'});
-    if(hist.length){
-      const first=hist[0].e1rm,last=hist[hist.length-1].e1rm,dl=Math.round((last-first)*10)/10,pct=first>0?Math.round((last-first)/first*1000)/10:0;
-      let rows='';hist.slice().reverse().slice(0,8).forEach(h=>{const s=h.set;rows+='<tr><td>'+fmtDateFull(h.date)+'</td><td class="num">'+(s?(s.w||0)+'×'+(s.r||0)+(s.rir!=null?' @RIR '+s.rir:''):'—')+'</td><td class="num"><b>'+h.e1rm+' kg</b></td></tr>';});
-      tbl='<div class="grid g3 mb16 u-mt16"><div class="stat"><div class="k">1RM est. actual</div><div class="v">'+last+'<small> kg</small></div><div class="sub">última sesión</div></div>'+
-        '<div class="stat"><div class="k">Cambio total</div><div class="v '+(dl>0?'up':dl<0?'down':'')+'">'+(dl>0?'+':'')+dl+'<small> kg</small></div><div class="sub">'+(pct>0?'+':'')+pct+'% desde el inicio</div></div>'+
-        '<div class="stat"><div class="k">Sesiones</div><div class="v">'+hist.length+'</div><div class="sub">con este ejercicio</div></div></div>'+
-        '<div class="tblwrap"><table class="tbl u-minwa"><thead><tr><th>Fecha</th><th>Mejor serie</th><th>1RM est.</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-    }
-    trend='<div class="card mb16"><h3>Progresión de 1RM estimado <span class="hint">la mejor serie de cada sesión, convertida a 1RM</span></h3>'+
-      '<div class="frow"><label>Ejercicio</label><select data-change="rm-ex">'+topts+'</select></div>'+chart+tbl+'</div>';
-  }
-  if(!soloCalc)return trend;
   return secPleg('plc-rm-calc',I.chart+' Calculadora de 1RM estimado','','peso × reps (+ RIR) → 1RM',calc.replace(/<h3>[\s\S]*?<\/h3>/,''));
 }
 
 /* ================= PESTAÑA PROGRESO (de lo general a lo específico, con alcance/rango) ================= */
 function pgWeekNum(aid,iso){const start=athData(aid).routine.startDate||todayISO();return Math.floor((Date.parse(iso)-Date.parse(start))/86400000/7)+1;}
+/* `blk` = desde la primera sesión del bloque en curso (blockGroupsOf aguanta la fecha de inicio puesta tarde). */
 function pgWindow(aid){
   const r=athData(aid).routine,start=r.startDate||todayISO(),wkNow=weekOf(aid),today=todayISO();
-  const rng=route.params.pgRange||'all';
+  const rng=pgRango(aid);
+  if(rng==='blk'){const b=blockGroupsOf(aid,athData(aid).logs.workouts).find(x=>x.cur);return{from:b?b.ancla:start,to:today,label:'Este bloque',wkA:1,wkB:wkNow};}
   if(rng==='custom'){
     let a=parseInt(route.params.pgWkA,10)||1,b=parseInt(route.params.pgWkB,10)||wkNow;
     if(a>b){const t=a;a=b;b=t;}a=Math.max(1,a);b=Math.max(a,b);
@@ -10093,46 +10067,129 @@ function pgWeekly(aid,win){
 function pgWkLbl(o){return o.week>=1?'S'+o.week:'sem. del '+fmtDate(addDaysISO(o.dateRep,-3));}
 function pgKpi(k,v,sub,cls){return '<div class="stat"><div class="k">'+k+'</div><div class="v'+(cls?' '+cls:'')+' u-fs7">'+v+'</div><div class="sub">'+sub+'</div></div>';}
 function pgDeltaCls(x){return x>0?'up':x<0?'down':'';}
-function coachTabProgreso(aid){
-  const d=athData(aid),r=d.routine,wkNow=weekOf(aid);
-  /* Pestaña propia desde 2026-10-27 (antes iba revuelta dentro del Historial): un selector y se ve
-     UNA comparación a la vez. Abre en «Sesión a sesión» porque lo primero que el coach mira es la
-     última sesión contra la anterior. */
-  const level=route.params.pgLevel||'sesion',range=route.params.pgRange||'all',win=pgWindow(aid);
-  const lvls=[['sesion','Sesión a sesión'],['ejercicio','Ejercicio por ejercicio'],['semana','Semana a semana']];
-  const lvlBtns=lvls.map(o=>'<button class="'+(level===o[0]?'on':'')+'" data-act="pg-level" data-aid="'+aid+'" data-v="'+o[0]+'">'+o[1]+'</button>').join('');
-  let ropts='';[['all','Todo el historial'],['4','Últimas 4 semanas'],['8','Últimas 8 semanas'],['12','Últimas 12 semanas'],['custom','Semanas concretas…']].forEach(o=>{ropts+='<option value="'+o[0]+'"'+(range===o[0]?' selected':'')+'>'+o[1]+'</option>';});
-  let customBox='';
-  if(range==='custom')customBox='<div class="fld"><label>Semana desde</label><input type="number" min="1" max="'+wkNow+'" value="'+win.wkA+'" data-change="pg-wka" data-aid="'+aid+'"></div><div class="fld"><label>Semana hasta</label><input type="number" min="1" max="'+wkNow+'" value="'+win.wkB+'" data-change="pg-wkb" data-aid="'+aid+'"></div>';
-  const bar='<div class="card mb16"><div class="sect-h u-m0 u-mb12"><h3 class="u-m0">Comparar <span class="hint">elige qué comparar y el rango</span></h3><span class="badge blue u-mlauto">'+esc(win.label)+'</span></div>'+
-    '<div class="seg mb16 u-wrap">'+lvlBtns+'</div>'+
-    '<div class="ctx-bar"><div class="fld"><label>Alcance / rango</label><select data-change="pg-range" data-aid="'+aid+'">'+ropts+'</select></div>'+customBox+'<div class="fld" style="align-self:flex-end"><p class="tiny u-m0">Semana actual: <b>S'+wkNow+'</b> · inicio del bloque '+fmtDate(r.startDate)+'</p></div></div></div>';
-  const wk=pgWeekly(aid,win);
-  let kpi='';
-  if(wk.length){
-    const f=wk[0],l=wk[wk.length-1];
-    const sessTot=wk.reduce((a,w)=>a+w.sessions,0),tonTot=wk.reduce((a,w)=>a+w.ton,0);
-    const dTon=l.ton-f.ton,dPct=f.ton>0?Math.round((l.ton-f.ton)/f.ton*100):0;
-    const ww=weightWeekly(aid).filter(x=>x.week>=win.from&&x.week<=win.to);
-    let wKpi=ww.length?(function(){const wd=+(ww[ww.length-1].avg-ww[0].avg).toFixed(1);return pgKpi('Peso (Δ rango)',(wd>0?'+':'')+wd+'<small> kg</small>',ww[0].avg+' → '+ww[ww.length-1].avg+' kg',pgDeltaCls(wd));})():pgKpi('Peso (Δ rango)','—','sin registros');
-    kpi='<div class="grid g4 mb16">'+
-      pgKpi('Sesiones',sessTot,wk.length+' semana'+(wk.length>1?'s':'')+' con datos')+
-      pgKpi('Tonelaje total',Math.round(tonTot).toLocaleString('es-MX')+'<small> kg</small>','Σ peso×reps del rango')+
-      pgKpi('Tonelaje/sem (Δ)',(dTon>0?'+':'')+Math.round(dTon).toLocaleString('es-MX')+'<small> kg</small>',pgWkLbl(f)+' → '+pgWkLbl(l)+' · '+(dPct>0?'+':'')+dPct+'%',pgDeltaCls(dTon))+
-      wKpi+'</div>';
-  }
-  let content;
-  /* «Sesión a sesión» era dos tarjetas con la misma tabla (última vs anterior y A/B): ahora solo
-     A/B, que abre en la última sesión contra la anterior del mismo día (2026-10-27).
-     La tarjeta «Progresión de 1RM estimado» (coachTabRendimiento sin soloCalc) ya no se pinta:
-     mostraba lo mismo que «Ejercicio por ejercicio». Solo queda su calculadora, plegada. */
-  if(level==='sesion')content=pgLevelSesion(aid,win);
-  else if(level==='ejercicio')content=pgLevelEjercicio(aid,win)+'<div class="mt16"></div>'+coachTabRendimiento(aid,true);
-  else content=pgLevelSemana(aid,win,wk);
-  return bar+kpi+pgAlerts(aid,win)+content;
+/* ===== PROGRESO: cómo va cada ejercicio (Luis, 2026-12-26) =====
+   Antes abría comparando dos sesiones, pero eso ya se ve en «Decisión semanal», y arriba había cuatro cifras de
+   tonelaje y una franja con decenas de récords que Luis no usaba. Ahora responde una pregunta: qué ejercicios suben,
+   cuáles siguen igual y cuáles piden atención. Van por músculo, los prioritarios primero, y el detalle se abre en la
+   misma fila. Comparar dos sesiones, la tabla por semanas, las gráficas y la calculadora siguen en «Más datos».
+
+   Las reglas, para que un aviso signifique algo (con las anteriores, la mitad de los registros llevaba trofeo y casi
+   un tercio de los ejercicios salía en «Regresión»):
+   · sube o baja: decTr contra la vez anterior, la misma vara de «Decisión semanal» y del Historial.
+   · baja también si sigue más de 4 % abajo de su mejor marca de las últimas 4 sesiones: no ha recuperado.
+   · estancado: 4 sesiones seguidas sin moverse. En mantenimiento y regeneración no avisa: ahí sostener es el plan.
+   · récord: supera una marca ANTERIOR de peso, o de 1RM estimado por 1 % o más. La primera vez no es récord. */
+function pgSeries(aid,dud){
+  const M={};
+  athData(aid).logs.workouts.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(w=>{if(isMissed(w))return;
+    Object.keys(w.entries||{}).forEach(id=>{const ss=w.entries[id];if(!ss||!ss.length)return;
+      const b=bestSetE1RM(ss),s=b.set||ss.slice().sort((x,y)=>(+y.r||0)-(+x.r||0))[0];if(!(+s.r>0))return;
+      (M[id]=M[id]||[]).push({date:w.date,wid:w.id,ss,s,e:b.e1rm,w:Math.max.apply(null,ss.map(x=>+x.w||0)),ton:Math.round(exTonnage(ss)),dud:dud.has(w.id+'|'+id)});});});
+  Object.keys(M).forEach(id=>{let e=0,k=0;M[id].forEach(o=>{if(o.dud)return;
+    if(k>0&&o.w>k)o.prW=k;if(e>0&&o.e>=e*1.01)o.prE=e;
+    e=Math.max(e,o.e);k=Math.max(k,o.w);});});
+  return M;
 }
-function pgLevelSemana(aid,win,wk){
-  if(!wk.length)return '<div class="card"><h3>Semana a semana</h3><div class="empty"><b>Sin sesiones en este rango</b>Amplía el rango o registra entrenamientos.</div></div>';
+const pgVal=o=>o.e||+o.s.r||0;
+function pgEstado(ser,fase){
+  const n=ser.length,l=ser[n-1],p=ser[n-2];
+  if(n<2)return{k:'una'};
+  if(l.dud||p.dud)return{k:'dudoso'};
+  const t=decTr(p.ss,l.ss);
+  if(t===null)return{k:'una'};
+  if(t===1)return{k:'sube'};
+  if(t===-1)return{k:'baja',de:p};
+  const U=ser.slice(-4).filter(o=>!o.dud),mejor=U.reduce((m,o)=>o.e>m.e?o:m,l);
+  if(l.e>0&&l.e<mejor.e*.96)return{k:'baja',de:mejor};
+  if(U.length===4&&fase!=='mantenimiento'&&fase!=='regeneracion'){
+    const casi=o=>(o.e>0)===(l.e>0)&&Math.abs(pgVal(o)-pgVal(l))<=pgVal(l)*.01;
+    if(U.every(casi)){let c=0;for(let i=n-1;i>=0&&casi(ser[i]);i--)c++;return{k:'estancado',n:c};}
+  }
+  return{k:'igual'};
+}
+const PG_EST={sube:['sube','u-c-green'],igual:['igual',''],baja:['baja','u-c-orange'],estancado:['estancado','u-c-orange'],dudoso:['dato por revisar','u-c-orange'],una:['sin comparar','u-c-tx3']};
+/* Cambio del periodo en lo que el coach programa (kg o repeticiones). Si bajó el peso para sacar más repeticiones, o
+   al revés, se dicen los dos: «−5 kg» solo parecería una caída. */
+function pgCambio(ser){
+  if(ser.length<2)return '—';
+  const a=ser[0].s,b=ser[ser.length-1].s,k=Math.round(((+b.w||0)-(+a.w||0))*10)/10,r=(+b.r||0)-(+a.r||0),sg=x=>(x>0?'+':'−')+Math.abs(x);
+  return !k&&!r?'igual':!k?sg(r)+(Math.abs(r)===1?' rep':' reps'):sg(k)+' kg'+(k*r<0&&k<0?', '+sg(r)+(Math.abs(r)===1?' rep':' reps'):'');
+}
+function pgFilas(aid,win){
+  const d=athData(aid),pr=d.profile.priorities||{},M=pgSeries(aid,drDudSet(aid)),F=[],sin=[],ya={};
+  d.routine.days.forEach((day,i)=>day.exercises.forEach(e=>{if(ya[e.id])return;ya[e.id]=1;
+    const ser=(M[e.id]||[]).filter(o=>o.date>=win.from&&o.date<=win.to),l=decLib(e);
+    if(!ser.length){sin.push(e.name);return;}
+    F.push({e,i,g:l?l.group:'',p:l?pr[l.group]:null,ser,st:pgEstado(ser,d.profile.phase)});}));
+  return{F,sin,M};
+}
+const PG_ORD={4:0,1:1,2:2,3:3,'-1':4,0:5},pgOrd=x=>PG_ORD[x.p]??6;
+function pgResumen(aid,P){
+  const F=P.F,c=k=>F.filter(x=>x.st.k===k),up=c('sube').length,eq=c('igual').length,du=c('dudoso').length;
+  const mal=c('baja').concat(c('estancado')).sort((a,b)=>pgOrd(a)-pgOrd(b)),nMal=mal.length,fase=athData(aid).profile.phase;
+  const tit=up+eq+nMal===0?'Aún no hay dos sesiones para comparar':(up?plural(up,'ejercicio sube','ejercicios suben'):'Ningún ejercicio sube')+(nMal?' y '+plural(nMal,'pide atención','piden atención'):up?' y ninguno pide atención':', pero ninguno pide atención');
+  const B=[[up,'suben','sube',1],[eq,'igual','igual',0],[nMal,'a revisar','a revisar',0]].filter(b=>b[0]);
+  const de=o=>serieTxt(o.s);
+  const why=x=>{const l=x.ser[x.ser.length-1];
+    if(x.st.k==='estancado')return 'Lleva '+x.st.n+' sesiones en '+de(l)+'.';
+    /* con fatiga alta esa semana, el bajón puede ser cansancio y no pérdida de fuerza */
+    const f=fatigueForDate(aid,l.date);
+    return 'Pasó de '+de(x.st.de)+' ('+fmtDate(x.st.de.date)+') a '+de(l)+' ('+fmtDate(l.date)+').'+(f&&f.total>9?' Coincide con fatiga de '+f.total+' de 15.':'');};
+  const desde=daysAgoISO(6),R=[];
+  F.forEach(x=>{const o=x.ser.filter(o=>o.date>=desde&&(o.prW||o.prE)).pop();if(o)R.push({x,o});});
+  R.sort((a,b)=>(b.o.prW?1:0)-(a.o.prW?1:0)||pgOrd(a.x)-pgOrd(b.x));
+  const rec=R.slice(0,4).map(({x,o})=>'<li><b>'+esc(x.e.name)+'</b>: '+(o.prW?drKg(o.w)+' kg, antes '+drKg(o.prW):'1RM estimado '+o.e+' kg, antes '+o.prE)+'</li>').join('')+(R.length>4?'<li>y '+(R.length-4)+' más</li>':'');
+  return '<div class="dec-top pgx-top"><div class="card dec-cab"><div><h2 class="u-mt0">'+tit+'</h2></div>'+
+    (B.length?'<div class="pgx-b">'+B.map(b=>'<span'+(b[3]?' class="on"':'')+' style="flex:'+b[0]+'">'+b[0]+' '+(b[0]===1?b[2]:b[1])+'</span>').join('')+'</div>':'')+'</div>'+
+    '<div class="card pgx-a"><h3>Piden atención</h3>'+(mal.slice(0,4).map(x=>'<button type="button" class="pgx-m" data-act="pg-ver" data-v="'+x.e.id+'"><b>'+esc(x.e.name)+'</b> '+pgEstTxt(x.st)+'<small>'+esc(why(x))+'</small></button>').join('')||'<p class="tiny">Ningún ejercicio bajando ni estancado.</p>')+
+    (nMal>4?'<p class="tiny u-mt4">y '+(nMal-4)+' más, marcados en la lista.</p>':'')+
+    (nMal&&fase==='regeneracion'?'<p class="tiny u-mt4">Está en regeneración: rendir menos es parte del plan.</p>':'')+
+    (du?'<p class="tiny u-mt8">'+plural(du,'ejercicio tiene','ejercicios tienen')+' un dato por revisar y no se '+(du===1?'cuenta':'cuentan')+'. <button type="button" class="pgx-lk" data-act="rev-ir-dr" data-aid="'+aid+'">Revisarlo</button></p>':'')+
+    '<h3 class="u-mt16">Récords de los últimos 7 días</h3>'+(rec?'<ul class="pgx-rec">'+rec+'</ul>':'<p class="tiny">Ninguno.</p>')+'</div></div>';
+}
+const pgEstTxt=st=>'<span class="'+PG_EST[st.k][1]+'">'+PG_EST[st.k][0]+'</span>';
+function pgDetalle(x){
+  const S=x.ser,kg=S.some(o=>o.e>0),P=S.filter(o=>!kg||o.e>0).map(o=>({x:o.date,y:kg?o.e:+o.s.r}));
+  /* un solo trofeo, en su mejor marca: con uno por récord, quien progresa bien lo llevaba en todas las filas */
+  const mejor=S.filter(o=>!o.dud).reduce((m,o)=>!m||pgVal(o)>pgVal(m)?o:m,null);
+  return '<div class="pgx-det"><div><p class="tiny">'+(kg?'1RM estimado: junta peso, repeticiones y RIR':'Repeticiones de la mejor serie')+'</p>'+svgLine(P,{color:'#00aeef',unit:kg?'kg':'reps'})+'</div>'+
+    '<div><table class="tbl"><thead><tr><th>Fecha</th><th>Mejor serie</th>'+(kg?'<th class="num">1RM est.</th><th class="num pgx-op">Tonelaje</th>':'')+'</tr></thead><tbody>'+
+    S.slice(-8).reverse().map(o=>'<tr><td>'+fmtDate(o.date)+(o.dud?' <span class="u-c-orange" title="Esta sesión tiene un dato por revisar">'+icx('alerta')+'</span>':'')+'</td><td class="num">'+serieTxt(o.s)+(o===mejor?' <span title="Su mejor marca del periodo">'+icx('trofeo')+'</span>':'')+'</td>'+(kg?'<td class="num">'+(o.e||'—')+'</td><td class="num pgx-op">'+o.ton.toLocaleString('es-MX')+'</td>':'')+'</tr>').join('')+
+    '</tbody></table>'+(S.length>8?'<p class="tiny u-mt4">Las 8 últimas de '+S.length+' sesiones.</p>':'')+'</div></div>';
+}
+function pgLista(P){
+  const ab=route.params.pgEx,gs=[];
+  P.F.slice().sort((a,b)=>pgOrd(a)-pgOrd(b)||GROUPS.indexOf(a.g)-GROUPS.indexOf(b.g)).forEach(x=>{let g=gs.find(y=>y.g===x.g);if(!g)gs.push(g={g:x.g,p:x.p,L:[]});g.L.push(x);});
+  return '<div class="card mb16 pgx">'+gs.map(g=>'<div class="pgx-g"><h3>'+esc(g.g||'Sin músculo asignado')+'</h3><span class="tiny">'+(g.g?(PRIOS[g.p]||PRIOS[-1]).lbl:'')+'</span></div>'+g.L.map(x=>{const l=x.ser[x.ser.length-1],on=ab===x.e.id;
+    return '<button type="button" class="pgx-r" id="pgx-'+x.e.id+'" data-act="pg-ex" data-v="'+x.e.id+'" aria-expanded="'+on+'"><span class="n">'+esc(x.e.name)+'<small>D'+(x.i+1)+' · '+fmtDate(l.date)+'</small></span><span class="c">'+(x.ser.length>1?pgSpark(x.ser.map(pgVal),'#00aeef'):'')+'</span><span class="s">'+serieTxt(l.s)+'</span><span class="k">'+pgCambio(x.ser)+'</span><span class="t">'+pgEstTxt(x.st)+'</span>'+WK_CHEV+'</button>'+(on?pgDetalle(x):'');}).join('')).join('')+
+    (P.sin.length?'<p class="tiny pgx-sin">Sin registros en este periodo: '+esc(P.sin.join(', '))+'.</p>':'')+'</div>';
+}
+/* Abre en el bloque en curso; con el bloque recién empezado (nadie ha repetido un ejercicio) no habría nada que
+   comparar, así que abre en todo el historial. */
+function pgRango(aid){
+  if(route.params.pgRange)return route.params.pgRange;
+  const st=athData(aid).routine.startDate,ya={};if(!st)return 'all';
+  return athData(aid).logs.workouts.some(w=>w.date>=st&&!isMissed(w)&&Object.keys(w.entries||{}).some(id=>ya[id]||(ya[id]=1,false)))?'blk':'all';
+}
+function coachTabProgreso(aid){
+  const rng=pgRango(aid),win=pgWindow(aid),wkNow=weekOf(aid),P=pgFilas(aid,win),wk=pgWeekly(aid,win);
+  const R=[['blk','Este bloque'],['4','Últimas 4 semanas'],['all','Todo'],['custom','Elegir semanas']];
+  const seg='<div class="pgx-bar"><div class="seg u-wrap" role="group" aria-label="Periodo">'+R.map(o=>'<button type="button" class="'+(rng===o[0]?'on':'')+'" data-act="pg-rango" data-aid="'+aid+'" data-v="'+o[0]+'" aria-pressed="'+(rng===o[0])+'">'+o[1]+'</button>').join('')+'</div>'+
+    (rng==='custom'?'<div class="fld"><label for="pg_wa">Desde la semana</label><input id="pg_wa" type="number" min="1" max="'+wkNow+'" value="'+win.wkA+'" data-change="pg-wka" data-aid="'+aid+'"></div><div class="fld"><label for="pg_wb">Hasta la semana</label><input id="pg_wb" type="number" min="1" max="'+wkNow+'" value="'+win.wkB+'" data-change="pg-wkb" data-aid="'+aid+'"></div>':'')+'</div>';
+  if(!P.F.length)return seg+'<div class="empty"><b>Sin series registradas en este periodo</b>'+(athData(aid).logs.workouts.length?'Elige «Todo» para ver sesiones anteriores.':'Cuando registre entrenos con peso y repeticiones, aquí verás cómo va cada ejercicio.')+'</div>'+pgMas(aid,win,wk);
+  return seg+pgResumen(aid,P)+
+    '<div class="sect-h"><h2>Cada ejercicio</h2><span class="tiny">los kg son el cambio de todo el periodo; sube, igual o baja es contra la vez anterior</span></div>'+pgLista(P)+pgMas(aid,win,wk);
+}
+function pgMas(aid,win,wk){
+  const n=pgWorkouts(aid,win).length;
+  return '<div class="sect-h"><h2>Más datos</h2></div>'+
+    secPleg('plc-pg-par','Comparar dos sesiones','','el mismo día en dos fechas, también entre bloques',pgPairCompare(aid,win))+
+    (wk.length?secPleg('plc-pg-sem','Semana por semana','','sesiones, faltas, series, tonelaje, peso y fatiga',pgSemTabla(aid,win,wk))+
+      secPleg('plc-pg-semgraf','Tonelaje, carga y volumen por músculo','','gráficas del periodo',pgGraficas(aid,win,wk)):'')+
+    (n?secPleg('plc-pg-ses','Todas las sesiones del periodo','',plural(n,'sesión','sesiones'),pgTodasSesiones(aid,win)):'')+
+    pgCalc1RM(aid);
+}
+function pgGraficas(aid,win,wk){
   const r=athData(aid).routine;
   const tonPts=wk.map(w=>({x:w.dateRep,y:w.ton})),srpePts=wk.map(w=>({x:w.dateRep,y:w.srpe})),setPts=wk.map(w=>({x:w.dateRep,y:w.sets}));
   const ww=weightWeekly(aid).filter(x=>x.week>=win.from&&x.week<=win.to),wPts=ww.map(x=>({x:x.week,y:x.avg}));
@@ -10153,7 +10210,7 @@ function pgLevelSemana(aid,win,wk){
     vr+='<tr><td class="exname">'+esc(g)+'</td>'+(gap?'<td class="tiny">…</td>':'')+cells+'<td>'+(dl===0?'<span class="delta-pill flat">=</span>':'<span class="delta-pill '+(dl>0?'up':'down')+'">'+(dl>0?'+':'')+dl+'</span>')+'</td></tr>';
   });
   const volCard=groups.length?'<div class="card mt16"><h3>Volumen por grupo a lo largo del rango <span class="hint">series directas/semana · verde = cambió esa semana</span></h3><div class="tblwrap"><table class="tbl" style="min-width:520px"><thead>'+vh+'</thead><tbody>'+vr+'</tbody></table></div></div>':'';
-  return pgSemTabla(aid,win,wk)+volCard+'<div class="mt16"></div>'+secPleg('plc-pg-semgraf','Ver como gráficas','','tonelaje, carga, series y peso',charts);
+  return charts+volCard;
 }
 /* Semana a semana en UNA tabla (2026-10-27, pedido de Luis): las cuatro gráficas sueltas obligaban
    a cruzar con la vista de una a otra. Semanas en columnas (las 8 últimas del rango), en filas lo
@@ -10207,9 +10264,8 @@ function pgSemTabla(aid,win,wk){
   return '<div class="card mb16"><h3>Semana a semana <span class="hint">'+(varios?'semanas de cada bloque':'semanas del bloque')+(nTot>8?' · las 8 últimas del rango':'')+' · ▲▼ = cambio vs la semana anterior</span></h3>'+
     '<div class="tblwrap"><table class="tbl pgsemtbl"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>';
 }
-function pgLevelSesion(aid,win){
+function pgTodasSesiones(aid,win){
   const d=athData(aid),ws=pgWorkouts(aid,win);
-  if(!ws.length)return '<div class="card"><h3>Sesión a sesión</h3><div class="empty"><b>Sin sesiones en este rango</b>Amplía el rango o registra entrenamientos.</div></div>';
   const pts=ws.map(w=>({x:w.date,y:Math.round(sessTonnage(w))}));
   const chart='<div class="card mb16"><h3>Tonelaje por sesión <span class="hint">cada punto es un entreno</span></h3>'+svgLine(pts,{color:'#cdf563',unit:'kg'})+'</div>';
   const lastByDay={};let rows='';
@@ -10221,7 +10277,7 @@ function pgLevelSesion(aid,win){
     lastByDay[w.dayId]=ton;
   });
   const tbl='<div class="card mb16"><h3>Detalle por sesión <span class="hint">Δ = tonelaje vs sesión anterior del mismo día</span></h3><div class="tblwrap"><table class="tbl" style="min-width:560px"><thead><tr><th>Fecha</th><th>Día</th><th>Series</th><th>Tonelaje (kg)</th><th>sRPE</th><th>RPE·dur</th><th>Δ día</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
-  return pgPairCompare(aid,win)+secPleg('plc-pg-ses','Todas las sesiones del rango','',plural(ws.length,'sesión','sesiones'),chart+tbl);
+  return chart+tbl;
 }
 /* comparador de dos sesiones concretas (mismo día, semanas elegidas) */
 function pgPairCompare(aid,win){
@@ -10229,7 +10285,7 @@ function pgPairCompare(aid,win){
   const ws=(allHist?athData(aid).logs.workouts.filter(w=>w.entries&&Object.keys(w.entries).length).slice().sort((a,b)=>a.date<b.date?-1:1):pgWorkouts(aid,win));
   const scopeSeg='<div class="seg u-m0 u-mb12"><button class="'+(!allHist?'on':'')+'" data-act="pg-pairscope" data-aid="'+aid+'" data-v="0">En el rango</button><button class="'+(allHist?'on':'')+'" data-act="pg-pairscope" data-aid="'+aid+'" data-v="1">Todo el historial (entre bloques)</button></div>';
   let titulo='Comparar dos sesiones <span class="hint">misma sesión en distintas semanas o bloques</span>';
-  const wrap=inner=>'<div class="card mb16" style="border-left:3px solid var(--volt)"><h3>'+titulo+'</h3>'+scopeSeg+inner+'</div>';
+  const wrap=inner=>'<div class="card mb16"><h3>'+titulo+'</h3>'+scopeSeg+inner+'</div>';
   if(ws.length<2)return wrap('<div class="empty"><b>Necesitas al menos 2 sesiones</b>'+(allHist?'Registra más entrenos.':'Amplía el rango o cambia a «Todo el historial».')+'</div>');
   const dayMap={};ws.forEach(w=>{dayMap[w.dayId]=w.dayName||'Día';});
   const dayIds=Object.keys(dayMap);
@@ -10261,8 +10317,8 @@ function pgPairCompare(aid,win){
   const faltas=d.logs.workouts.filter(w=>isMissed(w)&&w.date>B.date).sort((x,y)=>x.date<y.date?1:-1);
   const cabB='<div class="logitem u-m0 u-mt12 u-mb12"><div class="lh"><span class="badge volt">B · '+esc(B.dayName||'')+'</span><b>'+fmtDateFull(B.date)+'</b>'+badB+'<span class="tiny">RPE '+(B.rpe||'—')+(B.dur?' · '+B.dur+' min':'')+'</span></div>'+(B.comment?'<div class="cm">'+esc(B.comment)+'</div>':'')+'</div>'+
     (faltas.length?'<div class="notebox mb16 u-bl-red">Después de B: '+faltas.slice(0,3).map(w=>'<b>'+fmtDate(w.date)+'</b> no entrenó'+(w.reason?' ('+esc(missLbl(w.reason))+')':'')).join(' · ')+'.</div>':'');
-  /* mapa de PR (todo el historial) por fecha y ejercicio, para marcar récords en B */
-  const isPR=(exId,iso)=>{const s=exSeries(aid,exId).find(x=>x.date===iso);return s?{any:s.pr,e1:s.prE1,w:s.prW,t:s.prTon}:null;};
+  /* récords y «sube/baja» con la misma vara que la lista de Progreso (pgSeries, decTr) */
+  const dud=drDudSet(aid),M=pgSeries(aid,dud);
   const exIds=[];Object.keys(B.entries).forEach(k=>exIds.push(k));Object.keys(A.entries).forEach(k=>{if(exIds.indexOf(k)<0)exIds.push(k);});
   let up=0,down=0,eq=0,rows='';
   exIds.forEach(exId=>{
@@ -10271,12 +10327,12 @@ function pgPairCompare(aid,win){
     const at=as?topSetOf(as):null,bt=bs?topSetOf(bs):null;
     const aton=as?exTonnage(as):0,bton=bs?exTonnage(bs):0;
     const de=Math.round((be-ae)*10)/10,dt=Math.round(bton-aton);
-    if(as&&bs){if(de>0)up++;else if(de<0)down++;else eq++;}
-    const qual=(as&&bs&&de>0&&bt&&at&&(+bt.w||0)<=(+at.w||0))?' <span class="badge green" title="Mismo peso o menos, pero mejores reps/RIR">calidad</span>':'';
-    const prInfo=bs?isPR(exId,B.date):null;
-    const prB=(prInfo&&prInfo.any)?' <span class="badge volt" title="'+[prInfo.e1?'PR 1RM':'',prInfo.w?'PR peso':'',prInfo.t?'PR volumen':''].filter(Boolean).join(' · ')+'">'+icx('trofeo')+'</span>':'';
+    const t=as&&bs?decTr(as,bs):null;if(t===1)up++;else if(t===-1)down++;else if(t===0)eq++;
+    const qual=(t===1&&bt&&at&&(+bt.w||0)<=(+at.w||0))?' <span class="badge green" title="Mismo peso o menos, pero mejores reps/RIR">calidad</span>':'';
+    const prO=bs?(M[exId]||[]).find(x=>x.wid===B.id):null;
+    const prB=prO&&(prO.prW||prO.prE)?' <span class="badge volt" title="Récord de '+[prO.prW?'peso':'',prO.prE?'1RM estimado':''].filter(Boolean).join(' y ')+'">'+icx('trofeo')+'</span>':'';
     const setTxt=s=>s?((s.w||0)+'×'+(s.r||0)+(s.rir!=null&&s.rir!==''?' @'+s.rir:'')):'—';
-    const e1pill=(!as||!bs)?'<span class="delta-pill flat">'+(bs?'nuevo':'no repetido')+'</span>':(de===0?'<span class="delta-pill flat">=</span>':'<span class="delta-pill '+(de>0?'up':'down')+'">'+(de>0?'+':'')+de+' kg</span>');
+    const e1pill=(!as||!bs)?'<span class="delta-pill flat">'+(bs?'nuevo':'no repetido')+'</span>':(de===0?'<span class="delta-pill flat">=</span>':'<span class="delta-pill '+(t===1?'up':t===-1?'down':'flat')+'">'+(de>0?'+':'')+de+' kg</span>');
     const tpill=(!as||!bs)?'—':(dt===0?'<span class="delta-pill flat">=</span>':'<span class="delta-pill '+(dt>0?'up':'down')+'">'+(dt>0?'+':'')+dt.toLocaleString('es-MX')+' kg</span>');
     rows+='<tr><td class="exname">'+esc(exNameOf(d,exId))+prB+qual+'</td>'+
       '<td class="num">'+setTxt(at)+'<div class="tiny">'+(ae?ae+' kg 1RM · '+Math.round(aton)+' vol':'—')+'</div></td>'+
@@ -10299,7 +10355,7 @@ function pgPairCompare(aid,win){
   const fatLine='<div class="notebox mt16 u-bl-blue">Contexto de fatiga · <b>A '+esc(lab(A))+':</b> <span class="badge '+fCls(fA)+'">'+fTxt(fA)+'</span> · <b>B '+esc(lab(B))+':</b> <span class="badge '+fCls(fB)+'">'+fTxt(fB)+'</span><div class="tiny mt8">Si B rinde menos con fatiga alta, puede ser acumulación de cansancio más que pérdida real de forma; si rinde más con fatiga baja, la progresión es sólida.</div></div>';
   const resumen='<div class="u-dflex u-gap8 u-wrap u-m0 u-mt4 u-mb12"><span class="badge volt">▲ '+up+' subieron</span><span class="badge red">▼ '+down+' bajaron</span><span class="badge">= '+eq+' igual</span><span class="tiny" style="align-self:center">'+esc(lab(A))+' → '+esc(lab(B))+'</span></div>';
   const table='<div class="tblwrap"><table class="tbl"><thead><tr><th>Ejercicio</th><th>A · '+esc(lab(A))+'</th><th>B · '+esc(lab(B))+'</th><th>Δ 1RM</th><th>Δ vol</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-  return wrap(sel+cabB+resumen+table+totals+fatLine+'<p class="tiny mt8">«vol» = tonelaje del ejercicio (Σ peso×reps). '+icx('trofeo')+'= récord histórico · «calidad» = mismo peso pero mejores reps/RIR. Δ compara B respecto a A.</p>');
+  return wrap(sel+cabB+resumen+table+totals+fatLine+'<p class="tiny mt8">«vol» = tonelaje del ejercicio (Σ peso×reps). '+icx('trofeo')+'= récord de peso o de 1RM estimado · «calidad» = mismo peso pero mejores reps/RIR. Δ compara B respecto a A.</p>');
 }
 /* mini-gráfica de una sola serie, sin ejes: la forma de la tendencia y dónde acabó */
 function pgSpark(vals,color){
@@ -10309,95 +10365,6 @@ function pgSpark(vals,color){
   const d=vals.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
   return '<svg class="spark" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+X(vals.length-1).toFixed(1)+'" cy="'+Y(vals[vals.length-1]).toFixed(1)+'" r="2.8" fill="'+color+'"/></svg>';
 }
-/* Todos los ejercicios de un vistazo (2026-10-27, pedido de Luis): antes había que ir uno por
-   uno con un menú para encontrar el que iba mal. Primero los que piden atención (regresión,
-   estancado), luego el resto en el orden de la rutina; tocar una fila abre su detalle abajo. */
-const PG_EX_LBL={bajo:'Bajo su mejor',pr:'Récord',calidad:'Progresa por calidad',progresa:'Progresa',manten:'Sostenido',estancado:'Estancado',regresion:'Regresión',inicio:'1.ª medición'};
-/* exStatus solo mira lo último (regresión = última peor que la anterior; estancado = 3 últimas):
-   un ejercicio que bajó hace dos semanas y luego se quedó igual salía «Sostenido» y se hundía en
-   la tabla (lo cazó la prueba de 2026-10-27 con un curl de 14 → 12 kg). En Progreso, si la última
-   sesión queda ≥2 % por debajo de su mejor 1RM del rango, pasa a «Bajo su mejor». Solo aquí:
-   exStatus sigue igual para el resto de la app. */
-function pgStEx(ser,dud){
-  const st=exStatus(ser,dud);
-  if(!st||ser.length<2||['regresion','estancado','pr'].includes(st.k))return st;
-  const last=ser[ser.length-1],pico=ser.reduce((m,x)=>x.e1rm>m.e1rm?x:m,ser[0]);
-  if(pico.e1rm>0&&last.e1rm<pico.e1rm*0.98){
-    const dl=Math.round((last.e1rm-pico.e1rm)*10)/10;
-    return Object.assign({},st,{k:'bajo',cls:'orange',lbl:'Bajo su mejor',detail:'1RM est. '+last.e1rm+' kg, '+dl+' kg por debajo de su mejor del rango ('+pico.e1rm+' kg el '+fmtDate(pico.date)+'). No es una bajada de la última sesión, pero no ha recuperado.'});
-  }
-  return st;
-}
-function pgExOrden(aid,win,histEx,dudE){
-  const ORD={regresion:0,bajo:1,estancado:2,pr:3,calidad:4,progresa:4,manten:5,inicio:6};
-  const L=histEx.map((e,i)=>{const ser=exSeries(aid,e.id).filter(x=>x.date>=win.from&&x.date<=win.to);return{e,i,ser,st:pgStEx(ser,dudE)};});
-  return L.sort((x,y)=>((ORD[x.st&&x.st.k]??7)-(ORD[y.st&&y.st.k]??7))||x.i-y.i);
-}
-function pgExTabla(L,selId){
-  const rows=L.map(o=>{
-    const ser=o.ser,f=ser[0],l=ser[ser.length-1],dl=Math.round((l.e1rm-f.e1rm)*10)/10,st=o.st||{};
-    const pill=ser.length<2?'<span class="delta-pill flat">—</span>':dl===0?'<span class="delta-pill flat">=</span>':'<span class="delta-pill '+(dl>0?'up':'down')+'">'+(dl>0?'+':'')+dl+' kg</span>';
-    const lbl=(PG_EX_LBL[st.k]||st.lbl||'')+(st.dudoso?' · dudoso':'');
-    return '<tr class="pgexrow'+(o.e.id===selId?' on':'')+'" data-act="pg-ex-pick" data-v="'+o.e.id+'" title="1RM est.: '+ser.map(x=>x.e1rm).join(' → ')+' kg">'+
-      '<td class="exname">'+esc(o.e.name)+'<div class="u-mt4"><span class="badge '+(st.cls||'')+'">'+esc(lbl)+'</span></div></td><td>'+pgSpark(ser.map(x=>x.e1rm),'#e58cff')+'</td>'+
-      '<td class="num"><b>'+l.e1rm+'</b> kg</td><td>'+pill+'</td>'+
-      '<td class="num pgx-op">'+l.topW+'×'+l.topR+(l.topRir!=null?' <span class="tiny">@'+l.topRir+'</span>':'')+'</td>'+
-      '<td class="num pgx-op">'+ser.length+'</td></tr>';
-  }).join('');
-  return '<div class="card mb16"><h3>Todos los ejercicios <span class="hint">primero los que piden atención · toca uno para ver su detalle</span></h3>'+
-    '<div class="tblwrap"><table class="tbl pgextbl"><thead><tr><th>Ejercicio · estado</th><th>Tendencia 1RM</th><th class="num">1RM est.</th><th>Δ rango</th><th class="num pgx-op">Última mejor serie</th><th class="num pgx-op">Ses.</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
-}
-function pgLevelEjercicio(aid,win){
-  const d=athData(aid),seen={},histEx=[];
-  d.routine.days.forEach(day=>day.exercises.forEach(e=>{if(seen[e.id])return;const h=exSeries(aid,e.id).filter(x=>x.date>=win.from&&x.date<=win.to);if(h.length){seen[e.id]=1;histEx.push(e);}}));
-  if(!histEx.length)return '<div class="card"><h3>Ejercicio por ejercicio</h3><div class="empty"><b>Sin series registradas en este rango</b>Cuando haya entrenos con peso y reps dentro del rango, verás la curva por ejercicio.</div></div>';
-  /* sin elección, el detalle abre en la primera fila de la tabla (la que más pide atención) */
-  const dudE=drDudSet(aid),orden=pgExOrden(aid,win,histEx,dudE);
-  const selId=route.params.pgEx&&histEx.some(e=>e.id===route.params.pgEx)?route.params.pgEx:orden[0].e.id;
-  const ser=exSeries(aid,selId).filter(x=>x.date>=win.from&&x.date<=win.to);
-  const e1Pts=ser.map(h=>({x:h.date,y:h.e1rm})),tonPts=ser.map(h=>({x:h.date,y:h.ton}));
-  const stt=pgStEx(ser,dudE),prCount=ser.filter(h=>h.pr).length;
-  let banner='';
-  if(stt){
-    let fatNote='';
-    if((stt.k==='regresion'||stt.k==='estancado'||stt.k==='bajo')&&ser.length){const fe=fatigueForDate(aid,ser[ser.length-1].date);if(fe&&fe.total>9){fatNote=' Coincide con fatiga elevada (check-in S'+fe.week+': '+fe.total+'/15 · '+fqDecision(fe.total).short+'), que puede explicar el bajón.';}}
-    banner='<div class="notebox" style="border-left-color:var(--'+(stt.cls||'blue')+');margin-bottom:14px"><b>'+esc(stt.lbl)+'.</b> '+esc(stt.detail)+esc(fatNote)+'</div>';
-  }
-  let stats='';
-  if(ser.length){const a=ser[0].e1rm,b=ser[ser.length-1].e1rm,dl=Math.round((b-a)*10)/10,pct=a>0?Math.round((b-a)/a*1000)/10:0;
-    stats='<div class="grid g4 mb16">'+pgKpi('1RM est. (fin)',b+'<small> kg</small>','última del rango')+pgKpi('Δ 1RM',(dl>0?'+':'')+dl+'<small> kg</small>',(pct>0?'+':'')+pct+'%',pgDeltaCls(dl))+pgKpi('Sesiones',ser.length,'con este ejercicio')+pgKpi('Récords',prCount,'PR en el rango',prCount?'up':'')+'</div>';}
-  let rows='';ser.slice().reverse().slice(0,12).forEach(h=>{
-    const prB=(h.pr?' <span class="badge volt" title="'+[h.prE1?'PR 1RM':'',h.prW?'PR peso':'',h.prTon?'PR volumen':''].filter(Boolean).join(' · ')+'">'+icx('trofeo')+'</span>':'')+(dudE.has(h.wid+'|'+h.ex)?' <span class="badge orange" title="Sesión con un dato a revisar">'+icx('alerta')+'</span>':'');
-    rows+='<tr><td>'+fmtDateFull(h.date)+'</td><td class="num">'+h.topW+'×'+h.topR+(h.topRir!=null?' <span class="tiny">@'+h.topRir+'</span>':'')+'</td><td class="num">'+h.ton.toLocaleString('es-MX')+'</td><td class="num"><b>'+h.e1rm+' kg</b>'+prB+'</td></tr>';
-  });
-  const selEx=histEx.find(e=>e.id===selId);
-  return pgExTabla(orden,selId)+'<div class="card" id="pg-ex-det"><h3>'+esc(selEx?selEx.name:'')+' <span class="hint">detalle · '+esc(win.label)+'</span></h3>'+banner+stats+
-    '<div class="grid g2"><div><h4 class="mg-h">1RM estimado <span class="hint">pondera reps y RIR</span></h4>'+svgLine(e1Pts,{color:'#e58cff',unit:'kg'})+'</div><div><h4 class="mg-h">Tonelaje por sesión</h4>'+svgLine(tonPts,{color:'#cdf563',unit:'kg'})+'</div></div>'+
-    '<div class="tblwrap u-mt16"><table class="tbl u-minwa"><thead><tr><th>Fecha</th><th>Mejor serie (peso×reps @RIR)</th><th>Tonelaje</th><th>1RM est.</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-    '<p class="tiny mt8">El 1RM estimado ya incorpora reps y RIR: un mismo peso con más reps o más lejos del fallo (RIR mayor) sube la curva aunque la carga no cambie. '+icx('trofeo')+'marca récords históricos.</p></div>';
-}
-/* alertas de progreso del rango: récords logrados y ejercicios a vigilar (estancado/regresión) */
-function pgAlerts(aid,win){
-  const d=athData(aid),seen={},prs=[],warn=[],dud=drDudSet(aid);
-  d.routine.days.forEach(day=>day.exercises.forEach(e=>{
-    if(seen[e.id])return;seen[e.id]=1;
-    const ser=exSeries(aid,e.id).filter(x=>x.date>=win.from&&x.date<=win.to);
-    if(!ser.length)return;
-    ser.forEach(s=>{if(s.pr)prs.push({dud:dud.has(s.wid+'|'+s.ex),name:e.name,date:s.date,e1:s.prE1,w:s.prW,t:s.prTon,e1rm:s.e1rm,topW:s.topW,topR:s.topR});});
-    const st=pgStEx(ser,dud);if(st&&(st.k==='estancado'||st.k==='regresion'||st.k==='bajo'))warn.push({name:e.name,st});
-  }));
-  if(!prs.length&&!warn.length)return '';
-  const prH=prs.slice().reverse().slice(0,6).map(p=>'<div class="logitem"><div class="lh"><span class="badge volt">'+icx('trofeo')+[p.e1?'1RM':'',p.w?'Peso':'',p.t?'Vol':''].filter(Boolean).join('/')+'</span>'+(p.dud?'<span class="badge orange" title="Esta sesión tiene un dato a revisar: el récord puede no ser real">'+icx('alerta')+'dudoso</span>':'')+'<b>'+esc(p.name)+'</b><span class="muted u-fs3">'+p.topW+'×'+p.topR+' · '+p.e1rm+' kg 1RM</span><span class="dt">'+fmtDate(p.date)+'</span></div></div>').join('');
-  const wH=warn.map(w=>'<div class="logitem"><div class="lh"><span class="badge '+(w.st.cls||'')+'">'+esc(w.st.lbl)+'</span><b>'+esc(w.name)+'</b><span class="muted u-fs3">'+esc(w.st.detail)+'</span></div></div>').join('');
-  /* Franja plegada (2026-10-27): los dos recuadros ocupaban media pantalla antes de la comparación.
-     El encabezado ya dice cuántos récords hay y qué ejercicios vigilar; se abre para el detalle. */
-  const res=(warn.length?'<span class="badge orange">'+icx('alerta')+'A vigilar: '+esc(warn.slice(0,2).map(w=>w.name).join(', '))+(warn.length>2?' y '+(warn.length-2)+' más':'')+'</span>':'<span class="badge green">Nada a vigilar</span>')+
-    (prs.length?'<span class="badge volt">'+icx('trofeo')+plural(prs.length,'récord','récords')+'</span>':'');
-  return '<div class="mb16">'+secPleg('plc-pg-alert','Récords y a vigilar','',res,'<div class="grid g2">'+
-    '<div class="card u-m0"><h3>'+icx('trofeo')+'Récords en el rango <span class="hint">PR de 1RM, peso o volumen</span></h3>'+(prH||'<div class="empty"><b>Sin récords nuevos</b>Aún no hay marcas en el rango.</div>')+'</div>'+
-    '<div class="card u-m0"><h3>A vigilar <span class="hint">estancamiento o regresión</span></h3>'+(wH||'<div class="empty"><b>Todo en orden</b>Ningún ejercicio estancado ni en regresión.</div>')+'</div></div>')+'</div>';
-}
-
 Object.assign(ACTIONS,{
   /* «Revisado»: la fecha de hoy y las claves de lo de hoy que ya viste (ver revNovedades) */
   /* La nota (opcional) es lo que decidiste o dejaste pendiente: la próxima revisión arranca
@@ -10564,8 +10531,9 @@ Object.assign(ACTIONS,{
     if(!p.memStart)p.memStart=t;
     saveState();toast('Plan renovado hasta el '+fmtDateFull(p.memEnd));render();
   },
-  'pg-level':el=>{route.params.pgLevel=el.dataset.v;render();},
-  'pg-ex-pick':el=>{route.params.pgEx=el.dataset.v;render();const det=document.getElementById('pg-ex-det');if(det&&det.scrollIntoView)det.scrollIntoView({behavior:'smooth',block:'start'});},
+  'pg-ex':el=>{const v=el.dataset.v;route.params.pgEx=route.params.pgEx===v?null:v;render();},
+  'pg-ver':el=>{route.params.pgEx=el.dataset.v;render();const r=document.getElementById('pgx-'+el.dataset.v);if(r&&r.scrollIntoView)r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});},
+  'pg-rango':el=>{route.params.pgRange=el.dataset.v;if(el.dataset.v==='custom'){const n=weekOf(el.dataset.aid);if(!route.params.pgWkA)route.params.pgWkA=Math.max(1,n-3);if(!route.params.pgWkB)route.params.pgWkB=n;}render();},
   'pg-pairscope':el=>{route.params.pgPairAll=el.dataset.v;route.params.pgCmpDay=null;route.params.pgA=null;route.params.pgB=null;render();},
   'routine-meta-save':el=>{const r=athData(el.dataset.aid).routine;r.name=val('r_name');r.weekNote=val('r_week');saveState();toast('Programa actualizado');render();},
   'day-add-modal':el=>openModal('Nuevo día','<div class="frow"><label>Nombre del día</label><input id="d_name" placeholder="Día 5 · Brazo"></div>','<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="day-add-save" data-aid="'+el.dataset.aid+'">Añadir</button>'),
@@ -14062,14 +14030,11 @@ document.addEventListener('change',e=>{
     }
   }
   else if(el.dataset.change==='prog-ex'){route.params.ex=el.value;render();}
-  else if(el.dataset.change==='rm-ex'){route.params.rmEx=el.value;render();}
   else if(el.dataset.change==='cmp-day'){route.params.cmpDay=el.value;render();}
   else if(el.dataset.change==='dec-a'||el.dataset.change==='dec-b'){route.params[el.dataset.change==='dec-a'?'decA':'decB']=el.value;render();}
   else if(el.dataset.change==='rev-cada'){const p=athData(el.dataset.aid).profile,rv=revOf(el.dataset.aid);p.revision=Object.assign({},p.revision,{cada:+el.value||7,ult:rv.ult,vistos:rv.vistos,notas:rv.notas});saveState();render();}
-  else if(el.dataset.change==='pg-range'){route.params.pgRange=el.value;if(el.value==='custom'){const wkNow=weekOf(el.dataset.aid);if(!route.params.pgWkA)route.params.pgWkA=Math.max(1,wkNow-3);if(!route.params.pgWkB)route.params.pgWkB=wkNow;}render();}
   else if(el.dataset.change==='pg-wka'){route.params.pgWkA=parseInt(el.value,10)||1;render();}
   else if(el.dataset.change==='pg-wkb'){route.params.pgWkB=parseInt(el.value,10)||1;render();}
-  else if(el.dataset.change==='pg-ex'){route.params.pgEx=el.value;render();}
   else if(el.dataset.change==='pg-cmpday'){route.params.pgCmpDay=el.value;route.params.pgA=null;route.params.pgB=null;render();}
   else if(el.dataset.change==='pg-a'){route.params.pgA=el.value;render();}
   else if(el.dataset.change==='pg-b'){route.params.pgB=el.value;render();}
@@ -19179,8 +19144,8 @@ function decApretar(aid,plan,C,elig){
   const ult={};athData(aid).logs.workouts.slice().sort((a,b)=>a.date<b.date?-1:1).forEach(w=>{if(!isMissed(w))Object.keys(w.entries||{}).forEach(id=>{if((w.entries[id]||[]).length)ult[id]=w.entries[id];});});
   C.dias.forEach(d=>d.day.exercises.forEach(e=>{const l=decLib(e),ss=ult[e.id];if(!l||elig.indexOf(l.group)<0||!ss)return;
     const s=bestSetE1RM(ss).set||topSetOf(ss),ri=drRir(s),t=C.tend[e.id],tx='D'+(d.i+1)+' · '+e.name;
-    if(plan.k==='fallo'){if(ri!=null&&ri>hi)L.push([tx,drSerieTxt(s)+': le quedaban '+ri+' repeticiones, el objetivo es RIR '+rir]);}
-    else if(t===0||t===-1)L.push([tx,(t===0?'igual que la vez pasada':'bajó')+' ('+drSerieTxt(s)+')']);}));
+    if(plan.k==='fallo'){if(ri!=null&&ri>hi)L.push([tx,serieTxt(s)+': le quedaban '+ri+' repeticiones, el objetivo es RIR '+rir]);}
+    else if(t===0||t===-1)L.push([tx,(t===0?'igual que la vez pasada':'bajó')+' ('+serieTxt(s)+')']);}));
   const tit=plan.k==='fallo'?'Dónde acercarse más al fallo':'Dónde progresar con repeticiones o carga';
   return '<div class="card dec-g"><h3>'+tit+'</h3>'+(L.length?'<ul>'+L.slice(0,8).map(x=>'<li><b>'+esc(x[0])+'</b>: '+esc(x[1])+'</li>').join('')+'</ul>'+(L.length>8?'<p class="tiny u-mt8">y '+(L.length-8)+' más, en la comparación de abajo.</p>':''):'<p class="tiny u-mt8">'+(plan.k==='fallo'?'Los ejercicios de sus músculos prioritarios ya van en RIR '+rir+', o no registró el RIR.':'Ninguno de sus músculos prioritarios está estancado.')+'</p>')+'</div>';
 }
@@ -19206,7 +19171,7 @@ function decCompara(aid,C){
     const T=cmp.map(x=>C.dud.has(a.id+'|'+x)||C.dud.has(b.id+'|'+x)?'d':decTr(a.entries[x],b.entries[x])),c=k=>T.filter(t=>t===k).length;
     const res=[c(1)?'<span class="u-c-green">'+plural(c(1),'sube','suben')+'</span>':'',c(0)?c(0)+' igual':'',c(-1)?'<span class="u-c-orange">'+plural(c(-1),'baja','bajan')+'</span>':'',c('d')?'<span class="u-c-orange">'+plural(c('d'),'dudoso','dudosos')+'</span>':''].filter(Boolean).join(' · ')||'<span class="tiny">sin comparar</span>';
     const on=ab===day.id,sub=[(a&&a!==b?et(a)+' → ':'')+et(b),fmtDate(b.date),b.status==='partial'?'<span class="u-c-orange">incompleta</span>':'',falta?'<span class="u-c-orange">faltó el '+fmtDate(falta.date)+'</span>':''].filter(Boolean).join(' · ');
-    const S=ss=>{if(!ss||!ss.length)return '—';const s=bestSetE1RM(ss).set||ss.slice().sort((x,y)=>(+y.r||0)-(+x.r||0))[0];return drSerieTxt(s);};
+    const S=ss=>{if(!ss||!ss.length)return '—';const s=bestSetE1RM(ss).set||ss.slice().sort((x,y)=>(+y.r||0)-(+x.r||0))[0];return serieTxt(s);};
     const todosId=ids.concat(a&&a!==b?Object.keys(a.entries||{}).filter(x=>ids.indexOf(x)<0):[]);
     const det=!on?'':'<div class="dec-det">'+(b.comment?'<p class="u-mb8">Comentó: «'+esc(b.comment)+'»</p>':'')+(todosId.length?'<table class="tbl"><thead><tr><th>Ejercicio</th><th>'+(a&&a!==b?esc(et(a)):'Antes')+'</th><th>'+esc(et(b))+'</th><th>Cambio</th></tr></thead><tbody>'+todosId.map(x=>{const q=cmp.indexOf(x),ea=a&&a!==b?(a.entries||{})[x]:null,eb=(b.entries||{})[x];
         return '<tr><td class="exname">'+esc(exNameOf(d,x))+'</td><td class="num">'+S(ea)+'</td><td class="num">'+S(eb)+'</td><td>'+(q>=0?decTrTxt(T[q]):'<span class="tiny">'+(eb?'nuevo':'no lo hizo')+'</span>')+'</td></tr>';}).join('')+'</tbody></table><p class="tiny u-mt8">La mejor serie de cada ejercicio: kg × repeticiones y RIR.</p>':'<p class="tiny">Sin detalle de series.</p>')+'</div>';

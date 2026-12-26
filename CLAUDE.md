@@ -129,6 +129,10 @@ se atasca: se le añade una línea y se sube.
   «Qué es nuevo» lo decide `revNuevoFn(aid)`; úsala en vez de comparar fechas a mano. El Historial
   es el archivo de registros; todo lo que compara vive en la pestaña Progreso, salvo la semana contra
   semana de «Decisión semanal».
+- **Progreso e Historial** (2026-12-26): Progreso responde «¿cómo va cada ejercicio?» (`pgFilas`, `pgEstado`, `pgSeries`);
+  lo demás está plegado en «Más datos». Historial es una línea por sesión (`hsFila`) y solo avisa de lo que se salió del
+  plan. **«Sube / igual / baja» tiene una sola vara en toda la app: `decTr`**; no compares 1RM a mano. Un récord exige una
+  marca ANTERIOR de peso, o de 1RM estimado por 1 % o más; la primera vez no cuenta y el tonelaje tampoco.
 - **Decisión semanal** (antes «Ajustes semanales», `decVista`): qué toca → dónde → semana contra semana → toda la
   rutina. La app solo sugiere; aplica el coach. Lo que toca sale de `decPlan(total,fase)`, no de `fqDecision` a
   secas: la fase manda sobre el puntaje (en mantenimiento no se suben series, se acerca al fallo; en regeneración
