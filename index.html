@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-26.3">
+<meta name="lr-build" content="2026-12-26.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -4128,7 +4128,20 @@ function weeklyAvgSeries(list,field,dec){const map={};(list||[]).forEach(x=>{con
 function weightWeekly(aid){const s=weeklyAvgSeries(athData(aid).logs.weight,'kg',2);s.forEach((w,i)=>{if(i>0){w.delta=+(w.avg-s[i-1].avg).toFixed(2);w.pct=+(w.delta/s[i-1].avg*100).toFixed(2);}else{w.delta=null;w.pct=null;}});return s;}
 function stepsWeekly(aid){return weeklyAvgSeries(athData(aid).logs.steps,'steps',0);}
 /* ritmo semanal fiable: compara las 2 últimas semanas con un mínimo de pesajes */
-function weeklyRate(aid,minN){minN=minN||3;const s=weightWeekly(aid).filter(w=>w.n>=minN);if(s.length<2)return null;const a=s[s.length-2],b=s[s.length-1];return{delta:+(b.avg-a.avg).toFixed(2),pct:+((b.avg-a.avg)/a.avg*100).toFixed(2),from:a.week,to:b.week};}
+function weeklyRate(aid,minN){minN=minN||3;const s=weightWeekly(aid).filter(w=>w.n>=minN);if(s.length<2)return null;const a=s[s.length-2],b=s[s.length-1];return{delta:+(b.avg-a.avg).toFixed(2),pct:+((b.avg-a.avg)/a.avg*100).toFixed(2),avg0:a.avg,from:a.week,to:b.week};}
+/* Color de un cambio de peso (2026-12-26, visto por Luis en su teléfono como atleta): verde = va hacia la meta, no
+   «subió». Antes todo aumento salía en verde y toda bajada en rojo, y a quien quiere bajar de peso la app le celebraba
+   subir. Manda el peso meta, que es lo que el atleta lee en esa misma pantalla; sin meta, el sentido que tiene HOY el
+   ritmo del coach (o la fase). En mantenimiento, ya en la meta o sin cambio, no lleva color.
+   kg es el peso ANTES del cambio. */
+function pesoCls(aid,delta,kg){
+  if(delta==null||Math.abs(delta)<0.05)return'';
+  const gw=+athData(aid).profile.goalWeight;
+  const dir=gw>0&&kg>0?(Math.abs(gw-kg)<0.3?0:Math.sign(gw-kg)):targetRateAt(aid,todayISO()).dir;
+  return!dir?'':Math.sign(delta)===dir?'up':'down';
+}
+/* el promedio de la semana EN CURSO, o null si aún no hay registros: la última semana con datos puede ser la pasada */
+function semanaActual(serie){const u=serie[serie.length-1];return u&&u.week===weekStartISO(todayISO())?u:null;}
 function lastSteps(aid){const s=athData(aid).logs.steps||[];return s.length?s[s.length-1]:null;}
 function ensureDailyLogs(st){Object.keys(st.athletes||{}).forEach(aid=>{const l=st.athletes[aid].logs;if(l&&!l.steps)l.steps=[];if(l&&!l.meals)l.meals=[];if(l&&!Array.isArray(l.weight))l.weight=[];if(l&&!Array.isArray(l.workouts))l.workouts=[];if(l&&!Array.isArray(l.nutrition))l.nutrition=[];if(l&&!Array.isArray(l.fatigue))l.fatigue=[];if(l&&!Array.isArray(l.measures))l.measures=[];if(l&&!Array.isArray(l.forms))l.forms=[];});}
 /* perfil ampliado: modo de asesoría + perfil de entrenamiento (lesiones / preferencias de ejercicios) */
@@ -8346,7 +8359,7 @@ function coachTabResumen(aid){
   const vacios=_vac.length?'<div class="vacios">'+_vac.map(t=>'<div>'+_ico+'<span>'+t+'</span></div>').join('')+'</div>':'';
   return '<div class="grid g4 mb16">'+
     '<div class="stat"><div class="k">Último peso</div><div class="v">'+(lw?lw.kg+'<small> kg</small>':'—')+'</div><div class="sub">'+(lw?fmtDate(lw.date):'')+'</div></div>'+
-    '<div class="stat"><div class="k">Cambio 30 días</div><div class="v '+(d30>0?'up':d30<0?'down':'')+'">'+(d30!=null?(d30>0?'+':'')+d30+'<small> kg</small>':'—')+'</div><div class="sub">tendencia</div></div>'+
+    '<div class="stat"><div class="k">Cambio 30 días</div><div class="v '+pesoCls(aid,d30,lw?lw.kg-d30:0)+'">'+(d30!=null?(d30>0?'+':'')+d30+'<small> kg</small>':'—')+'</div><div class="sub">tendencia</div></div>'+
     '<div class="stat"><div class="k">Entrenos · esta semana</div><div class="v">'+ww.done+'<small> / '+ww.total+'</small></div><div class="sub"><span class="'+pend.cls+'">'+pend.txt+'</span></div></div>'+
     '<div class="stat"><div class="k">Adherencia · esta semana</div><div class="v">'+(adh!=null?adh+'<small> / 5</small>':'—')+'</div><div class="sub">nutrición · desde el lunes</div></div></div>'+
     vacios+drCard(aid)+(sv.tr?coachSwapsCard(aid):'')+
@@ -11950,7 +11963,7 @@ VIEWS['ath-hoy']=function(u){
   if(sv.nu&&!planSinObjetivos(n)&&!atlSinNumeros(aid)){const sm=dxSemana(aid),tg=dxTgt(n);
     stats.push('<div class="stat statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="k">Kcal promedio</div><div class="v">'+(sm?sm.kcal:'—')+'</div><div class="sub">'+(sm?sm.n+' día'+(sm.n>1?'s':'')+' · objetivo '+tg.kcal:'sin días registrados aún')+'</div></div>');
     stats.push('<div class="stat statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="k">Proteína promedio</div><div class="v">'+(sm?sm.p+'<small> g</small>':'—')+'</div><div class="sub">objetivo '+dxN(tg.p)+' g</div></div>');}
-  if(d.logs.weight.length){const rcls=rate&&rate.delta>0?'up':(rate&&rate.delta<0?'down':'');
+  if(d.logs.weight.length){const rcls=rate?pesoCls(aid,rate.delta,rate.avg0):'';
     stats.push('<div class="stat statlink" data-act="nav" data-view="ath-prog" data-params=\'{}\'><div class="k">Ritmo de peso</div><div class="v '+rcls+'">'+(rate?(rate.delta>0?'+':'')+rate.delta.toFixed(2)+'<small> kg/sem</small>':'—')+'</div><div class="sub">'+(rate?(rate.pct>0?'+':'')+rate.pct.toFixed(2)+'% de tu peso/sem':'necesita 2 semanas con ≥3 pesajes')+'</div></div>');}
   if(sv.tr){const vg=athVolGlance(aid);if(vg.total)stats.push('<div class="stat statlink" data-act="nav" data-view="ath-rutina" data-params=\'{}\'><div class="k">Volumen en rango</div><div class="v">'+vg.inRange+'<small> / '+vg.total+' grupos</small></div><div class="sub">'+(vg.inRange===vg.total?'todo en rango ✓':vg.flagged.length+' fuera de rango')+'</div></div>');}
   /* Desde 2 cifras, siempre 2 columnas: en el teléfono 3-4 columnas dejaban los números aplastados. */
@@ -13227,13 +13240,13 @@ VIEWS['ath-prog']=function(u){
   }
   const d30=weightDelta(aid,30),wkw=weekWorkouts(aid),pend=weekPendInfo(aid,wkw),adh=adherenceWeek(aid);
   const ww=weightWeekly(aid),sw=stepsWeekly(aid);
-  const curW=ww.length?ww[ww.length-1]:null,curS=sw.length?sw[sw.length-1]:null;
+  const curW=semanaActual(ww),curS=semanaActual(sw),lwP=lastWeight(aid);
   const rate=weeklyRate(aid,3);
   /* tabla semanal de peso: media, registros y Δ vs semana previa */
   let wwTable='';
   if(ww.length){
     let rows='';ww.slice().reverse().slice(0,10).forEach(w=>{
-      const cls=w.delta==null?'flat':(w.delta>0.05?'up':w.delta<-0.05?'down':'flat');
+      const cls=(w.delta!=null&&pesoCls(aid,w.delta,w.avg-w.delta))||'flat';
       const dtx=w.delta==null?'—':(w.delta>0?'+':'')+w.delta.toFixed(2)+' kg <small>('+(w.pct>0?'+':'')+w.pct.toFixed(2)+'%)</small>';
       rows+='<tr'+(w.n<3?' style="opacity:.55"':'')+'><td>Sem. '+fmtDate(w.week)+(w.n<3?' *':'')+'</td><td class="num"><b>'+w.avg.toFixed(1)+' kg</b></td><td class="num">'+w.n+'</td><td class="num '+cls+'">'+dtx+'</td></tr>';
     });
@@ -13250,8 +13263,8 @@ VIEWS['ath-prog']=function(u){
   return{title:'Mi progreso',crumb:tr?'Peso, pasos, cargas y plan de comidas':'Peso, pasos y plan de comidas',
     actions:'<button class="btn btn-g btn-sm" data-act="nav" data-view="ath-reporte" data-params="{}">'+icx('copy')+'Mi reporte</button>',
     body:'<div class="grid g3 mb16">'+
-    '<div class="stat"><div class="k">Cambio de peso 30d</div><div class="v '+(d30>0?'up':d30<0?'down':'')+'">'+(d30!=null?(d30>0?'+':'')+d30+'<small> kg</small>':'—')+'</div></div>'+
-    '<div class="stat"><div class="k">Ritmo semanal</div><div class="v '+(rate&&rate.delta>0?'up':rate&&rate.delta<0?'down':'')+'">'+(rate?(rate.delta>0?'+':'')+rate.delta.toFixed(2)+'<small> kg/sem</small>':'—')+'</div><div class="sub">'+(rate?(rate.pct>0?'+':'')+rate.pct.toFixed(2)+'% de tu peso/sem · semanas con ≥3 pesajes':'necesita 2 semanas con ≥3 pesajes')+'</div></div>'+
+    '<div class="stat"><div class="k">Cambio de peso 30d</div><div class="v '+pesoCls(aid,d30,lwP?lwP.kg-d30:0)+'">'+(d30!=null?(d30>0?'+':'')+d30+'<small> kg</small>':'—')+'</div></div>'+
+    '<div class="stat"><div class="k">Ritmo semanal</div><div class="v '+(rate?pesoCls(aid,rate.delta,rate.avg0):'')+'">'+(rate?(rate.delta>0?'+':'')+rate.delta.toFixed(2)+'<small> kg/sem</small>':'—')+'</div><div class="sub">'+(rate?(rate.pct>0?'+':'')+rate.pct.toFixed(2)+'% de tu peso/sem · semanas con ≥3 pesajes':'necesita 2 semanas con ≥3 pesajes')+'</div></div>'+
     '<div class="stat"><div class="k">Peso medio · semana actual</div><div class="v">'+(curW?curW.avg.toFixed(1)+'<small> kg</small>':'—')+'</div><div class="sub">'+(curW?curW.n+' pesaje'+(curW.n===1?'':'s')+' esta semana':'sin pesajes esta semana')+'</div></div></div>'+
     '<div class="grid '+(tr?'g3':'g2')+' mb16">'+
     '<div class="stat"><div class="k">Pasos · media semana actual</div><div class="v">'+(curS?Math.round(curS.avg).toLocaleString('es-MX'):'—')+'</div><div class="sub">'+(curS?curS.n+' día'+(curS.n===1?'':'s')+' registrados':'registra tus pasos en «Hoy»')+'</div></div>'+
@@ -16942,11 +16955,19 @@ function pgmFechaTxt(D){
   if(D.dias===0)return'Hoy es tu pesaje';
   return'Pesaje el '+fmtDate(D.fecha);
 }
+/* El peso con el que se cuenta lo que falta: la media de 7 días, la misma de «Mi progreso» y del mapa de corte (antes
+   era el último pesaje y las dos pantallas daban cifras distintas, 2026-12-26). En la semana de pelea manda el último
+   pesaje: ahí el agua se mueve a diario y la media diría que falta más de lo que marca la báscula. */
+function pgmPeso(aid,D){
+  if(!D.lw)return null;
+  const m=pgmCuentaOk(D)&&D.dias<=pgmVentana()||D.dias===0&&!D.aprox?null:compMapaReal(athData(aid).logs.weight,D.lw.date);
+  return m==null?{kg:D.lw.kg,lbl:'Último pesaje'}:{kg:m,lbl:'Tu peso (media 7 días)'};
+}
 function pgmCuentaOk(D){return!!(D.fecha&&!D.aprox&&D.dias>0);}
 function pgmFranja(aid){
   if(!esPeleador(aid))return'';
-  const D=pgmDatos(aid),kg=D.lw&&D.lim?(D.lw.kg-D.lim):null;
-  const k=kg==null?(D.lw?'pesas '+fx2(D.lw.kg)+' kg':''):kg>0.05?'te faltan '+fx2(kg)+' kg':'ya estás en tu categoría';
+  const D=pgmDatos(aid),pw=pgmPeso(aid,D),kg=pw&&D.lim?pw.kg-D.lim:null;
+  const k=kg==null?(pw?'pesas '+fx2(pw.kg)+' kg':''):kg>0.05?'te faltan '+fx2(kg)+' kg':'ya estás en tu categoría';
   /* en la semana de pelea la franja dice cuántos pasos del protocolo tocan hoy (fase C) */
   const ps=pgmProtoEstado(aid,D),hoyP=ps&&ps.activa&&ps.n?' · semana de pelea: '+plural(ps.n,'paso','pasos')+' hoy':'';
   const cd=pgmCuentaOk(D)?'<span class="pgm-cd"><b>'+D.dias+'</b><small>'+(D.dias===1?'día':'días')+'</small></span>':'';
@@ -16981,12 +17002,12 @@ function pgmRevision(aid){
 VIEWS['ath-programa']=function(u){
   const aid=u.id;if(!esPeleador(aid))return VIEWS['ath-hoy'](u);
   const D=pgmDatos(aid),sv=svcOf(aid),n=athPlanOf(aid),hoy=todayISO();
-  const kg=D.lw&&D.lim?D.lw.kg-D.lim:null;
+  const pw=pgmPeso(aid,D),kg=pw&&D.lim?pw.kg-D.lim:null;
   /* cabecera: la cuenta regresiva es la cifra grande; sin día exacto, la frase ocupa su lugar */
   const big=pgmCuentaOk(D)?'<div class="pgm-big"><b>'+D.dias+'</b><span>'+(D.dias===1?'día para tu pesaje':'días para tu pesaje')+'</span></div><div class="sub">'+esc(fmtDateFull(D.fecha))+'</div>'
     :'<div class="pgm-big"><span class="tt">'+pgmFechaTxt(D)+'</span></div>'+(!D.fecha||D.aprox?'<div class="sub">Tu coach confirmará el día</div>':'');
   const head='<div class="pgm-head">'+big+
-    '<div class="pgm-kg"><div><span>Peso actual</span><b>'+(D.lw?fx2(D.lw.kg)+'<small> kg</small>':'—')+'</b></div>'+
+    '<div class="pgm-kg"><div><span>'+(pw?pw.lbl:'Tu peso')+'</span><b>'+(pw?fx2(pw.kg)+'<small> kg</small>':'—')+'</b></div>'+
     '<div><span>Tu categoría</span><b>'+(D.lim?fx2(D.lim)+'<small> kg</small>':'—')+'</b></div>'+
     '<div class="key"><span>Te faltan</span><b>'+(kg==null?'—':kg>0.05?fx2(kg)+'<small> kg</small>':'0<small> kg</small>')+'</b></div></div>'+
     (D.lim?'':'<p class="tiny">Tu coach confirmará tu categoría</p>')+(D.lw?'':'<p class="tiny">Anota tu peso en «Hoy», en ayunas al despertar</p>')+'</div>';
