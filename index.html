@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-26.4">
+<meta name="lr-build" content="2026-12-27.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -1592,8 +1592,7 @@ input.meta-in.old{border-style:dashed}
 .dx-sh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .dx-sh h3{flex:1;min-width:0;margin:0;font-size:var(--fs-5)}
 .dx-sh h3 small{font-family:var(--font-b);font-weight:500;font-size:var(--fs-3);color:var(--tx2)}
-.dx-sh h3 .dx-hora,.hx-next .dx-hora{display:flex;align-items:center;gap:4px;margin-top:2px}
-.hx-next .dx-hora{font-size:var(--fs-2);color:var(--tx2);margin:-2px 0 6px}
+.dx-sh h3 .dx-hora{display:flex;align-items:center;gap:4px;margin-top:2px}
 .dx-hora svg{flex:none}
 .mtchips{margin:6px 0 4px}
 .mtref{margin:0;padding:6px 14px 0;font-size:var(--fs-2);line-height:1.45;color:var(--tx3)}
@@ -1641,27 +1640,16 @@ input.meta-in.old{border-style:dashed}
 .dx-rec ol.rec-steps{margin:8px 0 2px;padding-left:18px}
 .dx-rec ol.rec-steps li{font-size:var(--fs-3);margin:5px 0;color:var(--tx2);line-height:1.45}
 .dx-rcred{padding:0 14px 8px}
-.hx-rec{display:flex;gap:12px;align-items:flex-start}
-.hx-rec .rec-img{width:56px;height:56px;aspect-ratio:1;flex:none;margin:0;border-radius:var(--r-xs);max-height:none}
-.hx-rec .rec-noimg svg{width:20px;height:20px}
-.hx-rec>div{flex:1;min-width:0}
-.hx-rec .hx-items{margin-top:6px;grid-template-columns:1fr}
 .dx-ft{display:flex;gap:8px;padding:10px 14px;flex-wrap:wrap}
 .dx-ft .btn{flex:1;justify-content:center;min-height:42px}
 /* A1: respuesta de una comida en un toque. Tres (o dos) botones iguales que se parten en dos líneas si no caben. */
 .dx-resp{flex-basis:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dx-resp.dx-resp2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .dx-sac{padding:8px 14px 0;display:flex;flex-direction:column;gap:6px}
-.hx-sac{padding:8px 14px 0}
-.hx-sac .dx-sac{padding:4px 0 0}
 .dx-sac-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .dx-sac .btn{min-height:44px;padding:6px 8px;white-space:normal;line-height:1.2;text-align:center;justify-content:center}
 .dx-sac .btn[aria-pressed="true"]{border-color:var(--volt);color:var(--volt);background:var(--volt-12)}
 .dx-resp .btn{min-height:44px;padding:6px 8px;white-space:normal;line-height:1.2;text-align:center;justify-content:center}
-.hx-next .dx-resp{margin-top:12px}
-.hx-q{font-size:var(--fs-3);color:var(--tx2);margin-top:12px}
-.hx-q+.dx-resp{margin-top:8px}
-.hx-add{display:inline-flex;align-items:center;gap:6px;margin-top:8px}
 .dx-stl{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 14px 0}
 .dx-stl .hx-lnk{min-height:44px}
 .dx-sthint{margin:0;padding:6px 14px 0}
@@ -1767,31 +1755,8 @@ input.meta-in.old{border-style:dashed}
 .dx-added{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:6px}
 .dx-added .dx-it:last-child,.dx-sec .dx-it:last-of-type{border-bottom-color:var(--line)}
 .hx-lnk{color:var(--blue);font-size:var(--fs-3);font-weight:600;padding:6px 0;min-height:32px}
-.hx-nut{padding:16px;margin-bottom:10px}
-.hx-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-.hx-top h3{margin:0;font-size:var(--fs-5);display:flex;align-items:center;gap:8px}
-.hx-row{display:flex;gap:16px;align-items:center}
-.hx-ring{position:relative;width:116px;height:116px;flex-shrink:0}
-.hx-ring svg{width:100%;height:100%;display:block}
-.hx-ring circle{fill:none;stroke-width:10}
-.hx-ring-bg{stroke:var(--line)}
-.hx-ring-v{stroke:var(--lime);stroke-linecap:round;stroke-dasharray:314.16px;stroke-dashoffset:calc((1 - var(--v,0)) * 314.16px);transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
-.hx-ring-v.over{stroke:var(--red)}
-.hx-ring-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.hx-ring-t b{font-family:var(--font-d);font-size:28px;line-height:1}.hx-ring-t span{font-size:var(--fs-2);color:var(--tx2)}
-.hx-macs{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
-.hx-m .t{display:flex;justify-content:space-between;gap:6px;font-size:var(--fs-3);margin-bottom:4px}.hx-m .t span{color:var(--tx2);white-space:nowrap}
-.hx-f{font-size:var(--fs-2);color:var(--tx2);margin-top:12px}
-.hx-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;font-size:var(--fs-4)}
-.hx-items i{font-style:normal;font-size:var(--fs-2);color:var(--tx2)}
-.hx-links{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:10px;padding-top:4px;border-top:1px solid var(--line)}
-.hx-links .hx-otros{flex:1;min-width:0}.hx-miss{color:var(--tx2);font-size:var(--fs-3);font-weight:600;min-height:40px;padding:0 2px;white-space:nowrap}.hx-miss:hover{color:var(--red)}.hx-f b{color:var(--tx)}
-.hx-next{background:var(--card2);border:1px solid var(--line2);border-radius:var(--r);padding:14px;margin-bottom:16px}
-.hx-next .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
-.hx-btns{display:flex;gap:8px;margin-top:12px}.hx-btns .btn{flex:1;min-height:44px;justify-content:center}
 .hx-sec{font-size:var(--fs-2);font-weight:600;color:var(--tx2);letter-spacing:0;margin:4px 2px 8px}
-.hx-otros summary{cursor:pointer;color:var(--tx2);font-size:var(--fs-3);font-weight:600;padding:8px 0;min-height:40px;display:flex;align-items:center}
-/* «Hoy» como la maqueta (2026-11-04): tarjeta del coach, entreno compacto, chip de tipo de día y botón de Mensajes */
+/* mensaje del coach sin leer, chip de tipo de día y punto de no leídos en «Hoy» */
 .mb12{margin-bottom:12px}
 .hx-coach{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
 .hx-coach[data-act]{cursor:pointer;border-color:var(--line2)}
@@ -1799,28 +1764,91 @@ input.meta-in.old{border-style:dashed}
 .hx-coach-t{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-4)}
 .hx-coach-t b{font-size:var(--fs-2);font-weight:600;color:var(--tx2);letter-spacing:0}
 .hx-coach-t u{color:var(--blue);text-decoration:none;font-weight:600;white-space:nowrap}
-.hx-tr{display:flex;align-items:center;gap:12px;margin-bottom:6px}
-.hx-tr>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.hx-tr b{font-size:var(--fs-6);font-weight:700}
-.hx-tr span{font-size:var(--fs-3);color:var(--tx2)}
-.hx-tr .btn{min-height:44px;padding:0 18px}
 .hx-tipo{display:inline;padding:0;border:0;background:none;cursor:pointer;vertical-align:baseline}
-.hx-chat{position:relative}
 .hx-dot{position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--volt)}
-.hx-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.hx-tile{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:4px;min-height:92px;color:var(--tx)}
-.hx-tile .k{font-size:var(--fs-3);color:var(--tx2)}
-.hx-tile .v{font-family:var(--font-d);font-size:var(--fs-6);font-weight:700;line-height:1.25}.hx-tile .v small{font-size:var(--fs-2);color:var(--tx2);font-weight:600}
-.hx-tile .s{font-size:var(--fs-2);color:var(--tx2)}
-.hx-tile.soft .v{color:var(--tx2)}
-/* recordatorio del check-in de fatiga, hasta arriba de «Hoy» */
-.fqa{border-color:var(--line2)}.fqa.toca{border-color:var(--orange)}
-.fqa h3{margin:0 0 6px;text-wrap:balance}.fqa p{margin:0 0 14px;color:var(--tx2);font-size:var(--fs-3)}
-.fqa-push{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:var(--fs-2);color:var(--tx2)}
-.fqa-push>span{flex:1;min-width:170px}
-.hx-tile.pend{border-color:var(--orange);background:var(--card2)}.hx-tile.pend .k{color:var(--orange)}.hx-tile.pend .v{font-size:var(--fs-5)}
-.hx-week{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}.hx-week .stat{padding:12px 14px}
-@media (prefers-reduced-motion:reduce){.hx-ring-v,.dx-bar i,.dx-mb i,.dx-ck{transition:none}.dx-ck.pop{animation:none}}
+/* «Hoy» del atleta: una tarjeta grande con lo que sigue (Luis, 2026-12-27; ver VIEWS['ath-hoy']). El color dice de qué
+   tipo es cada cosa, y es el mismo en la tarjeta y en el punto de la lista. Texto siempre negro sobre la tarjeta. */
+.hy{display:flex;flex-direction:column;gap:18px;max-width:560px;margin:0 auto;--hy-o:cubic-bezier(.23,1,.32,1)}
+.hy>*{margin-bottom:0!important}
+.topbar:has(.hy-fecha){border-bottom-color:transparent;background:rgba(0,0,0,.85)}
+.topbar:has(.hy-fecha)>div:first-child{display:flex;flex-direction:column-reverse;min-width:0}
+.topbar:has(.hy-fecha) h1{font-size:28px;line-height:1.1;letter-spacing:-.02em}
+.topbar:has(.hy-fecha) .crumb{font-size:var(--fs-4);color:var(--tx2);margin:0 0 2px}
+.hy-fecha:first-letter{text-transform:uppercase}.hy-fecha{display:inline-block}
+.hy-chat{position:relative;width:44px;height:44px;border-radius:50%;background:#17171a;display:grid;place-items:center;flex:none}
+.hy-chat svg{width:20px;height:20px}
+.hy-segs{display:flex;gap:5px}
+.hy-segs span,.hy-br,.hy-qb{display:block;flex:1;height:6px;border-radius:6px;background:#26262b;overflow:hidden}
+.hy-segs i,.hy-br i,.hy-qb i{display:block;height:100%;border-radius:inherit;background:var(--volt);transform-origin:left;transform:scaleX(var(--v,0));transition:transform .5s var(--hy-o,ease-out)}
+.k-ent{--k:#00aeef}.k-com{--k:#f2f2ee}.k-peso{--k:#8f9cff}.k-fin{--k:#cdf563}.k-coa{--k:#ffb45c}.k-pas{--k:#f2718f}.k-listo{--k:#00aeef}
+.hy-hero{position:relative;box-sizing:border-box;min-height:336px;border-radius:28px;overflow:hidden;background:var(--k);color:#000;padding:22px;display:flex;flex-direction:column}
+.hy-g{position:absolute;right:-58px;top:-92px;width:224px;height:224px;pointer-events:none}
+.hy-lbl{position:relative;font-size:14px;font-weight:700;max-width:calc(100% - 140px);min-height:104px}
+.hy-c{margin-top:auto;position:relative}
+.hy-hero h2{font-size:42px;line-height:1.02;font-weight:800;letter-spacing:-.035em;overflow-wrap:anywhere;text-wrap:balance}
+.hy-hero h2.m{font-size:30px;line-height:1.08}.hy-hero h2.s{font-size:24px;line-height:1.12;letter-spacing:-.02em}
+.hy-det{margin-top:8px;font-size:16px;font-weight:500;line-height:1.4}
+.hy-nota{margin-top:10px;font-size:14px;line-height:1.4}
+.hy-items{list-style:none;margin-top:12px;font-size:15px}
+.hy-items li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid rgba(0,0,0,.16)}
+.hy-items b{font-weight:600;text-align:right;white-space:nowrap}
+.hy-items li span{min-width:0;overflow-wrap:anywhere}
+.hy-bts{display:flex;gap:10px;margin-top:16px;position:relative}
+.hy-b,.hy-b2{min-height:54px;padding:6px 14px;border-radius:18px;font-size:16px;font-weight:700;line-height:1.2;transition:transform .15s var(--hy-o)}
+.hy-b{flex:1;background:#000;color:#fff}
+.hy-b2{border:2px solid #000;color:#000;font-size:15px;background:none}
+.hy-ls{display:flex;flex-wrap:wrap;gap:0 20px;margin:6px 0 -10px;position:relative}
+.hy-ls button{min-height:44px;font-size:14px;font-weight:600;color:#000;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.hy-hero button:focus-visible,.hy-hero input:focus-visible,.hy-hero textarea:focus-visible{outline:3px solid #000;outline-offset:2px}
+.hy-b:active,.hy-b2:active,.hy-ops button:active,.hy-notas button:active,.hy-kg button:active,.hy-r:active{transform:scale(.97)}
+.hy-kg{display:flex;align-items:center;gap:10px;margin-top:12px}
+.hy-kg button{width:48px;height:48px;border-radius:50%;background:#000;color:#fff;font-size:24px;line-height:1;flex:none;transition:transform .15s var(--hy-o)}
+.hy-kg label{display:flex;align-items:baseline;gap:6px;margin:0;color:#000;font-family:var(--font-d);font-size:20px;font-weight:700}
+.hy-kg input{width:104px;height:48px;padding:0;text-align:center;border:0;border-bottom:2px solid #000;border-radius:0;background:none;color:#000;font-family:var(--font-d);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.hy-kg input::-webkit-inner-spin-button,.hy-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hy-hero input::placeholder,.hy-hero textarea::placeholder{color:#6b6b70}
+.hy-lb,.hy-q label{margin:12px 0 6px;color:#000;font-size:14px;font-weight:500}
+.hy-in{height:54px;border:2px solid #000;border-radius:16px;background:#fff;color:#000;padding:0 16px;font-family:var(--font-d);font-size:24px;font-weight:700;-moz-appearance:textfield;appearance:textfield}
+.hy-hero textarea{border:2px solid #000;border-radius:14px;background:#fff;color:#000;padding:10px 12px;font-size:16px;line-height:1.4;resize:none;min-height:0}
+.hy-hero .hy-in:focus,.hy-hero textarea:focus,.hy-kg input:focus{border-color:#000}
+.hy-notas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.hy-notas button{height:54px;border-radius:16px;background:#000;color:#fff;font-family:var(--font-d);font-size:20px;font-weight:700;transition:transform .15s var(--hy-o)}
+.hy-ops{display:grid;gap:8px;margin-top:14px}
+.hy-ops.num{grid-template-columns:repeat(5,minmax(0,1fr))}
+.hy-ops button{min-height:48px;padding:8px 14px;border-radius:14px;background:#000;color:#fff;font-size:15px;font-weight:600;line-height:1.25;text-align:left;transition:transform .15s var(--hy-o)}
+.hy-ops.num button{text-align:center;padding:8px 4px}
+.hy-ops button[aria-pressed="true"],.hy-notas button[aria-pressed="true"]{background:#fff;color:#000}
+.hy-ends{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:13px;font-weight:500}
+.hy-qh{display:flex;align-items:center;justify-content:space-between;margin:-8px 0 2px -10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.hy-atras{width:44px;height:44px;display:grid;place-items:center;color:#000}
+.hy-qb{flex:none;background:#d98c33}.hy-qb i{background:#000}
+.hy-hero .hy-q h2{font-size:24px;line-height:1.14;font-weight:700;letter-spacing:-.02em;margin-top:18px}
+.hy-ok{width:92px;height:92px;fill:none;stroke:#000;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.hy-ok path{stroke-dasharray:1;stroke-dashoffset:0}
+.hy-mac{display:block;width:100%;text-align:left}
+.hy-kc{color:var(--tx2);font-size:15px}.hy-kc b{font-family:var(--font-d);font-size:24px;letter-spacing:-.02em;color:var(--tx);font-variant-numeric:tabular-nums;margin-right:4px}
+.hy-kc.over b{color:var(--red)}
+.hy-ms{display:flex;gap:14px;margin-top:10px}
+.hy-m{flex:1;min-width:0}.hy-m .t{display:flex;justify-content:space-between;gap:4px;font-size:13px;color:var(--tx2);margin-bottom:6px}.hy-m .t b{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums}
+.hy-h{font-family:var(--font-b);font-size:14px;font-weight:600;color:var(--tx2);letter-spacing:0;margin-bottom:4px}
+.hy-r{width:100%;min-height:58px;padding:6px 0;display:flex;align-items:center;gap:14px;text-align:left;border-bottom:1px solid var(--line);transition:transform .15s var(--hy-o)}
+.hy-r>i{width:12px;height:12px;border-radius:50%;flex:none;background:var(--k)}
+.hy-r .w{flex:1;min-width:0}.hy-r .w b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}.hy-r .w span{display:block;font-size:13px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hy-r .d{flex:none;font-size:14px;color:var(--tx2);font-variant-numeric:tabular-nums}
+.hy-r.ok{min-height:48px}.acc-body .hy-r:last-child{border-bottom:0}
+.hy-sac .dx-sac{padding:4px 0 0}
+.hy-push{display:flex;gap:12px;align-items:center;font-size:13px;color:var(--tx2)}.hy-push span{flex:1}
+@keyframes hyEntra{from{transform:translateY(36px) scale(.96);opacity:0}}
+@keyframes hySale{to{transform:translateY(-28px) scale(.96);opacity:0}}
+@keyframes hyVa{from{transform:translateX(16px);opacity:0}}
+@keyframes hyVuelve{from{transform:translateX(-16px);opacity:0}}
+@keyframes hyTraza{from{stroke-dashoffset:1}}
+.hy-hero.entra{animation:hyEntra .3s cubic-bezier(.23,1,.32,1)}
+.hy-hero.entra .hy-ok path{animation:hyTraza .3s .15s cubic-bezier(.23,1,.32,1) backwards}
+.hy-hero.sale{animation:hySale .2s cubic-bezier(.23,1,.32,1) forwards;z-index:30;pointer-events:none}
+.hy-q.va{animation:hyVa .2s cubic-bezier(.23,1,.32,1)}.hy-q.vuelve{animation:hyVuelve .2s cubic-bezier(.23,1,.32,1)}
+@media (prefers-reduced-motion:reduce){.hy *,.hy-hero.entra{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.dx-bar i,.dx-mb i,.dx-ck{transition:none}.dx-ck.pop{animation:none}}
 .miclk-r{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:220px;overflow:auto}
 .miclk-o{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;cursor:pointer}
 .miclk-o:hover,.miclk-o:focus-visible{border-color:var(--tx3)}
@@ -5450,7 +5478,6 @@ function dxOptChips(m,mh,esHoy,cerr,sn){
   if(!esHoy){const n=mealOptN(m,cur);return n>1?'<div class="dx-obj">Elegiste la opción '+n+'</div>':'';}
   return '<div class="dx-opts" role="group" aria-label="Opciones de '+esc(m.name||'esta comida')+'">'+L.map(o=>{const on=o.id===cur,n=mealOptN(m,o.id);
     return '<button class="planchip'+(on?' on':'')+'" data-act="dx-opt" data-mid="'+m.id+'" data-opt="'+o.id+'" aria-pressed="'+on+'">Opción '+n+(sn?'':' <span class="tiny">'+mealMacros(o).kcal+' kcal</span>')+'</button>';}).join('')+'</div>';}
-function dxOptHint(m,mh){const os=mealOpts(m);if(!os.length)return '';return '<div class="tiny">Opción '+mealOptN(m,mh.optOf?mh.id:m.id)+' · tienes '+(os.length+(mealConAlgo(m)?1:0))+' para elegir en Comidas</div>';}
 /* Ingredientes de la receta: [nombre, cantidad]. Acepta texto suelto (recetas viejas) u objetos {food,grams,unit}. */
 function dxIngQ(x){if(typeof x==='string')return [x,''];if(itMed(x))return [x.food||'',medFmt(x.med.n,+x.med.q)];const u=(x.unit==='g'||!x.unit)?foodU(x.food||''):x.unit;return [x.food||'',x.grams?(x.grams+' '+u):''];}
 /* Crédito de la foto en una línea (las de Wikimedia lo exigen); las de IA dicen «Imagen ilustrativa». */
@@ -5695,11 +5722,7 @@ function dxProyeccion(aid){const iso=todayISO(),p=athPlanOf(aid),e=nutriEntryFor
 /* Se nombra el total del menú: arriba se ve el OBJETIVO (que puede no ser igual a la suma del menú) y «cierras en
    2374 (+85 sobre tu plan)» con un objetivo de 2215 no cuadraba a la vista (prueba en teléfono 2026-11-04). */
 function dxProyTxt(pr){const a=Math.abs(pr.df);return '<div class="dx-proj">Con lo que agregaste o cambiaste hoy, si comes lo que falta de tu menú terminas con '+a+' kcal '+(pr.df>0?'más':'menos')+' de las que trae: '+pr.fin+' en vez de '+(pr.fin-pr.df)+' kcal.</div>';}
-/* Promedio de kcal y proteína de esta semana (de lunes a ayer: hoy aún no termina y bajaría la media). */
-function dxSemana(aid){const hoy=todayISO();let n=0,k=0,p=0;
-  for(let iso=weekStartISO(hoy);iso<hoy;iso=isoPlus(iso,1)){const e=nutriEntryFor(aid,iso);if(!nutriHasData(e)&&!dxLogsOf(aid,iso).length)continue;const t=consumedFor(aid,iso);n++;k+=t.kcal;p+=t.p;}
-  return n?{n,kcal:Math.round(k/n),p:Math.round(p/n)}:null;}
-/* Barras y anillo animados de su valor anterior al nuevo. render() reescribe el HTML, así que una transición CSS
+/* Barras animadas de su valor anterior al nuevo. render() reescribe el HTML, así que una transición CSS
    sola nunca se vería: se recuerda el último valor de cada [data-dxp] y, si cambió, se pinta primero el viejo y
    en el siguiente cuadro el nuevo. La primera vez no se anima (abrir la pantalla no debe ser un espectáculo cada
    vez) y con «reducir movimiento» del teléfono tampoco. */
@@ -5710,9 +5733,6 @@ function dxAnimar(){
     if(red||prev==null||prev===v)return;
     el.style.transition='none';el.style.setProperty('--v',prev);void el.getBoundingClientRect();el.style.transition='';el.style.setProperty('--v',v);});}
 function dxBar(key,cons,obj,color){const fr=obj?Math.min(1,cons/obj):0;return '<div class="dx-mb"><i data-dxp="'+key+'" style="--v:'+fr.toFixed(3)+';background:'+(obj&&cons>obj*1.05?'var(--red)':color)+'"></i></div>';}
-function dxRing(key,cons,tgt){const fr=tgt?Math.min(1,cons/tgt):0,over=tgt&&cons>tgt;
-  return '<div class="hx-ring"><svg viewBox="0 0 120 120" role="img" aria-label="Comido '+cons+' de '+tgt+' kcal"><circle cx="60" cy="60" r="50" class="hx-ring-bg"></circle><circle cx="60" cy="60" r="50" class="hx-ring-v'+(over?' over':'')+'" data-dxp="'+key+'" style="--v:'+fr.toFixed(3)+'"></circle></svg>'+
-    '<div class="hx-ring-t"><b>'+Math.abs(tgt-cons)+'</b><span>'+(over?'kcal de más':'kcal restan')+'</span></div></div>';}
 const DX_MACS=[['Proteína','p','#8f9cff'],['Carbohidratos','c','#52d98a'],['Grasas','f','#ffb45c']];
 /* Una línea registrada: «Alimento · cantidad» se parte en nombre y cantidad; la entrada rápida no trae cantidad. */
 /* Luis, 2026-12-18: con `sn` (atleta con rangos) el extra registrado no enseña kcal, ni macros, ni los gramos de «3 piezas (90 g)». */
@@ -6765,7 +6785,7 @@ function applyBrand(hex){
 }
 
 let route={view:'home',params:{}};
-function nav(view,params){_dxSacHoy=null;route={view,params:params||{}};render();window.scrollTo(0,0);}
+function nav(view,params){_dxSacHoy=null;_hySel=null;route={view,params:params||{}};render();window.scrollTo(0,0);}
 
 /* ---------- modal & toast ---------- */
 function openModal(title,bodyHTML,footHTML,opts){
@@ -6778,7 +6798,9 @@ function openModal(title,bodyHTML,footHTML,opts){
   setTimeout(()=>{try{fi.focus();}catch(e){}},60);
 }
 function closeModal(){const mr=$('#modal-root');const r=mr._returnFocus;mr.innerHTML='';if(r&&r.focus){try{r.focus();}catch(e){}}}
-function toast(msg,tone,campo){if(tone==='err'&&campo)marcarCampo(campo);const t=document.createElement('div');t.className='toast'+(tone==='err'?' err':'');t.innerHTML=(tone==='err'?I.x:I.check)+'<span>'+esc(msg)+'</span>';$('#toast-root').appendChild(t);const dur=tone==='err'?4000:2200;setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';},dur);setTimeout(()=>t.remove(),dur+400);}
+/* En «Hoy» se registran varias cosas seguidas y los avisos se apilaban sobre la tarjeta siguiente: ahí solo queda el último
+   de los que confirman (los errores y el de «Deshacer» se respetan). */
+function toast(msg,tone,campo){if(tone==='err'&&campo)marcarCampo(campo);if(tone!=='err'&&route.view==='ath-hoy')document.querySelectorAll('#toast-root .toast:not(.err):not(.undo)').forEach(x=>x.remove());const t=document.createElement('div');t.className='toast'+(tone==='err'?' err':'');t.innerHTML=(tone==='err'?I.x:I.check)+'<span>'+esc(msg)+'</span>';$('#toast-root').appendChild(t);const dur=tone==='err'?4000:2200;setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';},dur);setTimeout(()=>t.remove(),dur+400);}
 /* Aviso con «Deshacer» (auditoría 2026-11-24, F6): borrar un alimento, limpiar el dietocálculo o pisar los objetivos
    no pedían confirmación ni tenían vuelta atrás. Un diálogo de «¿seguro?» en cada borrado estorba; este aviso deja
    hacerlo de un toque y lo devuelve si fue sin querer. El botón no lleva data-act: #toast-root vive fuera de render()
@@ -7393,6 +7415,7 @@ function renderUnsafe(){
   shell.classList.toggle('side-col',u.role==='coach'&&sideColapsada());
   const cambiaSide=(_htmlSide!==sideHTML),cambiaTop=(_htmlTop!==topHTML);
   const cambioCuerpo=(_htmlBody!==bodyHTML||_cuerpoTocado);
+  const _hyA=hyAntes();
   if(cambiaSide&&cambiaTop&&cambioCuerpo){
     /* Cambio de vista: las tres piezas son distintas. Aquí NO se gana nada escribiendo
        por partes —se pagaría el análisis del HTML tres veces en vez de una—, así que se
@@ -7417,7 +7440,8 @@ function renderUnsafe(){
     window.scrollTo(0,_scrollY);
   }
   keepApply(); /* devuelve a los campos [data-keep] lo escrito y aún no guardado */
-  dxAnimar(); /* barras y anillo de «Comidas»/«Hoy» del valor anterior al nuevo */
+  dxAnimar(); /* barras de «Comidas»/«Hoy» del valor anterior al nuevo */
+  hyAnimar(_hyA); /* «Hoy»: sale la tarjeta anterior, entra la nueva */
   fotosFill(); /* fotos de progreso: piden su URL firmada después de pintar */
   _lastRenderView=route.view;
 }
@@ -7755,7 +7779,7 @@ Object.assign(ACTIONS,{
     toastUndo('Quitado: '+nomAtl((l.name||'').split(' · ')[0],atlSinNumeros(aid)),()=>{const dd=athData(aid);dd.logs.meals=dd.logs.meals||[];if(dd.logs.meals.some(m=>m.id===l.id))return;dd.logs.meals.push(l);syncMealAdd(aid,l);if(l.slot)dxTrasLog(aid,l.date,l.slot);saveStateCola();pinta();});},
   'dx-adh':el=>{const aid=getSession().userId,iso=el.dataset.d||todayISO(),e=nutriEntryMake(aid,iso),c=document.getElementById('dx_cmt');
     if(c&&c.value.trim()){e.comment=c.value.trim();keepClear('dx_cmt_'+iso);}
-    e.adherence=+el.dataset.v;e.adhManual=true;syncNutriRowE(aid,e);saveStateCola();toast('Guardado: '+e.adherence+' de 5. Tu coach la ve.');render();},
+    _hySel=null;e.adherence=+el.dataset.v;e.adhManual=true;syncNutriRowE(aid,e);saveStateCola();toast('Guardado: '+e.adherence+' de 5. Tu coach la ve.');render();},
   'dx-adh-auto':el=>{const aid=getSession().userId,iso=el.dataset.d||todayISO(),e=nutriEntryMake(aid,iso);e.adhManual=false;recomputeAdherenceFor(aid,iso);syncNutriRowE(aid,e);saveStateCola();render();},
   'dx-save':el=>{const aid=getSession().userId,iso=el.dataset.d||todayISO(),e=nutriEntryMake(aid,iso);e.comment=val('dx_cmt');keepClear('dx_cmt_'+iso);
     if(e.adherence==null)recomputeAdherenceFor(aid,iso,true);syncNutriRowE(aid,e);saveStateCola();toast('Comentario enviado a tu coach');render();},
@@ -11102,7 +11126,7 @@ function exListOpts(g){let o='';exListFor(g).forEach(l=>{o+='<option value="'+es
 /* Déficit de volumen DIRECTO por grupo para ESE atleta: series que faltan para su meta.
    Meta = volTargets si el coach la escribió a mano; si no, el piso de la banda de la matriz (prioridad × nivel × fase).
    Prioridad 0 o sin prioridad = el grupo no se programa, no cuenta como déficit.
-   A diferencia de athVolGlance, aquí SÍ entran los grupos con 0 series: un grupo priorizado y sin nada programado es justo el que hay que ver. */
+   Aquí SÍ entran los grupos con 0 series: un grupo priorizado y sin nada programado es justo el que hay que ver. */
 function volDeficit(aid){
   const out={};if(!aid)return out;
   const p=(athData(aid)||{}).profile||{},vol={};
@@ -11844,180 +11868,341 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)keepFlush()
 
 let DIETRES=null; /* último resultado del dietocálculo, para aplicar a objetivos */
 
-/* Resumen de volumen para el atleta — reutiliza muscleVolume + volumeRecMatrix + prioridades del perfil (sin cambiar la lógica) */
-function athVolGlance(aid){
-  const d=athData(aid),p=d.profile||{},exp=p.experience,phase=p.phase;
-  const vol=muscleVolume(aid);
-  let inRange=0,total=0,series=0;const flagged=[];
-  vol.filter(v=>v.d>0).forEach(v=>{
-    const prio=(p.priorities||{})[v.m];
-    if(prio===0||prio==null)return;
-    const mx=volumeRecMatrix(prio,exp,phase);
-    if(!mx)return;
-    total++;series+=v.d;
-    const tgt=(p.volTargets||{})[v.m];
-    const hasTgt=tgt!=null&&tgt!=='';
-    const ok=hasTgt?v.d>=(+tgt):(v.d>=mx.lo&&v.d<=mx.hi);
-    if(ok)inRange++;else flagged.push(v.m);
-  });
-  return{inRange,total,series,flagged};
+/* ===== «Hoy» del atleta: «Lo que sigue» (Luis, 2026-12-27) =====
+   Luis: «siento que hay mucho desaprovechado y funciones que no se usan o no importan, por ejemplo lo de volumen en
+   rango». Eligió entre tres prototipos la opción A: UNA tarjeta grande con lo que toca ahora, que al registrarse deja
+   pasar a la siguiente, y debajo el resto del día en una lista corta. Lo que decidió con él:
+   - En el inicio se quedan peso, pasos, comidas, entreno, calorías y macros, cierre del día y lo que pide el coach.
+   - Las comidas van en el orden del plan y SIN hora: «no suelo poner horarios a las comidas».
+   - Check-in de fatiga, cuestionarios y fotos solo aparecen cuando tocan (hyFatigaToca, formsPending, fotoPend), en
+     naranja, y con «Más tarde» se van casi al final del día.
+   - Se fueron de aquí «Volumen en rango» y los promedios de la semana; las medidas corporales viven en Progreso y los
+     suplementos en «Comidas». En 28 días de uso real (2026-12-27) hubo 0 medidas y 1 suplemento contra 141 entrenos.
+   La pantalla no guarda nada por su cuenta: cada botón llama a la misma acción que ya usaban «Comidas», «Mi rutina» o
+   los formularios. Lo único propio es el orden de HOY (lo que dejó para más tarde y si descansa), que es una
+   preferencia de esta pantalla y no un registro: vive en este teléfono y se olvida al cambiar el día. */
+const LS_HOY='lrc_hoy_v1';
+let _hyDia=null;   /* {aid, d, post:[ids], desc} */
+let _hySel=null;   /* {id, re}: la tarea que el atleta trajo a la tarjeta; re = ya estaba hecha y la está corrigiendo */
+let _hyQ=null;     /* {aid, id, w, paso, r}: cuestionario que se está contestando dentro de la tarjeta */
+let _hyNum={};     /* último valor pintado de cada [data-hyn], para que las cifras cuenten hasta la nueva */
+function hyDia(aid){
+  const t=todayISO();
+  if(!_hyDia){try{_hyDia=JSON.parse(localStorage.getItem(LS_HOY)||'null');}catch(e){}}
+  if(!_hyDia||_hyDia.aid!==aid||_hyDia.d!==t||!Array.isArray(_hyDia.post))_hyDia={aid,d:t,post:[],desc:false};
+  return _hyDia;
 }
-
-/* «Hoy» reordenado (Luis, 2026-11-03: «muchos datos mal aprovechados»; maqueta aprobada). Orden: nota del coach
-   arriba (antes iba al final), entreno sin guardar, comidas de hoy (anillo + macros + la SIGUIENTE comida con
-   «Ya la comí»), el entreno que toca, registro rápido en cuadritos y la semana con números que el atleta puede
-   usar (kcal y proteína promedio). Lo de nutrición que vivía aquí en acordeones (casillas, comida libre,
-   suplementos) se mudó a «Comidas». «Volumen en rango» pasó de tarjeta grande a una cifra de «Tu semana». */
-function hxNutriCard(aid){
-  const n=athPlanOf(aid);
-  if(planSinObjetivos(n))return '<div class="card mb16"><h3 class="u-m0 u-mb8">Comidas de hoy</h3><div class="empty"><b>Tu coach está preparando tu plan</b>Cuando defina tus calorías y macros los verás aquí.</div></div>';
-  /* Luis, 2026-12-18: un atleta con rangos no ve anillo, barras de macros ni «De N objetivo»: sin números no hay nada que restar */
-  const sn=atlSinNumeros(aid),tg=dxTgt(n),t=consumedToday(aid);
-  const macs=sn?'':DX_MACS.map(m=>'<div class="hx-m"><div class="t"><b>'+m[0]+'</b><span>'+dxN(t[m[1]])+' / '+dxN(tg[m[1]])+' g</span></div>'+dxBar('h-'+m[1],t[m[1]],tg[m[1]],m[2])+'</div>').join('');
-  let card='<div class="card hx-nut statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="hx-top"><h3>Comidas de hoy</h3><button class="hx-lnk" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Abrir diario →</button></div>'+
-    (sn?'':'<div class="hx-row">'+dxRing('h-ring',t.kcal,tg.kcal)+'<div class="hx-macs">'+macs+'</div></div>'+
-    '<div class="hx-f">De '+tg.kcal+' objetivo · '+t.kcal+' comido</div>')+'</div>';
-  const s=dxSigue(aid),iso=todayISO();
-  /* Luis, 2026-12-18: la comida que acaba de responder desde Hoy: «¿Cómo quedaste?» arriba de la que sigue, hasta que elija, la quite o salga de Hoy (nav lo borra) */
-  let sacRow='';if(sn&&_dxSacHoy&&_dxSacHoy.d===iso){const se=nutriEntryFor(aid,iso),sst=dxSt(se,_dxSacHoy.sid),ss0=dxSlots(athPlanOf(aid)).find(x=>x.id===_dxSacHoy.sid);
-    if(ss0&&sst&&(sst.s==='ok'||sst.s==='cambio'))sacRow='<div class="hx-sac"><div class="tiny">'+esc(ss0.name)+'</div>'+dxSacHTML(ss0,iso,sst)+'</div>';else _dxSacHoy=null;}
-  if(!s)return card+sacRow+'<div class="hx-next"><div class="h"><span class="dx-k">Comidas de hoy</span></div><div>Ya marcaste todas tus comidas. Cierra el día con tu calificación y un comentario para tu coach.</div><div class="hx-btns"><button class="btn btn-g" data-act="nav" data-view="ath-nutri" data-params=\'{}\'>Cerrar el día</button></div></div>';
-  const fijo=dxFijo(s),e=nutriEntryFor(aid,iso);let que='',kc=0;
-  if(fijo){const mh=mealHoy(s.meal,e&&e.swaps);kc=mealMacros(mh).kcal;que=mh.recipe?'<div class="hx-rec">'+recFotoHTML(mh.recipe.rid,'card')+'<div><b>'+esc(mh.recipe.name||s.name)+'</b><div class="hx-items"'+(sn?' data-sinnum-ok':'')+'>'+(mh.recipe.ingredients||[]).map(x=>{const q=dxIngQ(x);return '<span>'+esc(q[0])+(q[1]?' <i>'+esc(q[1])+'</i>':'')+'</span>';}).join('')+'</div></div></div>':(smaeHas(mh)?'<div>'+esc(smaeSummary(mh))+'</div>':'')+'<div class="hx-items">'+(mh.items||[]).map(it=>'<span'+(sn&&it.supp?' data-sinnum-ok':'')+'>'+esc(nomAtl(it.food,sn))+(it.qty?' <i>'+esc(qtyAtlR(it,rngOn(athPlanOf(aid))))+'</i>':'')+'</span>').join('')+'</div>';que=dxOptHint(s.meal,mh)+que;}
-  else{const tt=dxTarget(n,s);kc=tt.kcal;que=sn?'Tu coach no puso menú en esta comida: anota lo que comas.':'Te toca ≈ '+dxN(tt.p)+' g de proteína, '+dxN(tt.c)+' g de carbos y '+dxN(tt.f)+' g de grasa.';}
-  const pr=sn?null:dxProyeccion(aid);
-  return card+sacRow+'<div class="hx-next"><div class="h"><span class="dx-k">Sigue · '+esc(s.name)+'</span>'+(sn?'':'<span class="tiny">'+(fijo?'':'≈ ')+kc+' kcal</span>')+'</div>'+(s.time?'<div class="dx-hora">'+I.reloj+esc(s.time)+'</div>':'')+'<div>'+que+'</div>'+
-    '<div class="hx-q">¿Cómo te fue con esta comida?</div>'+dxRespHTML(s,iso,fijo,true)+
-    (fijo?'':'<button class="hx-lnk hx-add" data-act="dx-add-open" data-sid="'+esc(s.id)+'" data-d="'+iso+'">'+I.plus+' Prefiero anotar lo que comí</button>')+
-    (pr?dxProyTxt(pr):'')+'</div>';
+function hyDiaGuarda(){try{localStorage.setItem(LS_HOY,JSON.stringify(_hyDia));}catch(e){}}
+/* Semana del check-in de fatiga que toca pedir hoy, o null. Con el recordatorio encendido manda fqAviso. Sin él se pide
+   los 3 últimos días de la semana del bloque: antes salía como pendiente desde el primer día, cuando todavía no había
+   semana que contar, y un pendiente que nunca se quita se aprende a ignorar. El de la semana pasada sigue en «Cuestionarios». */
+function hyFatigaToca(aid){
+  if(!svcOf(aid).tr)return null;
+  if(fqRemCfg(aid).on){const a=fqAviso(aid);return a&&a.k==='toca'?a.w:null;}
+  const r=athData(aid).routine,t=todayISO();
+  if(!(r.days||[]).length||!fatiguePending(aid))return null;
+  const dia=r.startDate&&r.startDate<=t?daysBetweenISO(r.startDate,t)%7:isoDow(t)-1;
+  return dia>=4?weekOf(aid):null;
 }
-VIEWS['ath-hoy']=function(u){
-  const aid=u.id,d=athData(aid),hoyISO=todayISO();
-  const todayW=d.logs.weight.find(w=>w.date===hoyISO);
-  const todayS=(d.logs.steps||[]).find(s=>s.date===hoyISO);
-  const trainedToday=d.logs.workouts.filter(w=>w.date===hoyISO);
-  const sv=svcOf(aid),n=athPlanOf(aid);
-  /* ⚠ La palomita de cada día se mide contra la SEMANA en curso (s61), no solo contra hoy. */
-  const wp=weekProgress(aid),dias=[];
-  d.routine.days.forEach(day=>{
-    const wd=wp.byDay[day.id],md=wp.missDay[day.id],hoy=trainedToday.some(w=>w.dayId===day.id);
-    const enCurso=wdraftDirty(WDRAFT)&&WDRAFT.aid===aid&&WDRAFT.dayId===day.id;
-    const sub=enCurso?'sin guardar · continúa donde ibas'
-      :diaContTxt(day)+(wd?' · hecho '+(hoy?'hoy':'el '+fmtDow(wd.date))+(wd.partial?' (incompleta)':''):md?' · no la hiciste · '+missLbl(md.reason).toLowerCase():'');
-    dias.push({id:day.id,enCurso,hecho:!!wd,falta:!!md,ult:wd?wd.date+'|'+day.name+'|'+(hoy?'hoy':'el '+fmtDow(wd.date)):null,html:'<button class="userbtn u-mb8" data-act="wlog-start" data-day="'+day.id+'">'+
-      '<span class="ava" style="background:'+(enCurso?'var(--blue)':wd?'var(--green)':md?'var(--danger-08)':'var(--card2)')+';color:'+(enCurso||wd?'#0d1015':md?'var(--red)':'var(--tx2)')+';border:1px solid var(--line2)">'+(enCurso?'▶':wd?'✓':md?'✕':(day.exercises.length||bqDe(day).length))+'</span>'+
-      '<span class="who"><b>'+esc(day.name)+'</b><span>'+sub+'</span></span><span class="arr">→</span></button>'});
+/* Todas las tareas de hoy, hechas o no, en el orden en que se piden. `t` es el título de la tarjeta y `n` el de la lista;
+   `ir` = atributos del botón de la lista cuando la tarea ya hecha se corrige en otra pantalla. */
+function hyTareas(aid){
+  const d=athData(aid),iso=todayISO(),sv=svcOf(aid),n=athPlanOf(aid),D=hyDia(aid),sn=atlSinNumeros(aid);
+  /* peso */
+  const pw=d.logs.weight.find(w=>w.date===iso),lw=lastWeight(aid);
+  const peso={id:'peso',k:'peso',n:'Peso en ayunas',t:'Pésate',done:!!pw,res:pw?pw.kg+' kg':'',
+    d:lw&&!pw?(lw.date===isoPlus(iso,-1)?'Ayer pesaste ':'Tu último peso: ')+lw.kg+' kg'+(lw.date===isoPlus(iso,-1)?'':', '+fmtDate(lw.date)):'Al despertar, en ayunas'};
+  /* lo que pide el coach */
+  const coa=[],w=hyFatigaToca(aid);
+  if(w)coa.push({id:'chk',k:'coa',g:'chk',n:'Check-in de fatiga',d:'1 minuto. Con esto tu coach ajusta tus series.',w});
+  else if(sv.tr&&fatigueLogs(aid).some(e=>e.date===iso))coa.push({id:'chk',k:'coa',done:true,n:'Check-in de fatiga',res:'Enviado',ir:'data-act="fq-open"'});
+  const fp=formsPending(aid);
+  formsOf(aid).forEach(f=>{
+    if(!f||f.active===false)return;
+    if(fp.indexOf(f)>=0){coa.push({id:'f:'+f.id,k:'coa',g:'cue',n:f.title,d:f.desc||'Cuestionario de tu coach, '+plural((f.qs||[]).length,'pregunta','preguntas'),f});return;}
+    const p=fmPeriod(f,iso),a=p&&fmAnswer(aid,f.id,p.key);
+    if(a&&a.date===iso)coa.push({id:'f:'+f.id,k:'coa',done:true,n:f.title,res:'Enviado',ir:'data-act="form-open" data-fid="'+esc(f.id)+'"'});
   });
-  /* El día que toca = el que está a medias o el primero de la rutina sin hacer esta semana (ver «Entreno de hoy»
-     abajo). Los demás, plegados: antes salían todos iguales y el atleta tenía que deducir cuál seguía. */
-  /* El borrador ya no se pierde, pero hay que poder VOLVER a él. */
-  const _wdName=wdraftDayName(aid),_wdEdit=!!(WDRAFT&&WDRAFT.editing);
-  const _wdDay=(WDRAFT&&WDRAFT.date&&WDRAFT.date!==hoyISO)?WDRAFT.date:null;
-  const wdUI=_wdName?'<div class="coachnote u-bl-blue u-ptr" data-act="wlog-resume"><b class="u-c-blue">'+(_wdEdit?'Correcciones sin guardar · ':'Entreno sin guardar · ')+esc(_wdName)+(_wdDay?' · '+fmtDate(_wdDay):'')+'</b>'+(_wdEdit?'Cambiaste algo de tu registro '+(_wdDay?'del '+fmtDateFull(_wdDay):'de hoy')+' y todavía no lo has guardado. Toca aquí para terminar y pulsar «Guardar cambios».':'Tienes series anotadas que todavía no has guardado. Toca aquí para continuar y pulsar «Guardar entrenamiento».')+'</div>':'';
-
-  const chev='<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>';
-  const acc=(id,title,tag,inner,open)=>'<details class="acc" id="'+id+'"'+(open?' open':'')+'><summary>'+title+(tag?'<span class="acc-tag">'+tag+'</span>':'')+chev+'</summary><div class="acc-body">'+inner+'</div></details>';
-  /* Arriba de todo, lo que el coach le dice (maqueta 2026-11-03): el mensaje del chat sin leer más reciente
-     (toca → Mensajes, que en el teléfono ya no está en la barra) y la indicación de la semana o la nota del plan. */
-  const _sinLeer=chatOf(aid).filter(m=>m.from==='coach'&&!m.read).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
-  const hxCoach=(et,txt,extra)=>'<div class="hx-coach"'+(extra||'')+'><span class="hx-coach-av" aria-hidden="true">LR</span><span class="hx-coach-t"><b>'+et+'</b><span>'+txt+'</span></span></div>';
-  const coachnote=(_sinLeer?hxCoach('Mensaje de tu coach · '+esc(fmtChatDay(_sinLeer.ts).toLowerCase())+' '+fmtTime(_sinLeer.ts),esc(String(_sinLeer.text||'').slice(0,160))+(String(_sinLeer.text||'').length>160?'…':'')+' <u>Responder</u>',' role="button" tabindex="0" data-act="nav" data-view="ath-chat"'):'')+
-    ((sv.tr&&d.routine.weekNote)?hxCoach('Tu coach · esta semana',esc(d.routine.weekNote)):((!sv.tr&&notaAtleta(n.notes))?hxCoach('Nota de tu coach',esc(notaAtleta(n.notes))):''));
-
-  /* Entreno de hoy, compacto como la maqueta: la sesión que toca con «Empezar» y lo demás plegado en «Hacer otro día». */
-  let entrenoUI='';
-  if(dias.length){
-    const sug=dias.find(x=>x.enCurso)||dias.find(x=>!x.hecho&&!x.falta)||null,otros=dias.filter(x=>x!==sug);
-    const pips=wp.total?'<div class="wkp-pips mb12">'+d.routine.days.map(day=>{const b=wp.byDay[day.id];return '<i class="'+(b?(b.partial?'on half':'on'):wp.missDay[day.id]?'miss':'')+'"></i>';}).join('')+'</div>':'';
-    let main='';
-    if(sug){const day=d.routine.days.find(x=>x.id===sug.id);
-      main='<div class="hx-tr"><div><b>'+esc(day.name)+'</b><span>'+(sug.enCurso?'sin guardar · sigue donde ibas':diaContTxt(day)+' · la toca hoy según tu semana')+'</span></div>'+
-        '<button class="btn '+((sv.nu&&dxSigue(aid))?'btn-o':'btn-p')+'" data-act="wlog-start" data-day="'+day.id+'">'+(sug.enCurso?'Continuar':'Empezar')+'</button></div>';}
-    else if(wp.complete)main='<div class="wkp-msg mb12">'+I.check+' ¡Semana completa! Ya hiciste todas tus sesiones.</div>';
-    const ult=otros.filter(x=>x.hecho).map(x=>x.ult).sort().pop();
-    const otrosUI=otros.length?'<details class="hx-otros" id="hx-otros"><summary>'+(sug?'Hacer otro día':'Ver tus días')+(ult?' · '+esc(ult.split('|')[1])+' hecho '+esc(ult.split('|')[2]):'')+'</summary><div class="mt8">'+otros.map(x=>x.html).join('')+'</div></details>':'';
-    entrenoUI=pips+main+'<div class="hx-links">'+(otrosUI||'<span></span>')+'<button class="hx-miss" data-act="miss-ask">No pude entrenar</button></div>';
+  const wk=sv.nu&&!planSinObjetivos(n)?nsSemanaAth():null;
+  if(wk){const r=nsResp(aid,wk);
+    if(!r||!r.reg)coa.push({id:'ns',k:'coa',g:'cue',n:'Tu semana de nutrición',t:'¿Cómo registraste tu comida?',d:'Del '+fmtDate(wk)+' al '+fmtDate(addDaysISO(wk,6))+'. Tu coach lo usa para decidir si ajusta tu plan.',wk});
+    else if(r.date===iso)coa.push({id:'ns',k:'coa',done:true,n:'Tu semana de nutrición',res:'Enviado',ir:'data-act="nav" data-view="ath-nutri" data-params=\'{}\''});}
+  if(fotoPend(aid))coa.push({id:'fot',k:'coa',g:'fot',n:'Fotos de progreso',d:'Frente, lado y espalda. Solo las ven tú y tu coach.'});
+  else if(fotoCfg(aid).cada&&fotoTomas(aid).some(x=>x.date===iso))coa.push({id:'fot',k:'coa',done:true,n:'Fotos de progreso',res:'Enviadas',ir:'data-act="nav" data-view="ath-prog" data-params=\'{}\''});
+  /* comidas, en el orden del plan. Un plan sin objetivos solo enseña las comidas que el coach ya llenó. */
+  let com=[];
+  if(sv.nu){
+    const e=nutriEntryFor(aid,iso),logs=dxLogsOf(aid,iso),ss=dxSlots(n).filter(s=>!planSinObjetivos(n)||dxFijo(s));
+    com=ss.map((s,i)=>{
+      const fijo=dxFijo(s),st=dxSt(e,s.id),done=dxResp(s,e,logs),mh=fijo?mealHoy(s.meal,e&&e.swaps):null;
+      const kc=fijo?mealMacros(mh).kcal:dxTarget(n,s).kcal;
+      const que=!fijo?(sn?'Anota lo que comas':'A tu elección'):mh.recipe?(mh.recipe.name||''):(mh.items||[]).length?mh.items.map(it=>nomAtl(it.food,sn)).join(', '):smaeSummary(mh);
+      const anot=!fijo&&logs.some(l=>l.slot===s.id);
+      return{id:'m:'+s.id,k:'com',n:s.name,d:que,s,mh,fijo,kc,i:i+1,de:ss.length,done,st,der:sn||!kc?'':(fijo?'':'≈ ')+kc.toLocaleString('es-MX')+' kcal',
+        res:!done?'':anot?'Anotada':DX_RESP[st&&DX_RESP[st.s]?st.s:(fijo?'ok':'aprox')],
+        ir:done&&anot?'data-act="nav" data-view="ath-nutri" data-params=\'{}\'':''};});
   }
-  const entreno=sv.tr?'<div class="card mb16"><div class="hx-top"><h3>Entreno de hoy</h3><span class="tiny">'+(wp.total?wp.done+' de '+wp.total+' esta semana':esc(d.routine.name||''))+'</span></div>'+entrenoUI+'</div>':'';
-
-  /* REGISTRO RÁPIDO: cada cuadrito abre su formulario. Sustituye a la lista de «Pendiente hoy» y a los acordeones
-     de nutrición: lo pendiente se pinta en naranja aquí mismo. */
-  const tile=(attrs,k,v,s,cls)=>'<button class="hx-tile'+(cls?' '+cls:'')+'" '+attrs+'><span class="k">'+k+'</span><span class="v">'+v+'</span>'+(s?'<span class="s">'+s+'</span>':'')+'</button>';
-  const rate=d.logs.weight.length?weeklyRate(aid,3):null,lw=lastWeight(aid),ls=lastSteps(aid);
-  const tiles=[];
-  tiles.push(tile('data-act="acc-open" data-acc="acc-peso"','Peso de hoy',todayW?todayW.kg+' <small>kg</small>':(lw?'<small>último</small> '+lw.kg+' <small>kg</small>':'Anotar'),
-    todayW?'anotado hoy':'en ayunas, al despertar',todayW?'':'soft')); /* el ritmo kg/sem ya sale en «Tu semana» (A5, 2026-11-24) */
-  tiles.push(tile('data-act="acc-open" data-acc="acc-peso"','Pasos de hoy',todayS?String(todayS.steps):'Anotar',ls&&!todayS?'último '+ls.steps:'',todayS?'':'soft'));
-  if(sv.nu){const sc=suppAthCard(aid);if(sc&&sc.tot)tiles.push(tile('data-act="nav" data-view="ath-nutri" data-params=\'{}\'','Suplementos',sc.n+' <small>de '+sc.tot+'</small>',sc.n<sc.tot?'toca para marcarlos':'todos tomados',''));}
-  /* con el recordatorio semanal encendido lo pide el aviso de arriba (fqAvisoCard); el cuadrito además
-     lo pediría desde el primer día de la semana, cuando todavía no hay nada que contar */
-  if(sv.tr&&!fqRemCfg(aid).on&&fatiguePending(aid))tiles.push(tile('data-act="acc-open" data-acc="acc-fatiga"','Pendiente','Check-in de fatiga','1 min · tu coach ajusta tus series con él','pend'));
-  formsPending(aid).forEach(f=>tiles.push(tile('data-act="form-open" data-fid="'+esc(f.id)+'"','Pendiente',esc(f.title),'cuestionario de tu coach','pend')));
-  if(fotoPend(aid))tiles.push(tile('data-act="foto-subir" data-aid="'+aid+'"','Pendiente','Fotos de progreso','frente, lado y espalda · te las pide tu coach','pend'));
-  const tilesUI='<div class="hx-sec">Registro rápido</div><div class="hx-tiles">'+tiles.join('')+'</div>';
-
-  /* TU SEMANA */
-  const stats=[];
-  if(sv.tr){const ww=weekWorkouts(aid),pend=weekPendInfo(aid,ww);
-    stats.push('<div class="stat statlink" data-act="nav" data-view="ath-prog" data-params=\'{}\'><div class="k">Entrenos</div><div class="v">'+ww.done+'<small> / '+ww.total+'</small></div><div class="sub"><span class="'+pend.cls+'">'+pend.txt+'</span></div></div>');}
-  if(sv.nu&&!planSinObjetivos(n)&&!atlSinNumeros(aid)){const sm=dxSemana(aid),tg=dxTgt(n);
-    stats.push('<div class="stat statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="k">Kcal promedio</div><div class="v">'+(sm?sm.kcal:'—')+'</div><div class="sub">'+(sm?sm.n+' día'+(sm.n>1?'s':'')+' · objetivo '+tg.kcal:'sin días registrados aún')+'</div></div>');
-    stats.push('<div class="stat statlink" data-act="nav" data-view="ath-nutri" data-params=\'{}\'><div class="k">Proteína promedio</div><div class="v">'+(sm?sm.p+'<small> g</small>':'—')+'</div><div class="sub">objetivo '+dxN(tg.p)+' g</div></div>');}
-  if(d.logs.weight.length){const rcls=rate?pesoCls(aid,rate.delta,rate.avg0):'';
-    stats.push('<div class="stat statlink" data-act="nav" data-view="ath-prog" data-params=\'{}\'><div class="k">Ritmo de peso</div><div class="v '+rcls+'">'+(rate?(rate.delta>0?'+':'')+rate.delta.toFixed(2)+'<small> kg/sem</small>':'—')+'</div><div class="sub">'+(rate?(rate.pct>0?'+':'')+rate.pct.toFixed(2)+'% de tu peso/sem':'necesita 2 semanas con ≥3 pesajes')+'</div></div>');}
-  if(sv.tr){const vg=athVolGlance(aid);if(vg.total)stats.push('<div class="stat statlink" data-act="nav" data-view="ath-rutina" data-params=\'{}\'><div class="k">Volumen en rango</div><div class="v">'+vg.inRange+'<small> / '+vg.total+' grupos</small></div><div class="sub">'+(vg.inRange===vg.total?'todo en rango ✓':vg.flagged.length+' fuera de rango')+'</div></div>');}
-  /* Desde 2 cifras, siempre 2 columnas: en el teléfono 3-4 columnas dejaban los números aplastados. */
-  const statStrip=stats.length?'<div class="hx-sec">Tu semana</div><div class="grid g2 hx-week mb16">'+stats.join('')+'</div>':'';
-
-  /* data-keep: lo tecleado sobrevive a render(). El aviso «en kg» solo si captura sus cargas en lb. */
-  const pesoPasosInner='<label class="u-dblock u-mb8">Peso corporal de hoy <span class="hint u-ml8">opcional · al despertar, en ayunas'+(weightUnitForAid(aid)==='lb'?' · en kg':'')+'</span></label><div class="u-dflex u-gap12 u-mb20"><input id="w_today" data-keep="w_today" type="number" step="0.1" placeholder="'+(lastWeight(aid)?lastWeight(aid).kg:'kg')+'" value="'+(todayW?todayW.kg:'')+'"><button class="btn btn-p" data-act="weight-save">Guardar</button></div><button class="btn btn-g btn-sm" style="margin:-8px 0 18px" data-act="weight-back">Días anteriores</button>'+
-    '<label class="u-dblock u-mb8">Pasos de hoy <span class="hint u-ml8">opcional · total del día</span></label><div class="u-dflex u-gap12"><input id="s_today" data-keep="s_today" type="number" step="100" min="0" placeholder="'+(lastSteps(aid)?lastSteps(aid).steps:'pasos')+'" value="'+(todayS?todayS.steps:'')+'"><button class="btn btn-p" data-act="steps-save">Guardar</button></div><p class="tiny mt8">Copia el total de tu móvil, reloj o pulsera. Sirve para valorar tu actividad diaria.</p><button class="btn btn-g btn-sm mt8" data-act="steps-back">Días anteriores</button>';
-
-  const todayM=measureLogs(aid).find(m=>m.date===hoyISO);
-  const lm=lastMeasure(aid);
-  const measuresInner='<p class="tiny mb16">Mídete relajado y por la mañana. Ideal 1×/mes, con la misma cinta y en el mismo punto. Deja en blanco lo que no midas.</p>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px">'+
-    MEASURE_SET.map(ms=>'<div><label class="u-dblock u-mb8">'+ms[1]+' <span class="hint">cm</span></label><input id="ms_'+ms[0]+'" data-keep="ms_'+ms[0]+'" type="number" step="0.1" min="0" placeholder="'+(lm&&lm[ms[0]]!=null?lm[ms[0]]:'cm')+'" value="'+(todayM&&todayM[ms[0]]!=null?todayM[ms[0]]:'')+'"></div>').join('')+
-    '</div><button class="btn btn-p mt16 u-w100" data-act="measures-save">'+I.check+' Guardar medidas</button>'+
-    (lm?'<p class="tiny mt8">Último registro: '+fmtDate(lm.date)+'</p>':'');
-
-  const fatInner=sv.tr?(function(){
-    const rc=fqRemCfg(aid),av=fqAviso(aid),last=fatigueLast(aid);
-    const pf=rc.on?!!(av&&av.k==='toca'):fatiguePending(aid);
-    /* encendido, sin nada pendiente y sin respuesta en la semana en curso: no está «completado», solo no le toca aún */
-    if(rc.on&&!pf&&fatiguePending(aid)){
-      const nx=fqProxima(rc);
-      return '<div class="u-dflex u-gap12 u-aic u-wrap"><span class="badge volt">Te toca el '+fqDia(nx)+'</span><p class="muted" style="flex:1;min-width:160px">Tu coach lo usa para decidir si subir, mantener o bajar tus series.</p>'+
-        '<button class="btn btn-g" data-act="fq-open">'+(av?'Contestar hoy':'Abrir')+'</button></div>';
+  /* entreno: el que dejó a medias o el primero de la rutina sin hacer esta semana. La app no sabe qué días entrena cada
+     quien, así que el atleta puede decir «Hoy descanso»; no se guarda como falta (para eso está «No pude entrenar»). */
+  let ent=null;
+  if(sv.tr&&(d.routine.days||[]).length){
+    const wp=weekProgress(aid),dias=d.routine.days,nom=x=>x.dayName||(dias.find(y=>y.id===x.dayId)||{}).name||'Entreno',ir='data-act="nav" data-view="ath-rutina" data-params=\'{}\'';
+    const borr=wdraftDirty(WDRAFT)&&WDRAFT.aid===aid&&!WDRAFT.editing&&(!WDRAFT.date||WDRAFT.date===iso)?dias.find(x=>x.id===WDRAFT.dayId):null;
+    const hoy=d.logs.workouts.filter(x=>x.date===iso),hecho=hoy.find(x=>!isMissed(x)),falta=hoy.find(isMissed);
+    const sig=dias.find(x=>!wp.byDay[x.id]&&!wp.missDay[x.id])||null,sem=wp.done+' de '+wp.total+' esta semana';
+    if(borr)ent={id:'ent',k:'ent',n:borr.name,d:'Tienes series anotadas que todavía no has guardado.',day:borr,borr:true};
+    else if(hecho)ent={id:'ent',k:'ent',n:nom(hecho),done:true,res:'Hecho',ir};
+    else if(falta)ent={id:'ent',k:'ent',n:nom(falta),done:true,res:'No pudiste',ir};
+    else if(D.desc)ent={id:'ent',k:'ent',n:'Entreno',done:true,res:'Hoy descansas',ir:'data-act="hy-descanso" data-v=""'};
+    else if(sig)ent={id:'ent',k:'ent',n:sig.name,d:diaContTxt(sig)+' · '+sem,day:sig};
+  }
+  /* pasos y cierre, siempre al final */
+  const ps=(d.logs.steps||[]).find(s=>s.date===iso),lp=lastSteps(aid);
+  const pas={id:'pas',k:'pas',n:'Pasos',done:!!ps,res:ps?(+ps.steps).toLocaleString('es-MX'):'',
+    d:lp&&!ps?(lp.date===isoPlus(iso,-1)?'Ayer hiciste ':'Tu último registro: ')+(+lp.steps).toLocaleString('es-MX'):'Total de tu celular o reloj'};
+  let fin=null;
+  if(com.length){const e=nutriEntryFor(aid,iso),man=!!(e&&e.adhManual&&e.adherence!=null);
+    fin={id:'fin',k:'fin',n:'Cierra el día',d:'Califica cómo te fue',done:man,res:man?Math.round(e.adherence)+' de 5':'',e};}
+  const post=x=>!x.done&&D.post.indexOf(x.id)>=0,medio=com.slice();
+  if(ent&&!ent.borr)medio.splice(Math.min(1,medio.length),0,ent);
+  const antes=[].concat(ent&&ent.borr?[ent]:[],[peso],coa);
+  return [].concat(antes.filter(x=>!post(x)),medio,antes.filter(post),[pas],fin?[fin]:[]);
+}
+/* Preguntas del cuestionario que se contesta dentro de la tarjeta, una por una: el check-in de fatiga y los que arma el
+   coach comparten el mismo recorrido. En el de fatiga todas llevan respuesta (de ahí sale el puntaje); en los del coach
+   se puede saltar, como en su formulario. */
+const HY_FQ={f:'¿Cómo estuvo tu energía?',s:'¿Cómo dormiste?',d:'Dolor muscular general',st:'Nivel de estrés',a:'Estado de ánimo'};
+function hyPreguntas(t){
+  if(t.id!=='chk')return (t.f.qs||[]).map(q=>{
+    if(q.t==='scale'){const ops=[];for(let v=+q.min;v<=+q.max;v++)ops.push([v,String(v)]);return{id:q.id,q:q.q,ops,num:true,lo:q.lo,hi:q.hi,salta:true};}
+    return{id:q.id,q:q.q,ops:q.t==='choice'?(q.opts||[]).map(o=>[o,o]):null,salta:true};});
+  const uno=[];for(let v=1;v<=10;v++)uno.push([v,String(v)]);
+  return FQ_ITEMS.map(it=>({id:it[0],q:HY_FQ[it[0]]||it[1],ops:it[2]})).concat([
+    {id:'inj',q:'En los últimos 7 días me sentí vulnerable a lesiones',ops:FQ_INJ},
+    {id:'loc',q:'Dolor muscular después de las sesiones',ops:FQ_LOC},
+    {id:'rpe',q:'Esfuerzo medio de tus sesiones, del 1 al 10',ops:uno,num:true,lo:'Muy fácil',hi:'Máximo'},
+    {id:'perf',q:'Tu rendimiento esta semana',ops:FQ_PERF},
+    {id:'hunger',q:'Tu hambre esta semana',ops:FQ_HUNGER},
+    {id:'c',q:'¿Algo que tu coach deba saber?',ops:null,ayuda:'Trabajo, viajes, molestias. Es opcional.'}]);
+}
+/* Dibujo de cada tarjeta: SVG propio y plano, recortado en la esquina. Es lo que dice de un vistazo qué toca. */
+const HY_G={
+  ent:'<circle cx="118" cy="110" r="98" fill="#0785b8"/><circle cx="110" cy="110" r="98"/><circle cx="110" cy="110" r="78" fill="none" stroke="#2f2f34" stroke-width="5"/><path d="M46 78a72 72 0 0 1 46-38" fill="none" stroke="#6a6a72" stroke-width="5" stroke-linecap="round"/><circle cx="110" cy="110" r="34" fill="#00aeef"/><circle cx="110" cy="110" r="15"/><circle cx="60" cy="146" r="9" fill="#00aeef"/><circle cx="160" cy="146" r="9" fill="#00aeef"/><circle cx="110" cy="50" r="9" fill="#00aeef"/>',
+  com:'<circle cx="118" cy="114" r="98" fill="#c9c9c4"/><circle cx="110" cy="110" r="98" fill="#fff"/><circle cx="110" cy="110" r="74" fill="#e4e4df"/><path d="M110 110V46a64 64 0 0 1 55 96z" fill="#52d98a"/><path d="M110 110l55 32a64 64 0 0 1-110 0z" fill="#8f9cff"/><path d="M110 110 55 142a64 64 0 0 1 55-96z" fill="#ffb45c"/>',
+  peso:'<rect x="16" y="20" width="190" height="180" rx="34" fill="#6d7af0"/><rect x="10" y="14" width="190" height="180" rx="34"/><path d="M48 166a56 56 0 0 1 112 0z" fill="#8f9cff"/><path d="M104 164 124 126" stroke="#000" stroke-width="6" stroke-linecap="round"/>',
+  pas:'<g transform="translate(-18 6) rotate(14 80 130)"><ellipse cx="78" cy="112" rx="29" ry="42"/><ellipse cx="80" cy="180" rx="20" ry="23"/></g><g transform="translate(66 -34) rotate(14 80 130)"><ellipse cx="78" cy="112" rx="29" ry="42"/><ellipse cx="80" cy="180" rx="20" ry="23"/></g>',
+  fin:'<circle cx="110" cy="110" r="96" fill="#a9d040"/><path d="M150 176A84 84 0 1 1 96 28a68 68 0 0 0 54 148z"/>',
+  chk:'<circle cx="118" cy="114" r="98" fill="#d98c33"/><circle cx="110" cy="110" r="98"/><path d="M24 122h36l16 26 26-62 20 48 12-12h62" fill="none" stroke="#ffb45c" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>',
+  cue:'<g transform="rotate(-10 110 110)"><rect x="42" y="14" width="156" height="190" rx="20" fill="#d98c33"/><rect x="34" y="8" width="156" height="190" rx="20"/><path d="M62 104l9 9 16-20M62 152l9 9 16-20" fill="none" stroke="#ffb45c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M106 104h56M106 152h40" stroke="#fff" stroke-width="9" stroke-linecap="round"/></g>',
+  fot:'<rect x="20" y="52" width="196" height="140" rx="28" fill="#d98c33"/><rect x="12" y="44" width="196" height="140" rx="28"/><circle cx="110" cy="116" r="50" fill="#ffb45c"/><circle cx="110" cy="116" r="34"/><circle cx="98" cy="104" r="9" fill="#fff"/>'};
+function hyTarjeta(t,cuerpo,op){
+  op=op||{};
+  return '<section class="hy-hero k-'+t.k+(op.cls?' '+op.cls:'')+'" data-hyk="'+esc(op.key||t.id)+'">'+(op.sinDibujo?'':'<svg class="hy-g" aria-hidden="true" viewBox="0 0 220 220">'+(HY_G[t.g||t.k]||'')+'</svg>')+cuerpo+'</section>';
+}
+function hyPreguntaCard(t){
+  const P=hyPreguntas(t),i=Math.max(0,Math.min(_hyQ.paso,P.length-1)),p=P[i],v=_hyQ.r[p.id],ult=i===P.length-1;
+  const kk='hy_q_'+t.id+'_'+p.id;
+  const inner=p.ops?'<div class="hy-ops'+(p.num?' num':'')+'" role="group" aria-label="'+esc(p.q)+'">'+p.ops.map((o,j)=>'<button type="button" data-act="hy-op" data-j="'+j+'" aria-pressed="'+(v===o[0])+'">'+esc(o[1])+'</button>').join('')+'</div>'+
+      (p.num&&(p.lo||p.hi)?'<div class="hy-ends"><span>'+esc(p.lo||'')+'</span><span>'+esc(p.hi||'')+'</span></div>':'')
+    :'<label for="hy_txt">'+esc(p.ayuda||'Escríbelo con tus palabras.'+(p.salta?' Es opcional.':''))+'</label><textarea id="hy_txt" rows="4" data-keep="'+esc(kk)+'">'+esc(v||'')+'</textarea>';
+  const bt=ult?'<button type="button" class="hy-b" data-act="hy-sig">Enviar a mi coach</button>':!p.ops?'<button type="button" class="hy-b" data-act="hy-sig">Siguiente</button>':'';
+  return hyTarjeta(t,'<div class="hy-qh"><button type="button" class="hy-atras" data-act="hy-atras" aria-label="'+(i?'Volver a la pregunta anterior':'Salir del cuestionario')+'">'+I.back+'</button><span>'+(i+1)+' de '+P.length+'</span></div>'+
+    '<div class="hy-qb"><i data-dxp="hy-q" style="--v:'+((i+1)/P.length).toFixed(3)+'"></i></div>'+
+    '<div class="hy-q" data-hyp="'+i+'"><h2>'+esc(p.q)+'</h2>'+inner+(bt?'<div class="hy-bts">'+bt+'</div>':'')+(p.salta&&p.ops&&!ult?'<div class="hy-ls"><button type="button" data-act="hy-sig">Saltar pregunta</button></div>':'')+'</div>',{key:t.id+':q',sinDibujo:true,cls:'preg'});
+}
+function hyHero(aid,t){
+  if(_hyQ&&_hyQ.aid===aid&&_hyQ.id===t.id&&!t.done)return hyPreguntaCard(t);
+  const d=athData(aid),iso=todayISO(),sn=atlSinNumeros(aid),n=athPlanOf(aid),tt=t.t||t.n||'',N=tt.length;
+  const b=(txt,at,cls)=>'<button type="button" class="'+(cls||'hy-b')+'" '+at+'>'+txt+'</button>';
+  const ls=L=>{L=L.filter(Boolean);return L.length?'<div class="hy-ls">'+L.join('')+'</div>':'';};
+  const lnk=(txt,at)=>'<button type="button" '+at+'>'+txt+'</button>';
+  const tarde=t.done||hyDia(aid).post.indexOf(t.id)>=0?'':b('Más tarde','data-act="hy-tarde" data-id="'+esc(t.id)+'"','hy-b2');
+  let lbl='',det=esc(t.d||''),mas='',bts='',lks='';
+  if(t.k==='peso'){
+    const hoy=d.logs.weight.find(w=>w.date===iso),lw=lastWeight(aid),v=hoy?hoy.kg:lw?lw.kg:'',f=hoy?'':pesajesFaltan(aid);
+    lbl='Al despertar';if(hoy)det='Ya lo anotaste. Corrígelo si te equivocaste.';else if(f)det=f;
+    /* La casilla trae el último peso para que sumar o restar sea de uno o dos toques, y el botón dice la cifra que va a
+       guardar: sin eso, un toque distraído registraría el peso de ayer sin que el atleta lo notara. */
+    const pm=(v2,ch,l)=>v===''?'':'<button type="button" aria-label="'+l+' 100 gramos" data-act="hy-kg" data-v="'+v2+'">'+ch+'</button>';/* sin un peso previo no hay desde dónde sumar */
+    mas='<div class="hy-kg">'+pm('-0.1','−','Bajar')+'<label><input id="w_today" data-keep="w_today" data-live="hy-kg" type="number" inputmode="decimal" step="0.1" min="25" max="300" value="'+v+'" placeholder="0.0" aria-label="Tu peso de hoy en kilos"><span>kg</span></label>'+pm('0.1','+','Subir')+'</div>';
+    const bv=Object.prototype.hasOwnProperty.call(KEEP,'w_today')?KEEP['w_today']:v;
+    bts=b(hyKgTxt(bv),'data-act="weight-save" id="hy_kg_b"')+tarde;
+    lks=ls([lnk('Anotar días anteriores','data-act="weight-back"')]);
+  }else if(t.k==='pas'){
+    const hoy=(d.logs.steps||[]).find(s=>s.date===iso);
+    lbl='Al final del día';
+    mas='<label class="hy-lb" for="s_today">Total de tu celular o reloj</label><input class="hy-in" id="s_today" data-keep="s_today" type="number" inputmode="numeric" min="0" step="1" value="'+(hoy?hoy.steps:'')+'" placeholder="0">';
+    bts=b('Guardar pasos','data-act="steps-save"');
+    lks=ls([lnk('Anotar días anteriores','data-act="steps-back"')]);
+    if(hoy)det='Ya los anotaste. Corrígelos si cambiaron.';else if(!lastSteps(aid))det='';
+  }else if(t.k==='com'){
+    const s=t.s,sid='data-sid="'+esc(s.id)+'" data-d="'+iso+'"',mh=t.mh;
+    lbl='Comida '+t.i+' de '+t.de;
+    if(t.fijo){
+      const r=mh.recipe,li=r?(r.ingredients||[]).map(x=>{const q=dxIngQ(x);return[q[0],q[1]];}):(mh.items||[]).map(it=>[nomAtl(it.food,sn),it.qty?qtyAtlR(it,rngOn(n)):'']);
+      det=[r?esc(r.name||''):smaeHas(mh)?esc(smaeSummary(mh)):'',t.der].filter(Boolean).join(' · ');
+      if(li.length)mas='<ul class="hy-items"'+(sn?' data-sinnum-ok':'')+'>'+li.map(x=>'<li><span>'+esc(x[0])+'</span>'+(x[1]?'<b>'+esc(x[1])+'</b>':'')+'</li>').join('')+'</ul>';
+      const os=mealOpts(s.meal).length+(mealConAlgo(s.meal)?1:0);
+      bts=b('Ya la comí','data-act="hy-come" data-v="ok" '+sid)+b('Comí otra cosa','data-act="dx-st" data-go="1" data-v="cambio" '+sid,'hy-b2');
+      lks=ls([lnk('Me la salté','data-act="hy-come" data-v="salte" '+sid),t.done?lnk('Quitar respuesta','data-act="hy-come" data-v="" '+sid):'',lnk(mealOpts(s.meal).length?'Ver las '+os+' opciones':'Cambiar un alimento','data-act="nav" data-view="ath-nutri" data-params=\'{}\'')]);
+    }else{
+      const g=dxTarget(n,s);
+      det=sn||!(g.kcal>0)?'Tu coach no puso menú en esta comida: anota lo que comas.':'Te tocan ≈ '+g.kcal.toLocaleString('es-MX')+' kcal: '+dxN(g.p)+' g de proteína, '+dxN(g.c)+' g de carbos y '+dxN(g.f)+' g de grasa.';
+      bts=b('Cumplí aprox.','data-act="hy-come" data-v="aprox" '+sid)+b('Anotar lo que comí','data-act="dx-add-open" '+sid,'hy-b2');
+      lks=ls([lnk('Me la salté','data-act="hy-come" data-v="salte" '+sid),t.done?lnk('Quitar respuesta','data-act="hy-come" data-v="" '+sid):'']);
     }
-    /* La semana pasada sin responder se dice AQUÍ y con su propio botón. */
-    const wks=fqWeeksOpen(aid),prevW=wks.length>1?wks[1]:null;
-    const faltaPrev=prevW&&!fqEntry(aid,prevW)&&!(av&&av.w===prevW);
-    return '<div class="u-dflex u-gap12 u-aic u-wrap">'+
-    (pf?'<span class="badge orange">Pendiente esta semana</span><p class="muted" style="flex:1;min-width:160px">Tu coach lo usa para decidir si subir, mantener o bajar tus series.</p>':
-      '<span class="badge green">Completado · '+(last?last.gs+'/25':'')+'</span><p class="muted" style="flex:1;min-width:160px">Puedes actualizarlo si algo cambió esta semana.</p>')+
-    '<button class="btn '+(pf?'btn-p':'btn-g')+'" data-act="fq-open">'+(pf?'Responder ahora':'Actualizar respuestas')+'</button></div>'+
-    (faltaPrev?'<div class="notebox mt8 u-bl-orange"><b>Te falta el de la semana pasada (S'+prevW+').</b> Todavía puedes responderlo: se guarda en esa semana, no en esta. <button class="btn btn-g btn-sm u-mt8" data-act="fq-open" data-week="'+prevW+'">Responder la S'+prevW+'</button></div>':'');
-  })():'';
-
-  const accs=[];
-  accs.push(acc('acc-peso','<span class="acc-ic">'+I.bascula+'</span>Peso y pasos','opcional',pesoPasosInner,false));
-  accs.push(acc('acc-medidas','<span class="acc-ic">'+I.regla+'</span>Medidas corporales','1×/mes · opcional',measuresInner,false));
-  if(sv.tr)accs.push(acc('acc-fatiga','<span class="acc-ic">'+I.pulso+'</span>Check-in semanal de fatiga','1×/semana',fatInner,false));
-  const formsInner=athFormsInner(aid),fPend=formsPending(aid).length;
-  if(formsInner)accs.push(acc('acc-forms','<span class="acc-ic">'+I.lista+'</span>Cuestionarios de tu coach',fPend?fPend+' pendiente'+(fPend>1?'s':''):'al día',formsInner,false));
-
-  /* Cabecera (maqueta): fecha · tipo de día del plan de comidas (toca → Comidas, donde se cambia) y el botón de
-     Mensajes con punto rojo si hay algo sin leer: en el teléfono Mensajes ya no está en la barra. */
-  const _ty=sv.nu?planType(n.type):null,_un=chatUnread(aid,'ath');
-  const hxCrumb=fmtDateFull(hoyISO)+(_ty?' · <button type="button" class="hx-tipo" data-act="nav" data-view="ath-nutri" title="Cambiar el tipo de día en Comidas"><span class="badge '+_ty.cls+'">'+_ty.lbl+'</span></button>':'');
-  const hxChat='<button type="button" class="btn btn-g btn-ic hx-chat" data-act="nav" data-view="ath-chat" aria-label="Mensajes de tu coach'+(_un?' · '+_un+' sin leer':'')+'" title="Mensajes">'+ICON_CHAT+(_un?'<span class="hx-dot" aria-hidden="true"></span>':'')+'</button>';
-  return{title:'Hoy',crumb:hxCrumb,actions:hxChat,
-    body:fqAvisoCard(aid)+pgmFranja(aid)+coachnote+wdUI+(sv.nu?hxNutriCard(aid)+nsAthCard(aid,true):'')+entreno+weighReminder(aid)+tilesUI+statStrip+'<div class="hx-sec">Registros</div>'+accs.join('')};
+    if(t.done)lbl='Respondiste: '+t.res;
+  }else if(t.k==='ent'){
+    lbl=t.borr?'Entreno sin guardar':'Entreno de hoy';
+    if(d.routine.weekNote)mas='<p class="hy-nota"><b>Tu coach:</b> '+esc(d.routine.weekNote)+'</p>';
+    bts=t.borr?b('Continuar entreno','data-act="wlog-resume"'):b('Empezar entreno','data-act="wlog-start" data-day="'+esc(t.day.id)+'"')+b('Hoy descanso','data-act="hy-descanso" data-v="1"','hy-b2');
+    lks=t.borr?'':ls([lnk('Hacer otro día','data-act="nav" data-view="ath-rutina" data-params=\'{}\''),lnk('No pude entrenar','data-act="miss-ask"')]);
+  }else if(t.k==='fin'){
+    const e=t.e,adh=e&&e.adherence!=null?Math.round(e.adherence):null,cm=(e&&e.comment)||'';
+    lbl='Para terminar';
+    det='¿Qué tanto seguiste tu plan? 1 es casi nada y 5 es todo.'+(t.done?' Guardaste '+adh+'.':adh!=null?' Con lo que marcaste van '+adh+'.':'');
+    mas='<label class="hy-lb" for="dx_cmt">Comentario para tu coach, opcional</label><textarea id="dx_cmt" rows="2" data-keep="dx_cmt_'+iso+'">'+esc(cm)+'</textarea><div class="hy-notas" role="group" aria-label="Qué tanto seguiste tu plan">'+[1,2,3,4,5].map(v=>'<button type="button" data-act="dx-adh" data-v="'+v+'" data-d="'+iso+'" aria-label="Calificar con '+v+'"'+(t.done&&v===adh?' aria-pressed="true"':'')+'>'+v+'</button>').join('')+'</div>';
+  }else{
+    lbl='Te lo pide tu coach';
+    if(t.id==='ns'){mas='<div class="hy-ops" role="group" aria-label="'+esc(NS_Q)+'">'+NS_REG.map(o=>'<button type="button" data-act="ns-reg" data-v="'+o[0]+'" data-wk="'+t.wk+'">'+o[1]+'</button>').join('')+'</div>';bts=tarde;}
+    else bts=(t.id==='fot'?b('Tomar fotos','data-act="foto-subir" data-aid="'+aid+'"'):b('Contestar','data-act="hy-contestar" data-id="'+esc(t.id)+'"'))+tarde;
+  }
+  const tam=t.k==='coa'?(N>30?'s':'m'):N>20?'s':N>11?'m':'';
+  return hyTarjeta(t,'<div class="hy-lbl">'+lbl+'</div><div class="hy-c"><h2'+(tam?' class="'+tam+'"':'')+'>'+esc(tt)+'</h2>'+(det?'<p class="hy-det">'+det+'</p>':'')+mas+'</div>'+(bts?'<div class="hy-bts">'+bts+'</div>':'')+lks);
+}
+const hyKgTxt=v=>{const k=Math.round(parseFloat(String(v).replace(',','.'))*10)/10;return k>0?'Guardar '+k+' kg':'Guardar peso';};
+/* Calorías y macros de hoy. Un atleta con rangos no los ve (Luis, 2026-12-18): sin números no hay nada que restar. */
+function hyMacros(aid){
+  const n=athPlanOf(aid);if(!svcOf(aid).nu||planSinObjetivos(n)||atlSinNumeros(aid))return'';
+  const g=dxTgt(n),t=consumedToday(aid),r=Math.round(g.kcal-t.kcal),pr=dxProyeccion(aid);
+  return '<button type="button" class="hy-mac" data-act="nav" data-view="ath-nutri" data-params=\'{}\' aria-label="'+(r>=0?r+' kilocalorías por comer':-r+' kilocalorías de más')+'. Abrir Comidas"><span class="hy-kc'+(r<0?' over':'')+'"><b data-hyn="kcal" data-v="'+Math.abs(r)+'">'+Math.abs(r).toLocaleString('es-MX')+'</b> '+(r>=0?'kcal por comer':'kcal de más')+'</span>'+
+    '<span class="hy-ms">'+DX_MACS.map(m=>'<span class="hy-m"><span class="t"><span>'+(m[1]==='c'?'Carbos':m[0])+'</span><b>'+dxN(t[m[1]])+'/'+dxN(g[m[1]])+'</b></span><span class="hy-br"><i data-dxp="hy-'+m[1]+'" style="--v:'+(g[m[1]]?Math.min(1,t[m[1]]/g[m[1]]):0).toFixed(3)+';background:'+(g[m[1]]&&t[m[1]]>g[m[1]]*1.05?'var(--red)':m[2])+'"></i></span></span>').join('')+'</span></button>'+(pr?dxProyTxt(pr):'');
+}
+/* Cuestionarios fuera de turno: el check-in de fatiga (corregirlo, adelantarlo o contestar el de la semana pasada) y los
+   que asignó el coach. Plegado: lo que toca hoy ya está en la tarjeta. */
+function hyCuestionarios(aid){
+  let h='';
+  if(svcOf(aid).tr){
+    const rc=fqRemCfg(aid),av=fqAviso(aid),wks=fqWeeksOpen(aid),pv=wks[1],pend=fatiguePending(aid),toca=hyFatigaToca(aid);
+    h+='<div class="logitem"><div class="lh"><b>Check-in de fatiga</b><span class="badge '+(toca?'orange':pend?'volt':'green')+'">'+(toca?'Pendiente':pend?(rc.on?'Te toca el '+fqDia(fqProxima(rc)):'Al final de la semana'):'Respondido')+'</span></div>'+
+      '<div class="tiny mt8">Cada semana. Tu coach lo usa para decidir si subir, mantener o bajar tus series.</div>'+
+      '<div class="u-mt12 u-dflex u-gap8 u-wrap"><button class="btn btn-g btn-sm" data-act="fq-open">'+(pend?'Contestar hoy':'Ver o corregir')+'</button>'+
+      (pv&&!fqEntry(aid,pv)&&!(av&&av.w===pv)?'<button class="btn btn-g btn-sm" data-act="fq-open" data-week="'+pv+'">Contestar el de la semana pasada</button>':'')+'</div></div>';
+  }
+  h+=athFormsInner(aid);
+  return h?'<details class="acc hy-acc" id="acc-forms"><summary>Cuestionarios de tu coach'+HY_CHEV+'</summary><div class="acc-body">'+h+'</div></details>':'';
+}
+const HY_CHEV='<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+VIEWS['ath-hoy']=function(u){
+  const aid=u.id,d=athData(aid),iso=todayISO(),sv=svcOf(aid),n=athPlanOf(aid);
+  const T=hyTareas(aid),q=T.filter(t=>!t.done),hechas=T.filter(t=>t.done);
+  let t=null;
+  if(_hySel){t=T.find(x=>x.id===_hySel.id&&(!x.done||(_hySel.re&&!x.ir)))||null;if(!t)_hySel=null;}
+  if(!t)t=q[0]||null;
+  /* si el cuestionario ya no toca (lo contestó en otro teléfono), se suelta */
+  if(_hyQ&&(_hyQ.aid!==aid||!q.some(x=>x.id===_hyQ.id)))_hyQ=null;
+  /* Un entreno a medias de HOY es la primera tarjeta. El aviso queda para lo que la tarjeta no cubre: correcciones de una
+     sesión ya guardada y borradores de otro día. */
+  const wdN=wdraftDayName(aid),wdE=!!(WDRAFT&&WDRAFT.editing),wdD=WDRAFT&&WDRAFT.date&&WDRAFT.date!==iso?WDRAFT.date:null;
+  const wdUI=wdN&&(wdE||wdD||!T.some(x=>x.borr))?'<div class="coachnote u-bl-blue u-ptr" role="button" tabindex="0" data-act="wlog-resume"><b class="u-c-blue">'+(wdE?'Correcciones sin guardar · ':'Entreno sin guardar · ')+esc(wdN)+(wdD?' · '+fmtDate(wdD):'')+'</b>'+(wdE?'Cambiaste algo de tu registro '+(wdD?'del '+fmtDateFull(wdD):'de hoy')+' y todavía no lo has guardado. Toca aquí para terminar y pulsar «Guardar cambios».':'Tienes series anotadas que todavía no has guardado. Toca aquí para continuar y pulsar «Guardar entrenamiento».')+'</div>':'';
+  /* El mensaje sin leer más reciente (en el teléfono Mensajes no está en la barra). La indicación de la semana va en la
+     tarjeta del entreno y en «Mi rutina»; la nota del plan, en «Comidas». */
+  const sl=chatOf(aid).filter(m=>m.from==='coach'&&!m.read).sort((a,b)=>(b.ts||0)-(a.ts||0))[0],tx=sl?String(sl.text||''):'';
+  const msg=sl?'<div class="hx-coach" role="button" tabindex="0" data-act="nav" data-view="ath-chat"><span class="hx-coach-av" aria-hidden="true">LR</span><span class="hx-coach-t"><b>Mensaje de tu coach · '+esc(fmtChatDay(sl.ts).toLowerCase())+' '+fmtTime(sl.ts)+'</b><span>'+esc(tx.slice(0,160))+(tx.length>160?'…':'')+' <u>Responder</u></span></span></div>':'';
+  /* Luis, 2026-12-18: al responder una comida desde Hoy se pregunta cómo quedó, hasta que elija o salga (nav lo borra) */
+  let sac='';
+  if(_dxSacHoy&&_dxSacHoy.d===iso&&atlSinNumeros(aid)){const st=dxSt(nutriEntryFor(aid,iso),_dxSacHoy.sid),s0=dxSlots(n).find(x=>x.id===_dxSacHoy.sid);
+    if(s0&&st&&(st.s==='ok'||st.s==='cambio'))sac='<div class="hy-sac"><div class="tiny">'+esc(s0.name)+'</div>'+dxSacHTML(s0,iso,st)+'</div>';else _dxSacHoy=null;}
+  let hero;
+  if(t)hero=hyHero(aid,t);
+  else{
+    const wp=sv.tr?weekProgress(aid):null,sg=wp&&!wp.complete?d.routine.days.find(x=>!wp.byDay[x.id]&&!wp.missDay[x.id]):null;
+    hero=hyTarjeta({k:'listo',id:'listo'},'<svg class="hy-ok" aria-hidden="true" viewBox="0 0 24 24"><path pathLength="1" d="M4 13l5 5L20 6"/></svg><div class="hy-c"><h2>Día completo</h2><p class="hy-det">'+(wp&&wp.total?(wp.complete?'Semana completa: '+wp.total+' de '+wp.total+' entrenos.':wp.done+' de '+wp.total+' entrenos de la semana.'+(sg?' Sigue '+esc(sg.name)+'.':'')):'Ya registraste todo lo de hoy.')+'</p></div>',{sinDibujo:true});
+  }
+  /* lo que el coach aún no termina de armar: se dice, para que una pantalla con dos tareas no parezca un error */
+  const falta=[sv.nu&&planSinObjetivos(n)?'tu plan de comidas':'',sv.tr&&!(d.routine.days||[]).length?'tu rutina':''].filter(Boolean);
+  const prep=falta.length?'<div class="notebox"><b>Tu coach está preparando '+falta.join(' y ')+'.</b> Cuando esté listo lo verás aquí.</div>':'';
+  const ps=q.some(x=>x.k==='coa')?pushEstado():null;
+  const push=ps==='off'||ps==='ios-install'?'<div class="hy-push"><span>'+(ps==='off'?'¿Quieres que te avisemos en el teléfono cuando te toque?':'Para recibir avisos en iPhone, primero instala la app en tu pantalla de inicio.')+'</span><button class="btn btn-g btn-sm" data-act="push-enable">'+(ps==='off'?'Activar avisos':'Cómo instalarla')+'</button></div>':'';
+  const fila=(x,at,der)=>'<button type="button" class="hy-r k-'+x.k+(x.done?' ok':'')+'" '+at+'><i aria-hidden="true"></i><span class="w"><b>'+esc(x.n)+'</b>'+(x.done||!x.d?'':'<span>'+esc(x.d)+'</span>')+'</span>'+(der?'<span class="d">'+esc(der)+'</span>':'')+'</button>';
+  const trae=x=>'data-act="hy-trae" data-id="'+esc(x.id)+'"';
+  const rest=q.filter(x=>x!==t),desp=rest.length?'<section><h2 class="hy-h">Después</h2>'+rest.map(x=>fila(x,trae(x),x.der)).join('')+'</section>':'';
+  /* Lo hecho se corrige desde aquí: tocarlo lo regresa a la tarjeta (o abre la pantalla donde se edita). */
+  const hh=hechas.length?'<details class="acc hy-acc" id="hy-hechas"><summary>Ya registraste '+hechas.length+HY_CHEV+'</summary><div class="acc-body">'+hechas.map(x=>fila(x,x.ir||trae(x),x.res)).join('')+'</div></details>':'';
+  const segs='<div class="hy-segs" role="img" aria-label="'+hechas.length+' de '+T.length+' hechas">'+T.map((x,i)=>'<span><i data-dxp="hy-s'+i+'" style="--v:'+(i<hechas.length?1:0)+'"></i></span>').join('')+'</div>';
+  const ty=sv.nu?planType(n.type):null,un=chatUnread(aid,'ath');
+  return{title:q.length?(q.length===1?'Te queda 1 cosa':'Te quedan '+q.length+' cosas'):'Listo por hoy',
+    /* tipo de día del plan: toca → Comidas, donde se cambia */
+    crumb:'<span class="hy-fecha">'+fmtDateFull(iso).replace(/ \d{4}$/,'')+'</span>'+(ty?' · <button type="button" class="hx-tipo" data-act="nav" data-view="ath-nutri" title="Cambiar el tipo de día en Comidas"><span class="badge '+ty.cls+'">'+ty.lbl+'</span></button>':''),
+    actions:'<button type="button" class="hy-chat" data-act="nav" data-view="ath-chat" aria-label="Mensajes de tu coach'+(un?' · '+un+' sin leer':'')+'" title="Mensajes">'+ICON_CHAT+(un?'<span class="hx-dot" aria-hidden="true"></span>':'')+'</button>',
+    body:'<div class="hy">'+segs+pgmFranja(aid)+msg+wdUI+hero+sac+prep+hyMacros(aid)+desp+push+hh+hyCuestionarios(aid)+'</div>'};
 };
+/* Movimiento de «Hoy». render() reescribe el HTML entero, así que la tarjeta que se va se guarda antes de escribir
+   (hyAntes) y se anima fuera de .shell: dentro, el observador del cuerpo creería que alguien tocó la vista. Solo se mueve
+   cuando la tarjeta CAMBIA: un refresco en vivo o abrir la app no es un espectáculo. Con «reducir movimiento», nada. */
+function hyAntes(){
+  if(route.view!=='ath-hoy'||_lastRenderView!=='ath-hoy')return null;
+  const el=document.querySelector('.hy-hero');if(!el)return null;
+  const p=el.querySelector('[data-hyp]');return{el,r:el.getBoundingClientRect(),k:el.dataset.hyk,p:p?+p.dataset.hyp:null};
+}
+function hyAnimar(a){
+  const el=document.querySelector('.hy-hero');let red=false;try{red=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+  document.querySelectorAll('[data-hyn]').forEach(x=>{
+    const k=x.dataset.hyn,v=+x.dataset.v,de=_hyNum[k],nodo=x.firstChild;_hyNum[k]=v;
+    if(red||de==null||de===v||!a||!nodo)return;
+    const t0=performance.now(),paso=t=>{if(!x.isConnected)return;const p=Math.min(1,Math.max(0,(t-t0)/500)),e=1-Math.pow(1-p,4);nodo.data=Math.round(de+(v-de)*e).toLocaleString('es-MX');if(p<1)requestAnimationFrame(paso);};
+    nodo.data=de.toLocaleString('es-MX');requestAnimationFrame(paso);});
+  /* si había bajado para llegar al botón, la tarjeta nueva se enseña desde arriba */
+  if(a&&el&&a.k!==el.dataset.hyk&&el.getBoundingClientRect().top<70)hyArriba();
+  if(!a||!el||red)return;
+  if(a.k===el.dataset.hyk){const p=el.querySelector('[data-hyp]');if(p&&a.p!=null&&+p.dataset.hyp!==a.p)p.classList.add(+p.dataset.hyp>a.p?'va':'vuelve');return;}
+  el.classList.add('entra');
+  if(a.el.isConnected||a.r.bottom<60||a.r.top>window.innerHeight)return;
+  const g=a.el;g.className=g.className.replace(/ (entra|sale)\b/g,'')+' sale';g.setAttribute('aria-hidden','true');g.inert=true;
+  g.removeAttribute('id');g.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));g.querySelectorAll('[data-keep]').forEach(x=>x.removeAttribute('data-keep'));
+  g.style.cssText='position:fixed;margin:0;left:'+a.r.left+'px;top:'+a.r.top+'px;width:'+a.r.width+'px;height:'+a.r.height+'px';
+  document.body.appendChild(g);setTimeout(()=>g.remove(),220);
+}
+function hyArriba(){let red=false;try{red=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}window.scrollTo({top:0,behavior:red?'auto':'smooth'});}
+/* Avanza el cuestionario de la tarjeta o, en la última pregunta, lo manda por el mismo camino que su formulario. */
+function hySiguiente(){
+  const q=_hyQ;if(!q)return;const t=hyTareas(q.aid).find(x=>x.id===q.id&&!x.done);if(!t){_hyQ=null;render();return;}
+  const P=hyPreguntas(t);
+  if(q.paso<P.length-1){q.paso++;render();return;}
+  let ok;
+  if(t.id==='chk'){const g={};FQ_ITEMS.forEach(it=>{g[it[0]]=q.r[it[0]];});
+    const f=P.findIndex(p=>p.ops&&q.r[p.id]==null);if(f>=0){q.paso=f;toast('Te falta esta respuesta','err');render();return;}
+    ok=fqGuardar(q.aid,q.w,{g,injRaw:q.r.inj,loc:q.r.loc,rpe:q.r.rpe,perf:q.r.perf,hunger:q.r.hunger,comment:(q.r.c||'').trim()});}
+  else ok=fmGuardar(q.aid,t.f,q.r);
+  if(!ok)return;
+  _hyQ=null;_hySel=null;keepClearPrefix('hy_q_');render();
+}
+Object.assign(ACTIONS,{
+  'hy-trae':el=>{const t=hyTareas(getSession().userId).find(x=>x.id===el.dataset.id);if(!t)return;_hySel={id:t.id,re:!!t.done};if(!_hyQ||_hyQ.id!==t.id)_hyQ=null;render();hyArriba();},
+  'hy-tarde':el=>{const D=hyDia(getSession().userId),id=el.dataset.id;if(D.post.indexOf(id)<0)D.post.push(id);hyDiaGuarda();_hySel=null;_hyQ=null;render();},
+  'hy-descanso':el=>{const D=hyDia(getSession().userId);D.desc=!!el.dataset.v;hyDiaGuarda();_hySel=D.desc?null:{id:'ent'};render();
+    if(D.desc)toastUndo('Hoy descansas',()=>{hyDia(D.aid).desc=false;hyDiaGuarda();_hySel={id:'ent'};render();});else hyArriba();},
+  'hy-kg':el=>{const i=document.getElementById('w_today');if(!i)return;const v=Math.round(((parseFloat(i.value)||0)+(+el.dataset.v))*10)/10;if(v<=0)return;
+    i.value=v.toFixed(1);keepSet('w_today',i.value);const b=document.getElementById('hy_kg_b');if(b)b.textContent=hyKgTxt(v);},
+  'hy-come':el=>{const aid=getSession().userId,iso=el.dataset.d,sid=el.dataset.sid,v=el.dataset.v||'',s=dxSlots(dxPlanFor(aid,iso)).find(x=>x.id===sid);if(!s)return;
+    const ant=(dxSt(nutriEntryFor(aid,iso),sid)||{}).s||'';dxStSet(aid,iso,sid,v);_hySel=v?null:{id:'m:'+sid};
+    _dxSacHoy=v==='ok'&&atlSinNumeros(aid)?{sid,d:iso}:null;render();
+    if(v)toastUndo(s.name+': '+DX_RESP[v].toLowerCase(),()=>{dxStSet(aid,iso,sid,ant);_dxSacHoy=null;_hySel={id:'m:'+sid};render();});},
+  'hy-contestar':el=>{const aid=getSession().userId,t=hyTareas(aid).find(x=>x.id===el.dataset.id&&!x.done);if(!t)return;
+    if(t.id!=='chk'&&!(t.f.qs||[]).length){ACTIONS['form-open']({dataset:{fid:t.f.id}});return;}
+    _hySel={id:t.id};_hyQ={aid,id:t.id,w:t.w,paso:0,r:{}};render();},
+  'hy-op':el=>{const q=_hyQ;if(!q||q.t)return;const t=hyTareas(q.aid).find(x=>x.id===q.id&&!x.done);if(!t)return;
+    const P=hyPreguntas(t),p=P[q.paso];q.r[p.id]=p.ops[+el.dataset.j][0];
+    el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));
+    if(q.paso<P.length-1){q.t=1;setTimeout(()=>{q.t=0;if(_hyQ===q)hySiguiente();},180);}},/* un instante para ver lo que eligió antes de pasar */
+  'hy-sig':()=>{const q=_hyQ;if(!q||q.t)return;const x=document.getElementById('hy_txt');
+    if(x){const t=hyTareas(q.aid).find(y=>y.id===q.id&&!y.done);if(t)q.r[hyPreguntas(t)[q.paso].id]=x.value.trim();}hySiguiente();},
+  'hy-atras':()=>{if(!_hyQ)return;if(_hyQ.paso>0)_hyQ.paso--;else _hyQ=null;render();}
+});
 /* Recordatorio de pesaje: de miércoles a domingo, si la semana lleva menos de 2 pesajes.
-   Con 1 pesaje la media semanal es un dato suelto y el semáforo del coach pierde fiabilidad. */
-function weighReminder(aid){
+   Con 1 pesaje la media semanal es un dato suelto y el semáforo del coach pierde fiabilidad.
+   Desde 2026-12-27 no es un aviso aparte: es el texto de la tarjeta «Pésate» (null = no hace falta decir nada). */
+function pesajesFaltan(aid){
   const p=athData(aid).profile;if(p.inactive)return'';
   const t=todayISO(),dow=(new Date(t+'T12:00:00').getDay()+6)%7;   /* 0 = lunes */
   if(dow<2)return'';
@@ -12026,9 +12211,7 @@ function weighReminder(aid){
      más grande que la diferencia entre avanzar y estancarse. Mié 2, jue 3, vie-dom 4. Fuera de pérdida, como antes. */
   const perd=targetRateAt(aid,t).dir<0,meta=perd?4:2;
   if(n>=Math.min(meta,dow))return'';
-  const msg=perd?'<b>Esta semana llevas '+n+' de 4 pesajes.</b> Mientras bajas de peso, pésate al menos 4 mañanas por semana, al despertar y en ayunas: con menos, tu coach no puede distinguir si avanzas o si es agua.':
-    '<b>'+(n?'Esta semana llevas 1 pesaje.':'Esta semana aún no te has pesado.')+'</b> Pésate al menos 3 días por semana, al despertar y en ayunas: así tu tendencia es fiable aunque un día salga raro.';
-  return '<div class="notebox mb16 u-bl-orange u-dflex u-gap12 u-aic u-wrap"><div style="flex:1;min-width:200px">'+msg+'</div><button class="btn btn-g btn-sm" data-act="acc-open" data-acc="acc-peso">Registrar peso</button></div>';
+  return 'Esta semana llevas '+n+' de '+(perd?4:3)+' pesajes. '+(perd?'Con menos, tu coach no puede distinguir si avanzas o si es agua.':'Con 3 tu tendencia es fiable aunque un día salga raro.');
 }
 /* Botón/insignia de cambio de ejercicio en las vistas del atleta */
 function swapRowUI(e,dayId){
@@ -12673,10 +12856,10 @@ function nsGuardar(aid,wk,patch){
   const auid=_athleteUidByAppId[aid];
   if(auid&&_supabaseUser)outboxAdd('form','form_logs',k,'athlete_uid,form_id,period',{athlete_uid:auid,coach_uid:_coachUid,form_id:NS_FID,period:wk,date:e.date,data:e,updated_at:new Date().toISOString()},e);
   saveStateCola();}
-/* compacta = la de «Hoy»: solo mientras no haya respondido */
-function nsAthCard(aid,compacta){
+/* En «Hoy» la misma pregunta es una tarjeta naranja (hyTareas, id 'ns'); la frase se escribe aquí. */
+function nsAthCard(aid){
   if(!svcOf(aid).nu||planSinObjetivos(athPlanOf(aid)))return '';
-  const wk=nsSemanaAth();if(!wk)return '';const r=nsResp(aid,wk);if(compacta&&r&&r.reg)return '';
+  const wk=nsSemanaAth();if(!wk)return '';const r=nsResp(aid,wk);
   const opts=NS_REG.map(o=>{const on=!!(r&&r.reg===o[0]);return '<button class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-act="ns-reg" data-v="'+o[0]+'" data-wk="'+wk+'">'+o[1]+'</button>';}).join('');
   return '<section class="card ns-card mb16"><h3>Tu semana de nutrición</h3><p class="tiny">Del '+fmtDate(wk)+' al '+fmtDate(addDaysISO(wk,6))+'. '+(r&&r.reg?'Enviado a tu coach. Puedes cambiarlo hasta el martes.':'Toca una respuesta y queda enviada. Tu coach la usa para decidir si ajusta tu plan.')+'</p>'+
     '<div class="ns-opts" role="group" aria-label="'+esc(NS_Q)+'">'+opts+'</div>'+
@@ -12854,7 +13037,7 @@ VIEWS['ath-nutri']=function(u){
 
   const _nm=String(n.name||'').trim();
   return{title:'Comidas',crumb:'<span class="badge '+ty.cls+'">'+ty.lbl+'</span>'+(_nm&&_nm.toLowerCase()!==String(ty.lbl).toLowerCase()?' '+esc(_nm):''),actions:superBtn,
-    body:'<div class="dx">'+dayNav+dayPick+(pz?pzAthBanner(pz):'')+nota+pasado+sum+(esHoy?nsAthCard(aid,false):'')+copyDay+tools+secs+supp+close+histUI+'</div>'};
+    body:'<div class="dx">'+dayNav+dayPick+(pz?pzAthBanner(pz):'')+nota+pasado+sum+(esHoy?nsAthCard(aid):'')+copyDay+tools+secs+supp+close+histUI+'</div>'};
 };
 
 /* Antes solo existía con entrenamiento y un atleta de solo nutrición no tenía dónde ver su peso
@@ -13218,6 +13401,16 @@ Object.assign(ACTIONS,{
   'ft-borrar':el=>fotoBorrar(el.dataset.aid,el.dataset.date),
   'rev-ir-fotos':el=>nav('coach-ath',{aid:el.dataset.aid,tab:'fotos'})
 });
+/* Medidas corporales del atleta. Vivían en un acordeón de «Hoy» y pasaron a Progreso el 2026-12-27: se toman una vez al
+   mes, así que en la pantalla de cada día solo estorbaban. */
+function medidasCardAth(aid){
+  const hoy=measureLogs(aid).find(m=>m.date===todayISO()),lm=lastMeasure(aid);
+  return '<details class="acc mb16" id="acc-medidas"><summary><span class="acc-ic">'+I.regla+'</span>Medidas corporales<span class="acc-tag">'+(lm?'última: '+fmtDate(lm.date):'1 vez al mes · opcional')+'</span>'+HY_CHEV+'</summary><div class="acc-body">'+
+    '<p class="tiny mb16">Mídete relajado y por la mañana. Ideal 1×/mes, con la misma cinta y en el mismo punto. Deja en blanco lo que no midas.</p>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 12px">'+
+    MEASURE_SET.map(ms=>'<div><label class="u-dblock u-mb8" for="ms_'+ms[0]+'">'+ms[1]+' <span class="hint">cm</span></label><input id="ms_'+ms[0]+'" data-keep="ms_'+ms[0]+'" type="number" step="0.1" min="0" placeholder="'+(lm&&lm[ms[0]]!=null?lm[ms[0]]:'cm')+'" value="'+(hoy&&hoy[ms[0]]!=null?hoy[ms[0]]:'')+'"></div>').join('')+
+    '</div><button class="btn btn-p mt16 u-w100" data-act="measures-save">'+I.check+' Guardar medidas</button></div></details>';
+}
 VIEWS['ath-prog']=function(u){
   const aid=u.id,d=athData(aid),tr=svcOf(aid).tr;
   const wpts=d.logs.weight.map(w=>({x:w.date,y:w.kg}));
@@ -13272,10 +13465,10 @@ VIEWS['ath-prog']=function(u){
     '<div class="stat"><div class="k">Plan de comidas · esta semana</div><div class="v">'+(adh!=null?adh+'<small> / 5</small>':'—')+'</div><div class="sub">desde el lunes</div></div></div>'+
     progressCard(aid,true)+
     fotoCardAth(aid)+
-    '<div class="card"><h3>Peso corporal <span class="hint">'+d.logs.weight.length+' registros</span></h3>'+svgWeight(wpts,{goal:d.profile.goalWeight})+wwTable+'</div>'+
+    '<div class="card"><h3>Peso corporal <span class="hint">'+d.logs.weight.length+' registros</span></h3>'+svgWeight(wpts,{goal:d.profile.goalWeight})+wwTable+'<button class="btn btn-g btn-sm mt16" data-act="weight-back">Anotar días anteriores</button></div>'+
     (function(){const wm=measureLogs(aid).filter(m=>m&&m.waist!=null).slice().sort((a,b)=>a.date<b.date?-1:1);
-      return wm.length>=2?'<div class="card"><h3>Cintura <span class="hint">'+wm.length+' medidas</span></h3>'+svgLine(wm.map(m=>({x:m.date,y:+m.waist})),{color:'#e58cff',unit:'cm'})+'</div>':'';})()+
-    '<div class="card"><h3>Pasos diarios <span class="hint">'+spts.length+' registros</span></h3>'+(spts.length>=2?svgLine(spts,{color:'#ffb45c'}):'<div class="empty"><b>Sin datos de pasos suficientes</b>Registra tus pasos cada día desde «Hoy» para ver la gráfica.</div>')+swTable+'</div>'+
+      return wm.length>=2?'<div class="card"><h3>Cintura <span class="hint">'+wm.length+' medidas</span></h3>'+svgLine(wm.map(m=>({x:m.date,y:+m.waist})),{color:'#e58cff',unit:'cm'})+'</div>':'';})()+medidasCardAth(aid)+
+    '<div class="card"><h3>Pasos diarios <span class="hint">'+spts.length+' registros</span></h3>'+(spts.length>=2?svgLine(spts,{color:'#ffb45c'}):'<div class="empty"><b>Sin datos de pasos suficientes</b>Registra tus pasos cada día desde «Hoy» para ver la gráfica.</div>')+swTable+'<button class="btn btn-g btn-sm mt16" data-act="steps-back">Anotar días anteriores</button></div>'+
     (tr?'<div class="card"><h3>Progresión de cargas</h3><div class="frow"><label>Ejercicio</label><select data-change="prog-ex">'+opts+'</select></div>'+exChart+exTable+'</div>':'')};
 };
 
@@ -13607,7 +13800,7 @@ Object.assign(ACTIONS,{
       const day=todayISO();
       outboxAdd('weight','weight_logs',day,'athlete_uid,date',{athlete_uid:auid,coach_uid:_coachUid,date:day,kg},{date:day,kg});
     }
-    keepClear('w_today'); /* ya está guardado: si no se suelta, se repintaría encima del dato bueno */
+    _hySel=null;keepClear('w_today'); /* ya está guardado: si no se suelta, se repintaría encima del dato bueno */
     saveStateCola();
     toast('Peso guardado: '+kg+' kg');
     render();
@@ -13622,7 +13815,7 @@ Object.assign(ACTIONS,{
     d.logs.steps.sort((a,b)=>a.date<b.date?-1:1);
     const auid=_athleteUidByAppId[u.id];
     if(auid&&_supabaseUser){const day=todayISO();outboxAdd('steps','steps_logs',day,'athlete_uid,date',{athlete_uid:auid,coach_uid:_coachUid,date:day,steps:st},{date:day,steps:st});}
-    keepClear('s_today');
+    _hySel=null;keepClear('s_today');
     saveStateCola();toast('Pasos guardados: '+st.toLocaleString('es-MX'));render();
   },
   /* Peso de días pasados: mismo patrón que los pasos. Ventana de 6 días atrás (hoy se registra
@@ -13935,6 +14128,7 @@ document.addEventListener('input',e=>{
     _dxSel.mi=mi;if(mi==='g')_dxSel.q=Math.max(5,Math.round(g));else if(m)_dxSel.q=Math.max(0.5,Math.round(g/m.g*2)/2);
     const i=document.getElementById('dxa_q');if(i)i.value=fmtG(_dxSel.q);dxaPrev();}
   if(el.dataset&&el.dataset.live==='mt-name')mtChipsSync();
+  if(el.dataset&&el.dataset.live==='hy-kg'){const b=document.getElementById('hy_kg_b');if(b)b.textContent=hyKgTxt(el.value);}
   if(el.dataset&&el.dataset.live==='dx-cmt'){const b=document.getElementById('dx_cmt_btn');if(b)b.hidden=el.value.trim()===(el.dataset.guardado||'').trim();}
   if(el.dataset&&el.dataset.live==='food-hint'){
     const fo=_foodFind(el.value);
@@ -18333,21 +18527,6 @@ function fqAviso(aid,t){
   const w=fqSemanaDe(r,dia);
   return w&&!fqEntry(aid,w)?{k:'toca',dia,w}:null;
 }
-function fqAvisoCard(aid){
-  const av=fqAviso(aid);if(!av)return'';
-  const st=pushEstado();
-  const push=st==='off'||st==='ios-install'?'<div class="fqa-push"><span>'+(st==='off'?'¿Quieres que te avisemos en el teléfono?':'Para recibir avisos en iPhone, primero instala la app en tu pantalla de inicio.')+'</span>'+
-    '<button class="btn btn-g btn-sm" data-act="push-enable">'+(st==='off'?icx('campana')+'Activar avisos':'Cómo instalarla')+'</button></div>':'';
-  if(av.k==='previo'){
-    const man=daysBetweenISO(todayISO(),av.dia)===1;
-    return'<section class="card fqa mb16"><h3>'+(man?'Mañana':'El '+fqDia(av.dia))+' te toca tu check-in de fatiga</h3>'+
-      '<p>Es 1 minuto. Si ya terminaste tus entrenos de la semana, puedes contestarlo desde hoy.</p>'+
-      '<button class="btn btn-g u-w100 u-jcc" data-act="fq-open">Contestar hoy</button>'+push+'</section>';
-  }
-  return'<section class="card fqa toca mb16"><h3>'+(av.dia===todayISO()?'Hoy te toca':'Te falta')+' tu check-in de fatiga</h3>'+
-    '<p>Es 1 minuto. Con tus respuestas tu coach decide si sube, mantiene o baja tus series.</p>'+
-    '<button class="btn btn-p u-w100 u-jcc" data-act="fq-open">Contestar ahora</button>'+push+'</section>';
-}
 /* Al tocar la notificación se abre el formulario: por la dirección (?abrir=fatiga) si la app estaba
    cerrada, o por mensaje de sw.js si ya estaba abierta. */
 function lrAbrirAviso(){
@@ -18373,13 +18552,13 @@ function fqRemCoach(aid){
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
   const fld=(id,l,inner)=>'<div class="fld"><label for="'+id+'">'+l+'</label>'+inner+'</div>';
   const sel=(id,opts)=>'<select id="'+id+'" data-change="fq-rem" data-aid="'+aid+'">'+opts+'</select>';
-  let est='<p class="tiny u-mt8">Apagado: el atleta solo ve el check-in como pendiente en «Registro rápido».</p>';
+  let est='<p class="tiny u-mt8">Apagado: el atleta lo ve en «Hoy» los últimos 3 días de cada semana del bloque, sin notificación.</p>';
   if(enc&&p.inactive)est='<p class="tiny u-mt8">El atleta está inactivo: no se le recuerda.</p>';
   else if(enc){
     const av=fqAviso(aid);
     est='<p class="tiny u-mt8">'+(av&&av.k==='toca'?'<span class="u-c-orange">Le falta contestar la semana '+av.w+'.</span> ':'')+
       'Próximo: <b>'+fqDia(fqProxima(c))+'</b>. '+
-      (nDev?icx('movil')+'Tiene las notificaciones activadas en '+plural(nDev,'dispositivo','dispositivos')+'.':icx('movilNo')+'Aún no activa las notificaciones: lo ve solo dentro de la app, arriba en «Hoy», y ahí mismo se le ofrece activarlas.')+'</p>';
+      (nDev?icx('movil')+'Tiene las notificaciones activadas en '+plural(nDev,'dispositivo','dispositivos')+'.':icx('movilNo')+'Aún no activa las notificaciones: lo ve solo dentro de la app, en «Hoy», y ahí mismo se le ofrece activarlas.')+'</p>';
   }
   return'<hr class="hr"><h4 class="mg-h">Recordatorio semanal</h4><div class="ctx-bar">'+
     fld('fr_on','Recordarle contestar',sel('fr_on',op('0',!enc,'Apagado')+op('1',enc,'Encendido')))+
@@ -18557,6 +18736,30 @@ function fatigueCard(aid){
  }
  return '<div class="card mb16"><h3>Cuestionario de fatiga <span class="hint">cuestionario de monitoreo · ≤6 sube 2 · 7-9 sube 1 · 10-12 mantén · ≥13 reduce</span></h3>'+body+fqRemCoach(aid)+'</div>';
 }
+/* Guarda un check-in de fatiga. Único camino: lo usan el formulario (fq-save) y la tarjeta de «Hoy», que lo pregunta de una
+   en una. No repinta: eso lo decide quien llama. */
+function fqGuardar(aid,wk,v){
+   const g=v.g,gs=g.f+g.s+g.d+g.st+g.a;
+   /* La semana la manda el formulario, no el reloj: si no, responder «la semana pasada» el
+      lunes guardaría la respuesta sobre la semana en curso y movería la decisión equivocada. */
+   const open=fqWeeksOpen(aid);
+   if(!wk||open.indexOf(wk)<0)wk=open[0];
+   const logs=fatigueLogs(aid);
+   const old=fqEntry(aid,wk);
+   /* Al reeditar se conservan id y fecha del original: es la misma respuesta corregida, y
+      cambiarle la fecha la movería de sitio en la gráfica y en el cruce con las sesiones. */
+   const e={id:(old&&old.id)||uid(),date:(old&&old.date)||fqWeekDateISO(aid,wk),week:wk,g,gs,gl:fqGlobalLevel(gs),loc:v.loc,rpe:v.rpe,rl:fqRpeLevel(v.rpe),perf:v.perf,injRaw:v.injRaw,risk:fqRiskLevel(v.injRaw),hunger:v.hunger,comment:v.comment||''};
+   e.total=e.gl+e.loc+e.rl+e.perf+e.risk;
+   /* la fila que ya tenía, o su número de semana, o —si lo ocupa otro bloque— el día en que empezó (ver fqSlot) */
+   if(old){if(old.slot)e.slot=old.slot;}
+   else if(logs.some(x=>fqSlot(x)===wk))e.slot=+addDaysISO(athData(aid).routine.startDate||todayISO(),(wk-1)*7).replace(/-/g,'');
+   const i=old?logs.indexOf(old):-1;
+   if(i>=0)logs[i]=e;else logs.push(e);
+   logs.sort(fqPorFecha);
+   const auid=_athleteUidByAppId[aid];
+   if(auid&&_supabaseUser)outboxAdd('fatigue','fatigue_logs',fqSlot(e),'athlete_uid,week',{athlete_uid:auid,coach_uid:_coachUid,week:fqSlot(e),date:e.date,data:e},e);
+   saveStateCola();toast('Check-in de la semana '+e.week+' guardado — puntaje '+e.gs+'/25');return true;
+}
 Object.assign(ACTIONS,{
  'fq-open':el=>{
    const u=userById(getSession().userId);if(!u||u.role!=='athlete')return;
@@ -18583,32 +18786,9 @@ Object.assign(ACTIONS,{
  'fq-save':async()=>{
    const u=userById(getSession().userId);if(!u)return;
    const g={};FQ_ITEMS.forEach(it=>{g[it[0]]=parseInt(val('fq_'+it[0]),10)||3;});
-   const gs=g.f+g.s+g.d+g.st+g.a;
-   const injRaw=parseInt(val('fq_inj'),10)||2;
-   const loc=parseInt(val('fq_loc'),10)||2;
-   const rpe=parseFloat(val('fq_rpe'))||7;
-   const perf=parseInt(val('fq_perf'),10)||2;
-   const hunger=parseInt(val('fq_hunger'),10)||3;
-   /* La semana la manda el formulario, no el reloj: si no, responder «la semana pasada» el
-      lunes guardaría la respuesta sobre la semana en curso y movería la decisión equivocada. */
-   const open=fqWeeksOpen(u.id);
-   let wk=parseInt(val('fq_week'),10);
-   if(!wk||open.indexOf(wk)<0)wk=open[0];
-   const logs=fatigueLogs(u.id);
-   const old=fqEntry(u.id,wk);
-   /* Al reeditar se conservan id y fecha del original: es la misma respuesta corregida, y
-      cambiarle la fecha la movería de sitio en la gráfica y en el cruce con las sesiones. */
-   const e={id:(old&&old.id)||uid(),date:(old&&old.date)||fqWeekDateISO(u.id,wk),week:wk,g,gs,gl:fqGlobalLevel(gs),loc,rpe,rl:fqRpeLevel(rpe),perf,injRaw,risk:fqRiskLevel(injRaw),hunger,comment:val('fq_c')};
-   e.total=e.gl+e.loc+e.rl+e.perf+e.risk;
-   /* la fila que ya tenía, o su número de semana, o —si lo ocupa otro bloque— el día en que empezó (ver fqSlot) */
-   if(old){if(old.slot)e.slot=old.slot;}
-   else if(logs.some(x=>fqSlot(x)===wk))e.slot=+addDaysISO(athData(u.id).routine.startDate||todayISO(),(wk-1)*7).replace(/-/g,'');
-   const i=old?logs.indexOf(old):-1;
-   if(i>=0)logs[i]=e;else logs.push(e);
-   logs.sort(fqPorFecha);
-   const auid=_athleteUidByAppId[u.id];
-   if(auid&&_supabaseUser)outboxAdd('fatigue','fatigue_logs',fqSlot(e),'athlete_uid,week',{athlete_uid:auid,coach_uid:_coachUid,week:fqSlot(e),date:e.date,data:e},e);
-   saveStateCola();closeModal();toast('Check-in de la semana '+e.week+' guardado — puntaje '+e.gs+'/25');render();
+   if(!fqGuardar(u.id,parseInt(val('fq_week'),10),{g,injRaw:parseInt(val('fq_inj'),10)||2,loc:parseInt(val('fq_loc'),10)||2,rpe:parseFloat(val('fq_rpe'))||7,
+     perf:parseInt(val('fq_perf'),10)||2,hunger:parseInt(val('fq_hunger'),10)||3,comment:val('fq_c')}))return;
+   closeModal();render();
  }
 });
 
@@ -18730,7 +18910,7 @@ async function hydratePushSubs(){
 }
 function fmAnsTxt(it){if(it.v==null||it.v==='')return'—';return it.t==='scale'?it.v+(it.max?' / '+it.max:''):String(it.v);}
 
-/* ---- atleta: acordeón en «Hoy» y formulario de respuesta ---- */
+/* ---- atleta: lista plegada en «Hoy» (hyCuestionarios) y formulario de respuesta ---- */
 function athFormsInner(aid){
   const t=todayISO(),list=formsOf(aid).filter(f=>f&&f.active!==false);
   if(!list.length)return'';
@@ -18863,6 +19043,21 @@ function fdShow(){
   const b2=document.querySelector('#modal-root .modal-b');if(b2&&st)b2.scrollTop=st;
 }
 
+/* Guarda las respuestas de un cuestionario del coach ({id de pregunta: valor}). Lo usan el formulario y la tarjeta de «Hoy»;
+   repinta quien llama. */
+function fmGuardar(aid,f,vals){
+   const p=fmPeriod(f)||{key:'unica',date:todayISO()};
+   const items=f.qs.map(q=>{let v=vals[q.id];if(v==null)v='';if(q.t==='scale'&&v!=='')v=+v;
+     const it={id:q.id,t:q.t,q:q.q,v};if(q.t==='scale')it.max=q.max;return it;});
+   if(!items.some(it=>it.v!==''&&it.v!=null)){toast('Responde al menos una pregunta','err');return false;}
+   const logs=formLogs(aid),k=f.id+'|'+p.key,old=logs.find(r=>r.k===k);
+   const e={k,formId:f.id,period:p.key,date:(old&&old.date)||todayISO(),title:f.title,items,at:Date.now()};
+   const i=logs.findIndex(r=>r.k===k);if(i>=0)logs[i]=e;else logs.push(e);
+   logs.sort((a,b)=>a.date<b.date?-1:1);
+   const auid=_athleteUidByAppId[aid];
+   if(auid&&_supabaseUser)outboxAdd('form','form_logs',k,'athlete_uid,form_id,period',{athlete_uid:auid,coach_uid:_coachUid,form_id:f.id,period:p.key,date:e.date,data:e,updated_at:new Date().toISOString()},e);
+   saveStateCola();toast('Respuestas enviadas a tu coach');return true;
+}
 Object.assign(ACTIONS,{
  'form-open':el=>{
    const u=userById(getSession().userId);if(!u||u.role!=='athlete')return;
@@ -18877,21 +19072,8 @@ Object.assign(ACTIONS,{
  'form-save':()=>{
    const u=userById(getSession().userId);if(!u)return;
    const f=formsOf(u.id).find(x=>x.id===val('fa_fid'));if(!f)return;
-   const p=fmPeriod(f)||{key:'unica',date:todayISO()};
-   const items=f.qs.map(q=>{
-     let v;
-     if(q.t==='text')v=val('fa_'+q.id);
-     else{const r=document.querySelector('#modal-root input[name="fa_'+q.id+'"]:checked');v=r?(q.t==='scale'?+r.value:r.value):'';}
-     const it={id:q.id,t:q.t,q:q.q,v};if(q.t==='scale')it.max=q.max;return it;
-   });
-   if(!items.some(it=>it.v!==''&&it.v!=null)){toast('Responde al menos una pregunta','err');return;}
-   const logs=formLogs(u.id),k=f.id+'|'+p.key,old=logs.find(r=>r.k===k);
-   const e={k,formId:f.id,period:p.key,date:(old&&old.date)||todayISO(),title:f.title,items,at:Date.now()};
-   const i=logs.findIndex(r=>r.k===k);if(i>=0)logs[i]=e;else logs.push(e);
-   logs.sort((a,b)=>a.date<b.date?-1:1);
-   const auid=_athleteUidByAppId[u.id];
-   if(auid&&_supabaseUser)outboxAdd('form','form_logs',k,'athlete_uid,form_id,period',{athlete_uid:auid,coach_uid:_coachUid,form_id:f.id,period:p.key,date:e.date,data:e,updated_at:new Date().toISOString()},e);
-   saveStateCola();closeModal();toast('Respuestas enviadas a tu coach');render();
+   const vals={};f.qs.forEach(q=>{if(q.t==='text')vals[q.id]=val('fa_'+q.id);else{const r=document.querySelector('#modal-root input[name="fa_'+q.id+'"]:checked');if(r)vals[q.id]=r.value;}});
+   if(fmGuardar(u.id,f,vals)){closeModal();render();}
  },
  'push-enable':async()=>{
    const s=pushSupport();

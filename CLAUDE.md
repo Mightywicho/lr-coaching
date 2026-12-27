@@ -138,6 +138,10 @@ se atasca: se le añade una línea y se sube.
   secas: la fase manda sobre el puntaje (en mantenimiento no se suben series, se acerca al fallo; en regeneración
   se baja). +1 es por CADA músculo prioritario. El volumen de partida se guarda en `profile.revision.sem`, ligado al
   cuestionario que motivó la decisión (privado): si lo recalculas por semana, el lunes vuelve a pedir la misma subida.
+- **«Hoy» del atleta** (2026-12-27): una tarjeta con lo que sigue y el resto en lista. Qué toca y en qué orden lo decide
+  solo `hyTareas(aid)`; una tarea nueva entra ahí. No guarda registros: cada botón usa la acción de siempre (`fqGuardar`,
+  `fmGuardar`, `dxStSet`…). «Más tarde» y «Hoy descanso» son preferencias del teléfono, no datos. Las comidas van sin hora
+  (decisión de Luis) y las medidas corporales se capturan en Progreso.
 - El panel del coach va **siempre en kg**, aunque el atleta capture en libras.
 - **Un atleta nuevo nace igual sin importar por dónde llegue.** Todo el estado se normaliza con
   `ensureAll(S)` (única cadena de `ensure*`; no la copies) y cualquier sitio que cree o reponga un
