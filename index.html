@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-27.1">
+<meta name="lr-build" content="2026-12-27.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -22,6 +22,8 @@
 <meta name="twitter:title" content="Mighty · Entrenamiento y nutrición">
 <meta name="twitter:description" content="Diseña rutinas, asigna volumen, planifica macros y monitorea el progreso de tus atletas.">
 <meta name="twitter:image" content="og-image.png">
+<!-- Servidor de datos: abrir la conexión (DNS + TLS) mientras se lee el resto del archivo. -->
+<link rel="preconnect" href="https://vflzzokyaiddsxyeoigu.supabase.co" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Las fuentes NO deben bloquear el arranque. Este <link> va antes de los <script>,
@@ -963,6 +965,8 @@ h3+.pgx-m{border-top:0}
 /* Píldora de «trayendo el resto de tus datos». Abajo a la derecha y fuera del paso:
    informa sin tapar nada ni pedir que la cierres, porque se va sola al terminar.
    pointer-events:none a propósito — jamás debe robarle un toque a un botón. */
+/* Vista previa del arranque: los campos esperan a los datos del servidor (ver arranquePrevio) */
+body.previa .content :is(input,textarea,select,label){pointer-events:none}
 #lrActualizando{position:fixed;right:14px;bottom:14px;z-index:60;display:flex;align-items:center;gap:8px;
   background:var(--card2);border:1px solid var(--line2);color:var(--tx2);
   padding:7px 13px;border-radius:var(--r-pill);font-size:var(--fs-2);font-weight:600;
@@ -2002,6 +2006,9 @@ const LS_RESCUE='lrc_rescue_v1', LS_ORPH_OK='lrc_rescue_visto_v1';
    Sin red no se puede consultar `athlete_access`, y sin eso la app no sabe de quién
    son los datos de su copia local: sin esta llave no hay arranque sin conexión. */
 const LS_IDENT='lrc_ident_v1';
+/* Compañera de LS_KEY para poder abrir AL INSTANTE con esa copia (ver arranquePrevio): de quién es, y lo que hace
+   falta para pintar y vive fuera de S (cambios de ejercicio, kg/lb, vínculos). */
+const LS_VISTA='lrc_vista_v1';
 function identSave(authUid,coachUid,currentUserId){
   try{localStorage.setItem(LS_IDENT,JSON.stringify({uid:authUid,coachUid:coachUid,currentUserId:currentUserId,ts:Date.now()}));}catch(e){}
 }
@@ -2033,6 +2040,7 @@ const supa=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
    excepción. El modo NUNCA se apaga sin recargar la página — en cuanto vuelve la red
    se recarga (o se ofrece recargar) para traer los datos de verdad. */
 let _offlineMode=false;
+let _previa=false;   /* en pantalla está la copia del teléfono y aún no llega el servidor (ver arranquePrevio) */
 function sinRed(){try{return navigator.onLine===false;}catch(e){return false;}}
 /* `navigator.onLine` en true miente a menudo (wifi sin internet, túnel del metro),
    así que también se acepta la forma del error. Safari dice "Load failed", Chrome
@@ -2071,7 +2079,7 @@ function conPlazo(promesa,ms){
 const _supaFrom=supa.from.bind(supa);
 supa.from=function(tabla){
   const q=_supaFrom(tabla);
-  if(!_offlineMode)return q;
+  if(!_offlineMode&&!_previa)return q;
   ['insert','update','upsert','delete'].forEach(function(m){q[m]=function(){return _rechazoOffline();};});
   return q;
 };
@@ -2478,6 +2486,39 @@ function pantallaArranque(msg){
 function showBootError(msg){
   $('#app').innerHTML='<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:system-ui"><div style="text-align:center;max-width:340px;padding:24px"><p style="color:#ddd;font-size:15px;margin-bottom:16px">'+msg+'</p><button onclick="window.lrRecargar?lrRecargar():location.reload()" style="background:#cdf563;color:#111;border:0;border-radius:10px;padding:10px 22px;font-size:14px;font-weight:600;cursor:pointer">Reintentar</button><br><button onclick="window._lrLogout&&window._lrLogout()" style="background:none;border:0;color:#888;font-size:13px;margin-top:14px;cursor:pointer;text-decoration:underline">Cerrar sesión</button></div></div>';
 }
+/* ===== Lecturas del servidor, en un solo sitio (2026-12-27) =====
+   Cada hidratador pide su tabla con leer(). En el arranque, adelantar() las lanza TODAS a la vez y leer() entrega
+   la respuesta que ya venía en camino; el resto del tiempo leer() es la consulta normal. Antes el arranque
+   encadenaba acceso → blob → vínculos → tablas, y cada eslabón costaba un viaje entero al servidor. */
+const LECTURAS={
+  athlete_plans:()=>supa.from('athlete_plans').select('athlete_id,kind,data,rev'),
+  athlete_profiles:()=>supa.from('athlete_profiles').select('athlete_id,kind,data,updated_at'),
+  athlete_swaps:()=>supa.from('athlete_swaps').select('id,athlete_uid,day_id,ex_id,from_lib_id,from_name,to_lib_id,to_name,reason,scope,date,created_at').order('created_at',{ascending:false}),
+  exercises:()=>supa.from('exercises').select('*'),
+  foods:()=>supa.from('foods').select('*'),
+  weight_logs:()=>supa.from('weight_logs').select('athlete_uid,date,kg').order('date',{ascending:true}),
+  workout_logs:()=>supa.from('workout_logs').select('id,athlete_uid,date,day_id,day_name,entries,done,rpe,dur,comment,status,reason,skips,bloques').order('date',{ascending:true}).order('created_at',{ascending:true}),
+  nutrition_logs:()=>supa.from('nutrition_logs').select('athlete_uid,date,adherence,comment,meals_done,plan_followed,swaps,supps,adh_manual,plan_id,meal_st,plan_copia').order('date',{ascending:true}),
+  meal_logs:()=>supa.from('meal_logs').select('id,athlete_uid,date,name,p,c,f,slot').order('created_at',{ascending:true}),
+  steps_logs:()=>supa.from('steps_logs').select('athlete_uid,date,steps').order('date',{ascending:true}),
+  fatigue_logs:()=>supa.from('fatigue_logs').select('athlete_uid,week,data').order('week',{ascending:true}),
+  push_subscriptions:()=>supa.from('push_subscriptions').select('athlete_uid'),
+  form_logs:()=>supa.from('form_logs').select('athlete_uid,data').order('date',{ascending:true}),
+  measurement_logs:()=>supa.from('measurement_logs').select('athlete_uid,date,data').order('date',{ascending:true}),
+  photo_logs:()=>supa.from('photo_logs').select('athlete_uid,date,data').order('date',{ascending:true}),
+  chat_logs:()=>supa.from('chat_logs').select('id,athlete_uid,sender,text,ts,read').order('ts',{ascending:true}),
+  recipes:()=>supa.from('recipes').select('id,rid,data'),
+  athlete_settings:()=>supa.from('athlete_settings').select('athlete_uid,weight_unit,perfil,perfil_at'),
+  vinculos:()=>supa.from('athlete_access').select('athlete_uid,athlete_id').eq('coach_uid',_supabaseUser.id),
+  app_state:()=>supa.from('app_state').select('state,rev').eq('user_id',_coachUid).maybeSingle(),
+  athlete_access:()=>supa.from('athlete_access').select('coach_uid,athlete_id').eq('athlete_uid',_supabaseUser.id).maybeSingle()
+};
+const LECTURAS_CRITICAS=['athlete_access','app_state','vinculos','athlete_plans','athlete_profiles','athlete_settings','athlete_swaps'];
+let _adelanto={};
+function leer(t){const p=_adelanto[t];if(p){delete _adelanto[t];return p;}return LECTURAS[t]();}
+function adelantar(ts){ts.forEach(t=>{_adelanto[t]=LECTURAS[t]().then(r=>r,e=>({data:null,error:e}));});return Promise.all(ts.map(t=>_adelanto[t]));}
+/* lo que solo lee el coach no se le pide al atleta */
+function lecturasDe(coach,ts){return ts.filter(t=>coach||['vinculos','push_subscriptions','recipes'].indexOf(t)<0);}
 async function loadStateFromSupabase(){
   /* C3: maybeSingle + error separado de "sin fila"; jamás bootstrapear ante error (evita pisar el blob del coach) */
   let data=null,error=null;
@@ -2485,7 +2526,7 @@ async function loadStateFromSupabase(){
     /* Si la consulta anterior ya demostró que no hay red, esta no se dispara siquiera:
        repetir la espera es hacer esperar al atleta por una respuesta que no va a venir. */
     if(_offlineMode)throw errRed('Sin conexión.');
-    const res=await conPlazo(supa.from('app_state').select('state,rev').eq('user_id',_coachUid).maybeSingle());
+    const res=await conPlazo(leer('app_state'));
     data=res.data;error=res.error;
   }catch(e){error=e;}
   if(error){
@@ -2690,7 +2731,7 @@ async function hydratePlans(){
   /* lo que esta pestaña tiene sin subir no se pisa (ver «Trabajo simultáneo» arriba) */
   const keep=_planKeepPre||planesPendientes(true,true);_planKeepPre=null;
   try{
-    const{data,error}=await supa.from('athlete_plans').select('athlete_id,kind,data,rev');
+    const{data,error}=await leer('athlete_plans');
     if(error){_plansHydrated=false;Object.keys(keep).forEach(k=>planPonerLocal(keep[k].aid,keep[k].kind,keep[k].v));return;}
     (data||[]).forEach(r=>{
       if(!r.data)return;
@@ -2771,7 +2812,7 @@ function upsertAthleteUser(aid,ident){
 async function hydrateProfiles(){
   if(!_supabaseUser||!S)return;
   try{
-    const{data,error}=await supa.from('athlete_profiles').select('athlete_id,kind,data,updated_at');
+    const{data,error}=await leer('athlete_profiles');
     if(error){_profilesHydrated=false;return;}
     const byAth={};
     (data||[]).forEach(r=>{
@@ -3027,6 +3068,7 @@ async function pushBlob(){
   return{ok:false,conflict:false,err:new Error('El servidor no aceptó el guardado (0 filas actualizadas).')};
 }
 function saveState(){
+  if(_previa)return; /* aún no llega el servidor: no hay nada propio que guardar */
   _snMemo={};
   try{nuUndoTrack();}catch(e){console.warn('deshacer',e);}
   /* Sin conexión no se escribe NADA, ni el navegador. La copia local es lo único que
@@ -3079,8 +3121,26 @@ function saveState(){
 let _espejoT=null;
 function espejoLocal(){
   if(_espejoT){clearTimeout(_espejoT);_espejoT=null;}
-  if(!S)return;
-  try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}
+  if(!S||_previa)return;
+  /* A media carga S tiene los registros vacíos: pisar con eso la copia buena haría que la próxima apertura enseñara
+     un día en blanco. Solo se escribe si hay cambios del coach sin subir, que es lo que no se puede perder. */
+  if((!_copiaCompleta||_refreshing)&&!_saveDirty)return;
+  guardaCopia();
+}
+let _copiaCompleta=false; /* true cuando S ya trae todas las tablas de este arranque */
+/* La marca LS_VISTA se quita ANTES y se pone DESPUÉS: si algo se corta en medio (o no cabe), queda una copia sin
+   marca y la próxima apertura espera al servidor, en vez de enseñar los datos de otra cuenta o a medias. */
+function guardaCopia(){
+  try{
+    localStorage.removeItem(LS_VISTA);
+    localStorage.setItem(LS_KEY,JSON.stringify(S));
+    if(_copiaCompleta&&!_refreshing&&_supabaseUser)localStorage.setItem(LS_VISTA,JSON.stringify({uid:_supabaseUser.id,swaps:SWAPS,unidad:_weightUnitByAthUid,uids:_athleteUidByAppId}));
+  }catch(e){}
+}
+function vistaLoad(uid){try{const v=JSON.parse(localStorage.getItem(LS_VISTA)||'null');return v&&v.uid===uid?v:null;}catch(e){return null;}}
+function vistaPoner(v){
+  SWAPS=v.swaps||{};_weightUnitByAthUid=v.unidad||{};_athleteUidByAppId=v.uids||{};_appIdByAthleteUid={};
+  Object.keys(_athleteUidByAppId).forEach(a=>{_appIdByAthleteUid[_athleteUidByAppId[a]]=a;});
 }
 function espejoLocalPronto(){
   if(_espejoT)return;                    /* ya hay una escritura en cola: esta sobra */
@@ -3157,7 +3217,7 @@ async function buildAthleteUidMaps(){
       _athleteUidByAppId[_currentUserId]=_supabaseUser.id;
       _appIdByAthleteUid[_supabaseUser.id]=_currentUserId;
     }else if(!_offlineMode){
-      const{data}=await supa.from('athlete_access').select('athlete_uid,athlete_id').eq('coach_uid',_supabaseUser.id);
+      const{data}=await leer('vinculos');
       (data||[]).forEach(r=>{_athleteUidByAppId[r.athlete_id]=r.athlete_uid;_appIdByAthleteUid[r.athlete_uid]=r.athlete_id;});
     }
   }catch(e){}
@@ -3178,7 +3238,7 @@ async function hydrateWeightLogs(){
   /* la fuente de verdad del peso pasa a ser weight_logs; rellena logs.weight en memoria */
   if(!_supabaseUser||!S||!S.athletes)return;
   try{
-    const{data,error}=await supa.from('weight_logs').select('athlete_uid,date,kg').order('date',{ascending:true});
+    const{data,error}=await leer('weight_logs');
     if(error||!data)return;
     const byUid={};
     data.forEach(r=>{(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push({date:r.date,kg:+r.kg});});
@@ -3204,7 +3264,7 @@ async function backfillWorkoutLogs(){
 async function hydrateWorkoutLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;
   try{
-    const{data,error}=await supa.from('workout_logs').select('id,athlete_uid,date,day_id,day_name,entries,done,rpe,dur,comment,status,reason,skips,bloques').order('date',{ascending:true}).order('created_at',{ascending:true});
+    const{data,error}=await leer('workout_logs');
     if(error||!data)return;
     const byUid={};
     /* status null = fila anterior a la s62: era siempre una sesión realizada. */
@@ -3249,7 +3309,7 @@ function routineForAthlete(aid){
 async function hydrateSwaps(){
   if(!_supabaseUser)return;
   try{
-    const{data,error}=await supa.from('athlete_swaps').select('id,athlete_uid,day_id,ex_id,from_lib_id,from_name,to_lib_id,to_name,reason,scope,date,created_at').order('created_at',{ascending:false});
+    const{data,error}=await leer('athlete_swaps');
     if(error||!data)return;
     const by={};
     data.forEach(r=>{
@@ -3471,7 +3531,7 @@ async function backfillNutritionLogs(){
 async function hydrateNutritionLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;
   try{
-    const{data,error}=await supa.from('nutrition_logs').select('athlete_uid,date,adherence,comment,meals_done,plan_followed,swaps,supps,adh_manual,plan_id,meal_st,plan_copia').order('date',{ascending:true});
+    const{data,error}=await leer('nutrition_logs');
     if(error||!data)return;
     const byUid={};
     data.forEach(r=>{(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push({date:r.date,adherence:(r.adherence!=null?+r.adherence:null),comment:r.comment||'',mealsDone:r.meals_done||[],planFollowed:(r.plan_followed==null?null:r.plan_followed),swaps:r.swaps||{},supps:r.supps||{},adhManual:!!r.adh_manual,planId:r.plan_id||null,mealSt:r.meal_st||{},copia:r.plan_copia||null});});
@@ -3492,7 +3552,7 @@ async function backfillMealLogs(){
 async function hydrateMealLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;
   try{
-    const{data,error}=await supa.from('meal_logs').select('id,athlete_uid,date,name,p,c,f,slot').order('created_at',{ascending:true});
+    const{data,error}=await leer('meal_logs');
     if(error||!data)return;
     const byUid={};
     data.forEach(r=>{(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push({id:r.id,date:r.date,name:r.name||'',p:+r.p||0,c:+r.c||0,f:+r.f||0,slot:r.slot||''});});
@@ -3507,7 +3567,7 @@ async function backfillStepsLogs(){
 }
 async function hydrateStepsLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;
-  try{const{data,error}=await supa.from('steps_logs').select('athlete_uid,date,steps').order('date',{ascending:true});if(error||!data)return;const byUid={};data.forEach(r=>{(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push({date:r.date,steps:+r.steps});});Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.steps=byUid[uid];});outboxOverlay();}catch(e){}
+  try{const{data,error}=await leer('steps_logs');if(error||!data)return;const byUid={};data.forEach(r=>{(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push({date:r.date,steps:+r.steps});});Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.steps=byUid[uid];});outboxOverlay();}catch(e){}
 }
 async function backfillFatigueLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;const rows=[];
@@ -3516,17 +3576,17 @@ async function backfillFatigueLogs(){
 }
 async function hydrateFatigueLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;
-  try{const{data,error}=await supa.from('fatigue_logs').select('athlete_uid,week,data').order('week',{ascending:true});if(error||!data)return;const byUid={};data.forEach(r=>{if(!r.data)return;(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push(r.data);});Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.fatigue=byUid[uid].sort(fqPorFecha);});outboxOverlay();}catch(e){}
+  try{const{data,error}=await leer('fatigue_logs');if(error||!data)return;const byUid={};data.forEach(r=>{if(!r.data)return;(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push(r.data);});Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.fatigue=byUid[uid].sort(fqPorFecha);});outboxOverlay();}catch(e){}
 }
 /* ---- FormLog: respuestas a los cuestionarios personalizados del coach ---- */
 async function hydrateFormLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;
-  try{const{data,error}=await supa.from('form_logs').select('athlete_uid,data').order('date',{ascending:true});if(error||!data)return;const byUid={};data.forEach(r=>{if(!r.data)return;(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push(r.data);});Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.forms=byUid[uid];});outboxOverlay();}catch(e){}
+  try{const{data,error}=await leer('form_logs');if(error||!data)return;const byUid={};data.forEach(r=>{if(!r.data)return;(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push(r.data);});Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.forms=byUid[uid];});outboxOverlay();}catch(e){}
 }
 /* ---- MeasurementLog: circunferencias corporales mensuales (7ª serie con RLS) ---- */
 async function hydrateMeasureLogs(){
   if(!_supabaseUser||!S||!S.athletes)return;
-  try{const{data,error}=await supa.from('measurement_logs').select('athlete_uid,date,data').order('date',{ascending:true});if(error||!data)return;const byUid={};data.forEach(r=>{if(!r.data)return;const m=Object.assign({},r.data);if(!m.date)m.date=r.date;(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push(m);});Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.measures=byUid[uid];});outboxOverlay();}catch(e){}
+  try{const{data,error}=await leer('measurement_logs');if(error||!data)return;const byUid={};data.forEach(r=>{if(!r.data)return;const m=Object.assign({},r.data);if(!m.date)m.date=r.date;(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push(m);});Object.keys(byUid).forEach(uid=>{const appId=_appIdByAthleteUid[uid];if(appId&&S.athletes[appId]&&S.athletes[appId].logs)S.athletes[appId].logs.measures=byUid[uid];});outboxOverlay();}catch(e){}
 }
 /* ---- Chat: tabla chat_logs con RLS (saca el chat del blob compartido; el atleta ya no escribe app_state) ---- */
 async function syncChatAdd(aid,m){
@@ -3551,7 +3611,7 @@ async function backfillChat(){
 async function hydrateChat(){
   if(!_supabaseUser||!S||!S.athletes)return;
   try{
-    const{data,error}=await supa.from('chat_logs').select('id,athlete_uid,sender,text,ts,read').order('ts',{ascending:true});
+    const{data,error}=await leer('chat_logs');
     if(error||!data)return;
     const byUid={};
     data.forEach(r=>{(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push({id:r.id,from:r.sender,text:r.text||'',ts:+r.ts,read:!!r.read});});
@@ -3631,7 +3691,7 @@ async function hydrateLibrary(){
   if(!_supabaseUser||!S)return;
   _libFetchOk=false;
   try{
-    const{data,error}=await supa.from('exercises').select('*');
+    const{data,error}=await leer('exercises');
     if(error)return;
     _libFetchOk=true;
     if(!data||!data.length)return;   /* tabla vacía: manda el blob hasta que backfillLibrary la llene */
@@ -3655,7 +3715,7 @@ async function hydrateFoods(){
   if(!_supabaseUser||!S)return;
   _foodsFetchOk=false;
   try{
-    const{data,error}=await supa.from('foods').select('*');
+    const{data,error}=await leer('foods');
     if(error)return;
     _foodsFetchOk=true;
     if(!data||!data.length)return;
@@ -3863,7 +3923,7 @@ function dispW(kg,unit){if(kg===''||kg==null)return'';return unit==='lb'?Math.ro
 async function hydrateWeightUnit(){
   if(!_supabaseUser||!S)return;
   try{
-    let r=await supa.from('athlete_settings').select('athlete_uid,weight_unit,perfil,perfil_at');
+    let r=await leer('athlete_settings');
     /* Si la columna nueva aún no existe en el servidor, la unidad de peso NO puede caerse con ella:
        un atleta en libras vería (y guardaría) sus cargas convertidas al revés. */
     if(r.error)r=await supa.from('athlete_settings').select('athlete_uid,weight_unit');
@@ -11576,7 +11636,7 @@ function outboxAdd(kind,tb,key,oc,row,mem){
 function outboxSched(ms){clearTimeout(_outboxT);_outboxT=setTimeout(outboxFlush,ms||20000);}
 async function outboxFlush(){
   if(_outboxBusy||!OUTBOX.length)return;
-  if(_offlineMode)return; /* solo lectura: al volver la red se recarga y el arranque la sube */
+  if(_offlineMode||_previa)return; /* solo lectura: al volver la red se recarga y el arranque la sube */
   if(!_supabaseUser||sinRed()){outboxSched();return;}
   _outboxBusy=true;
   try{
@@ -13335,7 +13395,7 @@ function coachTabFotos(aid){
 async function hydratePhotoLogs(){
   if(!_supabaseUser||!S)return;
   try{
-    const{data,error}=await supa.from('photo_logs').select('athlete_uid,date,data').order('date',{ascending:true});
+    const{data,error}=await leer('photo_logs');
     if(error||!data)return;
     const byUid={};
     data.forEach(r=>{const t=Object.assign({},r.data||{});t.date=r.date;(byUid[r.athlete_uid]=byUid[r.athlete_uid]||[]).push(t);});
@@ -15047,7 +15107,7 @@ const REC_CATS=['Desayuno','Comida','Cena','Snack'];
 async function hydrateRecipes(){
   if(!_supabaseUser||_currentUserId!=='coach')return;
   try{
-    const{data,error}=await supa.from('recipes').select('id,rid,data');
+    const{data,error}=await leer('recipes');
     if(error){_recipesHydrated=false;return;}
     RECIPES=(data||[]).map(r=>Object.assign({},r.data,{rid:r.rid||(r.data&&r.data.id)||'',_row:r.id}));
     RECIPES.sort((a,b)=>String(a.id||'').localeCompare(String(b.id||'')));
@@ -18906,7 +18966,7 @@ function athPushBox(aid,force){
 }
 async function hydratePushSubs(){
   if(!_supabaseUser||_currentUserId!=='coach')return;
-  try{const{data,error}=await supa.from('push_subscriptions').select('athlete_uid');if(error||!data)return;const m={};data.forEach(r=>{m[r.athlete_uid]=(m[r.athlete_uid]||0)+1;});_pushDev=m;}catch(e){}
+  try{const{data,error}=await leer('push_subscriptions');if(error||!data)return;const m={};data.forEach(r=>{m[r.athlete_uid]=(m[r.athlete_uid]||0)+1;});_pushDev=m;}catch(e){}
 }
 function fmAnsTxt(it){if(it.v==null||it.v==='')return'—';return it.t==='scale'?it.v+(it.max?' / '+it.max:''):String(it.v);}
 
@@ -19450,15 +19510,35 @@ async function initAfterAuth(user){
 async function initAfterAuthUnsafe(user){
   _selfSignOut=false;_sessionLost=false;
   try{var _slb=document.getElementById('sessionLostBanner');if(_slb)_slb.remove();}catch(e){}
+  /* Con la copia en pantalla no se toca NADA del estado hasta tener las respuestas en la mano: de ahí al render()
+     de abajo no hay ni un hueco en el que un toque caiga sobre datos a medias. */
+  const previa=_previa;let completo=false;
+  if(previa&&!_offlineMode){
+    const coach=_currentUserId==='coach',crit=lecturasDe(coach,LECTURAS_CRITICAS);
+    const c=adelantar(crit),resto=adelantar(lecturasDe(coach,Object.keys(LECTURAS)).filter(t=>crit.indexOf(t)<0));
+    try{
+      /* si una imprescindible no llegó, se queda la copia (sin conexión): pintar sin rutina sería peor que lo que ya se ve */
+      if((await conPlazo(c,sinRed()?1200:12000)).some(r=>r.error&&esFalloDeRed(r.error)))throw errRed();
+      completo=await Promise.race([resto.then(L=>!L.some(r=>r.error)),new Promise(r=>setTimeout(()=>r(false),8000))]);
+    }catch(e){_offlineMode=true;}
+  }
+  _previa=false;
+  const coachPrevio=_coachUid;
   _supabaseUser=user;
   _coachUid=user.id;
   _currentUserId='coach';
-  pantallaArranque('Cargando datos…');
+  if(!previa){
+    pantallaArranque('Cargando datos…');
+    /* sin copia: lo imprescindible, todo a la vez. El blob solo si ya se sabe de quién es (el coach, el suyo). */
+    const coach=(user.user_metadata||{}).role==='coach';
+    adelantar(lecturasDe(coach,LECTURAS_CRITICAS).filter(t=>coach||t!=='app_state'));
+  }
   /* C1: decidir coach/atleta por user_metadata.role, no solo por la fila de athlete_access */
   const role=(user.user_metadata||{}).role;
   let access=null,accessErr=null;
   try{
-    const res=await conPlazo(supa.from('athlete_access').select('coach_uid,athlete_id').eq('athlete_uid',user.id).maybeSingle());
+    if(_offlineMode)throw errRed('Sin conexión.');
+    const res=await conPlazo(leer('athlete_access'));
     access=res.data;accessErr=res.error;
   }catch(e){accessErr=e;}
   /* Sin red no hay forma de preguntar a que coach pertenece el atleta. Si ya entro antes
@@ -19473,11 +19553,16 @@ async function initAfterAuthUnsafe(user){
     if(!access){showBootError('Tu cuenta aún no está vinculada a un coach. Pide a tu coach un código nuevo.');return;}
   }
   if(access){_coachUid=access.coach_uid;_currentUserId=access.athlete_id;}
+  if(previa&&_coachUid!==coachPrevio)delete _adelanto.app_state; /* cambió de coach: ese blob era del anterior */
   const ok=await loadStateFromSupabase();
   if(!ok)return;
   if(_currentUserId==='coach')aiDraftLoad(); /* analisis de IA sin guardar: sobrevive a recargar */
   ensureBrand(S);applyBrand(BRAND_DEFAULT); /* tema de marca (coach lo define; el atleta lo hereda del blob) */
   await buildAthleteUidMaps();
+  /* cambios de ejercicio y kg/lb no viajan en S: sin esto, sin señal se veía el ejercicio original y todo en kg */
+  if(_offlineMode){const v=vistaLoad(user.id);if(v)vistaPoner(v);}
+  const legado=!_offlineMode&&blobHasLegacyLogs(); /* se mira antes de hidratar: después siempre hay registros */
+  let hecho=false;
   /* Sin red no se hidrata nada. Son ~15 viajes al servidor que van a fallar de todas
      formas, y basta con que UNO se quede colgado para dejar al atleta mirando
      «Cargando datos…» — que es exactamente lo que pasaba. La copia local ya trae
@@ -19505,6 +19590,11 @@ async function initAfterAuthUnsafe(user){
       hydrateWeightUnit().catch(()=>{}),
       hydrateSwaps().catch(()=>{})
     ]);
+    if(completo&&!legado){
+      const ya=['athlete_plans','athlete_profiles','athlete_settings','athlete_swaps'];
+      await Promise.all(Object.keys(_HYDRATORS).filter(t=>ya.indexOf(t)<0).map(t=>_HYDRATORS[t]().catch(()=>{})));
+      hecho=true;
+    }
   }
   /* red de seguridad: si hydrateProfiles no repuso la identidad (p.ej. fallo de red), el atleta no debe caer al panel de coach */
   if(_currentUserId!=='coach'&&!userById(_currentUserId)){
@@ -19521,10 +19611,13 @@ async function initAfterAuthUnsafe(user){
   /* Cola de envíos: se carga, se pinta encima (sirve también arrancando sin red, desde la copia
      local) y se intenta subir ya. */
   outboxLoad(_supabaseUser.id);outboxOverlay();
-  route={view:u&&u.role==='athlete'?'ath-hoy':'coach-dash',params:{}};
+  /* si ya estaba navegando en la vista previa, se queda donde está */
+  if(!previa||(route.params.aid&&!athData(route.params.aid)))route={view:u&&u.role==='athlete'?'ath-hoy':'coach-dash',params:{}};
   render();          /* ← AQUÍ ve su día / su panel. Lo de abajo ya no lo hace esperar. */
   if(OUTBOX.length){if(outboxVisibles()){_outboxHad=true;outboxPill();}setTimeout(outboxFlush,0);}
-  if(!_offlineMode)hidratarResto();   /* sin await: corre por detrás */
+  _adelanto={}; /* lo que no se usó se vuelve a pedir: ya puede ser anterior a lo que suba la cola */
+  previaFin();
+  if(!_offlineMode)hidratarResto(hecho);   /* sin await: corre por detrás */
   else vigilarReconexion();
   setTimeout(pwaOfrecerInstalacion,2500); /* nunca durante el login ni encima del primer render */
   setTimeout(pwaPedirPersistencia,3000);
@@ -19536,17 +19629,18 @@ async function initAfterAuthUnsafe(user){
    los backfills de biblioteca después, las lápidas antes del aviso de huérfanos — porque
    ese orden no era casual. Lo único que cambió es que el usuario ya no lo espera mirando. */
 let _hidratando=false;
-async function hidratarResto(){
+/* hecho = las tablas ya entraron antes del render (arranque con vista previa); queda lo demás. */
+async function hidratarResto(hecho){
   if(_hidratando)return;
   _hidratando=true;
-  avisoActualizando(true);
+  avisoActualizando(!hecho);
   try{
     await backfillPlans();
     await backfillProfiles();
     /* Migración blob -> tablas: SOLO si el blob todavía trae datos viejos.
        Antes corría en cada login, y cada UPSERT dispara un evento de realtime que
        hacía refrescar a todos los clientes conectados: con más atletas, una tormenta. */
-    if(blobHasLegacyLogs()){
+    if(!hecho&&blobHasLegacyLogs()){ /* con hecho, S ya trae los registros de las tablas: no son datos viejos */
       await backfillWeightLogs();await backfillWorkoutLogs();await backfillNutritionLogs();
       await backfillMealLogs();await backfillStepsLogs();await backfillFatigueLogs();await backfillChat();
     }
@@ -19555,7 +19649,7 @@ async function hidratarResto(){
        repetir las dos consultas más pesadas (visto en un teléfono real, 2026-10-13). El coach sí
        las repite: backfillPlans/backfillProfiles pudieron subir filas entretanto. */
     const _yaListas=_currentUserId!=='coach'?{athlete_plans:_plansHydrated,athlete_profiles:_profilesHydrated}:{};
-    await Promise.all(Object.keys(_HYDRATORS).filter(t=>!_yaListas[t]).map(t=>{try{return _HYDRATORS[t]();}catch(e){return Promise.resolve();}}));
+    await Promise.all(Object.keys(_HYDRATORS).filter(t=>!_yaListas[t]&&(!hecho||t==='athlete_plans'||t==='athlete_profiles')).map(t=>{try{return _HYDRATORS[t]();}catch(e){return Promise.resolve();}}));
     /* solo hacen algo si la tabla se leyó bien y vino vacía (coach nuevo o migración pendiente) */
     await backfillLibrary();
     await backfillFoods();
@@ -19580,7 +19674,7 @@ async function hidratarResto(){
      vacía — lo peor de los dos mundos. Va con todo hidratado (rutina, plan, logs) para
      que la copia sea la foto completa de lo que ve en pantalla. */
   try{identSave(_supabaseUser.id,_coachUid,_currentUserId);}catch(e){}
-  try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}
+  _copiaCompleta=true;guardaCopia();
   _hidratando=false;
   lrAbrirAviso(); /* si entró tocando una notificación; aquí y no antes: necesita sus respuestas ya cargadas */
 }
@@ -19589,7 +19683,7 @@ async function hidratarResto(){
    no está disponible. Los dos solo actúan si esta pestaña YA tenía a alguien dentro. */
 try{
   supa.auth.onAuthStateChange(function(event,session){
-    if(_selfSignOut||!_supabaseUser)return;
+    if(_selfSignOut||!_supabaseUser||_previa||_offlineMode)return; /* sin red, «sin sesión» solo es que no se pudo renovar */
     if(event==='SIGNED_OUT'||!session){sessionLost('');return;}
     if(session.user&&session.user.id!==_supabaseUser.id)sessionLost('porque entró otra cuenta en este navegador');
   });
@@ -19607,8 +19701,70 @@ try{
     }catch(e){}
   });
 }catch(e){}
+/* ===== Abrir al instante (2026-12-27) =====
+   Luis: «quiero que la app sea 1000 veces más rápida… al abrir». Medido: el teléfono tardaba poco; lo que se esperaba
+   eran 4 o 5 viajes al servidor en fila (renovar la sesión, acceso, blob, vínculos, tablas) mirando «Cargando datos…»,
+   con la última copia de todo ya guardada en el dispositivo. Ahora esa copia se pinta de inmediato y el servidor la
+   confirma por detrás.
+   Mientras tanto (_previa) se puede mirar y navegar, pero NO escribir: es la copia de la última vez y registrar encima
+   puede ser registrar contra una rutina que el coach ya cambió. Un toque en cualquier otro botón no se pierde: se
+   queda girando y se ejecuta al llegar los datos (previaFin), solo si ese botón sigue siendo idéntico.
+   Devuelve el usuario de la sesión guardada, o null si no hay copia segura y toca el arranque de siempre. */
+let _previaToque=null;
+const PREVIA_LIBRES=['nav','nav-mas','nav-tab','side-tog','modal-close','modal-overlay'];
+function arranquePrevio(){
+  let user=null;
+  try{
+    user=(JSON.parse(localStorage.getItem(_AUTH_KEY)||'null')||{}).user;
+    const id=user&&identLoad(user.id),v=user&&vistaLoad(user.id);if(!id||!v)return null;
+    const copia=JSON.parse(localStorage.getItem(LS_KEY)||'null');
+    if(!copia||!Array.isArray(copia.users)||!copia.users.some(u=>u.id===id.currentUserId))return null;
+    S=copia;_previa=true;_supabaseUser=user;_coachUid=id.coachUid;_currentUserId=id.currentUserId;
+    ensureAll(S);ensureBrand(S);applyBrand(BRAND_DEFAULT);vistaPoner(v);
+    const u=userById(_currentUserId);
+    if(u.role==='athlete'){const w=wdraftLoad(u.id);if(wdraftDirty(w))WDRAFT=w;}
+    keepLoad(u.id);outboxLoad(user.id);outboxOverlay();
+    route={view:u.role==='athlete'?'ath-hoy':'coach-dash',params:{}};
+    _snMemo={};_revMemo={};renderUnsafe();   /* no render(): si la copia truena, se tira y se arranca como siempre */
+    _revMemo=null;_snMemo={};
+    document.body.classList.add('previa');avisoActualizando(true);
+    return user;
+  }catch(e){
+    try{console.warn('vista previa descartada:',e);}catch(_){}
+    if(_previa)previaTirar();
+    return null;
+  }
+}
+function previaTirar(){
+  _previa=false;_previaToque=null;S=null;_supabaseUser=null;_coachUid=null;_currentUserId=null;_revMemo=null;
+  WDRAFT=null;KEEP={};_keepUid='';outboxLoad('');SWAPS={};
+  document.body.classList.remove('previa');avisoActualizando(false);
+  const m=document.getElementById('modal-root');if(m)m.innerHTML='';
+}
+function previaFin(){
+  document.body.classList.remove('previa');avisoActualizando(false);
+  const t=_previaToque;_previaToque=null;if(!t)return;
+  busyOff(t.el);
+  /* si el contenido no cambió, render() dejó el mismo nodo; si cambió, vale solo un botón idéntico */
+  const el=t.el.isConnected?t.el:[...document.querySelectorAll('[data-act]')].find(x=>x.outerHTML===t.html);
+  if(el)el.click();
+}
+/* en window y en captura: antes que cualquier otro oyente de la app */
+window.addEventListener('click',e=>{
+  if(!_previa||!e.target.closest)return;
+  const el=e.target.closest('[data-act]');
+  if(el&&PREVIA_LIBRES.indexOf(el.dataset.act)>=0)return;
+  if(!el&&!e.target.closest('input,select,textarea,label'))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!el||el.disabled)return;
+  if(_previaToque){if(_previaToque.el===el)return;busyOff(_previaToque.el);}
+  _previaToque={el,html:el.outerHTML};busyOn(el);
+},true);
+document.addEventListener('focusin',e=>{if(_previa&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))e.target.blur();});
+document.addEventListener('dragstart',e=>{if(_previa){e.preventDefault();e.stopImmediatePropagation();}},true);
 (async function(){
-  pantallaArranque('Iniciando…');
+  const previo=(_recovery||_inviteFromUrl)?null:arranquePrevio();
+  if(!previo)pantallaArranque('Iniciando…');
   if(_recovery&&_recovery.err){
     try{history.replaceState(null,'',location.pathname);}catch(e){}
     renderLogin();
@@ -19616,7 +19772,14 @@ try{
     if(le)le.textContent='Ese enlace ya caducó o ya se usó. Si era para confirmar tu correo, prueba entrar con tu contraseña: si aún falta confirmarlo, aquí te ofrecemos reenviarlo.';
     startVersionWatch();return;
   }
-  let{data:{session}}=await supa.auth.getSession();
+  let session=null;
+  if(previo){
+    /* con algo ya en pantalla se le da más margen a una red lenta antes de pasar a «sin conexión» */
+    let error=null;
+    try{const r=await conPlazo(supa.auth.getSession(),sinRed()?1200:10000);session=r.data.session;error=r.error;}catch(e){error=e;}
+    if(!session&&error&&(esFalloDeRed(error)||error.name==='AuthRetryableFetchError')){_offlineMode=true;session={user:previo};}
+    if(!session||session.user.id!==previo.id){previaTirar();if(session)pantallaArranque('Cargando datos…');} /* sesión cerrada, o de otra cuenta */
+  }else session=(await supa.auth.getSession()).data.session;
   if(_recovery&&_recovery.ok){
     /* getSession ya espera a que supabase-js procese el hash, pero se reintenta unas
        veces por si el canje del enlace va lento: entrar al panel sin pedir la contraseña

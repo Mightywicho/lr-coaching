@@ -142,6 +142,11 @@ se atasca: se le añade una línea y se sube.
   solo `hyTareas(aid)`; una tarea nueva entra ahí. No guarda registros: cada botón usa la acción de siempre (`fqGuardar`,
   `fmGuardar`, `dxStSet`…). «Más tarde» y «Hoy descanso» son preferencias del teléfono, no datos. Las comidas van sin hora
   (decisión de Luis) y las medidas corporales se capturan en Progreso.
+- **Arranque al instante** (2026-12-27): `arranquePrevio` pinta la copia de `localStorage` (`LS_KEY` + su marca de dueño
+  `LS_VISTA`) y el servidor la confirma por detrás. Mientras `_previa` es true se navega pero **no se escribe** (los toques
+  esperan a `previaFin`). Toda consulta que se haga al arrancar va en `LECTURAS` y se lee con `leer(tabla)`, para que
+  `adelantar` la pida junto con las demás: un `await supa.from()` suelto antes del `render()` vuelve a poner un viaje en fila.
+  La copia se guarda solo con `guardaCopia()`; un dato que haga falta para pintar y viva fuera de `S` va en `LS_VISTA`.
 - El panel del coach va **siempre en kg**, aunque el atleta capture en libras.
 - **Un atleta nuevo nace igual sin importar por dónde llegue.** Todo el estado se normaliza con
   `ensureAll(S)` (única cadena de `ensure*`; no la copies) y cualquier sitio que cree o reponga un
