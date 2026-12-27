@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-27.2">
+<meta name="lr-build" content="2026-12-27.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -486,12 +486,10 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .wlog-ex-h b{font-size:var(--fs-4);font-family:var(--font-d)}
 .wlog-ex-h .tgt{font-size:var(--fs-2);color:var(--tx2);margin-top:2px}
 .wlog-ex-h .last{font-size:var(--fs-2);color:var(--tx3);margin-top:1px}
-.setrow{display:grid;grid-template-columns:54px 1fr 1fr 1fr 30px 30px;gap:8px;align-items:center;padding:7px 16px}
+.setrow{display:grid;grid-template-columns:54px 1fr 1fr 1fr 30px;gap:8px;align-items:center;padding:7px 16px}
 .setrow .sn{font-size:var(--fs-2);font-weight:600;color:var(--tx3)}
 .setrow input.falta{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}
 .setrow input{padding:7px 10px;text-align:center;font-variant-numeric:tabular-nums}
-.setrow .del{color:var(--tx3);line-height:0;padding:6px;border-radius:var(--r-xs)}
-.setrow .del:hover{color:var(--red);background:var(--danger-08)}
 .subrow{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:start;padding:0 16px 9px}
 .subrow .sl{font-size:var(--fs-1);font-weight:700;color:var(--volt);letter-spacing:0;line-height:1.25;padding-top:9px}
 .subrow .subs{display:flex;flex-wrap:wrap;gap:6px}
@@ -516,9 +514,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
    ejercicio y su indicación en una tira angosta. Cada fila pasa a tarjeta: nombre e
    indicación a todo lo ancho y los números en una línea debajo, con su etiqueta. */
 @media(max-width:560px){.rtbl thead{display:none}table.rtbl,.rtbl tbody{display:block;min-width:0}.rtbl tr{display:flex;flex-wrap:wrap;gap:6px 14px;padding:12px 14px;border-bottom:1px solid var(--line)}.rtbl tr:last-child{border-bottom:none}.rtbl td{padding:0;border:none;min-width:0}.rtbl td:nth-child(1){flex:0 0 22px}.rtbl td:nth-child(2){flex:1 1 calc(100% - 36px)}.rtbl td:nth-child(3){margin-left:36px}.rtbl td[data-l]{font-size:var(--fs-3);white-space:nowrap}.rtbl td[data-l]::before{content:attr(data-l) ' ';font-size:var(--fs-1);letter-spacing:0;color:var(--tx3)}}
-.addset{margin:4px 16px 12px;font-size:var(--fs-3);color:var(--volt);font-weight:600;padding:5px 8px;border-radius:var(--r-xs)}
-.addset:hover{background:var(--volt-08)}
-.sethead{display:grid;grid-template-columns:54px 1fr 1fr 1fr 36px;gap:8px;padding:8px 16px 0;font-size:var(--fs-1);letter-spacing:0;color:var(--tx3);font-weight:600}
+.sethead{display:grid;grid-template-columns:54px 1fr 1fr 1fr 30px;gap:8px;padding:8px 16px 0;font-size:var(--fs-1);letter-spacing:0;color:var(--tx3);font-weight:600}
 /* Barra de cierre al final del scroll: estuvo pegada al fondo, pero flotando le comía
    pantalla al atleta justo mientras anotaba las series. Ahora vive en el flujo, detrás del
    bloque «Cierre de la sesión», y ya no se mueve con la barra de navegación. */
@@ -1416,15 +1412,13 @@ input.meta-in.old{border-style:dashed}
 @media(pointer:coarse){
   .btn-sm{padding:9px 14px;font-size:var(--fs-3)}
   .btn-ic{padding:11px}
-  .setrow{grid-template-columns:40px 1fr 1fr 1fr 36px 36px;gap:6px}
+  .setrow,.sethead{grid-template-columns:40px 1fr 1fr 1fr 36px;gap:6px}
   .setrow input{padding:11px 6px}
-  .setrow .del{padding:11px 6px}
   .setsk{padding:11px 0;font-size:var(--fs-4)}
   .rowbtns button{padding:9px 11px}
   .setpm{width:30px;height:30px;font-size:var(--fs-5)}
   .mcheck .box{width:26px;height:26px}
   .exdone{padding:9px 14px}
-  .addset{padding:9px 10px}
   .modal-h .x{padding:11px}
   .nav-item{min-height:54px;justify-content:center}
 }
@@ -3107,7 +3101,7 @@ function saveState(){
 }
 /* ---- Espejo en el navegador, estrangulado ----
    Es la copia que permite abrir sin señal. Antes se escribía DENTRO de saveState, y
-   saveState se llama en 90 sitios: cada toque —añadir una serie, marcar «Hecho», mover
+   saveState se llama en 90 sitios: cada toque —marcar una serie, marcar «Hecho», mover
    una comida— hacía un JSON.stringify del estado ENTERO (todos los atletas, rutinas,
    planes, registros, chat, biblioteca, alimentos) y lo escribía en disco de forma
    SÍNCRONA, o sea bloqueando el dedo del atleta, para volver a guardar casi lo mismo
@@ -3440,9 +3434,9 @@ function techChip(e){
 }
 /* Tonelaje de las mini-series. Sin peso propio se usa el de la serie (myo reps, cluster). */
 function subTon(s){let t=0;((s&&s.sub)||[]).forEach(m=>{t+=(+m.w||+s.w||0)*(+m.r||0);});return t;}
-/* Reajusta qué series del borrador llevan mini-series después de añadir o quitar una serie
+/* Reajusta qué series del borrador llevan mini-series cuando cambia cuántas series hay
    (con `techOn:'last'` la última cambia de sitio). NUNCA borra unas mini-series con algo
-   escrito dentro: quitar una serie no puede llevarse por delante lo que el atleta ya anotó. */
+   escrito dentro: que el coach quite una serie no puede llevarse por delante lo que el atleta ya anotó. */
 function retechSets(e,arr){
   if(!e||!arr)return;
   const n=arr.length;
@@ -7387,7 +7381,7 @@ function render(){
 }
 /* ---- El shell se monta UNA vez; después solo se reemplaza lo que cambió ----
    Antes cada acción reconstruía el documento entero con un solo innerHTML sobre #app:
-   añadir una serie, marcar «Hecho» o abrir un atleta tiraba y volvía a crear también la
+   marcar una serie, marcar «Hecho» o abrir un atleta tiraba y volvía a crear también la
    barra de navegación y la cabecera —con todos sus iconos SVG— aunque no hubieran
    cambiado ni un píxel. Ahora se arman tres cadenas (lateral, cabecera, contenido) y se
    escribe solo la que de verdad es distinta a la que ya está puesta. El HTML que acaba
@@ -11383,12 +11377,6 @@ function wdraftLoad(aid){
    La referencia NO se pierde: sigue a la vista en la línea «Última sesión: …» de cada
    ejercicio y ahora además en el placeholder de cada casilla, que es donde de verdad se
    necesita. El NÚMERO de series tampoco se hereda ya (ver wdraftNSets): lo pauta el coach. */
-/* El ejercicio prescrito que corresponde a una fila del borrador (para saber su técnica). */
-function wdraftExOf(exId){
-  if(!WDRAFT||!WDRAFT.aid)return null;
-  const day=(athData(WDRAFT.aid).routine.days||[]).find(x=>x.id===WDRAFT.dayId);
-  return day?(day.exercises.find(x=>x.id===exId)||null):null;
-}
 /* Cuántas casillas se pintan para un ejercicio. Manda el COACH (`e.sets`).
    Antes se heredaba de la última sesión y el ajuste de la semana se quedaba a medio camino:
    aplicar la decisión semanal movía la meta, el plan y el «Objetivo: 4 × …» de la ficha, pero
@@ -11396,7 +11384,11 @@ function wdraftExOf(exId){
    mano — justo el trabajo que el ajuste venía a ahorrarle. Y el camino inverso era peor: una
    serie que se quedó sin números no viaja en `entries`, así que heredar esa cuenta encogía la
    sesión siguiente sin que nadie lo hubiera decidido.
-   La sesión anterior sigue siendo el respaldo para un ejercicio sin series prescritas. */
+   La sesión anterior sigue siendo el respaldo para un ejercicio sin series prescritas.
+   Desde el 2026-12-27 el atleta tampoco puede añadir ni quitar casillas (pedido de Luis: cuántas
+   series se hacen lo decide él). La que no hizo se marca con ○, que sí le llega al coach; antes
+   podía borrarla y la falta no dejaba rastro. Como ya no hay botón con el que arreglar un
+   borrador corto, TODO camino que arme filas tiene que dejar al menos las prescritas. */
 function wdraftNSets(e,ref){
   const presc=parseInt(e.sets,10)||0;
   if(presc)return presc;
@@ -11418,7 +11410,7 @@ function wdraftFresh(aid,day){
     sets[e.id]=wdraftRows(e,n);
   });
   /* `tgt` guarda lo prescrito EN EL MOMENTO de armar el borrador. Es el baseline con el que
-     wdraftSyncPlan distingue «el coach movió las series» de «el atleta añadió o quitó una». */
+     wdraftSyncPlan sabe que el coach movió las series y que hay que avisarle al atleta. */
   /* `dayName` es una copia, no una referencia: si el día desaparece de la rutina con la sesión
      abierta, es lo único que queda para poder guardar el entreno con nombre. */
   return{aid,dayId:day.id,dayName:day.name,date:todayISO(),sets,tgt,done:{},skips:{},bq:{},rpe:'',dur:'',comment:'',touched:false};
@@ -11439,10 +11431,11 @@ function wdraftRowEmpty(s){
    Cuatro cautelas, en este orden:
    · nunca se borra una fila con algo escrito — al bajar series solo se quitan vacías del
      final, y si no hay bastantes vacías el borrador se queda como está;
-   · el baseline es `tgt`, no lo que hay pintado, así que una serie que el atleta quitó a mano
-     no reaparece en el siguiente repintado y la que añadió por su cuenta no se le pisa;
-   · `tgt` se sella pase lo que pase, así que esto es idempotente: se aplica UNA vez por
-     cambio del coach y los repintados siguientes no tocan nada;
+   · las filas se cuadran contra lo PINTADO, no contra `tgt`: el atleta ya no puede añadir ni
+     quitar series, así que cualquier diferencia es un cambio del coach o un borrador de antes
+     del 2026-12-27 (con series que él quitó o añadió) y las dos se arreglan igual;
+   · `tgt` solo decide si se AVISA: se sella pase lo que pase, así que el aviso sale UNA vez por
+     cambio del coach, y cuadrar un borrador viejo no se anuncia como un ajuste del plan;
    · corregir una sesión ya guardada (`editing`) no se toca: ahí el atleta arregla lo que pasó,
      no lo que toca hoy. */
 function wdraftSyncPlan(day){
@@ -11463,18 +11456,17 @@ function wdraftSyncPlan(day){
     }
     /* Los borradores guardados antes de esta versión no traen `tgt`: lo pintado hace de baseline. */
     const base=WDRAFT.tgt[e.id]!=null?WDRAFT.tgt[e.id]:rows.length;
+    const before=rows.length;
+    while(rows.length<presc)rows.push({w:'',r:'',rir:''});
+    while(rows.length>presc&&wdraftRowEmpty(rows[rows.length-1]))rows.pop();
+    const after=rows.length;
+    if(after!==before){retechSets(e,rows);dirty=true;}
     if(base!==presc){
-      const before=rows.length;
-      if(presc>base){for(let k=0;k<presc-base;k++)rows.push({w:'',r:'',rir:''});}
-      else{let rm=presc-base;while(rm<0&&rows.length>1&&wdraftRowEmpty(rows[rows.length-1])){rows.pop();rm++;}}
-      const after=rows.length;
-      if(after!==before)retechSets(e,rows);
       /* Dos cosas distintas que decir, y pueden darse a la vez. La primera es qué cambió en
          pantalla. La segunda es la que se callaba: al BAJAR series, las de abajo que ya
          tenían números no se borran —eso no se toca nunca— así que el atleta se queda con
          más casillas de las que pauta el coach y sin aviso no tiene forma de saber por qué;
-         la bajada aplica de verdad en su siguiente sesión. Sobrar casillas porque él mismo
-         añadió una no es noticia, por eso esto solo se dice cuando hubo bajada. */
+         la bajada aplica de verdad en su siguiente sesión. */
       const bits=[];
       if(after!==before)bits.push(before+' → '+after+ser(after));
       if(presc<base&&after>presc)bits.push('el plan baja a '+presc+ser(presc)+' · aplica en tu próxima sesión');
@@ -11528,7 +11520,14 @@ function wdraftFromLog(aid,day,log){
        vuelve a guardarse tal cual. Corregir una sesión no puede borrar trabajo por el camino. */
     w.sets[exId]=wdraftSetsFromLog(entries[exId],skips[exId]);
     const ex=(day.exercises||[]).find(x=>x.id===exId);
-    if(ex)retechSets(ex,w.sets[exId]);
+    if(ex){
+      /* Una serie que se quedó en blanco no viaja en `entries`: sin rellenar hasta lo prescrito,
+         quien vuelve justo a anotarla no tendría casilla (y ya no hay «Añadir serie»). Las que
+         siga dejando vacías no se guardan. */
+      const presc=parseInt(ex.sets,10)||0;
+      while(w.sets[exId].length<presc)w.sets[exId].push({w:'',r:'',rir:''});
+      retechSets(ex,w.sets[exId]);
+    }
     /* Solo la marca de EJERCICIO va a WDRAFT.skips. Si la fila solo traía marcas de serie,
        meter aquí un objeto sin `k` pintaría un «No lo hiciste» que el atleta nunca dijo. */
     const s=skips[exId];
@@ -12773,9 +12772,9 @@ VIEWS['ath-wlog']=function(u){
       const skTxt=sk==='none'?'✕':sk==='partial'?'½':'○';
       const skTit=sk==='none'?'No la hice — toca otra vez para «no la terminé»':sk==='partial'?'No la terminé — toca otra vez para quitar la marca':'Marcar: 1 toque = no la hice · 2 = no la terminé';
       const dis=sk==='none'?' disabled':'';
-      rows+='<div class="setrow'+(sk?' sk-'+sk:'')+'"><span class="sn">S'+(si+1)+'</span><input type="number" step="0.5" placeholder="'+esc(phW)+'" value="'+(s.w===''?'':dispW(s.w,unit))+'" data-bind="w" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number"'+(repsFalta(s)?' class="falta"':'')+' placeholder="'+esc(phR)+'" value="'+(s.r===''?'':s.r)+'" data-bind="r" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number" step="0.5" min="0" max="10" placeholder="'+esc(phRir)+'" value="'+(s.rir==null||s.rir===''?'':s.rir)+'" data-bind="rir" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><button class="setsk'+(sk?' '+sk:'')+'" data-act="wlog-setsk" data-ex="'+e.id+'" data-idx="'+si+'" title="'+esc(skTit)+'" aria-label="'+esc(skTit)+'">'+skTxt+'</button><button class="del" data-act="wlog-delset" data-ex="'+e.id+'" data-idx="'+si+'">'+I.x+'</button></div>';
+      rows+='<div class="setrow'+(sk?' sk-'+sk:'')+'"><span class="sn">S'+(si+1)+'</span><input type="number" step="0.5" placeholder="'+esc(phW)+'" value="'+(s.w===''?'':dispW(s.w,unit))+'" data-bind="w" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number"'+(repsFalta(s)?' class="falta"':'')+' placeholder="'+esc(phR)+'" value="'+(s.r===''?'':s.r)+'" data-bind="r" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number" step="0.5" min="0" max="10" placeholder="'+esc(phRir)+'" value="'+(s.rir==null||s.rir===''?'':s.rir)+'" data-bind="rir" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><button class="setsk'+(sk?' '+sk:'')+'" data-act="wlog-setsk" data-ex="'+e.id+'" data-idx="'+si+'" title="'+esc(skTit)+'" aria-label="'+esc(skTit)+'">'+skTxt+'</button></div>';
       /* Mini-series de la técnica: cuelgan de la serie, con su propia fila. No llevan botón de
-         marca ni de borrar — el número de mini-series lo pauta el coach, no el atleta. Si la
+         marca — el número de mini-series lo pauta el coach, no el atleta, igual que el de series. Si la
          serie está marcada como no hecha no se pintan: no hay nada que anotar. */
       if(s.sub&&s.sub.length&&!dis){
         const tq=techOf(e),pre=(tq&&tq.subW)?'D':'m';
@@ -12808,8 +12807,7 @@ VIEWS['ath-wlog']=function(u){
        el atleta descanse donde no toca y convierta la biserie en dos series normales. */
     const restTxt=multi?(gi<gr.items.length-1?'sin descanso, pasa al siguiente':esc(e.rest)+' al terminar el grupo'):esc(e.rest);
     inner+='<div class="wlog-ex'+(exSk?' skipped':exDone?' done':'')+'">'+indMetaHTML(aid,e)+'<div class="wlog-ex-h"><div class="wlog-top">'+posH+nameH+techChip(e)+headBtn+'</div><div class="tgt">Objetivo: '+esc(e.sets)+' × '+esc(e.reps)+' reps · RIR '+esc(e.rir)+' · descanso '+restTxt+'</div>'+(e.notes?'<div class="exind"><b>'+icx('nota')+'Tu coach:</b>'+esc(e.notes)+'</div>':'')+(techOf(e)?'<div class="techhint">'+esc(techOf(e).hint)+'</div>'+techHowHTML(techOf(e),false,e.techP):'')+swapUI+skUI+revBtn+lastTxt+'</div>'+
-    '<div class="sethead"><span></span><span>Peso ('+unit+')</span><span>Reps</span><span>RIR</span><span></span></div>'+rows+
-    '<button class="addset" data-act="wlog-addset" data-ex="'+e.id+'">+ Añadir serie</button></div>';
+    '<div class="sethead"><span></span><span>Peso ('+unit+')</span><span>Reps</span><span>RIR</span><span></span></div>'+rows+'</div>';
   });
   blocks+=multi
     ?'<div class="bigrp"><div class="bigrp-h">'+grpLbl(gr.items.length)+' '+gr.grp+' · alterna los ejercicios sin descansar entre ellos</div>'+inner+'</div>'
@@ -13649,9 +13647,7 @@ Object.assign(ACTIONS,{
   /* Sin render(): el aviso se quita del documento y ya. Repintar la vista entera por cerrar
      un aviso le movería el foco al que está escribiendo una serie. */
   'wlog-plannote-ok':()=>{planNoteQuitar();},
-  'wlog-addset':el=>{const a=WDRAFT.sets[el.dataset.ex];a.push({w:'',r:'',rir:''});retechSets(wdraftExOf(el.dataset.ex),a);wdraftTouch();render();},
   'wunit-set':async el=>{await setMyWeightUnit(el.dataset.u);},
-  'wlog-delset':el=>{const a=WDRAFT.sets[el.dataset.ex];a.splice(parseInt(el.dataset.idx,10),1);retechSets(wdraftExOf(el.dataset.ex),a);wdraftTouch();render();},
   'wlog-done':el=>{
     WDRAFT.done=WDRAFT.done||{};
     const on=!WDRAFT.done[el.dataset.ex];
@@ -14139,7 +14135,7 @@ document.addEventListener('input',e=>{
       wdraftTouch();
     }
   }
-  /* RPE, duración y comentario vivían SOLO en el DOM: cualquier render() (añadir serie,
+  /* RPE, duración y comentario vivían SOLO en el DOM: cualquier render() (marcar una serie,
      marcar «Hecho», un evento de realtime) los borraba. Mismo patrón que la s54. */
   if(el.dataset&&el.dataset.wl&&WDRAFT){WDRAFT[el.dataset.wl]=el.value;wdraftTouch();}
   /* Cualquier campo marcado con data-keep conserva lo escrito entre renders. Ver KEEP. */
@@ -14221,7 +14217,7 @@ document.addEventListener('keydown',e=>{
    el viewport y la barra fija de navegación se reposiciona encima del campo. Aquí solo
    marcamos body.kbd-open; esconderla es cosa del CSS, así que en escritorio no pasa nada.
    focusout se retrasa a propósito: render() re-pinta la pantalla entera y el foco se pierde
-   un instante: sin el retardo el nav parpadearía en cada «Añadir serie». */
+   un instante: sin el retardo el nav parpadearía en cada serie marcada. */
 const KBD_FIELDS=/^(INPUT|TEXTAREA|SELECT)$/;
 const KBD_NOTYPE={checkbox:1,radio:1,button:1,submit:1,file:1,range:1,color:1};
 function kbdIsField(el){return!!(el&&el.tagName&&KBD_FIELDS.test(el.tagName)&&!KBD_NOTYPE[el.type]);}

@@ -147,6 +147,8 @@ se atasca: se le añade una línea y se sube.
   esperan a `previaFin`). Toda consulta que se haga al arrancar va en `LECTURAS` y se lee con `leer(tabla)`, para que
   `adelantar` la pida junto con las demás: un `await supa.from()` suelto antes del `render()` vuelve a poner un viaje en fila.
   La copia se guarda solo con `guardaCopia()`; un dato que haga falta para pintar y viva fuera de `S` va en `LS_VISTA`.
+- **Cuántas series se hacen lo decide el coach** (2026-12-27): el atleta no puede añadir ni quitar casillas al registrar; la que no
+  hizo la marca con ○. No hay botón para arreglar un borrador corto, así que todo camino que arme filas deja al menos `e.sets`.
 - El panel del coach va **siempre en kg**, aunque el atleta capture en libras.
 - **Un atleta nuevo nace igual sin importar por dónde llegue.** Todo el estado se normaliza con
   `ensureAll(S)` (única cadena de `ensure*`; no la copies) y cualquier sitio que cree o reponga un
