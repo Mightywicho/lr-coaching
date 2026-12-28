@@ -1,0 +1,18 @@
+Visor 3D de ejercicios de la app. Todo lo de esta carpeta se descarga solo al tocar «Ver en 3D».
+
+  visor.js        three.js 0.187 + el reproductor, en un solo archivo (se genera de src/)
+  nombres.json    nombre en la biblioteca (sin acentos, minúsculas) -> id del modelo. Solo parejas seguras.
+  catalogo.json   músculos y errores comunes de cada modelo, ya en español
+  clips/ equipos/ esqueletos/ pieles/   los modelos; los .bin van comprimidos con gzip
+  armar.py        genera todo lo anterior
+
+Para agregar ejercicios:
+  1. Clona https://github.com/cihataykas/talktofit-3d-exercises
+  2. Agrega la pareja en nombres.json (los ids están en su data/catalog.json)
+  3. python3 armar.py RUTA_DEL_CLON     (avisa si falta traducir un músculo o un error)
+  4. Copia nombres.json a EX3D, en index.html, y sube lr-build
+
+Para regenerar visor.js (con three y esbuild instalados en RUTA):
+  NODE_PATH=RUTA/node_modules esbuild src/visor.js --bundle --minify --format=esm --outfile=visor.js
+
+Licencias: TalktoFit 3D Exercises y gym3d, ambas MIT (LICENCIAS.txt).

@@ -36,7 +36,10 @@
 const SW_VERSION = 'v6'; /* v6: íconos nuevos de Mighty */
 const CACHE_SHELL = 'lrc-shell-' + SW_VERSION;  /* archivos propios */
 const CACHE_DEPS  = 'lrc-deps-'  + SW_VERSION;  /* CDN y fuentes */
-const VIGENTES = [CACHE_SHELL, CACHE_DEPS];
+/* Modelos del visor 3D (carpeta 3d/). Con nombre propio: subir SW_VERSION no debe obligar a nadie a bajarlos otra vez.
+   Sube ESTE número solo si cambian visor.js, catalogo.json o un modelo ya publicado. */
+const CACHE_3D = 'lrc-3d-v1';
+const VIGENTES = [CACHE_SHELL, CACHE_DEPS, CACHE_3D];
 
 /* Relativos a propósito: el sitio puede vivir en la raíz o en un subdirectorio
    de GitHub Pages, y los absolutos ('/index.html') romperían el segundo caso. */
@@ -249,6 +252,17 @@ async function cachePrimero(req, nombreCache) {
   return res;
 }
 
+/* Lo que ya está guardado no se vuelve a pedir. Solo para 3d/: cachePrimero revalida en cada uso y aquí eso serían
+   megas de datos móviles cada vez que alguien abre un ejercicio en 3D, por archivos que no cambian. */
+async function cacheFijo(req, nombreCache) {
+  const cache = await caches.open(nombreCache);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && res.ok) cache.put(req, res.clone()).catch(() => {});
+  return res;
+}
+
 self.addEventListener('fetch', ev => {
   const req = ev.request;
 
@@ -292,6 +306,10 @@ self.addEventListener('fetch', ev => {
   }
 
   if (mismoOrigen) {
+    if (url.pathname.includes('/3d/')) {
+      ev.respondWith(cacheFijo(req, CACHE_3D));
+      return;
+    }
     /* 2. El HTML pedido por fetch (no navegación): cache primero, igual que arriba. */
     if (/\/(index\.html)?$/.test(url.pathname) || url.pathname.endsWith('.html')) {
       ev.respondWith(cacheLuegoRed(req, CACHE_SHELL, './index.html', ev).catch(async () => {

@@ -149,6 +149,14 @@ se atasca: se le añade una línea y se sube.
   La copia se guarda solo con `guardaCopia()`; un dato que haga falta para pintar y viva fuera de `S` va en `LS_VISTA`.
 - **Cuántas series se hacen lo decide el coach** (2026-12-27): el atleta no puede añadir ni quitar casillas al registrar; la que no
   hizo la marca con ○. No hay botón para arreglar un borrador corto, así que todo camino que arme filas deja al menos `e.sets`.
+- **Modo entreno** (2026-12-28, `enVista`): el atleta registra una serie a la vez, con descanso y reloj. Es otra cara del MISMO
+  borrador (`WDRAFT`) y guarda con `saveWorkoutDraft`; la lista de siempre sigue para corregir una sesión guardada, para días de
+  solo cardio y para quien la prefiera (`LS_WLISTA`). Una serie cuenta como hecha con `s.ok` o `s.sk==='none'` (`enOk`), no por
+  tener números. Qué sigue lo decide solo `enSigue`; el tiempo se mide contra la hora, nunca contando segundos. Al guardar
+  una sesión nueva se abre `ath-resumen`, que usa `pgSeries` y `decTr`: no calcules ahí otra vara.
+- **Visor 3D** (`3d/`, ver `3d/LEEME.txt`): se importa solo al tocar «Ver en 3D». `EX3D` (index.html) es copia de
+  `3d/nombres.json`; solo parejas seguras. El service worker guarda esa carpeta sin revalidar: si cambia un archivo ya
+  publicado, sube `CACHE_3D` en `sw.js`.
 - El panel del coach va **siempre en kg**, aunque el atleta capture en libras.
 - **Un atleta nuevo nace igual sin importar por dónde llegue.** Todo el estado se normaliza con
   `ensureAll(S)` (única cadena de `ensure*`; no la copies) y cualquier sitio que cree o reponga un
