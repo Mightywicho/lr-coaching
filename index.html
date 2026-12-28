@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-28.2">
+<meta name="lr-build" content="2026-12-28.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -640,7 +640,6 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .rt-how{margin-top:12px}
 .rt-how summary{cursor:pointer;color:var(--tx3);font-size:var(--fs-2);width:max-content}
 .rt-how p{margin-top:6px}
-.pg-path{margin-top:6px}
 .wch-tip{display:none;position:absolute;top:-6px;pointer-events:none;background:var(--card2);border:1px solid var(--line2);border-radius:var(--r-s);padding:7px 10px;font-size:var(--fs-2);line-height:1.45;box-shadow:var(--shadow);white-space:nowrap;z-index:3}
 .wch-tip b{display:block;font-weight:600;color:var(--tx);margin-bottom:2px}
 .wch-tip span{display:flex;justify-content:space-between;gap:14px;color:var(--tx3)}
@@ -1971,6 +1970,16 @@ input.meta-in.old{border-style:dashed}
 .pa-eta{margin-top:12px;padding-top:12px;border-top:1px solid var(--line2);font-size:15px}
 .pa-paso{margin-top:6px;font-family:var(--font-d);font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
 .pa-c .btn{min-height:44px}
+@media(max-width:359px){.pa-dif{font-size:14px}}
+.pa-ser>div{display:flex;gap:8px;overflow-x:auto;margin-top:8px;scrollbar-width:none}.pa-ser>div::-webkit-scrollbar{display:none}
+.pa-ser span{flex:1 0 auto;min-width:76px;min-height:58px;padding:9px 12px;border-radius:14px;background:#17171a;white-space:nowrap}
+.pa-ser b{display:block;font-family:var(--font-d);font-size:16px;line-height:1.25;font-variant-numeric:tabular-nums}.pa-ser small{font-size:13px;color:var(--tx2)}
+.pa-mar{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:18px 12px;margin-top:12px;align-items:start}
+.pa-mar>*{display:block;min-width:0;padding:0;text-align:left;color:var(--tx);background:none}.pa-mar span,.pa-mar small{display:block;font-size:13px;line-height:1.35;color:var(--tx2)}
+.pa-mar b{display:block;margin:2px 0;font-family:var(--font-d);font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}.pa-mar b i{font-style:normal;font-size:14px;font-weight:700;letter-spacing:0}
+.pa-mar button small{color:#5fd0ff}.pa-mar button:focus-visible{outline:2px solid var(--volt);outline-offset:4px;border-radius:6px}
+.pa-det>summary{list-style:none;cursor:pointer}.pa-det>summary::-webkit-details-marker{display:none}
+.pa-det ul{list-style:none;margin:0;padding:8px 0 12px;border-bottom:1px solid var(--line)}.pa-det li{display:flex;justify-content:space-between;padding:6px 0;font-size:14px;color:var(--tx2)}.pa-det li b{color:var(--tx)}
 .pa-t{width:100%;display:grid;grid-template-columns:minmax(0,1fr) repeat(var(--n),58px);gap:0 4px;align-items:center;text-align:right;font-variant-numeric:tabular-nums}
 .pa-t.h{font-size:13px;color:var(--tx2);padding-top:4px}
 .pa-t.f{min-height:58px;padding:6px 0;border-bottom:1px solid var(--line);font-family:var(--font-d);font-size:16px;color:var(--tx)}
@@ -8595,7 +8604,7 @@ function coachTabResumen(aid){
     '<div class="stat"><div class="k">Adherencia · esta semana</div><div class="v">'+(adh!=null?adh+'<small> / 5</small>':'—')+'</div><div class="sub">nutrición · desde el lunes</div></div></div>'+
     vacios+drCard(aid)+(sv.tr?coachSwapsCard(aid):'')+
     (feed?'<div class="sect-h"><h2>Comentarios recientes del atleta</h2></div>'+feed+'<div class="mb16"></div>':'')+
-    progressCard(aid,false)+metasCard(aid)+compCard(aid)+((_sinTasa&&_sinGraf)?'':weightTrendCard(aid)+
+    progressCard(aid)+metasCard(aid)+compCard(aid)+((_sinTasa&&_sinGraf)?'':weightTrendCard(aid)+
     '<div class="card mb16"><h3>Evolución del peso corporal <span class="hint">'+d.logs.weight.length+' registros</span></h3>'+svgWeight(pts,{stalls:weightWeeksStatus(aid).stalls,goal:d.profile.goalWeight})+'</div>')+
     secPleg('plc-perfil','Perfil y notas del coach','','deporte, objetivo, plan, acceso y notas internas','<div>'+
     '<div class="frow2"><div><label for="f_dep">Deporte</label><select id="f_dep" data-change="dep-sel">'+depOpts(deporteOf(d.profile))+'</select>'+depSugHTML(d.profile)+'</div><div><label>Altura (cm)</label><input id="f_h" type="number" value="'+esc(d.profile.heightCm)+'"></div></div>'+
@@ -14028,64 +14037,6 @@ function medidasCardAth(aid){
     MEASURE_SET.map(ms=>'<div><label class="u-dblock u-mb8" for="ms_'+ms[0]+'">'+ms[1]+' <span class="hint">cm</span></label><input id="ms_'+ms[0]+'" data-keep="ms_'+ms[0]+'" type="number" step="0.1" min="0" placeholder="'+(lm&&lm[ms[0]]!=null?lm[ms[0]]:'cm')+'" value="'+(hoy&&hoy[ms[0]]!=null?hoy[ms[0]]:'')+'"></div>').join('')+
     '</div><button class="btn btn-p mt16 u-w100" data-act="measures-save">'+I.check+' Guardar medidas</button></div></details>';
 }
-/* Lo que antes era toda la pantalla: cifras, gráficas y tablas completas. Sigue igual, plegado al final. */
-function paRegistros(aid){
-  const d=athData(aid),tr=svcOf(aid).tr;
-  const wpts=d.logs.weight.map(w=>({x:w.date,y:w.kg}));
-  const allEx=[];((d.routine&&d.routine.days)||[]).forEach(day=>(day.exercises||[]).forEach(e=>allEx.push(e)));
-  const selId=route.params.ex||(allEx[0]?allEx[0].id:null);
-  let opts='';allEx.forEach(e=>{opts+='<option value="'+e.id+'"'+(e.id===selId?' selected':'')+'>'+esc(e.name)+'</option>';});
-  /* Unidad de CARGAS del atleta (kg o lb). El kg sigue siendo la fuente de verdad: aquí solo
-     se convierte al pintar, con dispW. El peso corporal NO usa esto: la báscula se queda en kg
-     por decisión de Luis (20-ago) — el motivo de la feature son los discos del gym, no la báscula. */
-  const wu=weightUnitForAid(aid);
-  let exChart='<div class="empty"><b>Sin datos de este ejercicio</b>Registra entrenamientos para ver tu progresión de cargas.</div>',exTable='';
-  if(selId){
-    const hist=exHistory(aid,selId);
-    if(hist.length>=2)exChart=svgLine(hist.map(h=>({x:h.date,y:+dispW(h.best,wu)})),{color:'#cdf563',unit:wu});
-    else if(hist.length===1)exChart='<div class="empty"><b>1 sesión registrada</b>Mejor serie: '+dispW(hist[0].best,wu)+' '+wu+' × '+hist[0].reps+'. Registra otra para ver la curva.</div>';
-    if(hist.length){
-      let rows='';hist.slice().reverse().slice(0,8).forEach(h=>{rows+='<tr><td>'+fmtDateFull(h.date)+'</td><td class="num">'+h.sets.map(s=>dispW(s.w||0,wu)+'×'+(s.r||0)+(s.rir!=null?' @'+s.rir:'')).join(' · ')+'</td><td class="num"><b>'+dispW(h.best,wu)+' '+wu+'</b></td></tr>';});
-      exTable='<div class="tblwrap mt16"><table class="tbl u-minwa"><thead><tr><th>Fecha</th><th>Series ('+wu+'×reps @RIR)</th><th>Mejor</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-    }
-  }
-  const d30=weightDelta(aid,30),wkw=weekWorkouts(aid),pend=weekPendInfo(aid,wkw),adh=adherenceWeek(aid);
-  const ww=weightWeekly(aid),sw=stepsWeekly(aid);
-  const curW=semanaActual(ww),curS=semanaActual(sw),lwP=lastWeight(aid);
-  const rate=weeklyRate(aid,3);
-  /* tabla semanal de peso: media, registros y Δ vs semana previa */
-  let wwTable='';
-  if(ww.length){
-    let rows='';ww.slice().reverse().slice(0,10).forEach(w=>{
-      const cls=(w.delta!=null&&pesoCls(aid,w.delta,w.avg-w.delta))||'flat';
-      const dtx=w.delta==null?'—':(w.delta>0?'+':'')+w.delta.toFixed(2)+' kg <small>('+(w.pct>0?'+':'')+w.pct.toFixed(2)+'%)</small>';
-      rows+='<tr'+(w.n<3?' style="opacity:.55"':'')+'><td>Sem. '+fmtDate(w.week)+(w.n<3?' *':'')+'</td><td class="num"><b>'+w.avg.toFixed(1)+' kg</b></td><td class="num">'+w.n+'</td><td class="num '+cls+'">'+dtx+'</td></tr>';
-    });
-    wwTable='<div class="tblwrap mt16"><table class="tbl u-minwa"><thead><tr><th>Semana (desde lunes)</th><th>Peso medio</th><th>Pesajes</th><th>Δ vs semana previa</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-    '<p class="tiny mt8">* Semanas con menos de 3 pesajes: media orientativa. El ritmo semanal del resumen solo compara semanas con ≥ 3 pesajes.</p>';
-  }
-  /* pasos */
-  const spts=(d.logs.steps||[]).map(s=>({x:s.date,y:s.steps}));
-  let swTable='';
-  if(sw.length){
-    let rows='';sw.slice().reverse().slice(0,10).forEach(w=>{rows+='<tr><td>Sem. '+fmtDate(w.week)+'</td><td class="num"><b>'+Math.round(w.avg).toLocaleString('es-MX')+'</b></td><td class="num">'+w.n+'</td></tr>';});
-    swTable='<div class="tblwrap mt16"><table class="tbl u-minwa"><thead><tr><th>Semana (desde lunes)</th><th>Media diaria</th><th>Días registrados</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
-  }
-  return '<div class="grid g3 mb16">'+
-    '<div class="stat"><div class="k">Cambio de peso 30d</div><div class="v '+pesoCls(aid,d30,lwP?lwP.kg-d30:0)+'">'+(d30!=null?(d30>0?'+':'')+d30+'<small> kg</small>':'—')+'</div></div>'+
-    '<div class="stat"><div class="k">Ritmo semanal</div><div class="v '+(rate?pesoCls(aid,rate.delta,rate.avg0):'')+'">'+(rate?(rate.delta>0?'+':'')+rate.delta.toFixed(2)+'<small> kg/sem</small>':'—')+'</div><div class="sub">'+(rate?(rate.pct>0?'+':'')+rate.pct.toFixed(2)+'% de tu peso/sem · semanas con ≥3 pesajes':'necesita 2 semanas con ≥3 pesajes')+'</div></div>'+
-    '<div class="stat"><div class="k">Peso medio · semana actual</div><div class="v">'+(curW?curW.avg.toFixed(1)+'<small> kg</small>':'—')+'</div><div class="sub">'+(curW?curW.n+' pesaje'+(curW.n===1?'':'s')+' esta semana':'sin pesajes esta semana')+'</div></div></div>'+
-    '<div class="grid '+(tr?'g3':'g2')+' mb16">'+
-    '<div class="stat"><div class="k">Pasos · media semana actual</div><div class="v">'+(curS?Math.round(curS.avg).toLocaleString('es-MX'):'—')+'</div><div class="sub">'+(curS?curS.n+' día'+(curS.n===1?'':'s')+' registrados':'registra tus pasos en «Hoy»')+'</div></div>'+
-    (tr?'<div class="stat"><div class="k">Entrenos · semana actual</div><div class="v">'+wkw.done+'<small> / '+wkw.total+'</small></div><div class="sub"><span class="'+pend.cls+'">'+pend.txt+'</span></div></div>':'')+
-    '<div class="stat"><div class="k">Plan de comidas · esta semana</div><div class="v">'+(adh!=null?adh+'<small> / 5</small>':'—')+'</div><div class="sub">desde el lunes</div></div></div>'+
-    progressCard(aid,true)+
-    '<div class="card"><h3>Peso corporal <span class="hint">'+d.logs.weight.length+' registros</span></h3>'+svgWeight(wpts,{goal:d.profile.goalWeight})+wwTable+'<button class="btn btn-g btn-sm mt16" data-act="weight-back">Anotar días anteriores</button></div>'+
-    (function(){const wm=measureLogs(aid).filter(m=>m&&m.waist!=null).slice().sort((a,b)=>a.date<b.date?-1:1);
-      return wm.length>=2?'<div class="card"><h3>Cintura <span class="hint">'+wm.length+' medidas</span></h3>'+svgLine(wm.map(m=>({x:m.date,y:+m.waist})),{color:'#e58cff',unit:'cm'})+'</div>':'';})()+
-    '<div class="card"><h3>Pasos diarios <span class="hint">'+spts.length+' registros</span></h3>'+(spts.length>=2?svgLine(spts,{color:'#ffb45c'}):'<div class="empty"><b>Sin datos de pasos suficientes</b>Registra tus pasos cada día desde «Hoy» para ver la gráfica.</div>')+swTable+'<button class="btn btn-g btn-sm mt16" data-act="steps-back">Anotar días anteriores</button></div>'+
-    (tr?'<div class="card"><h3>Progresión de cargas</h3><div class="frow"><label>Ejercicio</label><select data-change="prog-ex">'+opts+'</select></div>'+exChart+exTable+'</div>':'');
-}
 /* ===== TU PROGRESO: de A a C con el dedo (Luis, 2026-12-28) =====
    «El cómo empezaron, punto A; progresamos a punto B y terminan a punto C», en cuerpo y en fuerza. A es el primer
    registro, B el último y C la meta que pone el coach (metasCard). Sin meta no hay C: la app no inventa una.
@@ -14117,7 +14068,7 @@ function paEjercicios(aid){
     const l=decLib(s?{libId:s.toLibId}:e),mt=s?null:metaFz(aid,e);
     out.push({id:e.id,n:s?s.toName:e.name,reps:e.reps,kg,p:l?pr[l.group]:null,
       meta:mt&&(kg?+mt.kg>0:+mt.r>0)?{v:kg?+mt.kg:+mt.r,r:+mt.r||0}:null,
-      P:P.map(o=>({date:o.date,v:kg?+o.s.w:+o.s.r,r:+o.s.r||0,val:pgVal(o)}))});}));
+      P:P.map(o=>({date:o.date,v:kg?+o.s.w:+o.s.r,r:+o.s.r||0,val:pgVal(o),ss:o.ss}))});}));
   return out.sort((a,b)=>(b.meta?1:0)-(a.meta?1:0)||pgOrd(a)-pgOrd(b)||b.P.length-a.P.length);
 }
 /* Al abrir se enseña el ejercicio con meta; si no hay, el que más ha subido. */
@@ -14128,6 +14079,9 @@ function paElige(L){
 function paCuerpo(aid){
   const W=weightWeekly(aid),lw=lastWeight(aid),gw=+athData(aid).profile.goalWeight;
   const P=W.length?W.map(w=>({date:w.week,v:w.avg,val:w.avg,n:w.n})):lw?[{date:lw.date,v:lw.kg,val:lw.kg,n:0}]:[];
+  /* los pesajes sueltos de cada semana: se pintan detrás de la línea y dan el rango de la nota */
+  const m={};(athData(aid).logs.weight||[]).forEach(x=>{if(x&&x.date&&x.kg!=null)(m[weekStartISO(x.date)]=m[weekStartISO(x.date)]||[]).push(+x.kg);});
+  if(W.length)P.forEach(o=>{o.dias=m[o.date]||[];});
   return{cu:true,kg:true,P,meta:gw>0?{v:gw,r:0}:null};
 }
 /* Texto de un valor en la unidad de quien lo ve. La báscula siempre va en kg; las cargas, en su unidad. */
@@ -14159,6 +14113,11 @@ function paDatos(aid,m,X){
   D.viejo=daysBetweenISO(B.date,todayISO())>(D.cu?13:20);
   return D;
 }
+/* Lo que hay detrás del promedio de una semana. Con menos de 3 pesajes se dice: el promedio todavía es orientativo. */
+function paDias(o){
+  const v=o.dias||[],n=v.length;if(!n)return'';const lo=Math.min(...v),hi=Math.max(...v);
+  return n===1?'1 pesaje esa semana: promedio orientativo.':n+' pesajes esa semana, de '+lo.toFixed(1)+' a '+hi.toFixed(1)+' kg'+(n<3?' (orientativo)':'')+'.';
+}
 /* Qué se ve con el círculo en p (0 a 100). */
 function paEn(D,p){
   const n=D.P.length,A=D.P[0],B=D.P[n-1],fut=!!D.meta&&p>D.hoy+.3;
@@ -14172,8 +14131,8 @@ function paEn(D,p){
   return{z:a?'a':'b',i,v:o.v,r:o.r,ms,
     cu:a?'Punto A: tu inicio':b?(D.viejo?'Punto B: tu último registro':'Punto B: hoy'):'Semana '+(Math.floor((D.t[i]-Date.parse(weekStartISO(A.date)))/6048e5)+1),
     fe:D.cu&&o.n?(o.date===weekStartISO(todayISO())?'esta semana':'sem. '+fmtDate(o.date)):fmtDate(o.date),
-    dif:a?'Aquí empezaste':!c?'Igual que cuando empezaste':(D.cu?paN(Math.abs(k))+' kg '+(k<0?'menos':'más')+' que cuando empezaste':c+' desde que empezaste'),
-    nota:n<2?'Con tu siguiente registro aparece tu punto B.':a?'Desliza el círculo para ver tu camino.':D.cu?'':
+    dif:a?'Aquí empezaste':!c?'Igual que cuando empezaste':(D.cu?(k<0?'−':'+')+paN(Math.abs(k))+' kg ('+(k<0?'−':'+')+paN(Math.abs(k)/A.v*100)+' %) desde tu inicio':c+' desde que empezaste'),
+    nota:n<2?'Con tu siguiente registro aparece tu punto B.':D.cu?paDias(o):a?'Desliza el círculo para ver tu camino.':
       D.kg&&k>0?'Blanco: lo que ganaste desde tu inicio.':D.kg&&!k&&o.r>A.r?'Mismo peso, más repeticiones: también es fuerza.':''};
 }
 function paDiscos(D,e){
@@ -14189,13 +14148,14 @@ function paDiscos(D,e){
 function paViz(D,e,p,antes){
   if(D.cu){
     if(D.P.length<2&&!D.meta)return'<svg aria-hidden="true" viewBox="0 0 350 158"><circle cx="175" cy="79" r="26" fill="var(--gan)" stroke="var(--ink)" stroke-width="12"/></svg>';
-    const vs=D.P.map(o=>o.v).concat(D.meta?[D.meta.v]:[]),lo=Math.min(...vs),sp=Math.max(Math.max(...vs)-lo,.8),T=D.t[D.t.length-1]-D.t[0]||1;
+    const vs=[].concat(...D.P.map(o=>(o.dias||[]).concat(o.v)),D.meta?[D.meta.v]:[]),lo=Math.min(...vs),sp=Math.max(Math.max(...vs)-lo,.8),T=D.t[D.t.length-1]-D.t[0]||1;
     const X=q=>18+q/100*314,Y=v=>140-(v-lo)/sp*122,x=i=>X((D.t[i]-D.t[0])/T*D.hoy),pt=(a,b)=>a.toFixed(1)+' '+b.toFixed(1),B=D.P[D.P.length-1].v;
     const L=D.P.map((o,i)=>pt(x(i),Y(o.v))),todo='M'+L.concat(D.meta?[pt(X(100),Y(D.meta.v))]:[]).join('L');
     let my=Y(e.v);if(e.z!=='c'&&e.i<D.P.length-1){const j=e.i,f=Math.max(0,Math.min(1,(e.ms-D.t[j])/(D.t[j+1]-D.t[j])));my=Y(D.P[j].v+(D.P[j+1].v-D.P[j].v)*f);}
     else if(e.z==='c')my=Y(B+(D.meta.v-B)*(p-D.hoy)/(100-D.hoy));
     const l='M'+L.slice(0,e.i+1).concat([pt(X(p),my)]).join('L');
     return'<svg role="img" aria-label="Tu peso, semana a semana" viewBox="0 0 350 158" preserveAspectRatio="none"><path d="'+l+'L'+X(p).toFixed(1)+' 158L18 158Z" fill="var(--ink)" opacity=".14"/>'+
+      '<path d="'+D.P.map((o,i)=>(o.dias||[]).map(v=>'M'+pt(x(i),Y(v))+'h.01').join('')).join('')+'" fill="none" stroke="var(--ink)" stroke-opacity=".38" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'+
       '<path d="'+todo+'" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="'+l+'" fill="none" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'+
       '<i style="position:absolute;left:'+(X(p)/3.5).toFixed(2)+'%;top:'+my.toFixed(1)+'px;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;box-sizing:border-box;background:var(--gan);border:6px solid var(--ink)"></i>';
   }
@@ -14214,7 +14174,12 @@ function paHero(D,p){
     '<div class="pa-que">'+(D.cu?(D.P[0].n?'Peso promedio de la semana':'Peso'):esc(D.n))+'</div><div class="pa-num"><b id="pa-num" class="'+paLargo(paTx(D,e.v))+'">'+paTx(D,e.v)+'</b><span id="pa-uni">'+paUni(D,e)+'</span></div><p class="pa-dif" id="pa-dif">'+e.dif+'</p>'+
     (Q.length>1?'<div class="pa-via"><div class="pa-riel"><i id="pa-riel" style="width:'+p+'%"></i></div><input type="range" id="pa-t" min="0" max="100" step="0.1" value="'+p+'" aria-label="Viaja de tu inicio a '+(D.meta?'tu meta':'hoy')+'" aria-valuetext="'+esc(e.cu+', '+paTx(D,e.v)+' '+paUni(D,e))+'">'+
       '<div class="pa-pts">'+Q.map(q=>'<button type="button" data-act="pa-ir" data-v="'+q[2]+'" style="'+(q[2]===0?'left:-16px;text-align:left':q[2]===100?'right:-16px;text-align:right':'left:'+q[2]+'%;transform:translateX(-50%)')+'"><b>'+q[0]+'</b> '+q[1]+'</button>').join('')+'</div></div>':'')+'</section>'+
-    '<p class="pa-nota" id="pa-nota">'+e.nota+'</p>';
+    '<p class="pa-nota" id="pa-nota">'+e.nota+'</p>'+(D.cu?'':'<div class="pa-ser" id="pa-ser">'+paSeries(D,e)+'</div>');
+}
+/* Todas las series de la sesión donde está parado el círculo. En el tramo hacia C no hay sesión: se queda la última. */
+function paSeries(D,e){
+  const o=D.P[e.i];
+  return'<h2 class="pa-h">Tus series del '+fmtDate(o.date)+'</h2><div>'+(o.ss||[]).map(s=>'<span><b>'+(s.sk==='none'?'—':(D.kg?paTx(D,+s.w||0)+' × ':'')+(+s.r||0)+(D.kg?'':' reps'))+'</b><small>'+(s.sk==='none'?'sin hacer':s.rir!=null&&s.rir!==''?'RIR '+esc(String(s.rir)):'')+'</small></span>').join('')+'</div>';
 }
 function paPinta(p){
   const D=_pa&&_pa.D,h=document.getElementById('pa-hero');if(!D||!h)return;
@@ -14226,7 +14191,8 @@ function paPinta(p){
     const n=D.cu?0:paDiscos(D,e).length;g('pa-viz').innerHTML=paViz(D,e,p,D.cu?null:n>_pa.nd?_pa.nd:null);_pa.k=k;_pa.nd=n;}
   const r=g('pa-riel'),i=g('pa-t');if(r)r.style.width=p+'%';
   if(i){if(+i.value!==Math.round(p*10)/10)i.value=p;i.setAttribute('aria-valuetext',e.cu+', '+paTx(D,e.v)+' '+paUni(D,e));}
-  const on=paSemOn(D,e);if(on!==_pa.on){_pa.on=on;document.querySelectorAll('.pa-sem span').forEach((x,j)=>x.classList.toggle('on',j===on));const sv=g('pa-sv');if(sv)sv.innerHTML=paSemTx(D.S[on]);}
+  if(!D.cu&&e.i!==_pa.se){_pa.se=e.i;const x=g('pa-ser');if(x)x.innerHTML=paSeries(D,e);}
+  const on=paSemOn(D,e);if(on!==_pa.on){_pa.on=on;document.querySelectorAll('.pa-sem:not(.p) span').forEach((x,j)=>x.classList.toggle('on',j===on));const sv=g('pa-sv');if(sv)sv.innerHTML=paSemTx(D.S[on]);}
 }
 function paVe(a,z,ms){
   cancelAnimationFrame(_paRaf);if(paRojo()){paPinta(z);return;}
@@ -14245,18 +14211,64 @@ function paRitmo(aid,D){
   const A=D.P[0],B=D.P[D.P.length-1],sem=daysBetweenISO(A.date,B.date)/7;let cab,eta='';
   if(D.cu){const r=weeklyRate(aid,3);
     cab=r?'<b>'+(Math.abs(r.delta)<.05?'0':(r.delta>0?'+':'−')+paN(Math.abs(r.delta)))+'<small> kg/sem</small></b><span>'+Math.abs(r.pct).toFixed(1)+' % de tu peso</span>':'<span class="u-tl">Se calcula con 2 semanas de 3 pesajes o más.</span>';
-    if(D.meta)eta=D.logro?'¡Estás en tu meta!':pesoEta(aid,D.meta.v,weightRecords(aid).now,true).txt;
+    if(D.meta)eta=D.logro?'¡Estás en tu meta!':pesoEta(aid,D.meta.v,weightRecords(aid).now,true);
   }else{
     const k=B.v-A.v,rs=k/sem,T=n=>Math.round(n)+' '+(Math.round(n)===1?'semana':'semanas'),c=paCambio(D,A,B);
     cab=sem<2?'<span class="u-tl">Se calcula con 2 semanas de registros.</span>':D.kg&&Math.abs(k)>=.1?'<b>'+(k>0?'+':'−')+(x=>x<.095?x.toFixed(2):paN(x))(Math.abs(dispW(rs,D.uni)))+'<small> '+D.uni+'/sem</small></b><span>promedio en '+T(sem)+'</span>':'<b>'+(c||'Igual')+'</b><span>en '+T(sem)+'</span>';
     if(D.meta){const f=(D.meta.v-B.v)/rs;
       eta=D.logro?'¡Ya alcanzaste tu meta! Tu coach puede ponerte la siguiente.':sem>=2&&k>0&&f>0?(f<=26?'Si sigues a este ritmo, llegas a tu punto C en unas '+T(Math.max(1,f))+'.':'A este ritmo tu punto C aún queda lejos. Cada repetición cuenta.'):'Cuando tu carga vaya subiendo te diremos en cuánto llegas a tu punto C.';}
   }
+  if(D.meta&&!D.logro){const f=D.meta.v-B.v,t=D.meta.v-A.v,q=t&&Math.sign(t)===Math.sign(f)?Math.round((1-f/t)*100):0;
+    if(Math.abs(f)>=.05)eta='<b>Te faltan '+paTx({...D,cu:false},Math.abs(f))+' '+D.uni+(q>0?' y llevas '+q+' % del camino':'')+'.</b> '+eta;}
+  /* la báscula quieta con la cintura bajando es justo cuando alguien abandona creyendo que no funciona */
+  if(D.cu){const w=waistChange(aid,addDaysISO(todayISO(),-42),todayISO()),r=weightRecords(aid);
+    if(w&&w.delta<=-1&&r&&r.month!=null&&Math.abs(r.month)<.4)eta+=(eta?'</p><p class="pa-eta">':'')+'Tu peso casi no se movió este mes, pero tu cintura bajó '+paN(-w.delta)+' cm. Buena señal: la báscula no lo cuenta todo.';}
   const up=Math.max(0,...D.S.map(s=>s.c||0)),dn=Math.max(0,...D.S.map(s=>-(s.c||0))),al=68-(dn?4:0),q=(up+dn)?al/(up+dn):0,b0=dn*q,on=paSemOn(D,paEn(D,_pa.p));
   const bar=D.S.map((s,i)=>{const x=Math.abs(s.c||0)*q,hh=Math.max(4,x);return'<span class="'+(s.o?'':'no')+(i===on?' on':'')+'"><i style="--h:'+hh.toFixed(1)+'px;--b:'+(s.c<0?Math.max(0,b0-hh):b0).toFixed(1)+'px"></i></span>';}).join('');
   return'<section class="pa-c"><h2 class="pa-h">Tu ritmo semanal</h2><div class="pa-rit">'+cab+'</div>'+
     (D.S.length?'<div class="pa-sem" role="img" aria-label="Cambio de cada semana: '+esc(D.S.map(s=>fmtDate(s.w)+', '+s.tx).join('; '))+'">'+bar+'</div><div class="pa-sv" id="pa-sv">'+paSemTx(D.S[on])+'</div>':'')+
     (eta?'<p class="pa-eta">'+eta+'</p>':'')+'</section>';
+}
+/* Las marcas del recorrido. Tocar una lleva el círculo a esa fecha, así que no son cifras sueltas: son paradas del
+   mismo camino (Luis, 2026-12-28: «eso de peso más bajo también importa»). Aquí vive lo que antes estaba en «Todos mis
+   registros»: extremos, primer pesaje, media de 7 días y cambio a 30 y 90 días. */
+const paMarca=(t,v,sub,i)=>{const x='<span>'+t+'</span><b>'+v+'</b><small>'+sub+'</small>';return i==null||i<0?'<div>'+x+'</div>':'<button type="button" data-act="pa-marca" data-v="'+i+'">'+x+'</button>';};
+/* Media de 7 días de hace n días contra la de ahora. Sin pesajes cerca de esa fecha no hay cifra. */
+function paHace(aid,n,now){
+  const w=(athData(aid).logs.weight||[]).filter(x=>x&&x.date&&x.kg!=null).slice().sort((a,b)=>a.date<b.date?-1:1);if(!w.length)return null;
+  const f=addDaysISO(w[w.length-1].date,-n),u=w.filter(x=>x.date<=f&&x.date>=addDaysISO(f,-10)).pop();if(!u)return null;
+  const L=w.filter(x=>x.date<=u.date&&x.date>=addDaysISO(u.date,-6));return{d:now-L.reduce((t,x)=>t+ +x.kg,0)/L.length,date:u.date};
+}
+function paMarcas(aid,D){
+  let h='',b='';
+  if(D.cu){
+    const r=weightRecords(aid);if(!r)return'';
+    const ir=d=>D.P.length<2?-1:D.P.findIndex(o=>o.date===weekStartISO(d)),k=v=>v.toFixed(1)+'<i> kg</i>';
+    if(r.n>1)h=paMarca('Más bajo',k(r.min.kg),fmtDate(r.min.date),ir(r.min.date))+paMarca('Más alto',k(r.max.kg),fmtDate(r.max.date),ir(r.max.date));
+    h+=paMarca('Primer pesaje',k(r.first.kg),fmtDate(r.first.date),ir(r.first.date));
+    if(r.n>1){h+=paMarca('Media de 7 días',k(r.now),r.n+' pesajes',-1);
+      [30,90].forEach(n=>{const c=paHace(aid,n,r.now);if(c)h+=paMarca('En '+n+' días',(Math.abs(c.d)<.05?'0':(c.d>0?'+':'−')+paN(Math.abs(c.d)))+'<i> kg</i>','desde el '+fmtDate(c.date),ir(c.date));});}
+    b='<button type="button" class="pa-mas" data-act="weight-back">Anotar pesos de días anteriores</button>';
+  }else{
+    let kg=null,rp=null,ns=0;D.P.forEach((o,i)=>(o.ss||[]).forEach(s=>{const w=+s.w||0,r=+s.r||0;if(s.sk==='none'||!r)return;ns++;
+      if(w>0&&(!kg||w>kg.w||(w===kg.w&&r>kg.r)))kg={w,r,i};if(!rp||r>rp.r||(r===rp.r&&w>rp.w))rp={w,r,i};}));
+    if(!rp)return'';const ir=i=>D.P.length<2?-1:i,f=x=>fmtDate(D.P[x.i].date);
+    if(D.kg&&kg)h=paMarca('Más peso',paTx(D,kg.w)+'<i> '+D.uni+'</i>','× '+kg.r+', '+f(kg),ir(kg.i));
+    h+=paMarca('Más reps',rp.r+'<i> reps</i>',(D.kg?'con '+paTx(D,rp.w)+' '+D.uni+', ':'')+f(rp),ir(rp.i))+paMarca('Sesiones',D.P.length,plural(ns,'serie','series'),-1);
+  }
+  return'<section class="pa-c"><h2 class="pa-h">Tus marcas</h2><div class="pa-mar">'+h+'</div>'+(D.P.length>1?'<p class="pa-nota mt8">Toca una marca para verla en tu camino.</p>':'')+b+'</section>';
+}
+/* Lo que mueve de A a C: pasos, entrenos y comidas de la semana en curso, y los pasos semana a semana. */
+function paHabitos(aid,m){
+  const tr=svcOf(aid).tr,W=stepsWeekly(aid),w=semanaActual(W),adh=adherenceWeek(aid),n=x=>Math.round(x).toLocaleString('es-MX'),wk=tr?weekWorkouts(aid):null;
+  const S=[],by={};W.forEach(x=>{by[x.week]=x;});if(W.length)for(let k=W[0].week,z=W[W.length-1].week;k<=z;k=addDaysISO(k,7))S.push(by[k]||{week:k,n:0,avg:0});
+  const V=S.slice(-16),mx=Math.max(1,...V.map(x=>x.avg)),top=W.reduce((a,x)=>!a||x.avg>a.avg?x:a,null);
+  return'<section class="pa-c"><h2 class="pa-h">Lo que te acerca, esta semana</h2><div class="pa-mar">'+
+    (tr?paMarca('Entrenos',wk.total?wk.done+'<i> de '+wk.total+'</i>':'—',weekPendInfo(aid,wk).txt):'')+
+    paMarca('Pasos al día',w?n(w.avg):'—',w?plural(w.n,'día anotado','días anotados'):'sin anotar aún')+
+    paMarca('Comidas',adh!=null?adh+'<i> de 5</i>':'—',adh!=null?'desde el lunes':'sin anotar aún')+'</div>'+
+    (m==='c'&&W.length>1?'<div class="pa-sem p" role="img" aria-label="Pasos al día, semana a semana: '+esc(V.map(x=>fmtDate(x.week)+', '+(x.n?n(x.avg):'sin registro')).join('; '))+'">'+V.map(x=>'<span class="'+(x.n?'':'no')+(x===top?' on':'')+'"><i style="--h:'+Math.max(4,x.avg/mx*60).toFixed(1)+'px;--b:0px"></i></span>').join('')+'</div><div class="pa-sv"><span>Tu mejor semana, del '+fmtDate(top.week)+'</span><b>'+n(top.avg)+' pasos al día</b></div>':'')+
+    (m==='c'?'<button type="button" class="pa-mas" data-act="steps-back">Anotar pasos de días anteriores</button>':'')+'</section>';
 }
 /* Un solo paso concreto. En fuerza sale del rango de repeticiones que programó el coach (primero repeticiones, luego
    peso) y nunca dice cuántos kilos subir: eso lo decide el coach. En mantenimiento y regeneración, sostener es el plan. */
@@ -14284,9 +14296,9 @@ function paTabla(aid,D,L){
   const cab=(t,c)=>'<h2 class="pa-h">'+t+'</h2><div class="pa-t h" style="--n:'+(c?3:2)+'"><span></span><span>A</span><span>B</span>'+(c?'<span>C</span>':'')+'</div>';
   if(D.cu){
     const F=[],mt=(athData(aid).profile.metas||{}).waist;if(D.P.length)F.push(['Peso (kg)',paN(D.P[0].v),D.P.length>1?paN(D.P[D.P.length-1].v):'—',D.meta?paN(D.meta.v):'']);
-    MEASURE_SET.forEach(ms=>{const m=measureLogs(aid).filter(x=>x&&x[ms[0]]!=null).sort((a,b)=>a.date<b.date?-1:1);if(m.length||(ms[0]==='waist'&&mt))F.push([ms[1]+' (cm)',m.length?paN(+m[0][ms[0]]):'—',m.length>1?paN(+m[m.length-1][ms[0]]):'—',ms[0]==='waist'&&mt?paN(+mt):'']);});
+    MEASURE_SET.forEach(ms=>{const m=measureLogs(aid).filter(x=>x&&x[ms[0]]!=null).sort((a,b)=>a.date<b.date?-1:1);if(m.length||(ms[0]==='waist'&&mt))F.push([ms[1]+' (cm)',m.length?paN(+m[0][ms[0]]):'—',m.length>1?paN(+m[m.length-1][ms[0]]):'—',ms[0]==='waist'&&mt?paN(+mt):'',m]);});
     if(!F.length)return'';const c=F.some(f=>f[3]);
-    return'<section>'+cab(c?'Tu cuerpo en tres puntos':'Tu cuerpo, antes y ahora',c)+F.map(f=>'<div class="pa-t f" style="--n:'+(c?3:2)+'"><span>'+f[0]+'</span><span>'+f[1]+'</span><b>'+f[2]+'</b>'+(c?'<span class="m">'+(f[3]||'—')+'</span>':'')+'</div>').join('')+'</section>';
+    return'<section>'+cab(c?'Tu cuerpo en tres puntos':'Tu cuerpo, antes y ahora',c)+F.map(f=>{const H=(f[4]||[]).length>2?f[4]:null,tg=H?'summary':'div';return(H?'<details class="pa-det" id="pa-det-'+H[0].date+f[0].replace(/\W/g,'')+'">':'')+'<'+tg+' class="pa-t f" style="--n:'+(c?3:2)+'"><span>'+f[0]+(H?'<small>Ver las '+H.length+' medidas</small>':'')+'</span><span>'+f[1]+'</span><b>'+f[2]+'</b>'+(c?'<span class="m">'+(f[3]||'—')+'</span>':'')+'</'+tg+'>'+(H?'<ul>'+H.slice().reverse().map(x=>'<li><span>'+fmtDateFull(x.date)+'</span><b>'+paN(+x[MEASURE_SET.find(q=>q[1]+' (cm)'===f[0])[0]])+' cm</b></li>').join('')+'</ul></details>':'');}).join('')+'</section>';
   }
   const c=L.some(x=>x.meta),tod=!!route.params.paT,V=tod?L:L.filter((x,i)=>i<5||x.id===D.id||x.meta),cel=(x,v,r)=>paTx({kg:x.kg,uni:D.uw},v)+'<small>'+(x.kg?(r?'× '+r:''):'reps')+'</small>';
   return'<section>'+cab('Tus ejercicios',c)+V.map(x=>{const a=x.P[0],b=x.P[x.P.length-1],on=x.id===D.id;
@@ -14301,19 +14313,20 @@ VIEWS['ath-prog']=function(u){
   /* un repintado en la misma vista deja el círculo donde estaba; si el viaje iba a medias, sigue desde ahí */
   const k=aid+'|'+m+'|'+(X?X.id:''),p=_pa&&_pa.key===k&&_pa.D.hoy===D.hoy&&!_paViaje?_pa.p:D.hoy||0;
   if(_pa&&_pa.key===k&&!_paViaje){_pa.D=D;_pa.p=p;}else _pa={key:k,D,p};
-  if(D.P.length){const e=paEn(D,p);_pa.k=D.cu?p:e.z+e.v;_pa.nd=D.cu?0:paDiscos(D,e).length;_pa.on=paSemOn(D,e);}
-  const vacio=m==='c'?'<div class="empty"><b>Tu punto A empieza con un pesaje</b>Regístralo y desde ahí verás cuánto avanzas.<br><button type="button" class="btn btn-p mt16" data-act="nav" data-view="ath-hoy" data-params="{}">Registrar mi peso</button></div>'
+  if(D.P.length){const e=paEn(D,p);_pa.k=D.cu?p:e.z+e.v;_pa.nd=D.cu?0:paDiscos(D,e).length;_pa.on=paSemOn(D,e);_pa.se=e.i;}
+  const vacio=m==='c'?'<div class="empty"><b>Tu punto A empieza con un pesaje</b>Regístralo y desde ahí verás cuánto avanzas.<br><button type="button" class="btn btn-p mt16" data-act="nav" data-view="ath-hoy" data-params="{}">Registrar mi peso</button><br><button type="button" class="pa-mas" data-act="weight-back">Anotar pesos de días anteriores</button></div>'
     :'<div class="empty"><b>Tu punto A empieza con tu primer entreno</b>Anota peso y repeticiones, y aquí verás cómo crece tu fuerza.</div>';
   const seg=tr?'<div class="pa-seg" role="group" aria-label="Qué quieres ver">'+[['c','Cuerpo'],['f','Fuerza']].map(x=>'<button type="button" data-act="pa-modo" data-v="'+x[0]+'" aria-pressed="'+(m===x[0])+'">'+x[1]+'</button>').join('')+'</div>':'';
   return{title:'Tu progreso',
     actions:'<button class="btn btn-g btn-sm" data-act="nav" data-view="ath-reporte" data-params="{}">'+icx('copy')+'Mi reporte</button>',
-    body:'<div class="pa">'+seg+(D.P.length?paHero(D,p)+paRitmo(aid,D)+paPaso(aid,D):vacio)+(D.P.length||m==='c'?paTabla(aid,m==='c'&&!D.P.length?paCuerpo(aid):D,L):'')+
-      (m==='c'?fotoCardAth(aid)+medidasCardAth(aid):'')+
-      '<details class="acc" id="acc-registros"><summary>Todos mis registros'+HY_CHEV+'</summary><div class="acc-body">'+paRegistros(aid)+'</div></details></div>'};
+    body:'<div class="pa">'+seg+(D.P.length?paHero(D,p)+paRitmo(aid,D)+paMarcas(aid,D)+paPaso(aid,D):vacio)+(D.P.length||m==='c'?paTabla(aid,m==='c'&&!D.P.length?paCuerpo(aid):D,L):'')+
+      paHabitos(aid,m)+(m==='c'?fotoCardAth(aid)+medidasCardAth(aid):'')+'</div>'};
 };
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='pa-t'){cancelAnimationFrame(_paRaf);paPinta(+e.target.value);}});
 Object.assign(ACTIONS,{
   'pa-ir':el=>{if(_pa)paVe(_pa.p,+el.dataset.v,800);},
+  'pa-marca':el=>{const D=_pa&&_pa.D,i=+el.dataset.v;if(!D||!D.P[i])return;const T=D.t[D.t.length-1]-D.t[0];
+    window.scrollTo({top:0,behavior:paRojo()?'auto':'smooth'});paVe(_pa.p,T?(D.t[i]-D.t[0])/T*D.hoy:D.hoy,900);},
   'pa-modo':el=>{if(route.params.paM===el.dataset.v)return;route.params.paM=el.dataset.v;_paViaje=true;render();},
   'pa-ex':el=>{route.params.paM='f';route.params.paX=el.dataset.v;_paViaje=true;render();window.scrollTo({top:0,behavior:paRojo()?'auto':'smooth'});},
   'pa-todos':()=>{route.params.paT=route.params.paT?'':'1';render();},
@@ -15131,7 +15144,6 @@ document.addEventListener('change',e=>{
       nm.focus();
     }
   }
-  else if(el.dataset.change==='prog-ex'){route.params.ex=el.value;render();}
   else if(el.dataset.change==='cmp-day'){route.params.cmpDay=el.value;render();}
   else if(el.dataset.change==='dec-a'||el.dataset.change==='dec-b'){route.params[el.dataset.change==='dec-a'?'decA':'decB']=el.value;render();}
   else if(el.dataset.change==='rev-cada'){const p=athData(el.dataset.aid).profile,rv=revOf(el.dataset.aid);p.revision=Object.assign({},p.revision,{cada:+el.value||7,ult:rv.ult,vistos:rv.vistos,notas:rv.notas});saveState();render();}
@@ -17233,54 +17245,26 @@ function weightRecordsRow(aid){
     '<div><span>Peso más alto</span><b>'+k(r.max.kg)+' kg</b><small>'+fmtDate(r.max.date)+'</small></div>'+
     '<div><span>Primer pesaje</span><b>'+k(r.first.kg)+' kg</b><small>'+fmtDate(r.first.date)+'</small></div></div>';
 }
-/* «Camino a la meta» (rediseño 2026-11-18, propuesta «C», solo atleta): lo recorrido en media de
-   7 días, la meta y la proyección punteada al ritmo actual hasta la fecha estimada. Solo se pinta
-   cuando hay fecha estimada (el ritmo va hacia la meta y llega en menos de 2 años). */
-function svgGoalPath(aid,gw,now,etaISO){
-  const w=(athData(aid).logs.weight||[]).filter(x=>x&&x.date&&x.kg!=null).slice().sort((a,b)=>a.date<b.date?-1:1);
-  if(w.length<2)return'';
-  const t=w.map(x=>Date.parse(x.date)),avg=w.map((x,i)=>{let s=0,n=0;for(let j=i;j>=0&&t[i]-t[j]<7*WCH_DAY;j--){s+=+w[j].kg;n++;}return s/n;});
-  const nar=window.innerWidth<600,W=nar?360:560,H=nar?210:200,pl=8,pr=16,pt=30,pb=28,bot=H-pb;
-  const te=Date.parse(etaISO),t0=t[0],t1=te+Math.max(4,(te-t0)/WCH_DAY*.03)*WCH_DAY,tn=t[t.length-1];
-  const lo=Math.min(gw,...avg)-.6,hi=Math.max(gw,...avg)+.5;
-  const X=ms=>pl+(ms-t0)/(t1-t0)*(W-pl-pr),Y=v=>bot-(v-lo)/(hi-lo)*(bot-pt),ax='font-size="10.5" fill="'+WCOL.tx3+'"';
-  let line='',area='M'+X(t0).toFixed(1)+','+bot;avg.forEach((v,i)=>{const x=X(t[i]).toFixed(1),y=Y(v).toFixed(1);line+=(i?'L':'M')+x+','+y;area+='L'+x+','+y;});
-  area+='L'+X(tn).toFixed(1)+','+bot+'Z';
-  const gy=Y(gw),cx=X(tn),cy=Y(now),ex=X(te),sy=Y(avg[0]),bajo=gw<now;
-  const lab=(x,y,s,a)=>wchT(x,y,s,(a||'')+' paint-order="stroke" stroke="'+WCOL.card+'" stroke-width="4"');
-  const dp=w.map((x,i)=>X(t[i]).toFixed(1)+'|'+Y(avg[i]).toFixed(1)+'|'+Y(avg[i]).toFixed(1)+'|'+x.date+'|'+x.kg+'|'+avg[i].toFixed(2)).join(';');
-  return '<div class="wch-box pg-path"><svg viewBox="0 0 '+W+' '+H+'" data-p="'+dp+'" role="img" aria-label="Camino a la meta de '+fx2(gw)+' kg: llegada estimada '+fmtDate(etaISO)+'">'+
-    '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+gy.toFixed(1)+'" y2="'+gy.toFixed(1)+'" stroke="'+WCOL.tx3+'" stroke-opacity=".6" stroke-dasharray="4 4"/>'+
-    lab(pl+2,bajo?gy+16:gy-7,'Meta '+fx2(gw)+' kg','font-size="11" font-weight="600" fill="'+WCOL.tx2+'"')+
-    '<path d="'+area+'" fill="'+WCOL.blue+'" fill-opacity=".08"/><path d="'+line+'" fill="none" stroke="'+WCOL.blue+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+
-    '<path d="M'+cx.toFixed(1)+','+cy.toFixed(1)+'L'+ex.toFixed(1)+','+gy.toFixed(1)+'" stroke="'+WCOL.blue+'" stroke-opacity=".75" stroke-width="2" stroke-dasharray="3 5" stroke-linecap="round" fill="none"/>'+
-    '<circle cx="'+X(t0).toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="4" fill="'+WCOL.card+'" stroke="'+WCOL.tx3+'" stroke-width="2"/>'+lab(X(t0)+8,bajo?sy-8:sy+16,fx2(avg[0])+' kg','font-size="11" fill="'+WCOL.tx3+'"')+
-    '<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="5" fill="'+WCOL.blue+'" stroke="'+WCOL.card+'" stroke-width="2.5"/>'+lab(cx,bajo?cy-12:cy+20,'Hoy '+fx2(now),'text-anchor="middle" font-size="12" font-weight="600" fill="'+WCOL.tx+'"')+
-    '<circle cx="'+ex.toFixed(1)+'" cy="'+gy.toFixed(1)+'" r="5" fill="'+WCOL.card+'" stroke="'+WCOL.blue+'" stroke-width="2.5"/>'+lab(ex,bajo?gy+20:gy-12,'≈ '+fmtDate(etaISO),'text-anchor="end" font-size="12" font-weight="600" fill="'+WCOL.tx+'"')+
-    wchT(pl,H-6,fmtDate(w[0].date),ax)+(cx-X(t0)>70&&ex-cx>50?wchT(cx,H-6,'hoy','text-anchor="middle" '+ax):'')+
-    '<g class="wch-cur" style="display:none"><line y1="'+pt+'" y2="'+bot+'" stroke="'+WCOL.tx3+'" stroke-width="1"/><circle r="5" fill="'+WCOL.blue+'" stroke="'+WCOL.card+'" stroke-width="2.5"/></g></svg><div class="wch-tip"></div>'+
-    '<div class="wch-leg wch-cap"><span><i class="l" style="background:'+WCOL.blue+'"></i>Tu peso (media de 7 días)</span><span><i class="l f"></i>Si sigues a este ritmo</span></div></div>';
-}
-/* Tarjeta «Tu progreso»: lo que el atleta entiende sin saber leer una gráfica.
-   Para el atleta va en positivo y sin diagnóstico (el estancamiento es cosa del coach). */
+/* Tarjeta «Progreso del peso» de la ficha: solo la ve el coach. El atleta tiene estos mismos datos en «Tu progreso»
+   (funciones pa*), repartidos en su recorrido de A a C. */
 /* ¿Cuándo llega a su peso meta? Una sola cuenta para la tarjeta del coach y para «Tu progreso» del atleta. */
 function pesoEta(aid,gw,now,forAth){
-  const falta=now-gw,st=weightStats(aid,28);let eta='',etaISO=null;
+  const falta=now-gw,st=weightStats(aid,28);let eta='';
   if(Math.abs(falta)<0.3)eta=forAth?'¡Estás en tu meta!':'En la meta.';
   else if(!st||!st.ok)eta=forAth?'Cuando tengas una semana de pesajes te diremos una fecha estimada.':'Aún sin tendencia (mínimo '+RATE_MIN_PTS+' pesajes en '+RATE_MIN_DAYS+' días): sin fecha estimada.';
   else if(Math.abs(st.kgWk)>=0.05&&Math.sign(st.kgWk)===-Math.sign(falta)){
-    const wks=Math.abs(falta/st.kgWk);if(wks<=104)etaISO=addDaysISO(todayISO(),Math.round(wks*7));
+    const wks=Math.abs(falta/st.kgWk);
     eta=wks>104?'A este ritmo aún queda lejos.':'A este ritmo, '+(forAth?'llegarías':'llegaría')+' hacia el <b>'+fmtDate(addDaysISO(todayISO(),Math.round(wks*7)))+'</b> ('+Math.round(wks)+' sem).';
   }else eta=forAth?'Cuando el ritmo vaya hacia la meta te diremos una fecha estimada.':'El ritmo actual no va hacia la meta: sin fecha estimada.';
-  return{txt:eta,iso:etaISO};
+  return eta;
 }
-function progressCard(aid,forAth){
+function progressCard(aid){
   const r=weightRecords(aid),p=athData(aid).profile;
   if(!r||r.n<2)return'';
   const k=v=>Math.abs(v).toFixed(1);
   const tot=r.now-r.start,pct=tot/r.start*100;
   const desde='Desde el '+fmtDate(r.first.date)+' ';
-  let lines='<p class="pg-big">'+(Math.abs(tot)<0.05?desde+(forAth?'te mantienes':'se mantiene')+' estable.':desde+(forAth?'has ':'ha ')+(tot<0?'bajado ':'subido ')+k(tot)+' kg <span>('+(pct>0?'+':'−')+k(pct)+' %)</span>')+'</p>';
+  let lines='<p class="pg-big">'+(Math.abs(tot)<0.05?desde+'se mantiene estable.':desde+'ha '+(tot<0?'bajado ':'subido ')+k(tot)+' kg <span>('+(pct>0?'+':'−')+k(pct)+' %)</span>')+'</p>';
   if(r.month!=null&&Math.abs(r.month)>=0.05)lines+='<p class="pg-sub">Último mes: '+(r.month<0?'−':'+')+k(r.month)+' kg en la media semanal.</p>';
   /* Cintura: cuando la báscula no se mueve pero la cintura baja, es el mensaje que más
      motiva y el que evita que alguien abandone justo cuando está funcionando. */
@@ -17288,21 +17272,19 @@ function progressCard(aid,forAth){
   if(wz&&Math.abs(wz.delta)>=0.5){
     lines+='<p class="pg-sub">Cintura: <b class="u-c-tx">'+(wz.delta<0?'−':'+')+k(wz.delta)+' cm</b> desde el '+fmtDate(wz.from)+' ('+k(wz.a)+' → '+k(wz.b)+' cm).</p>';
     const rec=waistChange(aid,addDaysISO(todayISO(),-42),todayISO());
-    if(rec&&rec.delta<=-1&&r.month!=null&&Math.abs(r.month)<0.4)lines+='<div class="pg-note">'+(forAth?'Tu peso casi no se movió este mes, pero tu cintura bajó '+k(rec.delta)+' cm. Buena señal: la báscula no lo cuenta todo.':'El peso casi no se movió este mes, pero la cintura bajó '+k(rec.delta)+' cm: probable recomposición.')+'</div>';
+    if(rec&&rec.delta<=-1&&r.month!=null&&Math.abs(r.month)<0.4)lines+='<div class="pg-note">'+'El peso casi no se movió este mes, pero la cintura bajó '+k(rec.delta)+' cm: probable recomposición.'+'</div>';
   }
   let goal='';
   const gw=+p.goalWeight;
   if(gw>0){
     const span=r.start-gw,done=r.start-r.now,falta=r.now-gw;
     const prog=Math.abs(span)<0.05?100:Math.max(0,Math.min(100,done/span*100));
-    const E=pesoEta(aid,gw,r.now,forAth),eta=E.txt,etaISO=E.iso;
+    const eta=pesoEta(aid,gw,r.now,false);
     goal='<div class="pg-goal"><div class="pg-gl"><span>Meta: <b>'+k(gw)+' kg</b></span><span>'+(Math.abs(falta)<0.3?'':'faltan <b>'+k(falta)+' kg</b>')+'</span></div>'+
       '<div class="pg-bar" role="progressbar" aria-valuenow="'+Math.round(prog)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+prog.toFixed(1)+'%"></i></div>'+
       '<div class="pg-gl tiny"><span>'+k(r.start)+' kg al empezar</span><span>'+Math.round(prog)+' % del camino</span></div><p class="pg-sub">'+eta+'</p></div>';
-    /* atleta con fecha estimada: «Camino a la meta» en lugar de la barra */
-    if(forAth&&etaISO)goal='<div class="pg-goal">'+svgGoalPath(aid,gw,r.now,etaISO)+'<p class="pg-sub">Llevas el <b>'+Math.round(prog)+' %</b> del camino y faltan <b>'+k(falta)+' kg</b>. '+eta+'</p></div>';
   }
-  return '<div class="card mb16 pg"><h3>'+(forAth?'Tu progreso':'Progreso del peso')+'</h3>'+lines+goal+weightRecordsRow(aid)+'</div>';
+  return '<div class="card mb16 pg"><h3>Progreso del peso</h3>'+lines+goal+weightRecordsRow(aid)+'</div>';
 }
 /* ===== DISTANCIA A LA CATEGORÍA (2026-12-03, pedido de Luis: solo coach, para monitoreo y consulta) =====
    Para atletas de combate que tienen que dar un peso en una fecha. Se guarda en profile.comp
