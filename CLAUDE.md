@@ -154,6 +154,10 @@ se atasca: se le añade una línea y se sube.
   solo cardio y para quien la prefiera (`LS_WLISTA`). Una serie cuenta como hecha con `s.ok` o `s.sk==='none'` (`enOk`), no por
   tener números. Qué sigue lo decide solo `enSigue`; el tiempo se mide contra la hora, nunca contando segundos. Al guardar
   una sesión nueva se abre `ath-resumen`, que usa `pgSeries` y `decTr`: no calcules ahí otra vara.
+  Desde 2026-12-29: el reloj lo arranca el atleta (`WDRAFT.ini` nace en `en-empieza`; `sinR` = solo anota, sin reloj ni descansos). En myo reps y
+  cluster la serie va por pasos (`enTecHTML`, `q.f`) y su descanso corto es el mismo `WDRAFT.rest` con `mini`. Ese descanso es UN número de
+  segundos: léelo con `techSeg`, que de un rango antiguo («15-20 s») toma el alto. Todo campo de peso o RIR es de texto con `inputmode="decimal"`
+  y pasa por `decLimpio`; con `type="number"` el navegador se traga la coma y 22,5 queda en 225.
 - **«Tu progreso» del atleta** (2026-12-28, `VIEWS['ath-prog']`, funciones `pa*`): recorrido de A (primer registro) a B (último) y C (meta),
   en cuerpo y fuerza. Mover el círculo no llama a `render()`: `paPinta` cambia la tarjeta en sitio. «Todos mis registros» se quitó
   (Luis, 2026-12-28): sus datos viven en el recorrido (`paDias`, `paSeries`, `paMarcas`, `paHabitos`). Un dato nuevo entra ahí, no en una sección aparte.

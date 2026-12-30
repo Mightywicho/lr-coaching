@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-28.3">
+<meta name="lr-build" content="2026-12-29.1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -1865,13 +1865,36 @@ input.meta-in.old{border-style:dashed}
 .en-hh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .en-hh h3{font-size:22px;font-weight:800;letter-spacing:-.02em;margin:0}
 .en-hh button{min-height:44px;color:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.en-p{display:grid;grid-template-columns:52px 52px minmax(0,1fr) 52px;align-items:center;gap:8px;padding:5px 0}
+.en-p{display:grid;grid-template-columns:58px 52px minmax(0,1fr) 52px;align-items:center;gap:8px;padding:5px 0}
 .en-p label{margin:0;color:#000;font-size:15px;font-weight:600;line-height:1.15}.en-p small{display:block;font-size:13px;font-weight:500}
 .en-p button,.en-aj button{height:52px;border-radius:17px;background:#000;color:#fff;font-size:26px;line-height:1;font-weight:500;touch-action:manipulation;transition:transform .15s var(--hy-o)}
 .en-p button:active,.en-aj button:active,.en-ss button:active,.en-pill:active{transform:scale(.97)}
 .en-p input{width:100%;height:auto;min-height:52px;border:0;background:none;text-align:center;font-family:var(--font-d);font-size:36px;line-height:1.1;font-weight:800;letter-spacing:-.04em;color:#000;padding:2px 0;border-radius:12px;-moz-appearance:textfield;appearance:textfield}
 .en-p input::-webkit-inner-spin-button,.en-aj input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .en-p input::placeholder{color:#000;opacity:.45}
+.en-p button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.en-card.gris .en-p label,.en-card.gris .en-p input{color:var(--tx)}.en-card.gris .en-p input::placeholder{color:var(--tx)}.en-card.gris .en-p button{background:#2f2f34}.en-card.gris input:focus-visible{outline-color:#fff}
+/* «Ejercicios 1/6»: el botón y el desplegable que cuelga de él, como en la captura de Luis */
+.en-ejb{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 10px 0 12px;border-radius:12px;border:1.5px solid #1f7fa6;background:#0d1216;color:var(--tx);font-size:15px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.en-ejb svg{width:18px;height:18px;flex:none;color:var(--tx2)}.en-ejb svg:first-child{color:var(--volt)}
+/* reloj y botón no se encogen: en un teléfono angosto quien cede es el nombre del día */
+@media (max-width:480px){.topbar:has(.en-ejb){gap:8px;padding:12px 14px}.topbar:has(.en-ejb)>div{min-width:0}.topbar:has(.en-ejb)>div:has(.en-ejb){flex:none;gap:8px!important}
+.topbar:has(.en-ejb) h1{font-size:19px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.topbar:has(.en-ejb) .crumb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.en-ejb{font-size:14px;gap:5px;padding:0 7px 0 9px}.en-ejb svg{width:16px;height:16px}}
+.overlay.en-ov{align-items:flex-start;padding:var(--en-y,80px) 16px 16px}
+.en-ov .en-desp{max-width:460px;max-height:calc(100dvh - var(--en-y,80px) - 24px);margin:0 0 0 auto;border:1.5px solid #1f7fa6;border-radius:18px;background:#17171a;transform-origin:top right;animation:enCae .2s cubic-bezier(.23,1,.32,1)}
+.en-desp .modal-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.en-desp .modal-b{padding-top:6px}
+@keyframes enCae{from{transform:translateY(-10px) scale(.97);opacity:0}}
+@media (prefers-reduced-motion:reduce){.en-ov .en-desp{animation:none}#en-tira{transition:none!important}}
+/* myo reps y cluster: los pasos de la serie y su descanso corto */
+.en-cam{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px;padding:0;list-style:none;font-size:13px;font-weight:700}
+.en-cam li{flex:1 1 auto;min-height:32px;padding:0 6px;border-radius:10px;border:2px solid currentColor;display:grid;place-items:center;opacity:.55;white-space:nowrap}
+.en-cam li.h,.en-cam li.y{opacity:1}.en-cam li.h{background:#000;color:#fff;border-color:#000}.en-card.gris .en-cam li.y{color:var(--green)}
+.en-mcd{text-align:center;font-family:var(--font-d);font-size:72px;line-height:1;font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;padding:12px 0 10px}
+.en-tira{height:12px;border-radius:12px;background:#2f2f34;overflow:hidden}.en-tira i{display:block;height:100%;border-radius:12px;background:var(--volt);transform-origin:left;transition:transform 1s linear}
+.en-mt{margin:16px 0 2px;font-weight:600}.en-tip{margin-top:10px;font-size:14px;font-weight:500}
+.en-haz{font-family:var(--font-d);font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-.035em;margin-top:14px}
 .en-sub{margin-top:6px;padding-top:10px;border-top:1px solid rgba(0,0,0,.2)}
 .en-sub b{font-size:14px}
 .en-sub .subs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
@@ -3515,14 +3538,14 @@ const skipLbl=k=>SKIP_REASONS[k]||'Sin motivo';
             el peso es el mismo de la serie, así que pedirlo otra vez sería ruido en el gimnasio. */
 const TECHS={
   myo:{lbl:'Myo reps',sub:true,subW:false,hint:'Serie de activación y luego mini-series de pocas reps con descanso muy corto.',
-    par:[{k:'r',lbl:'Reps por mini-serie',def:'3-5'},{k:'d',lbl:'Descanso entre mini-series',def:'10-20 s'}],
+    par:[{k:'r',lbl:'Reps por mini-serie',def:'3-5'},{k:'d',lbl:'Descanso entre mini-series (segundos)',def:'20 s',seg:1}],
     how:['Serie de activación: haz las reps de la serie llegando al RIR indicado (muy cerca del fallo).',
       'Deja el peso y descansa {d} respirando profundo. No más.',
       'Mini-serie: con el MISMO peso, haz {r} reps.',
       'Repite descanso + mini-serie hasta completar las mini-series indicadas. Si una ya no llega a las reps, para ahí.',
       'Anota cada mini-serie en su casilla: no cuentan como series, pero sí suman al tonelaje.']},
   cluster:{lbl:'Cluster',sub:true,subW:false,hint:'La serie se parte en tandas con descanso corto entre ellas.',
-    par:[{k:'r',lbl:'Reps por tanda',def:'2-4'},{k:'d',lbl:'Descanso entre tandas',def:'15-30 s'}],
+    par:[{k:'r',lbl:'Reps por tanda',def:'2-4'},{k:'d',lbl:'Descanso entre tandas (segundos)',def:'30 s',seg:1}],
     how:['Usa un peso que te cueste para las reps de la serie (más del que usarías sin pausas).',
       'Haz una tanda de {r} reps, sin llegar al fallo.',
       'Descansa {d} (puedes dejar el peso en el soporte).',
@@ -3553,7 +3576,15 @@ function techOf(e){return (e&&e.tech&&TECHS[e.tech])?TECHS[e.tech]:null;}
 /* Paso a paso de la técnica. El texto es fijo; las cifras ({r}, {d}…) las ajusta el coach por
    ejercicio en `e.techP` (solo se guarda lo que difiere del valor por defecto de `par`).
    Lo particular de cada ejercicio va en «Indicaciones técnicas». `open` = desplegado (editor). */
-function techPv(t,p,k){const d=(t.par||[]).find(x=>x.k===k);const v=p&&p[k]!=null?String(p[k]).trim():'';return v||(d?d.def:'');}
+/* El descanso entre mini-series es UN número (Luis, 2026-12-29: «que sea concreto, que no sean rangos»), porque la app lo
+   cuenta (`seg`). Las rutinas escritas antes traen rangos («15-20 s»): se lee el valor alto y lo guardado no se toca hasta
+   que el coach vuelva a guardar ese ejercicio. */
+function techSeg(v){
+  const x=String(v==null?'':v).replace(/,/g,'.'),mm=x.match(/(\d+):(\d\d)/);if(mm)return +mm[1]*60+ +mm[2];
+  const n=Math.max.apply(null,(x.match(/\d+(\.\d+)?/g)||[0]).map(Number));
+  return Math.min(600,Math.round(/min/i.test(x)?n*60:n));
+}
+function techPv(t,p,k){const d=(t.par||[]).find(x=>x.k===k);const v=p&&p[k]!=null?String(p[k]).trim():'';if(d&&d.seg)return(techSeg(v)||techSeg(d.def))+' s';return v||(d?d.def:'');}
 function techHowHTML(t,open,p){
   if(!t||!t.how)return '';
   const fill=x=>esc(x).replace(/\{(\w)\}/g,(m,k)=>'<b>'+esc(techPv(t,p,k))+'</b>');
@@ -3567,10 +3598,10 @@ function techEdHint(t,p){
 /* Casillas de cifras de la técnica en el editor (vacía = valor por defecto, que sale de placeholder). */
 function techParHTML(t,p){
   if(!t||!t.par)return '';
-  return '<div class="frow'+(t.par.length>1?'2':'')+'">'+t.par.map(x=>'<div><label>'+esc(x.lbl)+'</label><input id="e_tp_'+x.k+'" data-techp="1" value="'+esc(p&&p[x.k]||'')+'" placeholder="'+esc(x.def)+'"></div>').join('')+'</div>';
+  return '<div class="frow'+(t.par.length>1?'2':'')+'">'+t.par.map(x=>'<div><label>'+esc(x.lbl)+'</label><input id="e_tp_'+x.k+'" data-techp="1" '+(x.seg?'type="number" inputmode="numeric" min="5" max="600" step="5" value="'+((p&&techSeg(p[x.k]))||'')+'" placeholder="'+techSeg(x.def):'value="'+esc(p&&p[x.k]||'')+'" placeholder="'+esc(x.def))+'"></div>').join('')+'</div>';
 }
 function techParRead(t){
-  const out={};((t&&t.par)||[]).forEach(x=>{const el=document.getElementById('e_tp_'+x.k);const v=el?el.value.trim():'';if(v&&v!==x.def)out[x.k]=v;});
+  const out={};((t&&t.par)||[]).forEach(x=>{const el=document.getElementById('e_tp_'+x.k);let v=el?el.value.trim():'';if(x.seg)v=techSeg(v)?techSeg(v)+' s':'';if(v&&v!==x.def)out[x.k]=v;});
   return out;
 }
 function techN(e){const n=parseInt(e&&e.techN,10);return n>0?Math.min(n,8):3;}
@@ -11572,7 +11603,7 @@ function wdraftFresh(aid,day){
      wdraftSyncPlan sabe que el coach movió las series y que hay que avisarle al atleta. */
   /* `dayName` es una copia, no una referencia: si el día desaparece de la rutina con la sesión
      abierta, es lo único que queda para poder guardar el entreno con nombre. */
-  return{aid,dayId:day.id,dayName:day.name,date:todayISO(),sets,tgt,done:{},skips:{},bq:{},rpe:'',dur:'',comment:'',touched:false,ini:Date.now()};
+  return{aid,dayId:day.id,dayName:day.name,date:todayISO(),sets,tgt,done:{},skips:{},bq:{},rpe:'',dur:'',comment:'',touched:false}; /* sin `ini`: el reloj lo arranca el atleta (en-empieza) */
 }
 /* ¿Fila sin nada escrito? Solo estas se pueden quitar al cuadrar con el plan. */
 function wdraftRowEmpty(s){
@@ -12889,7 +12920,10 @@ Object.assign(ACTIONS,{
      botones − y + parten de ella: ninguna serie se registra sin un toque del atleta;
    · cuántas series se hacen lo decide el coach: aquí tampoco se añaden ni se quitan.
    Lo que se agrega al borrador es de esta pantalla y no viaja en el registro: `s.ok` (serie cerrada), `en` (dónde va),
-   `rest` (descanso en curso), `ini`/`ult` (empezó, última serie) y `durA` (la duración la puso la app). */
+   `rest` (descanso en curso), `ini`/`ult` (empezó, última serie) y `durA` (la duración la puso la app).
+   Ajustes tras usarlo (Luis, 2026-12-29): el reloj ya no corre desde que se abre la pantalla, lo arranca el atleta
+   (`ini` nace en «Empezar entreno»; `sinR` = ya entrenó y solo anota, sin reloj ni descansos); «Lista» pasó a ser el
+   desplegable «Ejercicios 1/6»; y las mini-series de myo reps y cluster llevan su propio descanso (enTecHTML). */
 const LS_WLISTA='lrc_wlista_v1';
 let _enAnim=false,_enYa='',_enT=null,_enLuz=null;
 function enPrefLista(){try{return localStorage.getItem(LS_WLISTA)==='1';}catch(e){return false;}}
@@ -12935,6 +12969,9 @@ function enRef(aid,day,e,k){
 const EN_IC={ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',no:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
   cubo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></svg>',
   play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'};
+const enLis='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>',enCar=enLis.replace(/d="[^"]*"/,'d="M7 10l5 5 5-5"');
+/* Aún no toca «Empezar entreno». Con algo ya anotado (viene de la lista, o de un borrador de antes) no se le pregunta. */
+const enEspera=()=>!!WDRAFT&&!WDRAFT.ini&&!WDRAFT.sinR&&!Object.keys(WDRAFT.sets||{}).some(id=>enFilas(id).some(enOk));
 const enPlural=(n,s,p)=>n+' '+(n===1?s:p);
 
 function enVista(u,day,unit,planUI){
@@ -12947,12 +12984,13 @@ function enVista(u,day,unit,planUI){
     const F=enFilas(e.id),v=enCerrado(e)?1:F.length?F.filter(enOk).length/F.length:0;
     return '<span><i data-dxp="en-'+esc(day.id)+i+'" style="--v:'+v.toFixed(3)+'"></i></span>';}).join('')+'</div>';
   let h;
-  if(q.t==='bq')h=bqAtletaSec(day,q.pos)+'<div class="hy-bts"><button type="button" class="hy-b volt" data-act="en-bqsig">'+(q.pos==='antes'?'Seguir con las series':'Seguir')+'</button></div>';
+  const nEj=q.t==='ex'?day.exercises.findIndex(e=>e.id===q.ex)+1:0;
+  if(q.t==='bq')h=(enEspera()?enInicioHTML(anim):'')+bqAtletaSec(day,q.pos)+'<div class="hy-bts"><button type="button" class="hy-b volt" data-act="en-bqsig">'+(q.pos==='antes'?'Seguir con las series':'Seguir')+'</button></div>';
   else if(q.t==='fin')h=enCierreHTML(day,anim);
   else h=enEjercicioHTML(aid,day,q,unit,anim);
   _enYa='';
   return{title:esc(day.name),crumb:esc(d.routine.name)+(d.routine.weekNote?' · '+esc(d.routine.weekNote):''),back:{v:'ath-hoy'},
-    actions:(seg==null?'':'<span class="en-reloj" id="en-reloj" role="timer" aria-label="Tiempo de entreno">'+enMMSS(seg)+'</span>')+'<button type="button" class="en-pill" data-act="en-lista">Lista</button>',
+    actions:(seg==null?'':'<span class="en-reloj" id="en-reloj" role="timer" aria-label="Tiempo de entreno">'+enMMSS(seg)+'</span>')+'<button type="button" class="en-ejb" data-act="en-lista" aria-haspopup="dialog">'+enLis+'Ejercicios'+(nEj?' '+nEj+'/'+day.exercises.length:'')+enCar+'</button>',
     body:'<div class="en">'+planUI+segs+h+'</div>'};
 }
 function enEjercicioHTML(aid,day,q,unit,anim){
@@ -12963,17 +13001,19 @@ function enEjercicioHTML(aid,day,q,unit,anim){
   const cab='<div class="en-t">'+(multi?'<span class="grpchip">'+esc(gr.grp)+(gi+1)+'</span> <span class="tiny">'+grpLbl(gr.items.length)+', alterna sin descansar</span>':'')+
     '<h2>'+esc(e.name)+'</h2><p class="en-meta"><b>'+esc(e.sets)+' × '+esc(e.reps)+'</b> reps, RIR '+esc(e.rir)+', '+desc+'</p>'+
     (e.notes?'<p class="en-nota">Tu coach: '+esc(e.notes)+'</p>':'')+
-    (techOf(e)?'<div class="u-mt8">'+techChip(e)+'</div><p class="en-nota">'+esc(techOf(e).hint)+'</p>'+techHowHTML(techOf(e),false,e.techP):'')+
+    (techOf(e)?'<div class="u-mt8">'+techChip(e)+'</div><p class="en-nota">'+esc(techOf(e).hint)+(techOf(e).sub&&!techOf(e).subW?' '+esc(techOf(e).par[0].lbl)+': <b>'+esc(techPv(techOf(e),e.techP,'r'))+'</b>. Descanso entre ellas: <b>'+techPv(techOf(e),e.techP,'d')+'</b>.':'')+'</p>'+techHowHTML(techOf(e),false,e.techP):'')+
     '<div class="en-ver">'+ex3dBtn(e.name)+
       (lib&&lib.video?'<button type="button" class="en-pill" data-act="lib-open" data-lib="'+esc(lib.id)+'">'+EN_IC.play+'Video</button>':lib?'<button type="button" class="en-pill" data-act="lib-open" data-lib="'+esc(lib.id)+'">Técnica</button>':'')+
       (e.revLink?'<a class="en-pill" href="'+esc(e.revLink)+'" target="_blank" rel="noopener">Revisión de tu coach</a>':'')+'</div></div>';
   let card;
-  if(WDRAFT.rest&&!q.ed&&!enCerrado(e))card=enDescansoHTML(day,q,e,F,anim);
+  if(enEspera()&&!enFuera(e.id))card=enInicioHTML(anim);
+  else if(enTecFlujo(e,s)&&!q.ed&&!enOk(s)&&!enFuera(e.id)&&(!WDRAFT.rest||WDRAFT.rest.mini))card=enTecHTML(aid,day,e,q,s,F,unit,anim);
+  else if(WDRAFT.rest&&!WDRAFT.rest.mini&&!q.ed&&!enCerrado(e))card=enDescansoHTML(day,q,e,F,anim);
   else if(enFuera(e.id)||(enOk(s)&&!q.ed))card=enSiguienteHTML(day,q,anim);
   else card=enSerieHTML(aid,day,e,q,s,F,unit,anim);
   const filas='<ul class="en-ss" aria-label="Series">'+F.map((x,k)=>{
-    const r=enRef(aid,day,e,k),ant='<span class="p">'+(r?'Antes '+dispW(r.w||0,unit)+' × '+(r.r||0):'')+'</span>',act=!enOk(x)&&k===q.k;
-    if(!enOk(x)||enFuera(e.id))return '<li><div><span class="en-ck"></span><span>Serie '+(k+1)+'</span><span class="'+(act&&!enFuera(e.id)?'ah':'u-c-tx2')+'">'+(enFuera(e.id)?'Sin anotar':act?(WDRAFT.rest?'Sigue':'Ahora'):'Pendiente')+'</span>'+ant+'</div></li>';
+    const r=enRef(aid,day,e,k),ant='<span class="p">'+(r?'Antes '+dispW(r.w||0,unit)+' × '+(r.r||0):'')+'</span>',act=!enOk(x)&&k===q.k&&!enEspera();
+    if(!enOk(x)||enFuera(e.id))return '<li><div><span class="en-ck"></span><span>Serie '+(k+1)+'</span><span class="'+(act&&!enFuera(e.id)?'ah':'u-c-tx2')+'">'+(enFuera(e.id)?'Sin anotar':act?(WDRAFT.rest&&!WDRAFT.rest.mini?'Sigue':'Ahora'):'Pendiente')+'</span>'+ant+'</div></li>';
     const no=x.sk==='none';
     return '<li><button type="button" data-act="en-edita" data-k="'+k+'" aria-label="Corregir serie '+(k+1)+'"><span class="en-ck '+(no?'no':'si')+(_enYa===e.id+k?' ya':'')+'">'+(no?EN_IC.no:EN_IC.ok)+'</span><span>Serie '+(k+1)+'</span><span class="v">'+
       (no?'No la hiciste':dispW(x.w||0,unit)+' '+unit+' × '+esc(x.r)+(x.rir===''||x.rir==null?'':', RIR '+esc(x.rir))+(x.sk==='partial'?' · a medias':''))+'</span>'+ant+'</button></li>';}).join('')+'</ul>';
@@ -12984,23 +13024,57 @@ function enEjercicioHTML(aid,day,q,unit,anim){
     '<div class="en-ops"><span class="tiny">Cargas en</span>'+['kg','lb'].map(x=>'<button class="btn btn-sm '+(unit===x?'btn-p':'btn-g')+'" data-act="wunit-set" data-u="'+x+'" aria-pressed="'+(unit===x)+'">'+x+'</button>').join('')+'</div></div>';
   return indMetaHTML(aid,e)+cab+card+filas+ops;
 }
+/* Fila de − número +. Las mini-series usan la misma, con data-mi. */
+function enPaso(e,q,f,t,ph,v,mi){
+  const id=esc(e.id),n=mi==null?f:'m'+mi,at=' data-f="'+f+'"'+(mi==null?'':' data-mi="'+mi+'"');
+  return '<div class="en-p"><label for="en_'+n+'">'+t+'</label><button type="button" data-act="en-mas"'+at+' data-d="-1" aria-label="Menos">−</button>'+
+    '<input id="en_'+n+'" '+(f==='r'?'type="number" inputmode="numeric" min="0"':'type="text" inputmode="decimal" autocomplete="off"')+(mi==null?' data-bind="'+f+'"':' data-sub="r" data-mi="'+mi+'"')+' data-ex="'+id+'" data-idx="'+q.k+'" placeholder="'+esc(ph)+'" value="'+esc(v)+'">'+
+    '<button type="button" data-act="en-mas"'+at+' data-d="1" aria-label="Más">+</button></div>';
+}
+const enPeso=(e,q,s,a,unit)=>enPaso(e,q,'w','Peso<small>'+unit+'</small>',a&&a.w?dispW(a.w,unit):'0',s.w===''||s.w==null?'':dispW(s.w,unit));
+const enReps=(e,q,s,a)=>enPaso(e,q,'r','Reps',a&&a.r?a.r:'–',s.r==null?'':s.r);
+const enRir=(e,q,s,a)=>enPaso(e,q,'rir','RIR',a&&a.rir!=null&&a.rir!==''?a.rir:'–',s.rir==null?'':s.rir);
+/* En cluster la serie misma ya es la primera tanda, así que las demás se cuentan desde la 2. */
+const enMiNom=(e,mi)=>e.tech==='cluster'?'Tanda '+(mi+2):'Mini '+(mi+1);
+const enMini=(e,q,s,a,mi)=>{const m=s.sub[mi],x=a&&a.sub&&a.sub[mi];return enPaso(e,q,'r',enMiNom(e,mi),x&&x.r?x.r:'–',m.r==null?'':m.r,mi);};
+const enMedia=s=>'<div class="hy-ls"><button type="button" data-act="en-media" aria-pressed="'+(s.sk==='partial')+'">'+(s.sk==='partial'?'Marcada a medias. Quitar':'La dejé a medias')+'</button></div>';
+function enInicioHTML(anim){
+  return '<section class="en-card'+anim+'"><div class="en-hh"><h3>¿Listo para empezar?</h3></div><p class="hy-det">Revisa tus ejercicios y calienta con calma. El cronómetro no corre hasta que toques el botón.</p>'+
+    '<div class="hy-bts"><button type="button" class="hy-b" data-act="en-empieza">Empezar entreno</button></div><div class="hy-ls"><button type="button" data-act="en-sinreloj">Ya entrené, solo quiero anotar</button></div></section>';
+}
+/* ---- Myo reps y cluster: descanso entre mini-series ----
+   `q.f` = mini-serie que toca (sin él, la serie de activación); con todas hechas, se revisa y se guarda. El descanso corto es
+   el mismo WDRAFT.rest con `mini`, así que vibra, cuida la pantalla y aguanta el teléfono congelado igual que el normal.
+   Primero arranca el descanso y luego se anota: si hubiera que escribir antes, los 20 segundos se irían en el teclado.
+   El dropset no entra: ahí no se descansa, se cambia el peso. */
+const enTecFlujo=(e,s)=>{const t=techOf(e);return !!(t&&t.sub&&!t.subW&&s&&s.sub&&s.sub.length&&!WDRAFT.sinR);};
+function enTecHTML(aid,day,e,q,s,F,unit,anim){
+  const t=techOf(e),n=s.sub.length,a=enRef(aid,day,e,q.k),seg=techSeg(techPv(t,e.techP,'d')),f=q.f==null?-1:q.f,desc=f>=0&&f<n&&!!WDRAFT.rest,uno=e.tech==='cluster'?'Tanda 1':'Activación';
+  const cam='<ol class="en-cam" aria-label="Pasos de la serie"><li class="'+(f<0?'h':'y')+'">'+uno+'</li>'+s.sub.map((m,mi)=>'<li class="'+(mi<f?'y':mi===f&&!desc?'h':'')+'">'+enMiNom(e,mi)+'</li>').join('')+'</ol>';
+  const cab=b=>'<section class="en-card'+(desc?' gris':'')+anim+'"><div class="en-hh"><h3>Serie '+(q.k+1)+' de '+F.length+'</h3>'+b+'</div>'+cam;
+  if(f<0)return cab('<button type="button" data-act="en-no">No la hice</button>')+enPeso(e,q,s,a,unit)+enReps(e,q,s,a)+enRir(e,q,s,a)+
+    '<div class="hy-bts"><button type="button" class="hy-b" data-act="en-tdesc">Terminé, descansar '+seg+' s</button></div><p class="en-tip">Si no te da tiempo de anotar, lo haces en el descanso.</p><div class="hy-ls"><button type="button" data-act="en-tnotas">Ya hice todo, solo anotar</button></div></section>';
+  if(desc){const r=WDRAFT.rest,q0=Math.max(0,Math.ceil((r.fin-Date.now())/1000));
+    return cab('<button type="button" data-act="en-dfin">Seguir ya</button>')+'<div class="en-mcd"><span id="en-cd" role="timer">'+enMMSS(q0)+'</span></div><div class="en-tira"><i id="en-tira" style="transform:scaleX('+Math.min(1,q0/r.tot).toFixed(3)+')"></i></div>'+
+      '<p class="en-mt">Mientras, anota '+(f?'la '+enMiNom(e,f-1).toLowerCase():'lo que hiciste')+'</p>'+(f?enMini(e,q,s,a,f-1):enReps(e,q,s,a)+enRir(e,q,s,a))+'</section>';}
+  if(f<n)return cab('')+'<p class="en-haz">'+enMiNom(e,f)+': haz '+esc(techPv(t,e.techP,'r'))+' reps</p><p class="hy-det">Con el mismo peso'+(s.w===''||s.w==null?'':', '+dispW(s.w,unit)+' '+unit)+'. Si ya no salen, para ahí.</p>'+
+    '<div class="hy-bts"><button type="button" class="hy-b" data-act="en-tdesc">'+(f===n-1?'Terminé la última':'Terminé, descansar '+seg+' s')+'</button></div></section>';
+  return cab('')+enPeso(e,q,s,a,unit)+enReps(e,q,s,a)+enRir(e,q,s,a)+s.sub.map((m,mi)=>enMini(e,q,s,a,mi)).join('')+
+    '<div class="hy-bts">'+(a&&!s.r?'<button type="button" class="hy-b2" data-act="en-igual">Igual que la<br>vez pasada</button>':'')+'<button type="button" class="hy-b" data-act="en-guarda">Guardar serie</button></div><p class="en-err" id="en-err" role="alert" hidden></p>'+enMedia(s)+'</section>';
+}
 function enSerieHTML(aid,day,e,q,s,F,unit,anim){
   const a=enRef(aid,day,e,q.k),id=esc(e.id);
-  const paso=(f,t,ph,v)=>'<div class="en-p"><label for="en_'+f+'">'+t+'</label><button type="button" data-act="en-mas" data-f="'+f+'" data-d="-1" aria-label="Menos">−</button>'+
-    '<input id="en_'+f+'" '+(f==='r'?'type="number" inputmode="numeric" min="0"':'type="text" inputmode="decimal" autocomplete="off"')+' data-bind="'+f+'" data-ex="'+id+'" data-idx="'+q.k+'" placeholder="'+esc(ph)+'" value="'+esc(v)+'">'+
-    '<button type="button" data-act="en-mas" data-f="'+f+'" data-d="1" aria-label="Más">+</button></div>';
   const tq=techOf(e);let sub='';
-  if(s.sub&&s.sub.length)sub='<div class="en-sub"><b>'+esc(tq?tq.lbl:'Mini-series')+'</b><div class="subs">'+s.sub.map((m,mi)=>'<div class="subcell"><span>'+(tq&&tq.subW?'D':'m')+(mi+1)+'</span>'+
-    (tq&&tq.subW?'<input type="text" inputmode="decimal" autocomplete="off" aria-label="Peso de la bajada '+(mi+1)+'" placeholder="'+unit+'" value="'+(m.w===''||m.w==null?'':dispW(m.w,unit))+'" data-sub="w" data-ex="'+id+'" data-idx="'+q.k+'" data-mi="'+mi+'">':'')+
-    '<input type="number" inputmode="numeric" aria-label="Reps de la mini-serie '+(mi+1)+'" placeholder="reps" value="'+(m.r===''||m.r==null?'':esc(m.r))+'" data-sub="r" data-ex="'+id+'" data-idx="'+q.k+'" data-mi="'+mi+'"></div>').join('')+'</div></div>';
+  if(s.sub&&s.sub.length&&!(tq&&tq.subW))sub=s.sub.map((m,mi)=>enMini(e,q,s,a,mi)).join('');
+  else if(s.sub&&s.sub.length)sub='<div class="en-sub"><b>'+esc(tq.lbl)+'</b><div class="subs">'+s.sub.map((m,mi)=>'<div class="subcell"><span>D'+(mi+1)+'</span>'+
+    ('<input type="text" inputmode="decimal" autocomplete="off" aria-label="Peso de la bajada '+(mi+1)+'" placeholder="'+unit+'" value="'+(m.w===''||m.w==null?'':dispW(m.w,unit))+'" data-sub="w" data-ex="'+id+'" data-idx="'+q.k+'" data-mi="'+mi+'">')+
+    '<input type="number" inputmode="numeric" aria-label="Reps de la bajada '+(mi+1)+'" placeholder="reps" value="'+(m.r===''||m.r==null?'':esc(m.r))+'" data-sub="r" data-ex="'+id+'" data-idx="'+q.k+'" data-mi="'+mi+'"></div>').join('')+'</div></div>';
   return '<section class="en-card'+anim+'"><div class="en-hh"><h3>'+(q.ed?'Corregir serie ':'Serie ')+(q.k+1)+' de '+F.length+'</h3><button type="button" data-act="'+(q.ed?'en-nocorr">Cancelar':'en-no">No la hice')+'</button></div>'+
-    paso('w','Peso<small>'+unit+'</small>',a&&a.w?dispW(a.w,unit):'0',s.w===''||s.w==null?'':dispW(s.w,unit))+
-    paso('r','Reps',a&&a.r?a.r:'–',s.r==null?'':s.r)+
-    paso('rir','RIR',a&&a.rir!=null&&a.rir!==''?a.rir:'–',s.rir==null?'':s.rir)+sub+
+    enPeso(e,q,s,a,unit)+enReps(e,q,s,a)+enRir(e,q,s,a)+sub+
     '<div class="hy-bts">'+(a&&!q.ed?'<button type="button" class="hy-b2" data-act="en-igual">Igual que la<br>vez pasada</button>':'')+
     (q.ed?'<button type="button" class="hy-b2" data-act="en-no">No la hice</button>':'')+
     '<button type="button" class="hy-b" data-act="en-guarda">Guardar serie</button></div><p class="en-err" id="en-err" role="alert" hidden></p>'+
-    '<div class="hy-ls"><button type="button" data-act="en-media" aria-pressed="'+(s.sk==='partial')+'">'+(s.sk==='partial'?'Marcada a medias. Quitar':'La dejé a medias')+'</button></div></section>';
+    enMedia(s)+'</section>';
 }
 function enDescansoHTML(day,q,e,F,anim){
   const r=WDRAFT.rest,t=Math.max(0,Math.ceil((r.fin-Date.now())/1000));
@@ -13024,7 +13098,7 @@ function enCierreHTML(day,anim){
     '<div class="en-dur"><label for="en_dur">Duración en minutos<span class="tiny" id="en-durt">'+(WDRAFT.durA?'La midió la app, ajústala si hace falta':'Opcional')+'</span></label><div class="en-aj"><button type="button" data-act="en-min" data-d="-1" aria-label="Un minuto menos">−</button>'+
     '<input id="en_dur" type="number" inputmode="numeric" min="1" max="300" data-wl="dur" value="'+esc(WDRAFT.dur||'')+'"><button type="button" data-act="en-min" data-d="1" aria-label="Un minuto más">+</button></div></div>'+
     '<div><label for="wl_comment">Comentario para tu coach (opcional)</label><textarea id="wl_comment" rows="3" placeholder="Sensaciones, molestias…" data-wl="comment">'+esc(WDRAFT.comment||'')+'</textarea></div>'+
-    (falta?'<p class="en-nota">Te '+(falta===1?'queda 1 serie':'quedan '+falta+' series')+' sin anotar. Puedes volver a ellas desde «Lista», o terminar la sesión como incompleta para que tu coach sepa por qué.</p>':'')+
+    (falta?'<p class="en-nota">Te '+(falta===1?'queda 1 serie':'quedan '+falta+' series')+' sin anotar. Puedes volver a ellas desde «Ejercicios», o terminar la sesión como incompleta para que tu coach sepa por qué.</p>':'')+
     '<div class="hy-bts">'+(falta?'<button type="button" class="btn btn-g hy-b2" data-act="wlog-partial-ask">Terminar incompleta</button>':'')+'<button type="button" class="hy-b volt" data-act="en-guardar">Guardar entreno</button></div>';
 }
 /* ---- reloj, descanso y duración ----
@@ -13044,12 +13118,13 @@ function enTic(){
   if(el&&el.firstChild){const s=WDRAFT?enSeg():null;if(s!=null)el.firstChild.data=enMMSS(s);}
   if(!r){if(!el||!WDRAFT){clearInterval(_enT);_enT=null;}return;}
   const ms=r.fin-Date.now(),t=Math.ceil(ms/1000);
-  if(t<=0){enSinDescanso();
+  if(t<=0){const c0=document.getElementById('en-cd');if(c0&&c0.firstChild)c0.firstChild.data='0:00'; /* si está escribiendo, el repintado espera */
+    enSinDescanso();
     if(ms>-5000){try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}if(route.view!=='ath-wlog'||document.querySelector('#modal-root .modal'))toast('Se acabó el descanso');}
     if(route.view==='ath-wlog'){_enAnim=true;liveRender();if(!document.querySelector('#modal-root .modal'))enEncuadra();}
     return;}
   const cd=document.getElementById('en-cd');
-  if(cd&&cd.firstChild&&cd.firstChild.data!==enMMSS(t)){cd.firstChild.data=enMMSS(t);const a=document.getElementById('en-aro');if(a)a.style.strokeDashoffset=enAro(t-1);}
+  if(cd&&cd.firstChild&&cd.firstChild.data!==enMMSS(t)){cd.firstChild.data=enMMSS(t);const a=document.getElementById('en-aro');if(a)a.style.strokeDashoffset=enAro(t-1);const b=document.getElementById('en-tira');if(b)b.style.transform='scaleX('+Math.min(1,(t-1)/r.tot).toFixed(3)+')';}
 }
 function enSinDescanso(){if(WDRAFT&&WDRAFT.rest){delete WDRAFT.rest;wdraftSave();}enLuz(false);}
 async function enLuz(on){
@@ -13063,6 +13138,7 @@ async function enLuz(on){
 let _enTs=0;const enDoble=()=>Date.now()-_enTs<450;
 function enIr(q){
   _enTs=Date.now();
+  if(WDRAFT.rest&&WDRAFT.rest.mini&&q.f==null&&!q.ed)enSinDescanso(); /* salió de la serie: su descanso corto ya no aplica */
   const antes=(WDRAFT.en||{}).ex;WDRAFT.en=q;_enAnim=true;wdraftSave();render();
   if(q.t!=='ex'||q.ex!==antes)window.scrollTo(0,0);
   enEncuadra();
@@ -13078,7 +13154,7 @@ function enTras(day,ex,k,descansa){
   if(volver){enIr(volver);return;}
   const s=enSigue(day,ex,k),P=enPasos(day),yo=P.find(p=>p.ex===ex&&p.k===k);
   const mismaVuelta=s&&s.t==='ex'&&s.ex!==ex&&s.g===yo.g&&s.k===k;
-  if(descansa&&s&&s.t==='ex'&&!mismaVuelta){
+  if(descansa&&!WDRAFT.sinR&&s&&s.t==='ex'&&!mismaVuelta){
     const gr=exGroups(day.exercises)[yo.g],e=day.exercises.find(x=>x.id===ex),de=gr.items.length>1?gr.items[gr.items.length-1]:e;
     const seg=/\d/.test(de.rest||'')?Math.round(parseRestMin(de.rest)*60):0; /* «sin descanso» no es «2 min» */
     if(seg>0){WDRAFT.rest={tot:seg,fin:Date.now()+seg*1000,ex};enLuz(true);}
@@ -13090,17 +13166,33 @@ function enErr(t,id){const p=document.getElementById('en-err');if(p){p.textConte
 function enAqui(){const day=enDia(),q=WDRAFT&&WDRAFT.en;if(!day||!q||q.t!=='ex')return null;const e=day.exercises.find(x=>x.id===q.ex),s=e&&enFilas(e.id)[q.k];return s?{day,q,e,s,aid:WDRAFT.aid,unit:weightUnitForAid(WDRAFT.aid)}:null;}
 Object.assign(ACTIONS,{
   'en-mas':el=>{
-    const c=enAqui();if(!c)return;const f=el.dataset.f,a=enRef(c.aid,c.day,c.e,c.q.k),lib=c.e.libId?libById(c.e.libId):null,lb=c.unit==='lb';
+    const c=enAqui();if(!c)return;const f=el.dataset.f,a=enRef(c.aid,c.day,c.e,c.q.k),lb=c.unit==='lb',d=+el.dataset.d;
+    if(el.dataset.mi!=null){
+      /* sin vez pasada, el primer toque pone las reps que pidió el coach, para no contar desde cero */
+      const mi=+el.dataset.mi,m=c.s.sub&&c.s.sub[mi],x=a&&a.sub&&a.sub[mi],i=document.getElementById('en_m'+mi);if(!m)return;
+      let v=parseInt(m.r,10);if(isNaN(v)&&x&&x.r)v=+x.r;
+      v=isNaN(v)?parseInt(techPv(techOf(c.e)||{},c.e.techP,'r'),10)||1:Math.max(0,v+d);
+      m.r=String(v);if(i)i.value=v;wdraftTouch();return;
+    }
     const de=x=>x==null||x===''?NaN:parseFloat(f==='w'?dispW(x,c.unit):x);
     let v=de(c.s[f]);if(isNaN(v))v=de(a&&a[f]);if(isNaN(v))v=0;
-    const p=f!=='w'?1:lb?5:lib&&lib.equipment==='Mancuernas'?1:2.5;
-    v=Math.max(0,Math.round((v+p*(+el.dataset.d))*100)/100);if(f==='rir')v=Math.min(10,v);
+    /* De medio en medio kilo (Luis, 2026-12-29: 22, 22.5, 23). Para saltos grandes se deja apretado (ver enSuelta). */
+    v=Math.max(0,Math.round((v+(f!=='w'?1:lb?5:.5)*d)*100)/100);if(f==='rir')v=Math.min(10,v);
     c.s[f]=f==='w'&&lb?+lb2kg(v).toFixed(3):String(v);
     const i=document.getElementById('en_'+f);if(i)i.value=v;wdraftTouch();
   },
+  'en-empieza':()=>{if(!WDRAFT)return;WDRAFT.ini=Date.now();delete WDRAFT.sinR;_enTs=Date.now();wdraftTouch();closeModal();_enAnim=true;render();enEncuadra();},
+  'en-sinreloj':()=>{if(!WDRAFT||enDoble())return;WDRAFT.sinR=1;_enTs=Date.now();wdraftTouch();_enAnim=true;render();enEncuadra();},
+  'en-tdesc':()=>{
+    const c=enAqui();if(!c||enDoble()||!c.s.sub)return;const f=c.q.f==null?0:c.q.f+1;
+    if(f<c.s.sub.length){const seg=techSeg(techPv(techOf(c.e),c.e.techP,'d'));WDRAFT.rest={tot:seg,fin:Date.now()+seg*1000,ex:c.e.id,mini:1};enLuz(true);}
+    wdraftTouch();enIr(Object.assign({},c.q,{f}));
+  },
+  'en-tnotas':()=>{const c=enAqui();if(!c||enDoble()||!c.s.sub)return;enIr(Object.assign({},c.q,{f:c.s.sub.length}));},
   'en-igual':()=>{
     const c=enAqui();if(!c)return;const a=enRef(c.aid,c.day,c.e,c.q.k);if(!a)return;
     [['w',a.w||0],['r',a.r||''],['rir',a.rir==null?'':a.rir]].forEach(x=>{c.s[x[0]]=String(x[1]);const i=document.getElementById('en_'+x[0]);if(i)i.value=x[0]==='w'?dispW(x[1],c.unit):x[1];});
+    if(a.sub&&c.s.sub&&!(techOf(c.e)||{}).subW)c.s.sub.forEach((m,mi)=>{const x=a.sub[mi],i=document.getElementById('en_m'+mi);if(x&&x.r){m.r=String(x.r);if(i)i.value=x.r;}});
     wdraftTouch();
   },
   'en-guarda':()=>{
@@ -13118,7 +13210,7 @@ Object.assign(ACTIONS,{
   'en-media':()=>{const c=enAqui();if(!c)return;c.s.sk=c.s.sk==='partial'?'':'partial';wdraftTouch();render();},
   'en-edita':el=>{
     const c=enAqui();if(!c)return;const k=+el.dataset.k,s=enFilas(c.e.id)[k];if(!s)return;
-    const vuelve=c.q.ed?c.q.vuelve:{t:'ex',ex:c.q.ex,k:c.q.k};
+    const vuelve=c.q.ed?c.q.vuelve:{t:'ex',ex:c.q.ex,k:c.q.k,f:c.q.f};
     if(c.q.ed)enRestaura(c);
     enIr({t:'ex',ex:c.e.id,k,ed:1,vuelve,prev:JSON.stringify(s)});
   },
@@ -13153,16 +13245,20 @@ Object.assign(ACTIONS,{
     const fila=(at,on,cls,n,sub,ahora)=>'<button type="button" class="en-li" '+at+'><span class="en-ck'+cls+'">'+on+'</span><span>'+esc(n)+'<small>'+esc(sub)+'</small></span>'+(ahora?'<span class="u-c-volt u-fw7">Ahora</span>':'')+'</button>';
     const bq=pos=>bqDe(day).filter(b=>bqPos(b)===pos).map(b=>{const r=(WDRAFT.bq||{})[b.id],h=bqRegHecho(r),x=r&&r.sk;
       return fila('data-act="en-ir" data-bq="'+pos+'"',h?EN_IC.ok:x?EN_IC.no:'',h?' si':x?' no':'',bqNombre(b),bqTipoLbl(b),q.t==='bq'&&q.pos===pos);}).join('');
+    const bt=document.querySelector('.en-ejb'),abajo=bt?bt.getBoundingClientRect().bottom+8:80,esp=enEspera();
     openModal(esc(day.name)+', tus ejercicios',bq('antes')+day.exercises.map(e=>{
       const F=enFilas(e.id),sk=(WDRAFT.skips||{})[e.id],h=(WDRAFT.done||{})[e.id],c=enCerrado(e);
       return fila('data-act="en-ir" data-ex="'+esc(e.id)+'"',sk?EN_IC.no:c?EN_IC.ok:'',sk?' no':c?' si':'',e.name,sk?(sk.k==='partial'?'Lo dejaste a medias':'No lo hiciste'):h?'Hecho':F.filter(enOk).length+' de '+enPlural(F.length,'serie','series'),q.t==='ex'&&q.ex===e.id);}).join('')+bq('despues')+
-      '<div class="hy-ls"><button type="button" class="u-c-tx2" style="color:var(--tx2)" data-act="en-vista" data-v="lista">Ver todas las casillas en una lista</button></div>',
-      '<button class="btn btn-p" data-act="en-fin">Terminar el entreno</button>',{nofocus:true});
+      '<div class="hy-ls">'+(WDRAFT.sinR?'<button type="button" style="color:var(--tx)" data-act="en-empieza">Usar el cronómetro</button>':'')+'<button type="button" class="u-c-tx2" style="color:var(--tx2)" data-act="en-vista" data-v="lista">Ver todas las casillas en una lista</button></div>',
+      esp?'':'<button class="btn btn-p" data-act="en-fin">Terminar el entreno</button>',{nofocus:true,cls:'en-desp'});
+    /* cuelga del botón, como un desplegable, y no centrado como los demás diálogos */
+    const ov=document.querySelector('#modal-root .overlay');if(ov){ov.classList.add('en-ov');ov.style.setProperty('--en-y',Math.max(8,abajo)+'px');}
   },
   'en-ir':el=>{
     const day=enDia();if(!day)return;closeModal();
     if(el.dataset.bq){enSinDescanso();enIr({t:'bq',pos:el.dataset.bq});return;}
-    const id=el.dataset.ex,F=enFilas(id),k=F.findIndex(s=>!enOk(s));if(!F.length)return;
+    const id=el.dataset.ex;if(WDRAFT.rest&&WDRAFT.rest.mini&&WDRAFT.en&&WDRAFT.en.ex===id)return; /* a media serie: se queda donde va */
+    const F=enFilas(id),k=F.findIndex(s=>!enOk(s));if(!F.length)return;
     if(!(WDRAFT.en&&WDRAFT.en.ex===id))enSinDescanso();
     enIr({t:'ex',ex:id,k:k<0?F.length-1:k});
   },
@@ -13172,6 +13268,17 @@ Object.assign(ACTIONS,{
     if(WDRAFT){delete WDRAFT.enV;delete WDRAFT.en;}enSinDescanso();closeModal();render();window.scrollTo(0,0);
   }
 });
+/* Dejar apretado − o + avanza solo, para no dar diez toques de 20 a 25 kg. El clic que llega al soltar no cuenta. */
+let _enAp=null,_enApB=null;
+function enSuelta(){clearTimeout(_enAp);_enAp=null;}
+document.addEventListener('pointerdown',ev=>{
+  const b=ev.target.closest&&ev.target.closest('[data-act="en-mas"]');_enApB=null;enSuelta();if(!b)return;let n=0;
+  const paso=()=>{if(!b.isConnected||!WDRAFT)return;_enApB=b;ACTIONS['en-mas'](b);_enAp=setTimeout(paso,++n>12?45:110);};
+  _enAp=setTimeout(paso,450);
+});
+['pointerup','pointercancel','scroll'].forEach(x=>window.addEventListener(x,enSuelta,true));
+window.addEventListener('click',ev=>{if(!_enApB)return;const b=ev.target.closest&&ev.target.closest('[data-act="en-mas"]');if(b===_enApB){ev.stopPropagation();ev.preventDefault();}_enApB=null;},true);
+document.addEventListener('contextmenu',ev=>{if(ev.target.closest&&ev.target.closest('[data-act="en-mas"]'))ev.preventDefault();});
 function enRestaura(c){if(!c.q.prev)return;try{const p=JSON.parse(c.q.prev);Object.keys(c.s).forEach(k=>delete c.s[k]);Object.assign(c.s,p);wdraftTouch();}catch(e){}}
 
 /* ===== RESUMEN AL GUARDAR (Luis, 2026-12-27) =====
