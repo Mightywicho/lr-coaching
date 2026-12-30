@@ -12986,17 +12986,17 @@ function enEjercicioHTML(aid,day,q,unit,anim){
 }
 function enSerieHTML(aid,day,e,q,s,F,unit,anim){
   const a=enRef(aid,day,e,q.k),id=esc(e.id);
-  const paso=(f,t,ph,v,extra)=>'<div class="en-p"><label for="en_'+f+'">'+t+'</label><button type="button" data-act="en-mas" data-f="'+f+'" data-d="-1" aria-label="Menos">−</button>'+
-    '<input id="en_'+f+'" type="number" inputmode="'+(f==='r'?'numeric':'decimal')+'" step="any" min="0" '+extra+' data-bind="'+f+'" data-ex="'+id+'" data-idx="'+q.k+'" placeholder="'+esc(ph)+'" value="'+esc(v)+'">'+
+  const paso=(f,t,ph,v)=>'<div class="en-p"><label for="en_'+f+'">'+t+'</label><button type="button" data-act="en-mas" data-f="'+f+'" data-d="-1" aria-label="Menos">−</button>'+
+    '<input id="en_'+f+'" '+(f==='r'?'type="number" inputmode="numeric" min="0"':'type="text" inputmode="decimal" autocomplete="off"')+' data-bind="'+f+'" data-ex="'+id+'" data-idx="'+q.k+'" placeholder="'+esc(ph)+'" value="'+esc(v)+'">'+
     '<button type="button" data-act="en-mas" data-f="'+f+'" data-d="1" aria-label="Más">+</button></div>';
   const tq=techOf(e);let sub='';
   if(s.sub&&s.sub.length)sub='<div class="en-sub"><b>'+esc(tq?tq.lbl:'Mini-series')+'</b><div class="subs">'+s.sub.map((m,mi)=>'<div class="subcell"><span>'+(tq&&tq.subW?'D':'m')+(mi+1)+'</span>'+
-    (tq&&tq.subW?'<input type="number" inputmode="decimal" step="any" aria-label="Peso de la bajada '+(mi+1)+'" placeholder="'+unit+'" value="'+(m.w===''||m.w==null?'':dispW(m.w,unit))+'" data-sub="w" data-ex="'+id+'" data-idx="'+q.k+'" data-mi="'+mi+'">':'')+
+    (tq&&tq.subW?'<input type="text" inputmode="decimal" autocomplete="off" aria-label="Peso de la bajada '+(mi+1)+'" placeholder="'+unit+'" value="'+(m.w===''||m.w==null?'':dispW(m.w,unit))+'" data-sub="w" data-ex="'+id+'" data-idx="'+q.k+'" data-mi="'+mi+'">':'')+
     '<input type="number" inputmode="numeric" aria-label="Reps de la mini-serie '+(mi+1)+'" placeholder="reps" value="'+(m.r===''||m.r==null?'':esc(m.r))+'" data-sub="r" data-ex="'+id+'" data-idx="'+q.k+'" data-mi="'+mi+'"></div>').join('')+'</div></div>';
   return '<section class="en-card'+anim+'"><div class="en-hh"><h3>'+(q.ed?'Corregir serie ':'Serie ')+(q.k+1)+' de '+F.length+'</h3><button type="button" data-act="'+(q.ed?'en-nocorr">Cancelar':'en-no">No la hice')+'</button></div>'+
-    paso('w','Peso<small>'+unit+'</small>',a&&a.w?dispW(a.w,unit):'0',s.w===''||s.w==null?'':dispW(s.w,unit),'')+
-    paso('r','Reps',a&&a.r?a.r:'–',s.r==null?'':s.r,'')+
-    paso('rir','RIR',a&&a.rir!=null&&a.rir!==''?a.rir:'–',s.rir==null?'':s.rir,'max="10"')+sub+
+    paso('w','Peso<small>'+unit+'</small>',a&&a.w?dispW(a.w,unit):'0',s.w===''||s.w==null?'':dispW(s.w,unit))+
+    paso('r','Reps',a&&a.r?a.r:'–',s.r==null?'':s.r)+
+    paso('rir','RIR',a&&a.rir!=null&&a.rir!==''?a.rir:'–',s.rir==null?'':s.rir)+sub+
     '<div class="hy-bts">'+(a&&!q.ed?'<button type="button" class="hy-b2" data-act="en-igual">Igual que la<br>vez pasada</button>':'')+
     (q.ed?'<button type="button" class="hy-b2" data-act="en-no">No la hice</button>':'')+
     '<button type="button" class="hy-b" data-act="en-guarda">Guardar serie</button></div><p class="en-err" id="en-err" role="alert" hidden></p>'+
@@ -13340,7 +13340,7 @@ VIEWS['ath-wlog']=function(u){
       const skTxt=sk==='none'?'✕':sk==='partial'?'½':'○';
       const skTit=sk==='none'?'No la hice — toca otra vez para «no la terminé»':sk==='partial'?'No la terminé — toca otra vez para quitar la marca':'Marcar: 1 toque = no la hice · 2 = no la terminé';
       const dis=sk==='none'?' disabled':'';
-      rows+='<div class="setrow'+(sk?' sk-'+sk:'')+'"><span class="sn">S'+(si+1)+'</span><input type="number" step="0.5" placeholder="'+esc(phW)+'" value="'+(s.w===''?'':dispW(s.w,unit))+'" data-bind="w" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number"'+(repsFalta(s)?' class="falta"':'')+' placeholder="'+esc(phR)+'" value="'+(s.r===''?'':s.r)+'" data-bind="r" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number" step="0.5" min="0" max="10" placeholder="'+esc(phRir)+'" value="'+(s.rir==null||s.rir===''?'':s.rir)+'" data-bind="rir" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><button class="setsk'+(sk?' '+sk:'')+'" data-act="wlog-setsk" data-ex="'+e.id+'" data-idx="'+si+'" title="'+esc(skTit)+'" aria-label="'+esc(skTit)+'">'+skTxt+'</button></div>';
+      rows+='<div class="setrow'+(sk?' sk-'+sk:'')+'"><span class="sn">S'+(si+1)+'</span><input type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(phW)+'" value="'+(s.w===''?'':dispW(s.w,unit))+'" data-bind="w" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="number"'+(repsFalta(s)?' class="falta"':'')+' placeholder="'+esc(phR)+'" value="'+(s.r===''?'':s.r)+'" data-bind="r" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><input type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(phRir)+'" value="'+(s.rir==null||s.rir===''?'':s.rir)+'" data-bind="rir" data-ex="'+e.id+'" data-idx="'+si+'"'+dis+'><button class="setsk'+(sk?' '+sk:'')+'" data-act="wlog-setsk" data-ex="'+e.id+'" data-idx="'+si+'" title="'+esc(skTit)+'" aria-label="'+esc(skTit)+'">'+skTxt+'</button></div>';
       /* Mini-series de la técnica: cuelgan de la serie, con su propia fila. No llevan botón de
          marca — el número de mini-series lo pauta el coach, no el atleta, igual que el de series. Si la
          serie está marcada como no hecha no se pintan: no hay nada que anotar. */
@@ -13349,7 +13349,7 @@ VIEWS['ath-wlog']=function(u){
         let ms='';
         s.sub.forEach((m,mi)=>{
           ms+='<div class="subcell"><span>'+pre+(mi+1)+'</span>'+
-            ((tq&&tq.subW)?'<input type="number" step="0.5" placeholder="'+esc(unit)+'" value="'+(m.w===''||m.w==null?'':dispW(m.w,unit))+'" data-sub="w" data-ex="'+e.id+'" data-idx="'+si+'" data-mi="'+mi+'">':'')+
+            ((tq&&tq.subW)?'<input type="text" inputmode="decimal" autocomplete="off" placeholder="'+esc(unit)+'" value="'+(m.w===''||m.w==null?'':dispW(m.w,unit))+'" data-sub="w" data-ex="'+e.id+'" data-idx="'+si+'" data-mi="'+mi+'">':'')+
             '<input type="number" placeholder="reps" value="'+(m.r===''||m.r==null?'':m.r)+'" data-sub="r" data-ex="'+e.id+'" data-idx="'+si+'" data-mi="'+mi+'"></div>';
         });
         rows+='<div class="subrow"><span class="sl">'+esc(tq?tq.lbl:'Mini')+'</span><div class="subs">'+ms+'</div></div>';
@@ -14947,6 +14947,12 @@ function fextResHTML(){
   return h;
 }
 
+/* Decimales al registrar (Luis, 2026-12-29: a un atleta no lo dejaba poner 22.5).
+   Eran campos type="number", y ahí el navegador se traga la coma sin avisar: quien tiene la coma en su teclado escribía
+   «22,5» y quedaba 225. Además la lista no pedía teclado decimal, y en iPhone ese teclado no trae punto. Ahora son de
+   texto con teclado decimal; aquí se acepta la coma, se deja un solo punto y se quita lo que no es número. */
+function decLimpio(t){const p=String(t).replace(/,/g,'.').replace(/[^\d.]/g,'').split('.');return p.length>1?p[0]+'.'+p.slice(1).join(''):p[0];}
+
 /* binding de inputs del registro de entreno y selects */
 document.addEventListener('input',e=>{
   const el=e.target;
@@ -14955,6 +14961,8 @@ document.addEventListener('input',e=>{
   if(el.dataset&&el.dataset.suppq){_suppQ=el.value;suppPickRefresh(el.dataset.suppq);}
   if(el.dataset&&el.dataset.micq)foMicBuscar(el.value);
   if(el.dataset&&el.dataset.techp){const t=TECHS[val('e_tech')],h=document.getElementById('e_tech_hint');if(h)h.innerHTML=techEdHint(t,techParRead(t));}
+  /* Antes de leerlo: con coma o con punto, 22,5 y 22.5 son lo mismo (ver decLimpio). */
+  if(el.dataset&&(el.dataset.bind||el.dataset.sub)&&el.inputMode==='decimal'){const v=decLimpio(el.value);if(v!==el.value)el.value=v;}
   if(el.dataset&&el.dataset.bind&&WDRAFT){
     const s=WDRAFT.sets[el.dataset.ex][parseInt(el.dataset.idx,10)];
     if(s){
