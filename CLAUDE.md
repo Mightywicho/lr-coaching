@@ -150,6 +150,15 @@ se atasca: se le añade una línea y se sube.
   Las dosis de `comp.fw` se guardan como DÍAS antes del pesaje (`{g,d}`), nunca como fecha. La proyección (`compProy`) no guarda nada:
   usa el mapa vigente del coach o lo reparte desde hoy. Los kg por estrategia salen solo de `compFwCalc`; no escribas porcentajes en otro sitio.
   Quien juzgue una semana por el peso pregunta antes si es de corte (`compCorteEn`). Los campos se leen solo con `compAplicarCampos`.
+- **Disponibilidad energética** (2026-12-31, funciones `ed*` y `ms*`, tarjeta `edCard` en Nutrición): (kcal − gasto de entreno) ÷ MLG. La
+  tarjeta contesta «¿es pasajera o ya le afecta?» (`edLectura`) cruzando cuánto lleva (`edHist`, `edEpisodio`: 12 semanas, por la
+  tendencia del peso) con cómo responde (`edSenales`: check-in de fatiga, fuerza con `decTr` y preguntas del mes, contra su propia base).
+  Las 4 semanas (`ED_SEM`) y las 2 señales son propuesta, no evidencia. Sin datos dice «No se sabe»: no lo rellenes con el plan.
+  El entreno sale de `profile.semana` {d:[{p,s:[{t,m}]}×7], lunes a domingo}, compartida, la pone el coach; el atleta confirma o corrige en
+  «Hoy» (`form_logs`, `semana-entreno`) y eso nunca cambia la semana típica. Léela con `edSemana` y lo entrenado con `edReal`.
+  Las preguntas privadas (`msToca`, `form_logs` `senales-mes`, cada 28 días) solo salen si hay semana típica; deseo sexual solo a hombres con
+  18 años o más anotados, y saltárselas todas cuenta como contestar. Todo es solo del coach: no pintes ni el número ni la lectura al
+  atleta. El límite por atleta es `profile.edMin` (privado).
 - **% de grasa**: `profile.bodyFat` va con `profile.bfInfo` {m,f} (método y fecha); se escribe solo con `bfGuardar`.
 - **Arranque al instante** (2026-12-27): `arranquePrevio` pinta la copia de `localStorage` (`LS_KEY` + su marca de dueño
   `LS_VISTA`) y el servidor la confirma por detrás. Mientras `_previa` es true se navega pero **no se escribe** (los toques

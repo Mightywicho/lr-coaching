@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="lr-build" content="2026-12-31.2">
+<meta name="lr-build" content="2026-12-31.3">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mighty · Entrenamiento y nutrición</title>
 <meta name="description" content="Mighty — plataforma de entrenamiento y nutrición para asesoramiento online: diseña rutinas, asigna volumen por grupo muscular, planifica macros y monitorea el progreso de tus atletas.">
@@ -1821,6 +1821,42 @@ input.meta-in.old{border-style:dashed}
 .hy-ops.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
 .hy-ops.tres{grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin-top:6px}.hy-ops.tres button{min-height:44px;padding:6px 4px;text-align:center}
 .hy-fila{padding:10px 0;border-top:1px solid rgba(0,0,0,.16)}.hy-fila>span{font-size:15px;font-weight:600}
+.ed .notebox{white-space:normal}
+/* --red es ámbar en esta app y junto al naranja de «vigilar» no se distinguía: lo bajo va en rosa */
+.ed .badge.red{background:none;border-color:var(--pink);color:var(--pink)}.ed .notebox.u-bl-red{border-left-color:var(--pink)!important}
+.ed .ns-head{flex-wrap:wrap;gap:8px 12px}
+.ed-v{display:flex;gap:12px;align-items:flex-start;margin:12px 0 16px}.ed-v .badge{flex:none}.ed-v p{margin:0;line-height:1.45}
+.ed-eq{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:var(--r-s);background:var(--bg2);border:1px solid var(--line)}
+.ed-eq>div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.ed-eq span{font-size:var(--fs-2);color:var(--tx2)}.ed-eq b{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}.ed-eq>i{font-style:normal;font-size:20px;color:var(--tx3)}
+.ed-r{border-left:3px solid var(--blue);padding-left:12px}.ed-r.green{border-color:var(--green)}.ed-r.orange{border-color:var(--orange)}.ed-r.red{border-color:var(--pink)}
+.ed-pon{display:flex;flex-direction:column;gap:12px;align-items:flex-start;margin-top:12px}
+.ed-t{position:relative;display:flex;gap:6px;height:128px;margin-right:28px}.ed-t>div{flex:1;min-width:0;display:flex;align-items:flex-end}
+.ed-t i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--blue);text-align:center;font-style:normal;overflow:hidden}.ed-t i.green{background:var(--green)}.ed-t i.orange{background:var(--orange)}.ed-t i.red{background:var(--pink)}
+.ed-t i b{position:relative;z-index:1;font-size:var(--fs-2);color:#000;font-variant-numeric:tabular-nums}.ed-t em{width:100%;font-style:normal;font-size:10px;line-height:1.2;text-align:center;color:var(--tx3);border-bottom:2px dashed var(--line2);padding-bottom:4px}
+.ed-t u{position:absolute;left:0;right:0;border-top:1px dashed var(--tx3);text-decoration:none;pointer-events:none}.ed-t u s{position:absolute;right:-24px;top:-8px;text-decoration:none;font-size:var(--fs-2);color:var(--tx2)}
+.ed-f{display:flex;gap:6px;margin:4px 28px 0 0}.ed-f span{flex:1;min-width:0;font-size:var(--fs-1);color:var(--tx3);white-space:nowrap}
+.ed-s{margin-top:12px}.ed-s>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-3)}.ed-s b{text-align:right;font-weight:600}.ed-s .r{color:var(--orange)}.ed-s .g{color:var(--green)}.ed-s .z{color:var(--tx3);font-weight:400}
+@media (max-width:640px){.ed .ns-head h3{flex-basis:100%}.ed .ns-head .hint{white-space:nowrap}.ed-v{flex-direction:column;gap:8px}.ed-eq{flex-direction:column;align-items:stretch;gap:0}.ed-eq>i{display:none}.ed-eq>div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px;padding:6px 0}.ed-eq>div span:last-child{grid-column:1/-1;text-align:right}
+.ed-eq>div:nth-of-type(2) span:first-child::before{content:"− "}.ed-eq>div:nth-of-type(3) span:first-child::before{content:"÷ "}.ed-eq>.ed-r{padding-left:12px;margin-top:4px}.ed-eq>.ed-r:not(:first-child) span:first-child::before{content:"= "}.ed-t,.ed-f{gap:3px}.ed-t em{font-size:8px}}
+.ed-dias{margin-top:16px}
+.ed-d,.ed-esc{display:grid;grid-template-columns:84px minmax(0,1.3fr) minmax(0,1fr) 40px;gap:4px 12px;align-items:center}
+.ed-d{padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-3)}
+.ed-q{display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--tx)}.ed-q small{color:var(--tx3);font-size:var(--fs-2)}
+.ed-b{position:relative;height:8px;border-radius:var(--r-pill);background:var(--line)}
+.ed-b i{position:absolute;inset:0 auto 0 0;border-radius:var(--r-pill);background:var(--blue)}
+.ed-b i.green{background:var(--green)}.ed-b i.orange{background:var(--orange)}.ed-b i.red{background:var(--pink)}
+.ed-b u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tx2)}
+.ed-n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.ed-n.orange{color:var(--orange)}.ed-n.red{color:var(--pink)}
+.ed-esc div{position:relative;height:16px}.ed-esc i{position:absolute;transform:translateX(-50%);font-style:normal;font-size:var(--fs-1);color:var(--tx3)}
+.ed-ar{margin-bottom:12px}.ed-ar p{margin:0 0 8px}.ed details p{white-space:pre-line}
+.ed-ed{padding:12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.ed-eh{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}.ed-eh select{width:auto;max-width:70%}
+.ed-rit{margin-top:8px;max-width:420px}.ed-rit div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:var(--fs-3)}.ed-rit .badge{min-width:88px;justify-content:center;margin-left:8px}
+.ed-es{display:grid;grid-template-columns:minmax(0,1fr) 104px 44px;gap:8px;width:100%;align-items:center}
+.ed-em{display:flex;align-items:center;gap:6px;margin:0}.ed-em input{width:64px}.ed-em span{font-size:var(--fs-2);color:var(--tx2)}
+.ed-x{height:44px;border:0;background:none;color:var(--tx2);font-size:var(--fs-4);cursor:pointer}
+@media (max-width:520px){.ed-d,.ed-esc{grid-template-columns:minmax(0,1fr) 40px}.ed-d>b{grid-column:1/-1}.ed-q{grid-column:1/-1}.ed-esc>span:not(:last-child){display:none}
+.ed-es{grid-template-columns:minmax(0,1fr) 44px}.ed-es>select{grid-column:1/-1}}
 .pp-t td{vertical-align:top}.pp-l{margin:12px 0 0;padding-left:18px;font-size:var(--fs-3);color:var(--tx2);line-height:1.5}.pp-l b{color:var(--tx)}
 .hy-ends{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:13px;font-weight:500}
 .hy-qh{display:flex;align-items:center;justify-content:space-between;margin:-8px 0 2px -10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -2972,7 +3008,7 @@ function ensureProfileShells(st){
 /* separa el perfil en lo que el atleta puede ver (shared) y las notas internas del coach (private) */
 function splitProfile(p){
   const shared={},priv={};
-  Object.keys(p||{}).forEach(k=>{if(k==='pesaje'||k==='programa'||k==='pelea')return;if(k==='notes'||k==='training'||k==='datosOk'||k==='datosPedidos'||k==='revision'||k==='comp'||k==='wmarks')priv[k]=p[k];else shared[k]=p[k];});
+  Object.keys(p||{}).forEach(k=>{if(k==='pesaje'||k==='programa'||k==='pelea')return;if(k==='notes'||k==='training'||k==='datosOk'||k==='datosPedidos'||k==='revision'||k==='comp'||k==='wmarks'||k==='edMin')priv[k]=p[k];else shared[k]=p[k];});
   /* comp es privado, pero el atleta necesita la fecha del pesaje para el aviso y el cierre de cambios (pzZona):
      se deriva de comp en cada guardado, así no hay copia que se quede vieja. Solo la fecha, nunca el límite. */
   const pz=p&&p.comp?pzShared(p.comp):null;if(pz)shared.pesaje=pz;
@@ -9808,7 +9844,7 @@ function coachTabNutri(aid){
   const calcOpen=plegadoSet().has('plc-nutcalc')||!((+ap.kcal||0)>0||(+ap.protein||0)>0);
   const calcRes=(ap.kcal?ap.kcal+' kcal · P'+(ap.protein||0)+' C'+(ap.carbs||0)+' G'+(ap.fat||0):'sin macros todavía')+(dp.allergies?' · alergias: '+dp.allergies:'')+(function(){const lw=lastWeight(aid),a=lw?refAvisoCho(aid,+ap.carbs||0,+lw.kg):'';return a?' · '+a:'';})();
   const calcSec='<details class="acc pleg ncalc" id="plc-nutcalc"'+(calcOpen?' open':'')+'><summary>'+I.food+' Cálculo y perfil de alimentación<span class="acc-tag">gustos y alergias · dietocálculo · guía</span><span class="pleg-res">'+esc(calcRes)+'</span>'+WK_CHEV+'</summary><div class="acc-body">'+dietCard+refCardHTML(aid)+buildDietCalc(aid)+buildMacroGuide(aid)+'</div></details>';
-  return nsCoachCard(aid)+calcSec+planBar+editorCard+menuHTML+macMealsHTML+micDiaHTML(aid,ap)+suppCard;
+  return nsCoachCard(aid)+edCard(aid)+calcSec+planBar+editorCard+menuHTML+macMealsHTML+micDiaHTML(aid,ap)+suppCard;
 }
 
 /* MLG = peso × (1 − %grasa/100). Recalcula el campo dc_ffm en vivo al escribir % grasa o peso. */
@@ -12219,6 +12255,14 @@ function hyTareas(aid){
   if(wk){const r=nsResp(aid,wk);
     if(!r||!r.reg)coa.push({id:'ns',k:'coa',g:'cue',n:'Tu semana de nutrición',t:'¿Cómo registraste tu comida?',d:'Del '+fmtDate(wk)+' al '+fmtDate(addDaysISO(wk,6))+'. Tu coach lo usa para decidir si ajusta tu plan.',wk});
     else if(r.date===iso)coa.push({id:'ns',k:'coa',done:true,n:'Tu semana de nutrición',res:'Enviado',ir:'data-act="nav" data-view="ath-nutri" data-params=\'{}\''});}
+  /* preguntas privadas del mes (msToca): deseo sexual o regla, mareos, enfermedades y hueso */
+  const ms=msToca(aid),msRe=!!(_hyQ&&_hyQ.re&&_hyQ.id==='ms');
+  if(ms&&(!ms.resp||msRe))coa.push({id:'ms',k:'coa',g:'cue',n:'Preguntas privadas del mes',d:'1 minuto. Solo las lee tu coach y puedes saltar las que quieras.',ms});
+  else if(ms)coa.push({id:'ms',k:'coa',done:true,n:'Preguntas privadas del mes',res:'Enviado',ir:'data-act="ms-corregir"'});
+  /* su semana de entreno (edToca): solo si el coach puso una semana típica */
+  const se=edToca(aid);
+  if(se&&!se.r)coa.push({id:'se',k:'coa',g:'cue',n:'Tu semana de entreno',t:'¿Entrenaste así?',d:'Del '+fmtDate(se.wk)+' al '+fmtDate(addDaysISO(se.wk,6))+'. Con esto tu coach ajusta cuánto comes.',wk:se.wk});
+  else if(se&&se.r.date===iso)coa.push({id:'se',k:'coa',done:true,n:'Tu semana de entreno',res:'Enviado',ir:'data-act="ed-corregir"'});
   if(fotoPend(aid))coa.push({id:'fot',k:'coa',g:'fot',n:'Fotos de progreso',d:'Frente, lado y espalda. Solo las ven tú y tu coach.'});
   else if(fotoCfg(aid).cada&&fotoTomas(aid).some(x=>x.date===iso))coa.push({id:'fot',k:'coa',done:true,n:'Fotos de progreso',res:'Enviadas',ir:'data-act="nav" data-view="ath-prog" data-params=\'{}\''});
   /* comidas, en el orden del plan. Un plan sin objetivos solo enseña las comidas que el coach ya llenó. */
@@ -12265,6 +12309,7 @@ function hyTareas(aid){
    se puede saltar, como en su formulario. */
 const HY_FQ={f:'¿Cómo estuvo tu energía?',s:'¿Cómo dormiste?',d:'Dolor muscular general',st:'Nivel de estrés',a:'Estado de ánimo'};
 function hyPreguntas(t){
+  if(t.ms)return msPreguntas(getSession().userId);
   if(t.pp)return ppPreguntas(t.pp,_hyQ&&_hyQ.id===t.id?_hyQ.r:null);
   if(t.id!=='chk')return (t.f.qs||[]).map(q=>{
     if(q.t==='scale'){const ops=[];for(let v=+q.min;v<=+q.max;v++)ops.push([v,String(v)]);return{id:q.id,q:q.q,ops,num:true,lo:q.lo,hi:q.hi,salta:true};}
@@ -12363,6 +12408,8 @@ function hyHero(aid,t){
   }else{
     lbl='Te lo pide tu coach';
     if(t.id==='ns'){mas='<div class="hy-ops" role="group" aria-label="'+esc(NS_Q)+'">'+NS_REG.map(o=>'<button type="button" data-act="ns-reg" data-v="'+o[0]+'" data-wk="'+t.wk+'">'+o[1]+'</button>').join('')+'</div>';bts=tarde;}
+    else if(t.id==='se'){mas='<ul class="hy-items">'+edReal(aid,t.wk).d.map((x,i)=>x.length?'<li><span>'+ED_DIAS[i]+'</span><b>'+esc(edSesTxt(x))+'</b></li>':'').join('')+'</ul>';
+      bts=b('Sí, así fue','data-act="ed-asifue"')+b('Hubo cambios','data-act="ed-corregir"','hy-b2');lks=tarde?ls([lnk('Más tarde','data-act="hy-tarde" data-id="se"')]):'';}
     else bts=(t.id==='fot'?b('Tomar fotos','data-act="foto-subir" data-aid="'+aid+'"'):b('Contestar','data-act="hy-contestar" data-id="'+esc(t.id)+'"'))+tarde;
   }
   const tam=t.k==='coa'?(N>30?'s':'m'):N>20?'s':N>11?'m':'';
@@ -12471,7 +12518,7 @@ function hySiguiente(){
   if(t.id==='chk'){const g={};FQ_ITEMS.forEach(it=>{g[it[0]]=q.r[it[0]];});
     const f=P.findIndex(p=>p.ops&&q.r[p.id]==null);if(f>=0){q.paso=f;toast('Te falta esta respuesta','err');render();return;}
     ok=fqGuardar(q.aid,q.w,{g,injRaw:q.r.inj,loc:q.r.loc,rpe:q.r.rpe,perf:q.r.perf,hunger:q.r.hunger,comment:(q.r.c||'').trim()});}
-  else ok=t.pp?ppGuardar(q.aid,t.pp,q.r):fmGuardar(q.aid,t.f,q.r);
+  else ok=t.ms?msGuardar(q.aid,q.r):t.pp?ppGuardar(q.aid,t.pp,q.r):fmGuardar(q.aid,t.f,q.r);
   if(!ok)return;
   _hyQ=null;_hySel=null;keepClearPrefix('hy_q_');render();
 }
@@ -12487,7 +12534,7 @@ Object.assign(ACTIONS,{
     _dxSacHoy=v==='ok'&&atlSinNumeros(aid)?{sid,d:iso}:null;render();
     if(v)toastUndo(s.name+': '+DX_RESP[v].toLowerCase(),()=>{dxStSet(aid,iso,sid,ant);_dxSacHoy=null;_hySel={id:'m:'+sid};render();});},
   'hy-contestar':el=>{const aid=getSession().userId,t=hyTareas(aid).find(x=>x.id===el.dataset.id&&!x.done);if(!t)return;
-    if(t.id!=='chk'&&!t.pp&&!(t.f.qs||[]).length){ACTIONS['form-open']({dataset:{fid:t.f.id}});return;}
+    if(t.id!=='chk'&&!t.pp&&!t.ms&&!(t.f.qs||[]).length){ACTIONS['form-open']({dataset:{fid:t.f.id}});return;}
     _hySel={id:t.id};_hyQ={aid,id:t.id,w:t.w,paso:0,r:{}};
     const b=t.pp&&ppBorrLee(aid,t.id);if(b&&b.r){_hyQ.r=b.r;_hyQ.paso=+b.paso||0;}
     render();},
@@ -15283,6 +15330,7 @@ document.addEventListener('change',e=>{
   else if(el.dataset.change==='mi-qty'){miQtySet(el);}
   else if(el.dataset.change==='mi-med'){miMedSet(el);}
   else if(el.dataset.change==='mi-q2'){miQ2Set(el);}
+  else if(el.dataset.change==='ed-c'){edCampo(el);}
   else if(el.dataset.change==='nutri-auto'){nutriAutoChange(el);}
   else if(el.dataset.change==='dx-kcal'){dxKcalChange(el);}
   else if(el.dataset.change==='supp-supv'){const sp=suppOf(el);if(!sp)return;sp.supv=!!el.checked;if(!sp.supv)delete sp.supv;saveState();render();}
@@ -18488,6 +18536,400 @@ Object.assign(ACTIONS,{
   'pp-corregir':el=>{const aid=getSession().userId,x=ppToca(aid).find(y=>y.id===el.dataset.id);if(!x||!x.resp)return;
     _hySel={id:x.id};_hyQ={aid,id:x.id,paso:0,re:1,r:JSON.parse(JSON.stringify(x.resp.r||{}))};render();hyArriba();}
 });
+/* ===== ENERGÍA DISPONIBLE (2026-12-31, pedido de Luis) =====
+   «Una calculadora para saber cómo está la disponibilidad energética de mis atletas dependiendo del plan que están
+   llevando, la semana.» Lo que queda para el resto del cuerpo después de pagar el entrenamiento:
+   (kcal que come − kcal que gasta entrenando) ÷ kg de masa libre de grasa (MLG).
+   · El entrenamiento sale de la «semana típica» que pone el coach en profile.semana {d:[{p,s:[{t,m}]}×7]} (lunes a domingo;
+     p = tipo de día del plan, s = sesiones). Luis eligió este camino: el sparring y el grappling no tenían dónde
+     anotarse, y ningún peleador registraba sesiones. El atleta confirma o corrige su semana en «Hoy», de domingo a
+     martes (form_logs, form_id 'semana-entreno', periodo = lunes): corregir nunca toca la semana típica.
+   · La tarjeta usa la energía POR SU PESO; si no se puede leer, la registrada, y al final la del plan. PLANEADA (el plan contra la semana típica), REGISTRADA (lo que marcó en Comidas,
+     solo días con todas las comidas respondidas) y POR SU PESO (tendencia de 14-21 días; no depende de lo que anote).
+   · Gasto: MET del Compendio de Actividad Física 2024 menos 1 (lo que habría gastado en reposo) × kg × horas, ±30 %.
+   · 45 y 30 vienen de estudios cortos en mujeres sedentarias, y el COI pide usar 30 como guía y no como diagnóstico
+     (Mountjoy 2023). En hombres el umbral parece menor (9-25): el corte de 25 es una propuesta y se cambia por atleta en
+     profile.edMin (privado). El aviso de menos de 10 viene de un solo caso en combate (Langan-Evans 2021).
+   · El número lo ve SOLO el coach. Nada cambia solo: la app sugiere y él aplica. */
+const ED_FID='semana-entreno',ED_DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+/* [id, nombre, MET] (códigos del Compendio 2024: 15425, 15110, 15120, 15457, 15430, 02054, 02050, 02040, 12020, 12070, 02068, 01200, 18240, 15610) */
+const ED_SES=[['tec','Técnica suave',5.3],['cos','Costal o manoplas',5.8],['cla','Clase de golpeo',7.3],['spa','Sparring',7.8],['gra','Judo, jiu-jitsu o lucha',10.3],
+  ['pes','Pesas',3.5],['pei','Pesas muy intensas',6],['cir','Circuito intenso',7.5],['cor','Trotar',7.5],['cof','Correr fuerte (12 km/h)',11],['cue','Saltar la cuerda',11],['bic','Bicicleta fija',6.8],['nad','Nadar suave',5.8],['fut','Futbol o deporte recreativo',7]];
+const ED_GUIA=30,ED_BIEN=45,ED_ALERTA=10,ED_REG_MIN=4,ED_EX_ERR=0.3;
+/* Margen de la MLG en kg según cómo se midió. Solo el de bioimpedancia sale de estudios (Ramos 2022, Matias 2023); los demás son orientativos. */
+const ED_MLG_ERR={bia:4.5,plg:3.5,dxa:2,est:6};
+const edTipo=t=>ED_SES.find(x=>x[0]===t)||null;
+const edMinTxt=m=>m>=60&&m%60===0?(m/60)+' h':m+' min';
+const edSesTxt=s=>s.length?s.map(x=>(edTipo(x.t)||['','Entreno'])[1]+' '+edMinTxt(+x.m||0)).join(' + '):'Sin entreno';
+const edGasto=(ses,kg)=>(ses||[]).reduce((a,x)=>{const t=edTipo(x.t);return a+(t?(t[2]-1)*kg*(+x.m||0)/60:0);},0);
+const edLimpia=s=>(Array.isArray(s)?s:[]).filter(x=>x&&edTipo(x.t)&&+x.m>0).map(x=>({t:x.t,m:Math.min(480,Math.round(+x.m))}));
+/* Semana típica saneada al LEER; null = el coach no la ha puesto (no es lo mismo que una semana sin entreno). */
+function edSemana(aid){const w=((athData(aid)||{}).profile||{}).semana;if(!w||!Array.isArray(w.d))return null;
+  return ED_DIAS.map((x,i)=>{const y=w.d[i]||{};return{p:y.p||null,s:edLimpia(y.s)};});}
+function edMin(p){const v=+p.edMin;return v>=10&&v<=ED_BIEN?v:p.sex==='F'?30:25;}
+/* MLG: % de grasa por el peso de cuando se midió (bfPeso) */
+function edMLG(aid){
+  const d=athData(aid),p=d.profile||{},b=p.bfInfo||{},pw=bfPeso(p,lastWeight(aid),d.logs.weight);
+  if(!(+p.bodyFat>0&&+p.bodyFat<70)||!pw)return null;
+  return{kg:pw.kg*(1-p.bodyFat/100),err:ED_MLG_ERR[b.m]||ED_MLG_ERR.est,m:b.m||'',f:b.f||''};
+}
+function edZona(v,min){
+  v=Math.round(v*10)/10;/* la zona se decide con la cifra que se ve: 29.97 se lee 30.0 */
+  if(v<ED_ALERTA)return{k:'alerta',cls:'red',txt:'Muy baja'};
+  if(v<min)return{k:'baja',cls:'red',txt:'Baja'};
+  if(v<ED_GUIA)return{k:'vig',cls:'orange',txt:'Vigilar'};
+  if(v<ED_BIEN)return{k:'red',cls:'blue',txt:'Reducida'};
+  return{k:'ok',cls:'green',txt:'Suficiente'};
+}
+/* Tipo de día del plan: el que eligió el coach; si no ha elegido, el de descanso cuando no entrena y el activo cuando sí. */
+function edPlanDia(aid,y){const n=nutriOf(aid),L=(n.plans||[]).filter(p=>!planSinObjetivos(p));
+  return L.find(p=>p.id===y.p)||(!y.s.length&&L.find(p=>p.type==='off'))||L.find(p=>p.id===n.activePlan)||L[0]||null;}
+const edValor=(kcal,gasto,M)=>({v:(kcal-gasto)/M.kg,lo:(kcal-gasto*(1+ED_EX_ERR))/(M.kg+M.err),hi:(kcal-gasto*(1-ED_EX_ERR))/Math.max(20,M.kg-M.err)});
+function edPlaneada(aid,M,kg,sem){
+  const dias=sem.map((y,i)=>{const pl=edPlanDia(aid,y);if(!pl)return null;const kcal=dxTgt(pl).kcal,g=edGasto(y.s,kg);return Object.assign({i,s:y.s,pl,kcal,g},edValor(kcal,g,M));});
+  if(dias.some(x=>!x))return null;const m=k=>dias.reduce((a,x)=>a+x[k],0)/7;
+  return{dias,kcal:m('kcal'),g:m('g'),v:m('v'),lo:m('lo'),hi:m('hi')};
+}
+function edResp(aid,wk){return formLogs(aid).find(r=>r&&r.formId===ED_FID&&r.period===wk&&r.r&&Array.isArray(r.r.d))||null;}
+/* Lo que entrenó esa semana: lo que confirmó o corrigió; si no contestó, la semana típica, con las pesas de la app
+   (minutos y esfuerzo reales) en lugar de las previstas cuando sí registró sesiones. */
+function edReal(aid,wk){
+  const r=edResp(aid,wk);if(r)return{de:'atleta',d:ED_DIAS.map((x,i)=>edLimpia(r.r.d[i]))};
+  const t=edSemana(aid);if(!t)return null;
+  const w=(athData(aid).logs.workouts||[]).filter(x=>x&&x.date>=wk&&x.date<=addDaysISO(wk,6)&&+x.dur>0);
+  if(!w.length)return{de:'tipica',d:t.map(x=>x.s)};
+  return{de:'app',d:t.map((x,i)=>x.s.filter(s=>s.t!=='pes'&&s.t!=='pei').concat(w.filter(q=>isoDow(q.date)===i+1).map(q=>({t:+q.rpe>=8?'pei':'pes',m:Math.min(480,Math.round(+q.dur))}))))};
+}
+/* Solo cuentan los días con TODAS las comidas respondidas: con medio día anotado la energía saldría falsamente baja. */
+function edRegistrada(aid,wk,M,kg){
+  const real=edReal(aid,wk);if(!real)return null;const hoy=todayISO();
+  const dias=ED_DIAS.map((x,i)=>{const iso=addDaysISO(wk,i);if(iso>hoy)return null;
+    const pl=dxPlanFor(aid,iso);if(!pl)return null;const e=nutriEntryFor(aid,iso),lg=dxLogsOf(aid,iso),sl=dxSlots(pl);
+    if(!sl.length||!sl.every(s=>dxResp(s,e,lg)))return null;
+    const kcal=consumedFor(aid,iso).kcal;if(!(kcal>0))return null;const g=edGasto(real.d[i],kg);return Object.assign({i,kcal,g},edValor(kcal,g,M));});
+  const L=dias.filter(Boolean),m=k=>L.reduce((a,x)=>a+x[k],0)/L.length;
+  return{dias,n:L.length,ok:L.length>=ED_REG_MIN,de:real.de,v:L.length?m('v'):null,lo:L.length?m('lo'):null,hi:L.length?m('hi'):null};
+}
+/* Lo que gasta fuera del entreno: reposo (Tinsley 2019 con MLG, la de menor error en luchadores: Jagim 2026) por la
+   actividad diaria. Con pasos registrados se afina; sin ellos, 1.4 (vida ligera). */
+function edDiario(aid,M,fin){
+  const s=(athData(aid).logs.steps||[]).filter(x=>x&&x.date<=fin&&x.date>addDaysISO(fin,-14)&&+x.steps>0),pr=s.length>=5?s.reduce((a,x)=>a+(+x.steps),0)/s.length:null;
+  const k=pr==null?1.4:pr<5000?1.3:pr<10000?1.4:1.5,rmr=25.9*M.kg+284;return{rmr,k,kcal:rmr*k,pasos:pr};
+}
+/* Pesajes oficiales que conoce la app: alrededor de ellos lo que se mueve es agua, no energía. */
+function edPesajes(p){const c=p.comp||{};return[c.fecha,(c.ant||{}).fecha].concat((c.hist||[]).map(x=>x&&x.fecha)).filter(Boolean);}
+/* Si pierde peso, la energía que falta sale de ahí (Tarnowski 2023). El gasto de entrenar se cancela en la cuenta, así
+   que esta lectura no depende de la semana típica ni de lo que registre. */
+function edPorPeso(aid,M,fin){
+  const p=athData(aid).profile||{};let ini=addDaysISO(fin,-20);
+  /* a los 10 días del pesaje el agua ya volvió: desde ahí se lee, aunque la ventana quede más corta */
+  edPesajes(p).forEach(f=>{const d=addDaysISO(f,11);if(d>ini&&daysBetweenISO(d,fin)>=13)ini=d;});
+  if(edPesajes(p).some(f=>addDaysISO(f,-7)<=fin&&addDaysISO(f,10)>=ini))return{no:'agua'};
+  const w=(athData(aid).logs.weight||[]).filter(x=>x&&x.kg>0&&x.date>=ini&&x.date<=fin).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const span=w.length>1?daysBetweenISO(w[0].date,w[w.length-1].date):0;
+  if(w.length<6||span<13)return{no:'datos',n:w.length};
+  const o=wvOls(w.map(x=>daysBetweenISO(w[0].date,x.date)),w.map(x=>+x.kg));if(!o)return{no:'datos',n:w.length};
+  const D=edDiario(aid,M,fin),v=(D.kcal+o.b*KCAL_PER_KG)/M.kg,h=Math.sqrt(Math.pow(wvT90(o.n-2)*o.se*KCAL_PER_KG,2)+Math.pow(0.1*D.rmr,2))/M.kg;
+  return{v,lo:v-h,hi:v+h,kgWk:o.b*7,n:w.length,D,ini};
+}
+/* Qué energía queda si baja a cierto ritmo (kg/semana), entrene mucho o poco */
+const edPorRitmo=(kgWk,M,D)=>(D.kcal-kgWk*KCAL_PER_KG/7)/M.kg;
+/* Días que se quedan por debajo de la guía, lo que falta en kcal y el tipo de día más bajo en calorías que lo cubre */
+function edArreglos(aid,P,min,M){
+  const meta=Math.max(ED_GUIA,min),L=(nutriOf(aid).plans||[]).filter(p=>!planSinObjetivos(p));
+  return P.dias.filter(x=>(meta-x.v)*M.kg>=50)/* menos de 50 kcal no es un hallazgo */.map(x=>{const falta=(meta-x.v)*M.kg;
+    const alt=L.filter(p=>p.id!==x.pl.id&&dxTgt(p).kcal>=x.kcal+falta).sort((a,c)=>dxTgt(a).kcal-dxTgt(c).kcal)[0]||null;
+    return{x,meta,kc:Math.ceil(falta/10)*10,alt,altV:alt?(dxTgt(alt).kcal-x.g)/M.kg:null};});
+}
+/* ---- ¿pasajera o ya le afecta? (Luis, 2026-12-31) ----
+   Luis no veía la disponibilidad energética en la primera versión y pidió algo más útil que un número: «que nos ayude a
+   saber si esta parte transitoria de la baja disponibilidad energética no nos va a estar afectando, o si sí nos puede
+   afectar porque ya está de manera crónica». Ningún número lo dice solo: el COI separa la baja adaptable de la
+   problemática por cuánto baja, cuánto dura y cuántas veces se repite (Mountjoy 2023). Por eso se cruzan dos cosas:
+   · CUÁNTO LLEVA: energía de cada semana (edHist), sobre todo por la tendencia de su peso. Dos semanas seguidas de 30 o
+     más cierran la bajada; si no las hubo, la siguiente se suma. Una semana sin datos ni suma ni la cierra.
+   · CÓMO RESPONDE: sus propias respuestas contra las de antes de la bajada (edSenales). «Hay señales» = una fuerte
+     (deseo sexual, regla o hueso) o dos generales sostenidas 2 check-ins seguidos.
+   ED_SEM (4 semanas), las 2 señales y las revisiones a 2 y 6 semanas son una PROPUESTA nuestra: ningún estudio da esos
+   cortes. Sin datos la app dice «No se sabe»; nunca diagnostica. */
+const ED_SEM=4,ED_HIST=12,ED_VER=[14,42];
+let _edAb=null;/* deja abierta la cuenta día por día al aplicar un tipo de día desde ahí */
+function edHist(aid,M,min,kg){
+  const hoy=todayISO(),lun=weekStartISO(hoy),out=[];
+  for(let i=ED_HIST+3;i>=0;i--){
+    const wk=addDaysISO(lun,-7*i);let W=null;
+    /* 21 días centrados en la semana; si ahí hay un pesaje oficial, los que terminan o empiezan en ella. La semana
+       pasada y la actual usan casi los mismos pesajes y suelen salir iguales: recortar la ventana para distinguirlas
+       contaba de menos las semanas en baja, y ese es el error que no conviene cometer. */
+    /* sin ningún pesaje esa semana no se inventa su barra con los de alrededor */
+    const hay=i===0||(athData(aid).logs.weight||[]).some(x=>x&&x.kg>0&&x.date>=wk&&x.date<=addDaysISO(wk,6));
+    if(hay)for(const f of [13,6,20]){const fin=addDaysISO(wk,f),x=edPorPeso(aid,M,fin>hoy?hoy:fin);
+      if(!x.no&&x.ini<=addDaysISO(wk,6)){W=x;break;}if(!W||x.no==='agua')W={no:x.no||'agua'};if(fin>=hoy)break;}
+    let o=W&&!W.no?{v:W.v,lo:W.lo,hi:W.hi,por:'peso'}:null;
+    if(!o){const R=edRegistrada(aid,wk,M,kg);if(R&&R.ok)o={v:R.v,lo:R.lo,hi:R.hi,por:'registro'};}
+    out.push(Object.assign({wk,v:null,no:W&&W.no==='agua'?'agua':'datos'},o||{}));
+  }
+  return out;
+}
+/* La bajada que sigue abierta: {ini, n semanas en baja, alMenos}. La semana en curso cuenta desde el jueves. */
+function edEpisodio(H,min){
+  const t=todayISO(),bien=Math.max(ED_GUIA,min);let ep=null,buen=0,nulas=0,previa=false;
+  H.forEach((h,i)=>{
+    if(h.v==null){if(++nulas>=4&&h.no!=='agua'){ep=null;buen=0;}previa=false;return;}
+    const v=Math.round(h.v*10)/10,cuenta=i<H.length-1||isoDow(t)>=4;nulas=0;
+    if(v<min){if(!ep)ep={ini:h.wk,n:0,alMenos:!previa};if(cuenta)ep.n++;ep.ult=h.wk;buen=0;}
+    else if(ep&&v>=bien&&cuenta&&++buen>=2){ep=null;buen=0;}
+    previa=true;});
+  return ep;
+}
+/* ---- señales del cuerpo ---- */
+const MS_FID='senales-mes',MS_CADA=28,MS_VALE=42;
+const MS_DES=[['mas','Más que de costumbre'],['igual','Como siempre'],['algo','Un poco menos'],['mucho','Mucho menos']];
+const MS_ERE=[['igual','Como siempre'],['menos','Menos que antes'],['nunca','Casi nunca']];
+const MS_REG=[['igual','Como siempre'],['cambio','Cambió: más ligera, más corta o irregular'],['r35','Llevo más de 35 días sin que llegue'],['r3','Llevo 3 meses o más sin que llegue'],['horm','Uso anticonceptivos hormonales'],['emb','Embarazo o lactancia'],['men','Ya no tengo regla por menopausia u otra causa médica']];
+const MS_MAR=[['no','Nunca'],['rara','Una o dos veces'],['varias','Varias veces']];
+const MS_ENF=[['no','No'],['una','Una vez'],['dos','Dos veces o más']];
+const MS_HUE=[['no','No'],['leve','Un poco, y se quita'],['sigue','Sí, y no se quita'],['frac','Me diagnosticaron una fractura por estrés']];
+/* Deseo y erecciones solo a hombres adultos con edad anotada; la regla, a quien tiene sexo femenino en su perfil. */
+function msPreguntas(aid){
+  const p=(athData(aid)||{}).profile||{},P=[];
+  if(p.sex==='M'&&+p.age>=18)P.push({id:'des',q:'En el último mes, ¿cómo ha estado tu deseo sexual?',ops:MS_DES,salta:true},{id:'ere',q:'¿Y tus erecciones al despertar?',ops:MS_ERE,salta:true});
+  if(p.sex==='F')P.push({id:'reg',q:'¿Cómo ha estado tu regla?',ops:MS_REG,salta:true});
+  P.push({id:'mar',q:'En el último mes, ¿te has mareado?',ops:MS_MAR,salta:true},{id:'enf',q:'¿Te enfermaste en el último mes?',ops:MS_ENF,salta:true},
+    {id:'hue',q:'¿Te duele algún hueso al pisar, saltar o golpear?',ops:MS_HUE,salta:true},
+    {id:'nota',q:'¿Algo más que tu coach deba saber?',ops:null,salta:true});
+  return P;
+}
+const msUlt=aid=>formLogs(aid).filter(r=>r&&r.formId===MS_FID&&r.r).sort((a,b)=>a.date<b.date?1:-1)[0]||null;
+/* Solo se pregunta donde el coach usa la tarjeta (ya puso la semana de entreno), y cada 28 días. */
+function msToca(aid){
+  if(!edSemana(aid))return null;const u=msUlt(aid),hoy=todayISO();
+  if(u&&u.date===hoy)return{resp:u};
+  return!u||daysBetweenISO(u.date,hoy)>=MS_CADA?{resp:null}:null;
+}
+function msGuardar(aid,r0){
+  const P=msPreguntas(aid),r={},hoy=todayISO(),k=MS_FID+'|'+hoy,logs=formLogs(aid),i=logs.findIndex(q=>q.k===k);
+  P.forEach(p=>{const v=r0[p.id];if(v!=null&&v!=='')r[p.id]=v;});
+  /* saltárselas todas también cuenta como contestar: insistir cada día con preguntas íntimas sería presionar */
+  const e={k,formId:MS_FID,period:hoy,date:hoy,title:'Preguntas privadas del mes',r,items:P.map(p=>({id:p.id,t:'text',q:p.q,v:r[p.id]==null?'Prefirió no contestar':p.ops?ppLbl(p.ops,r[p.id]):String(r[p.id])})),at:Date.now()};
+  if(i>=0)logs[i]=e;else logs.push(e);logs.sort((a,b)=>a.date<b.date?-1:1);
+  const auid=_athleteUidByAppId[aid];
+  if(auid&&_supabaseUser)outboxAdd('form','form_logs',k,'athlete_uid,form_id,period',{athlete_uid:auid,coach_uid:_coachUid,form_id:MS_FID,period:hoy,date:hoy,data:e,updated_at:new Date().toISOString()},e);
+  saveStateCola();toast(Object.keys(r).length?'Gracias. Solo lo lee tu coach.':'Listo, no se envió ninguna respuesta');return true;
+}
+/* Fatiga, sueño y ánimo del check-in semanal, de 1 a 5 (5 = mejor). Se compara con la mediana de sus check-ins de antes
+   de la bajada (3 o más): quien siempre duerme mal no da señal por seguir igual. Sin ese historial vale lo que contestó:
+   2 o menos ya se lee «más cansado de lo normal». */
+function edCheck(aid,k,ini){
+  const hoy=todayISO(),L=fatigueLogs(aid).filter(e=>e&&e.g&&+e.g[k]>0&&e.date<=hoy).slice().sort((a,b)=>a.date<b.date?1:-1);
+  if(!L.length||daysBetweenISO(L[0].date,hoy)>21)return null;
+  const B=L.filter(e=>e.date<ini).slice(0,8).map(e=>+e.g[k]),b=B.length>=3?wvMed(B):null;
+  const mal=v=>b==null?v<=2:b<=2?v<=b-1:v<=2||v<=b-2;
+  let n=0;for(let i=0;i<L.length&&mal(+L[i].g[k]);i++){if(i&&daysBetweenISO(L[i].date,L[i-1].date)>16)break;n++;}
+  return{n,base:b!=null};
+}
+/* Fuerza: en cada una de las 2 últimas semanas, cuántos ejercicios bajaron contra su última sesión de antes (decTr, la
+   única vara de la app). Hacen falta 3 ejercicios comparables y que baje la mitad o más. */
+function edFuerza(aid,ini){
+  const hoy=todayISO(),X=pgSeries(aid,drDudSet(aid)),ref=ini<addDaysISO(hoy,-14)?ini:addDaysISO(hoy,-14),sem=[0,1].map(w=>{
+    const a=addDaysISO(hoy,-7*w-6),z=addDaysISO(hoy,-7*w);let n=0,baja=0;
+    Object.keys(X).forEach(id=>{const S1=X[id].filter(o=>!o.dud),x=S1.filter(o=>o.date>=a&&o.date<=z).pop(),b=S1.filter(o=>o.date<ref&&o.date>=addDaysISO(ref,-60)).pop();
+      if(!x||!b)return;const t=decTr(b.ss,x.ss);if(t==null)return;n++;if(t===-1)baja++;});
+    return n>=3?baja/n>=0.5:null;});
+  return sem[0]==null?null:{n:sem[0]?(sem[1]?2:1):0};
+}
+function edSenales(aid,ini){
+  const p=athData(aid).profile||{},hoy=todayISO(),L=[],fuerte=[],gen=[],otras=[];let hay=false,base=true;
+  const pon=(n,t,c,tipo)=>{L.push({n,t,c});if(tipo==='f')fuerte.push(n);if(tipo==='g')gen.push(n);};
+  const sem=(n,x)=>{if(!x){pon(n,'Sin respuestas','z');return;}hay=true;if(x.base===false)base=false;
+    if(!x.n)pon(n,'Como siempre','g');else if(x.n===1)pon(n,'Bajó esta semana','n');else pon(n,'Baja, '+x.n+' semanas seguidas','r','g');};
+  sem('Energía',edCheck(aid,'f',ini));
+  /* en regeneración rendir menos es parte del plan */
+  const fu=p.phase==='regeneracion'?null:edFuerza(aid,ini);
+  if(fu)sem('Fuerza en pesas',fu);
+  else if(p.phase!=='regeneracion'){const F=fatigueLogs(aid).filter(e=>e&&+e.perf>0&&e.date<=hoy).slice().sort((a,b)=>a.date<b.date?1:-1);
+    if(F.length&&daysBetweenISO(F[0].date,hoy)<=21){let n=0;while(n<F.length&&+F[n].perf===3)n++;sem('Rendimiento',{n});}}
+  sem('Sueño',edCheck(aid,'s',ini));sem('Ánimo',edCheck(aid,'a',ini));
+  const st=edCheck(aid,'st',ini);if(st&&st.n)otras.push('estrés alto');
+  const u=msUlt(aid),ok=u&&daysBetweenISO(u.date,hoy)<=MS_VALE,r=ok?u.r:{},de=ok?', '+fmtDate(u.date):'';
+  const nc=ok?'No contestó'+de:'Sin respuestas';
+  if(p.sex==='M'&&+p.age>=18){
+    if(!r.des&&!r.ere)pon('Deseo sexual',nc,'z');
+    else{hay=true;const mal=r.des==='mucho'||r.ere==='nunca'||(r.des==='algo'&&r.ere==='menos'),poco=r.des==='algo'||r.ere==='menos';
+      pon('Deseo sexual',(mal?'Bajo':poco?'Un poco menor':'Como siempre')+de,mal||poco?'r':'g',mal?'f':poco?'g':'');}
+  }
+  if(p.sex==='F'){
+    const t={igual:['Como siempre','g',''],cambio:['Cambió','r','g'],r35:['Más de 35 días sin llegar','r','f'],r3:['3 meses o más sin llegar','r','f'],horm:['No sirve de señal: usa hormonales','z',''],emb:['Embarazo o lactancia','z',''],men:['No aplica','z','']}[r.reg];
+    if(t){if(t[1]!=='z')hay=true;pon('Regla',t[0]+de,t[1],t[2]);}else pon('Regla',nc,'z');
+  }
+  if(r.mar==='varias')pon('Mareos','Varias veces'+de,'r','g');
+  if(r.enf==='dos')pon('Enfermedades','Dos o más en el mes'+de,'r','g');
+  if(r.hue==='sigue'||r.hue==='frac')pon('Hueso',(r.hue==='frac'?'Fractura por estrés':'Dolor que no se quita')+de,'r','f');
+  else if(r.hue==='leve')pon('Hueso','Molestia leve'+de,'n');
+  const H=fatigueLogs(aid).filter(e=>e&&+e.hunger>0&&e.date<=hoy&&daysBetweenISO(e.date,hoy)<=21).slice().sort((a,b)=>a.date<b.date?1:-1)[0];
+  if(H)pon('Hambre',hungerLabel(+H.hunger),'n');
+  return{L,fuerte,gen,otras,hay,base,sen:fuerte.length>0||gen.length>=2,emb:r.reg==='emb'};
+}
+const edRacha=(D,ciclo)=>{let r=0,m=0;(ciclo?D.concat(D):D).forEach(x=>{r=x&&x.v<ED_ALERTA?r+1:0;m=Math.max(m,r);});return Math.min(7,m);};
+/* La lectura: qué se le dice al coach y por qué. A = energía de hoy {v,lo,hi,por}; E = bajada abierta; Z = señales. */
+function edLectura(o){
+  /* En hombres el límite de 25 es incierto y 30 es la guía del COI: si ya hay señales, cuentan todas las semanas por
+     debajo de 30. Decirle «busca otra causa» a quien lleva 7 semanas en 27 sería tranquilizar de más. */
+  const{A,Z,min,M,sp,post,k,faltan}=o,E=Z.sen?o.E3||o.E:o.E,n=E?E.n:0,al=E&&E.alMenos&&n?'al menos ':'',lim=Z.sen?Math.max(ED_GUIA,min):min,sm=x=>plural(x,'semana','semanas');
+  const kc=A?Math.round((Math.max(ED_GUIA,min)-A.v)*M.kg/10)*10:0,sube='súbele unas '+kc.toLocaleString('es-MX')+' kcal al día para llegar a '+Math.max(ED_GUIA,min);
+  const lista=L=>L.map(x=>x.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' y $1'),cual=lista(Z.fuerte.concat(Z.gen));
+  const med=Z.fuerte.length?' Por '+lista(Z.fuerte.map(x=>({'Deseo sexual':'el deseo sexual bajo',Regla:'los cambios en la regla',Hueso:'el dolor de hueso'})[x]))+', pídele que vaya con un médico y se haga análisis.'+(Z.fuerte.indexOf('Regla')>=0?' Que descarte también un embarazo.':'')+(Z.fuerte.some(x=>x==='Regla'||x==='Hueso')?' '+(Z.fuerte.indexOf('Regla')>=0?'La regla':'El hueso')+' puede tardar meses en recuperarse, aunque ya coma bien.':''):'';
+  const fecha=k&&k.dias>0&&!k.aprox?fmtDate(k.c.fecha):'';
+  if(Z.emb)return{b:'No aplica',c:'',t:'<b>Contestó que está en embarazo o lactancia.</b> Estos cortes no sirven en esa etapa.',q:'no uses esta tarjeta para mover su comida; que su médico lleve la parte de energía.'};
+  if(sp||post){
+    const base=n?'Venía de '+al+sm(n)+' en energía baja.':'';
+    if(sp)return{b:'Semana de pelea',c:Z.sen?'orange':'',t:'<b>En semana de pelea no se puede leer.</b> Lo que baja es sobre todo agua. '+base,q:'cuida que no pase 5 días seguidos por debajo de '+ED_ALERTA+'. Después del pesaje, revisa que su energía vuelva a '+Math.max(ED_GUIA,min)+' o más.'+med};
+    const d=daysBetweenISO(post,todayISO()),v=ED_VER.find(x=>x>=d);
+    return{b:Z.sen&&d>=ED_VER[0]?'Vigílala':'En recuperación',c:Z.sen&&d>=ED_VER[0]?'orange':'blue',t:'<b>Pasaron '+plural(d,'día','días')+' desde el pesaje'+(Z.sen?' y sigue con señales: '+cual+'.':'.')+'</b> '+base+' El peso todavía se mueve por agua.',
+      q:'que coma cerca de '+ED_BIEN+' y revisa sus señales'+(v?' el '+fmtDate(addDaysISO(post,v)):'')+'. Lo esperado es que vuelvan a lo normal entre 2 y 6 semanas después.'+med};
+  }
+  if(!A)return{b:'No se sabe',c:'',t:'<b>Faltan datos para saber cuánto lleva así.</b>',q:faltan,falta:1};
+  const v=Math.round(A.v*10)/10,baja=v<lim;
+  if(A.por==='plan')return{b:'No se sabe',c:Z.sen?'orange':'',t:'<b>Su plan la deja en '+Math.round(Math.max(0,A.v))+(baja?', que es bajo':'')+', pero falta confirmar si es lo que pasa y desde cuándo.</b>'+(Z.sen?' Ya hay señales: '+cual+'.':''),q:faltan+med,falta:1};
+  if(baja){
+    const lleva=n?'Lleva '+al+sm(n)+(v<min?' en energía baja':' por debajo de '+lim):v<min?'Esta semana entró en energía baja':'Esta semana bajó de '+lim;
+    if(Z.sen&&n>=ED_SEM)return{b:'Ya se le nota',c:'red',t:'<b>'+lleva+' y su cuerpo ya da señales: '+cual+'.</b> Dejó de ser una bajada pasajera.',q:(fecha?'el pesaje es el '+fecha+'. Si no puedes frenar el corte, sube la comida en cuanto termine; si puedes, ':'')+sube+' y míralo 2 semanas.'+(med||' Si las señales siguen después de eso, pídele que vaya con un médico y se haga análisis.')};
+    if(Z.sen)return{b:'Vigílala',c:'orange',t:'<b>'+lleva+', y ya hay señales: '+cual+'.</b>',q:'revisa primero sueño, estrés y carga de entreno'+(Z.otras.length?' (esta semana reportó '+Z.otras.join(', ')+')':'')+'. Si nada de eso lo explica, '+sube+'.'+med};
+    if(n>=ED_SEM)return{b:'Vigílala',c:'orange',t:'<b>'+lleva+(Z.hay?' y todavía responde como siempre.':', y no hay respuestas para saber cómo está.')+'</b>',q:(fecha?'el pesaje es el '+fecha+'; después, ':'ponle fecha de salida: ')+sube+'.'+(Z.hay?'':' Pídele que conteste el check-in de fatiga.')};
+    if(!Z.hay)return{b:'No se sabe',c:'',t:'<b>'+lleva+', pero no hay respuestas para saber cómo está.</b>',q:'pídele que conteste el check-in de fatiga y las preguntas privadas del mes.',falta:1};
+    return{b:'Pasajera',c:'green',t:'<b>'+lleva+' y su cuerpo responde como siempre.</b>'+(fecha?' El pesaje es el '+fecha+'.':''),q:fecha?'puede seguir con el corte. Si antes del pesaje le bajan la energía o la fuerza, '+sube+'. Después, revisa que vuelva a '+Math.max(ED_GUIA,min)+' o más.':'puede seguir si la bajada tiene fecha de fin. Si llega a '+ED_SEM+' semanas o aparecen señales, toca decidir.'};
+  }
+  if(Z.sen)return{b:'Señales sin energía baja',c:'orange',t:'<b>Su energía no sale baja, pero hay señales: '+cual+'.</b>',q:'busca otra causa: sueño, estrés, carga de entreno o una enfermedad'+(Z.otras.length?' (esta semana reportó '+Z.otras.join(', ')+')':'')+'. Si lleva meses comiendo poco, el cuerpo también pudo adaptarse a gastar menos, y entonces este número sale más alto de lo real.'+med};
+  if(E)return{b:'Saliendo',c:'blue',t:'<b>Va saliendo de '+(n?al+sm(n):'unos días')+' en energía baja.</b>',q:'que pase 2 semanas seguidas en '+Math.max(ED_GUIA,min)+' o más antes de volver a bajar. Si corta antes, el tiempo se suma.'};
+  if(v<ED_GUIA){const n3=o.E3?o.E3.n:0,lg=n3>=ED_SEM;
+    return{b:'En el límite',c:lg?'orange':'blue',t:'<b>'+(n3?'Lleva '+(o.E3.alMenos?'al menos ':'')+sm(n3)+' por debajo de '+ED_GUIA:'Esta semana bajó de '+ED_GUIA)+(Z.hay?', y su cuerpo responde como siempre.':', y no hay respuestas para saber cómo está.')+'</b> Entre '+min+' y '+ED_GUIA+' muchos hombres todavía lo toleran.',
+      q:(lg?'ponle fecha de fin a la bajada y no bajes más la comida. ':'puede seguir si la bajada tiene fecha de fin. ')+(Z.hay?'Revisa sus señales cada semana.':'Pídele que conteste el check-in de fatiga.')};}
+  return v>=ED_BIEN||A.hi>=ED_BIEN?{b:'Suficiente',c:'green',t:'<b>Le queda energía suficiente para lo que entrena.</b>'+(Z.hay?' Su cuerpo responde como siempre.':''),q:'nada que cambiar por este lado.'}:
+    {b:'Reducida, sin alerta',c:'blue',t:'<b>Come por debajo de lo suficiente, sin llegar a lo bajo.</b>'+(Z.hay?' Su cuerpo responde como siempre.':''),q:'es lo normal en una bajada planeada. Puede seguir así.'};
+}
+/* ---- coach: tarjeta en Nutrición ---- */
+function edCard(aid){
+  const d=athData(aid),p=d.profile||{},n=nutriOf(aid);if(!(n.plans||[]).some(x=>!planSinObjetivos(x)))return'';
+  const head=x=>'<div class="ns-head"><h3 class="u-m0">Disponibilidad energética <span class="hint">solo tú la ves</span></h3>'+(x||'')+'</div>';
+  const edita=(t,c)=>'<button class="btn '+c+' btn-sm" data-act="ed-editar" data-aid="'+aid+'">'+t+'</button>';
+  const M=edMLG(aid),lw=lastWeight(aid),sem=edSemana(aid);
+  if(!M)return'<div class="card mb16 ed">'+head()+'<p class="tiny mb8">Es lo que le queda al cuerpo después de pagar el entrenamiento. Para calcularla falta '+(lw?'su porcentaje de grasa. Sirve el de una báscula de bioimpedancia.':'su primer pesaje.')+'</p>'+
+    (lw?'<div class="frow2"><div><label for="f_bf">Grasa corporal (%)</label><input id="f_bf" type="number" step="0.1" value="'+esc(p.bodyFat||'')+'"></div></div>'+bfCampos(p,lw,d.logs.weight)+'<div class="u-tr"><button class="btn btn-p btn-sm" data-act="ed-bf" data-aid="'+aid+'">Guardar medición</button></div>':'')+'</div>';
+  const hoy=todayISO(),wk=addDaysISO(weekStartISO(hoy),7*((_nsOff[aid]||0)-1)),to=addDaysISO(wk,6),kg=lw.kg,min=edMin(p),r0=v=>Math.round(Math.max(0,v)),mil=v=>(Math.round(v/10)*10).toLocaleString('es-MX');
+  const P=sem?edPlaneada(aid,M,kg,sem):null,R=P?edRegistrada(aid,wk,M,kg):null,W=edPorPeso(aid,M,hoy),D=edDiario(aid,M,hoy);
+  const c=p.comp,k=c&&+c.lim>0?compCalc(aid):null,sp=!!(k&&!k.sinPeso&&k.dias>=0&&k.dias<=7),post=W.no==='agua'?edPesajes(p).filter(f=>f<hoy&&daysBetweenISO(f,hoy)<=ED_VER[1]).sort().pop()||null:null;
+  /* la energía de hoy: por su peso; si no se puede leer, por lo que registró; si tampoco, solo el plan */
+  const A=!W.no?{v:W.v,lo:W.lo,hi:W.hi,por:'peso'}:R&&R.ok&&daysBetweenISO(to,hoy)<=7?{v:R.v,lo:R.lo,hi:R.hi,por:'registro',kcal:R.kcal,g:R.g}:P?{v:P.v,lo:P.lo,hi:P.hi,por:'plan',kcal:P.kcal,g:P.g}:null;
+  if(A&&A.por==='peso'&&P){A.g=P.g;A.kcal=A.v*M.kg+P.g;}
+  const H=edHist(aid,M,min,kg),E=edEpisodio(H,min),E3=min<ED_GUIA?edEpisodio(H,ED_GUIA):E,Z=edSenales(aid,(E3||E)?(E3||E).ini:addDaysISO(hoy,-28));
+  const nw=(d.logs.weight||[]).filter(x=>x&&x.kg>0&&x.date>addDaysISO(hoy,-21)).length;
+  const faltan='pídele pesarse 3 veces o más por semana'+(nw?' (lleva '+plural(nw,'pesaje','pesajes')+' en 3 semanas)':'')+(Z.hay?'':' y contestar el check-in de fatiga')+'. Con 2 semanas de pesajes ya sale la lectura.';
+  const Q=edLectura({A,E,E3,Z,min,M,sp,post,k,faltan});
+  const box=(c2,t)=>'<div class="notebox ed-nota'+(c2?' u-bl-'+c2:'')+' mt8">'+t+'</div>';
+  const zA=A?edZona(A.v,min):null,caja=(t,b,s,cl)=>'<div'+(cl?' class="'+cl+'"':'')+'><span>'+t+'</span><b>'+b+'</b><span>'+s+'</span></div>';
+  const queda=A?caja('Le queda',r0(A.v),'kcal por kg ('+r0(A.lo)+' a '+r0(A.hi)+')','ed-r '+zA.cls):'';
+  const cuenta=!A||sp||post?'':A.kcal!=null?'<div class="ed-eq">'+caja('Come',mil(A.kcal),'kcal al día, según '+(A.por==='peso'?'su peso':A.por==='plan'?'su plan':'su registro'))+'<i>−</i>'+caja('Gasta entrenando',mil(A.g),'kcal al día')+'<i>÷</i>'+caja('Masa libre de grasa',fx2(M.kg),'kg')+'<i>=</i>'+queda+'</div>':
+    '<div class="ed-eq">'+queda+'</div>';
+  const V=H.slice(-ED_HIST),MAX=55,alto=v=>Math.max(3,Math.min(100,v/MAX*100)).toFixed(1),hayH=V.some(h=>h.v!=null);
+  const tira=hayH?'<h4 class="mg-h mt16">Cuánto lleva así</h4><p class="tiny mb8">Promedio de cada semana, por la tendencia de su peso. Por debajo de '+min+' es baja'+(p.edMin?' (el límite que pusiste)':p.sex==='F'?' en mujeres':' en hombres')+'.</p>'+
+    '<div class="ed-t" role="img" aria-label="'+esc(V.map(h=>'Semana del '+fmtDate(h.wk)+': '+(h.v==null?(h.no==='agua'?'pelea':'sin datos'):r0(h.v))).join('. '))+'">'+V.map(h=>'<div>'+(h.v==null?'<em>'+(h.no==='agua'?'pelea':'sin datos')+'</em>':'<i class="'+edZona(h.v,min).cls+'" style="height:'+alto(h.v)+'%"><b>'+r0(h.v)+'</b></i>')+'</div>').join('')+
+    '<u style="bottom:'+alto(ED_BIEN)+'%"><s>'+ED_BIEN+'</s></u><u style="bottom:'+alto(min)+'%"><s>'+min+'</s></u></div><div class="ed-f" aria-hidden="true">'+V.map((h,i)=>'<span>'+((V.length-1-i)%4===0?fmtDate(h.wk):'')+'</span>').join('')+'</div>':'';
+  const sen='<h4 class="mg-h mt16">Cómo responde su cuerpo</h4><p class="tiny mb8">'+(!Z.hay?'Sale de su check-in de fatiga, sus entrenos y las preguntas privadas del mes.':Z.base?'Comparado con sus respuestas de antes de '+(E3||E?'esta bajada':'las últimas 4 semanas')+'.':'Aún no tiene 3 check-ins de antes para comparar: se usa lo que contestó.')+(sem?'':' Las preguntas privadas le aparecen cuando pongas su semana de entreno.')+'</p>'+
+    '<div class="ed-s">'+Z.L.map(x=>'<div><span>'+x.n+'</span><b class="'+x.c+'">'+esc(x.t)+'</b></div>').join('')+'</div>';
+  let av='';
+  /* 1. varios días seguidos por debajo de 10: lo que quebró al peleador de Langan-Evans 2021, aunque el corte sea corto */
+  const r10=P?Math.max(edRacha(P.dias,true),R?edRacha(R.dias):0):0;
+  if(r10>=5)av+=box('orange','<b>'+(r10===7?'Toda la semana':r10+' días seguidos')+' por debajo de '+ED_ALERTA+'.</b> En el caso mejor medido de un peleador, a los 5 días seguidos así cayeron su testosterona y su gasto en reposo. Sube la comida aunque el corte sea corto.');
+  else if(!W.no&&W.v<ED_ALERTA&&!sp)av+=box('orange','<b>Baja tan rápido que le quedarían menos de '+ED_ALERTA+'.</b> Si no es agua, sube la comida ya.');
+  /* 2. plan y peso no coinciden: solo si los márgenes no se tocan */
+  const otra=R&&R.ok?R:P,dif=W.no||!otra?0:W.v-otra.v;
+  if(Math.abs(dif)>=7&&(W.hi<otra.lo||W.lo>otra.hi))av+=box('','<b>'+(R&&R.ok?'Su registro':'Su plan')+' y su peso no cuentan lo mismo ('+r0(otra.v)+' contra '+r0(W.v)+').</b> '+(dif<0?(R&&R.ok?'Baja más de lo que explica lo que anotó: puede que entrene más de lo que dice su semana o que haya perdido agua.':'Baja más de lo que explica el plan: puede que coma menos de lo indicado o que entrene más.'):(R&&R.ok?'Baja menos de lo que explica lo que anotó: lo más común es que falte comida por registrar.':'Baja menos de lo que explica el plan: puede que coma más de lo indicado o que entrene menos.'))+' Pregúntale antes de mover calorías.');
+  /* 3. camino al pesaje */
+  if(k&&!sp&&!k.sinPeso&&k.dias>7&&k.need>0.02){const v=edPorRitmo(k.need,M,D),z=edZona(v,min);
+    av+=box(z.k==='baja'||z.k==='alerta'||z.k==='vig'?'orange':'','<b>Camino al pesaje:</b> para llegar necesita bajar '+k.need.toFixed(2)+' kg por semana, y a ese ritmo su energía queda cerca de '+r0(v)+' ('+z.txt.toLowerCase()+').'+(z.k==='baja'||z.k==='alerta'?' Es poco para tantas semanas: revisa el límite, la fecha o cuánto bajará con agua.':''));}
+  if(+p.age>0&&+p.age<18)av+=box('','<b>Tiene menos de 18 años.</b> También gasta energía en crecer: toma estos cortes como mínimos y no como meta.');
+  const viejo=M.f&&daysBetweenISO(M.f,hoy)>90;
+  const mlg='Masa libre de grasa: '+fx2(M.kg)+' kg'+(M.m?', '+(BF_MET.find(x=>x[0]===M.m)||['',''])[1].toLowerCase():', sin método anotado')+(M.f?' del '+fmtDate(M.f):'')+', margen de ±'+M.err+' kg.'+(viejo?' Tiene más de 3 meses: pide una medición nueva.':'');
+  const bdg=v=>{const z=edZona(v,min);return'<span class="badge '+z.cls+'">'+z.txt+'</span>';};
+  let dia='';
+  if(P){
+    const MX=60,pc=v=>Math.max(0,Math.min(100,v/MX*100)).toFixed(1);
+    const filas=P.dias.map(x=>{const z=edZona(x.v,min),q=R&&R.dias[x.i];
+      return'<div class="ed-d"><b>'+ED_DIAS[x.i]+'</b><div class="ed-q"><span>'+esc(edSesTxt(x.s))+'</span><small>'+esc(x.pl.name)+', '+Math.round(x.kcal).toLocaleString('es-MX')+' kcal'+(x.g?' · gasta ~'+mil(x.g):'')+(q?' · registró '+r0(q.v):'')+'</small></div>'+
+        '<div class="ed-b" role="img" aria-label="'+x.v.toFixed(1)+' de energía disponible: '+z.txt.toLowerCase()+'"><i class="'+z.cls+'" style="width:'+pc(x.v)+'%"></i><u style="left:'+pc(ED_GUIA)+'%"></u><u style="left:'+pc(ED_BIEN)+'%"></u></div><span class="ed-n '+z.cls+'">'+Math.max(0,x.v).toFixed(1)+'</span></div>';}).join('');
+    /* qué día se queda corto; con casi toda la semana corta, un botón por día no arregla nada */
+    const L=sp?[]:edArreglos(aid,P,min,M),arr=L.length&&L.length<5?box('orange',L.map(a=>'<div class="ed-ar"><p><b>'+ED_DIAS[a.x.i]+': '+esc(edSesTxt(a.x.s).toLowerCase())+' con «'+esc(a.x.pl.name)+'».</b> Para llegar a '+a.meta+' faltan unas '+a.kc+' kcal.</p>'+(a.alt?'<button class="btn btn-g btn-sm" data-act="ed-plan" data-aid="'+aid+'" data-i="'+a.x.i+'" data-p="'+esc(a.alt.id)+'">Usar «'+esc(a.alt.name)+'» ese día: queda en '+a.altV.toFixed(1)+'</button>':'')+'</div>').join('')+'<p class="tiny">Subir calorías un día también frena un poco la bajada de peso. Tú decides.</p>'):'';
+    const de=R?{atleta:'La semana del '+fmtDate(wk)+' usa el entreno que confirmó.',app:'La semana del '+fmtDate(wk)+' usa las pesas que registró en la app y el resto de su semana típica.',tipica:'No ha confirmado su entreno de la semana del '+fmtDate(wk)+': se usa su semana típica.'}[R.de]:'';
+    dia='<details class="rt-how"'+(_edAb===aid?' open':'')+'><summary>Su plan día por día</summary><p class="tiny">Lo que le quedaría cada día si come lo que marca su plan: '+r0(P.v)+' en promedio.'+(R&&R.n?' Según lo que registró en '+plural(R.n,'día completo','días completos')+' de la semana del '+fmtDate(wk)+': '+r0(R.v)+'.':'')+'</p><div class="ed-dias">'+filas+'</div><div class="ed-esc" aria-hidden="true"><span></span><span></span><div><i style="left:'+pc(ED_GUIA)+'%">30</i><i style="left:'+pc(ED_BIEN)+'%">45</i></div><span></span></div>'+arr+'<p class="tiny mt8">'+de+'</p></details>';
+  }
+  const ritmos=[0,0.5,0.7,1,1.5].map(q=>{const v=edPorRitmo(q/100*kg,M,D);return'<div><span>'+(q?'Bajar '+q+' % por semana':'Mantener su peso')+'</span><b>'+r0(v)+' '+bdg(v)+'</b></div>';}).join('');
+  const doi=(x,t)=>'<a href="https://doi.org/'+x+'" target="_blank" rel="noopener">'+t+'</a>';
+  return'<div class="card mb16 ed">'+head(sem?edita(I.edit+' Semana de entreno','btn-g'):'')+'<div class="ed-v"><span class="badge '+Q.c+'">'+Q.b+'</span><p>'+Q.t+'</p></div>'+cuenta+
+    (P?'':'<div class="ed-pon"><p class="tiny u-m0">Pon qué entrena en una semana normal para ver la cuenta completa: lo que come menos lo que gasta entrenando.</p>'+edita('Poner su semana de entreno','btn-p')+'</div>')+tira+sen+
+    '<div class="notebox ed-nota mt16'+(Q.c?' u-bl-'+Q.c:'')+'"><b>Qué sigue:</b> '+Q.q+'</div>'+av+'<p class="tiny mt16">'+mlg+'</p>'+dia+
+    '<details class="rt-how"><summary>Qué energía le queda según su ritmo de bajada</summary><p class="tiny">Depende de lo rápido que baja, entrene mucho o poco.</p><div class="ed-rit">'+ritmos+'</div></details>'+
+    '<details class="rt-how"><summary>Cómo se decide y de qué estudios sale</summary><p class="tiny"><b>Pasajera:</b> menos de '+ED_SEM+' semanas en baja y su cuerpo responde como siempre. <b>Vigílala:</b> pasó de '+ED_SEM+' semanas o ya hay señales. <b>Ya se le nota:</b> las dos cosas.'+(min<ED_GUIA?' Si hay señales, cuentan las semanas por debajo de '+ED_GUIA+' y no solo de '+min+'.':'')+' La bajada se cierra con 2 semanas seguidas en '+Math.max(ED_GUIA,min)+' o más; si corta antes, el tiempo se suma.\n'+
+    '<b>Hay señales</b> cuando aparece una fuerte (deseo sexual, regla o hueso) o dos generales que duran 2 semanas. Las '+ED_SEM+' semanas y las 2 señales son una propuesta: ningún estudio da un corte exacto ('+doi('10.1136/bjsports-2023-106994','COI 2023')+').\n'+
+    '<b>Por qué esas señales:</b> en hombres, el deseo sexual bajo fue lo único que separó a quienes tenían las hormonas más bajas ('+doi('10.3390/nu14091873','Lundy 2022')+'); los cambios en la regla y las lesiones de hueso son criterios de la herramienta del COI ('+doi('10.1136/bjsports-2023-106914','REDs CAT2')+').\n'+
+    '<b>Los números:</b> 45 o más es suficiente; de 30 a 45 es normal en una bajada planeada; '+(min<ED_GUIA?'de '+min+' a 30 hay que vigilar; ':'')+'menos de '+min+' es baja. Vienen de estudios cortos en mujeres, y en hombres el límite parece menor.\n'+
+    '<b>De dónde sale cada dato:</b> el entreno, del '+'<a href="https://pacompendium.com/" target="_blank" rel="noopener">Compendio de Actividad Física 2024</a>, con ±30 %. Lo que come, de la tendencia de su peso en 3 semanas ('+doi('10.1186/s40798-023-00558-8','Tarnowski 2023')+'), con '+mil(D.kcal)+' kcal al día fuera del entreno'+(D.pasos?' y '+Math.round(D.pasos).toLocaleString('es-MX')+' pasos de media':'')+'.\n'+
+    '<b>No diagnostica.</b> Sirve para decidir a tiempo y para saber cuándo hace falta un médico.</p>'+
+    '<div class="ns-aj"><label for="ed_min">Avisar como «baja» por debajo de</label><input id="ed_min" type="number" inputmode="numeric" min="10" max="45" step="1" value="'+min+'"><button class="btn btn-g btn-sm" data-act="ed-min" data-aid="'+aid+'">Guardar límite</button></div></details></div>';
+}
+/* ---- editor: el mismo para la semana típica (coach) y para corregir la semana (atleta) ---- */
+let _edE=null;
+/* Punto de partida cuando aún no hay semana típica: las pesas que ya registra en la app, en los días en que las repite. */
+function edPropuesta(aid){
+  const hoy=todayISO(),w=(athData(aid).logs.workouts||[]).filter(x=>x&&+x.dur>0&&x.date>addDaysISO(hoy,-28));
+  return ED_DIAS.map((x,i)=>{const L=w.filter(q=>isoDow(q.date)===i+1);return{p:null,s:L.length>=2?[{t:'pes',m:Math.min(480,Math.round(wvMed(L.map(q=>+q.dur))/5)*5||60)}]:[]};});
+}
+function edCuerpo(){
+  const E=_edE,co=E.modo==='tip',pl=co?(nutriOf(E.aid).plans||[]).filter(p=>!planSinObjetivos(p)):[];
+  return E.d.map((y,i)=>'<div class="ed-ed"><div class="ed-eh"><b>'+ED_DIAS[i]+(co?'':' <span class="hint">'+fmtDate(addDaysISO(E.wk,i))+'</span>')+'</b>'+
+    (pl.length>1?'<select aria-label="Tipo de día del plan, '+ED_DIAS[i].toLowerCase()+'" data-change="ed-c" data-i="'+i+'" data-k="p">'+pl.map(p=>'<option value="'+esc(p.id)+'"'+((edPlanDia(E.aid,y)||{}).id===p.id?' selected':'')+'>'+esc(p.name)+' · '+dxTgt(p).kcal+' kcal</option>').join('')+'</select>':'')+'</div>'+
+    (y.s.length?y.s.map((s,j)=>'<div class="ed-es"><select aria-label="Sesión '+(j+1)+' del '+ED_DIAS[i].toLowerCase()+'" data-change="ed-c" data-i="'+i+'" data-j="'+j+'" data-k="t">'+ED_SES.map(t=>'<option value="'+t[0]+'"'+(s.t===t[0]?' selected':'')+'>'+t[1]+'</option>').join('')+'</select>'+
+      '<label class="ed-em"><input type="text" inputmode="numeric" aria-label="Minutos" data-change="ed-c" data-i="'+i+'" data-j="'+j+'" data-k="m" value="'+esc(s.m)+'"><span>min</span></label><button type="button" class="ed-x" data-act="ed-quita" data-i="'+i+'" data-j="'+j+'" aria-label="Quitar sesión">✕</button></div>').join(''):'<p class="tiny u-m0">Sin entreno</p>')+
+    '<button type="button" class="btn btn-g btn-sm" data-act="ed-mas" data-i="'+i+'">Añadir sesión</button></div>').join('');
+}
+function edPinta(){const b=document.getElementById('ed_body');if(b)b.innerHTML=edCuerpo();}
+function edAbre(E){
+  _edE=E;const co=E.modo==='tip';
+  openModal(co?'Su semana de entreno':'Tu semana de entreno','<p class="tiny mb16">'+(co?'Pon lo que hace en una semana normal y qué tipo de día le toca comer. Cuenta los minutos de trabajo, sin descansos largos. Cada domingo la app le pregunta si fue así.':'Deja lo que hiciste de verdad, del '+fmtDate(E.wk)+' al '+fmtDate(addDaysISO(E.wk,6))+'. Cuenta los minutos de trabajo, sin descansos largos.')+'</p><div id="ed_body">'+edCuerpo()+'</div>',
+    '<button class="btn btn-g" data-act="modal-close">Cancelar</button><button class="btn btn-p" data-act="ed-guardar">'+(co?'Guardar semana':'Enviar a mi coach')+'</button>',{nofocus:true,persistent:true});
+}
+/* escritura en sitio: volver a pintar aquí cerraría el teclado y movería el siguiente toque */
+function edCampo(el){const y=_edE&&_edE.d[+el.dataset.i];if(!y)return;const k=el.dataset.k;if(k==='p'){y.p=el.value;return;}
+  const s=y.s[+el.dataset.j];if(!s)return;s[k]=k==='m'?decLimpio(el.value):el.value;}
+/* ---- atleta: confirmar o corregir, de domingo a martes (las mismas fechas que «Tu semana de nutrición») ---- */
+function edToca(aid){const wk=nsSemanaAth(),t=edSemana(aid);if(!wk||!t||!t.some(x=>x.s.length))return null;return{wk,r:edResp(aid,wk),t};}
+function edEnviar(aid,wk,dias,igual){
+  const k=ED_FID+'|'+wk,logs=formLogs(aid),i=logs.findIndex(r=>r.k===k),d=dias.map(edLimpia);
+  const e={k,formId:ED_FID,period:wk,date:todayISO(),title:'Su semana de entreno',r:{d,igual:igual?1:0},
+    items:[{id:'ig',t:'choice',q:'¿Entrenaste lo previsto?',v:igual?'Sí, así fue':'Hubo cambios'}].concat(d.map((s,j)=>({id:'d'+j,t:'text',q:ED_DIAS[j],v:edSesTxt(s)}))),at:Date.now()};
+  if(i>=0)logs[i]=e;else logs.push(e);logs.sort((a,b)=>a.date<b.date?-1:1);
+  const auid=_athleteUidByAppId[aid];
+  if(auid&&_supabaseUser)outboxAdd('form','form_logs',k,'athlete_uid,form_id,period',{athlete_uid:auid,coach_uid:_coachUid,form_id:ED_FID,period:wk,date:e.date,data:e,updated_at:new Date().toISOString()},e);
+  saveStateCola();toast('Tu coach ya sabe cómo entrenaste');
+}
+Object.assign(ACTIONS,{
+  'ed-editar':el=>{const aid=el.dataset.aid;edAbre({aid,modo:'tip',d:JSON.parse(JSON.stringify(edSemana(aid)||edPropuesta(aid)))});},
+  'ed-corregir':()=>{const aid=getSession().userId,x=edToca(aid);if(!x)return;edAbre({aid,modo:'sem',wk:x.wk,d:edReal(aid,x.wk).d.map(s=>({s:JSON.parse(JSON.stringify(s))}))});},
+  'ms-corregir':()=>{const aid=getSession().userId,x=msToca(aid);if(!x||!x.resp)return;_hySel={id:'ms'};_hyQ={aid,id:'ms',paso:0,re:1,r:JSON.parse(JSON.stringify(x.resp.r||{}))};render();hyArriba();},
+  'ed-asifue':()=>{const aid=getSession().userId,x=edToca(aid);if(!x)return;edEnviar(aid,x.wk,edReal(aid,x.wk).d,true);_hySel=null;render();},
+  'ed-mas':el=>{const y=_edE&&_edE.d[+el.dataset.i];if(!y)return;const u=y.s[y.s.length-1];y.s.push(u?{t:u.t,m:u.m}:{t:'tec',m:60});edPinta();},
+  'ed-quita':el=>{const y=_edE&&_edE.d[+el.dataset.i];if(!y)return;y.s.splice(+el.dataset.j,1);edPinta();},
+  'ed-guardar':()=>{const E=_edE;if(!E)return;
+    for(let i=0;i<7;i++)for(const s of E.d[i].s){const m=+s.m;if(!(m>=1&&m<=480)){toast(ED_DIAS[i]+': escribe los minutos, entre 1 y 480','err');return;}}
+    if(E.modo==='tip'){const p=athData(E.aid).profile;p.semana={d:E.d.map(y=>({p:(edPlanDia(E.aid,y)||{}).id||null,s:edLimpia(y.s)})),at:todayISO()};saveState();toast('Semana de entreno guardada');}
+    else{edEnviar(E.aid,E.wk,E.d.map(y=>y.s),false);_hySel=null;}
+    _edE=null;closeModal();render();},
+  'ed-plan':el=>{const aid=el.dataset.aid,p=athData(aid).profile,sem=edSemana(aid);if(!sem)return;const ant=p.semana,i=+el.dataset.i;sem[i].p=el.dataset.p;_edAb=aid;
+    p.semana={d:sem,at:todayISO()};saveState();render();const pl=(nutriOf(aid).plans||[]).find(x=>x.id===el.dataset.p);
+    toastUndo(ED_DIAS[i]+': «'+((pl||{}).name||'')+'». Avísale que ese día le toca.',()=>{p.semana=ant;saveState();render();});},
+  'ed-bf':el=>{const v=num('f_bf');if(!(v>=3&&v<=65)){toast('Escribe un porcentaje entre 3 y 65','err','f_bf');return;}bfGuardar(athData(el.dataset.aid).profile);saveState();render();toast('Medición guardada');},
+  'ed-min':el=>{const v=Math.round(num('ed_min'));if(!(v>=10&&v<=45)){toast('Escribe un número entre 10 y 45','err','ed_min');return;}
+    const p=athData(el.dataset.aid).profile;if(v===(p.sex==='F'?30:25))delete p.edMin;else p.edMin=v;saveState();render();toast('Límite guardado');}
+});
 /* ===== Cierre de cambios antes del pesaje (2026-12-08, Luis) =====
    Solo peleadores: atletas con límite y fecha de pesaje en profile.comp. Un cambio de comida que en calorías parece
    igual mueve la fibra, la sal y los carbohidratos, y eso se ve en la báscula; en la semana de pelea, además, el
@@ -18695,11 +19137,12 @@ function pgmLlamadaCampos(p){
    disponibilidad energética. El margen solo se dice para bioimpedancia, que es para la que hay cifra (Ramos 2022 y
    Matias 2023: 3-4.5 kg contra DXA). Vive en profile.bfInfo {m,f}; si cambia el % sin decir método, se borra. */
 const BF_MET=[['bia','Bioimpedancia'],['plg','Pliegues'],['dxa','DEXA'],['est','Estimado a ojo o por medidas']];
+/* el peso es el de cuando se midió (±7 días), no el último: después de un corte el último trae agua de menos y
+   la masa libre de grasa saldría baja sin haber cambiado */
+function bfPeso(p,lw,w){const b=p.bfInfo||{};
+  return(b.f?(w||[]).filter(x=>x&&x.kg!=null&&Math.abs(daysBetweenISO(b.f,x.date))<=7).sort((x,y)=>Math.abs(daysBetweenISO(b.f,x.date))-Math.abs(daysBetweenISO(b.f,y.date)))[0]:null)||lw;}
 function bfCampos(p,lw,w){
-  /* el peso es el de cuando se midió (±7 días), no el último: después de un corte el último trae agua de menos y
-     la masa libre de grasa saldría baja sin haber cambiado */
-  const b=p.bfInfo||{},cer=b.f?(w||[]).filter(x=>x&&x.kg!=null&&Math.abs(daysBetweenISO(b.f,x.date))<=7).sort((x,y)=>Math.abs(daysBetweenISO(b.f,x.date))-Math.abs(daysBetweenISO(b.f,y.date)))[0]:null;
-  const pw=cer||lw,mlg=p.bodyFat>0&&pw?pw.kg*(1-p.bodyFat/100):null;
+  const b=p.bfInfo||{},pw=bfPeso(p,lw,w),mlg=p.bodyFat>0&&pw?pw.kg*(1-p.bodyFat/100):null;
   return'<div class="frow2"><div><label for="f_bfm">Cómo se midió la grasa</label><select id="f_bfm"><option value="">Sin dato</option>'+BF_MET.map(o=>'<option value="'+o[0]+'"'+(b.m===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div><div><label for="f_bff">Fecha de la medición</label><input id="f_bff" type="date" max="'+todayISO()+'" value="'+esc(b.f||'')+'"></div></div>'+
     (mlg?'<p class="tiny" style="margin:-6px 0 12px">Masa libre de grasa: <b>'+fx2(mlg)+' kg</b> con su peso del '+fmtDate(pw.date)+(b.m==='bia'?', con un margen de unos 4 kg por ser bioimpedancia':'')+'.'+(b.m&&b.f?'':' Anota cómo y cuándo se midió para poder compararla después.')+'</p>':'');
 }
