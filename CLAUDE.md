@@ -146,6 +146,11 @@ se atasca: se le añade una línea y se sube.
   plan contra realidad en `ppCard`. Va a `form_logs` (`pos-pelea-1`/`-2`, periodo = fecha del pesaje). El atleta solo recibe
   `profile.pelea` [{fecha,tipo}], derivado de `comp` en `splitProfile`; nunca las palancas. Al poner la siguiente pelea, la que
   acaba de pasar queda en `comp.ant` (`ppGuardaAnt`). El plan se recalcula con los pesajes hasta el D-7 (`ppPlan`), no con los de hoy.
+- **Energía disponible** (2026-12-31, funciones `ed*`, tarjeta `edCard` en Nutrición): (kcal − gasto de entreno) ÷ MLG, con tres lecturas:
+  plan, registro (solo días con todas las comidas respondidas) y peso (21 días; se apaga cerca de un pesaje). El entreno sale de
+  `profile.semana` {d:[{p,s:[{t,m}]}×7], lunes a domingo}, compartida, la pone el coach; el atleta confirma o corrige en «Hoy» (`form_logs`,
+  `semana-entreno`) y eso nunca cambia la semana típica. Léela con `edSemana` y lo entrenado con `edReal`. El número es solo del coach:
+  no lo pintes al atleta. El límite por atleta es `profile.edMin` (privado). Elegir tipo de día ahí no cambia lo que el atleta ve en «Hoy».
 - **% de grasa**: `profile.bodyFat` va con `profile.bfInfo` {m,f} (método y fecha); se escribe solo con `bfGuardar`.
 - **Arranque al instante** (2026-12-27): `arranquePrevio` pinta la copia de `localStorage` (`LS_KEY` + su marca de dueño
   `LS_VISTA`) y el servidor la confirma por detrás. Mientras `_previa` es true se navega pero **no se escribe** (los toques
