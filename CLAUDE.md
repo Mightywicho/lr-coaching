@@ -142,6 +142,11 @@ se atasca: se le añade una línea y se sube.
   solo `hyTareas(aid)`; una tarea nueva entra ahí. No guarda registros: cada botón usa la acción de siempre (`fqGuardar`,
   `fmGuardar`, `dxStSet`…). «Más tarde» y «Hoy descanso» son preferencias del teléfono, no datos. Las comidas van sin hora
   (decisión de Luis) y las medidas corporales se capturan en Progreso.
+- **Después de la pelea** (2026-12-31, funciones `pp*`): el atleta contesta en «Hoy» (`ppToca`, dos partes) y el coach ve
+  plan contra realidad en `ppCard`. Va a `form_logs` (`pos-pelea-1`/`-2`, periodo = fecha del pesaje). El atleta solo recibe
+  `profile.pelea` [{fecha,tipo}], derivado de `comp` en `splitProfile`; nunca las palancas. Al poner la siguiente pelea, la que
+  acaba de pasar queda en `comp.ant` (`ppGuardaAnt`). El plan se recalcula con los pesajes hasta el D-7 (`ppPlan`), no con los de hoy.
+- **% de grasa**: `profile.bodyFat` va con `profile.bfInfo` {m,f} (método y fecha); se escribe solo con `bfGuardar`.
 - **Arranque al instante** (2026-12-27): `arranquePrevio` pinta la copia de `localStorage` (`LS_KEY` + su marca de dueño
   `LS_VISTA`) y el servidor la confirma por detrás. Mientras `_previa` es true se navega pero **no se escribe** (los toques
   esperan a `previaFin`). Toda consulta que se haga al arrancar va en `LECTURAS` y se lee con `leer(tabla)`, para que

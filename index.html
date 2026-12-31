@@ -1815,6 +1815,10 @@ input.meta-in.old{border-style:dashed}
 .hy-ops button{min-height:48px;padding:8px 14px;border-radius:14px;background:#000;color:#fff;font-size:15px;font-weight:600;line-height:1.25;text-align:left;transition:transform .15s var(--hy-o)}
 .hy-ops.num button{text-align:center;padding:8px 4px}
 .hy-ops button[aria-pressed="true"],.hy-notas button[aria-pressed="true"]{background:#fff;color:#000}
+.hy-ops.dos{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hy-ops.tres{grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin-top:6px}.hy-ops.tres button{min-height:44px;padding:6px 4px;text-align:center}
+.hy-fila{padding:10px 0;border-top:1px solid rgba(0,0,0,.16)}.hy-fila>span{font-size:15px;font-weight:600}
+.pp-t td{vertical-align:top}.pp-l{margin:12px 0 0;padding-left:18px;font-size:var(--fs-3);color:var(--tx2);line-height:1.5}.pp-l b{color:var(--tx)}
 .hy-ends{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:13px;font-weight:500}
 .hy-qh{display:flex;align-items:center;justify-content:space-between;margin:-8px 0 2px -10px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
 .hy-atras{width:44px;height:44px;display:grid;place-items:center;color:#000}
@@ -2965,13 +2969,15 @@ function ensureProfileShells(st){
 /* separa el perfil en lo que el atleta puede ver (shared) y las notas internas del coach (private) */
 function splitProfile(p){
   const shared={},priv={};
-  Object.keys(p||{}).forEach(k=>{if(k==='pesaje'||k==='programa')return;if(k==='notes'||k==='training'||k==='datosOk'||k==='datosPedidos'||k==='revision'||k==='comp'||k==='wmarks')priv[k]=p[k];else shared[k]=p[k];});
+  Object.keys(p||{}).forEach(k=>{if(k==='pesaje'||k==='programa'||k==='pelea')return;if(k==='notes'||k==='training'||k==='datosOk'||k==='datosPedidos'||k==='revision'||k==='comp'||k==='wmarks')priv[k]=p[k];else shared[k]=p[k];});
   /* comp es privado, pero el atleta necesita la fecha del pesaje para el aviso y el cierre de cambios (pzZona):
      se deriva de comp en cada guardado, así no hay copia que se quede vieja. Solo la fecha, nunca el límite. */
   const pz=p&&p.comp?pzShared(p.comp):null;if(pz)shared.pesaje=pz;
   /* «Mi programa» (2026-12-11): al peleador marcado se le publica su límite y el tipo de pesaje para la cabecera
      (peso actual contra la categoría). Solo eso: los cálculos, márgenes y palancas siguen siendo del coach. */
   const pg=pgmShared(p);if(pg)shared.programa=pg;
+  /* fecha y tipo de su pelea, para el cuestionario de después (ppToca): no depende de pesaje, que se apaga con «libres» */
+  const pe=ppShared(p);if(pe)shared.pelea=pe;
   return{shared:shared,priv:priv};
 }
 /* la identidad del atleta viaja dentro de shared (bajo _u) para que cada atleta solo lea la suya vía RLS */
@@ -3018,7 +3024,7 @@ async function hydrateProfiles(){
        coach guarde otra cosa. Solo cuando difiere: syncProfiles escribe únicamente las filas que cambiaron. */
     if(_currentUserId==='coach'&&Object.keys(byAth).some(aid=>{const a=S.athletes[aid],sh=byAth[aid].shared||{};
       return a&&a.profile&&(JSON.stringify((a.profile.comp?pzShared(a.profile.comp):null)||null)!==JSON.stringify(sh.pesaje||null)||
-        JSON.stringify(pgmShared(a.profile)||null)!==JSON.stringify(sh.programa||null)||(a.profile.peleador===true)!==(sh.peleador===true));}))syncProfiles();
+        JSON.stringify(pgmShared(a.profile)||null)!==JSON.stringify(sh.programa||null)||JSON.stringify(ppShared(a.profile)||null)!==JSON.stringify(sh.pelea||null)||(a.profile.peleador===true)!==(sh.peleador===true));}))syncProfiles();
     /* lo que el atleta editó después de la última vez que el coach guardó: se re-aplica, porque la línea
        de arriba acaba de reponer el perfil desde el servidor y lo habría borrado */
     if(applySelfPerfil()&&_currentUserId==='coach')syncProfiles();
@@ -8635,11 +8641,11 @@ function coachTabResumen(aid){
     '<div class="stat"><div class="k">Adherencia · esta semana</div><div class="v">'+(adh!=null?adh+'<small> / 5</small>':'—')+'</div><div class="sub">nutrición · desde el lunes</div></div></div>'+
     vacios+drCard(aid)+(sv.tr?coachSwapsCard(aid):'')+
     (feed?'<div class="sect-h"><h2>Comentarios recientes del atleta</h2></div>'+feed+'<div class="mb16"></div>':'')+
-    progressCard(aid)+metasCard(aid)+compCard(aid)+((_sinTasa&&_sinGraf)?'':weightTrendCard(aid)+
+    progressCard(aid)+metasCard(aid)+ppCard(aid)+compCard(aid)+((_sinTasa&&_sinGraf)?'':weightTrendCard(aid)+
     '<div class="card mb16"><h3>Evolución del peso corporal <span class="hint">'+d.logs.weight.length+' registros</span></h3>'+svgWeight(pts,{stalls:weightWeeksStatus(aid).stalls,goal:d.profile.goalWeight})+'</div>')+
     secPleg('plc-perfil','Perfil y notas del coach','','deporte, objetivo, plan, acceso y notas internas','<div>'+
     '<div class="frow2"><div><label for="f_dep">Deporte</label><select id="f_dep" data-change="dep-sel">'+depOpts(deporteOf(d.profile))+'</select>'+depSugHTML(d.profile)+'</div><div><label>Altura (cm)</label><input id="f_h" type="number" value="'+esc(d.profile.heightCm)+'"></div></div>'+
-    '<div class="frow4"><div><label>Peso actual (kg)</label><input id="f_w" type="number" step="0.1" value="'+esc(lw?lw.kg:'')+'"></div><div><label>Sexo</label><select id="f_sex"><option value="M"'+(d.profile.sex!=='F'?' selected':'')+'>Hombre</option><option value="F"'+(d.profile.sex==='F'?' selected':'')+'>Mujer</option></select></div><div><label>Edad (años)</label><input id="f_age" type="number" value="'+esc(d.profile.age||'')+'"></div><div><label>% grasa (opcional)</label><input id="f_bf" type="number" step="0.1" value="'+esc(d.profile.bodyFat||'')+'"></div></div>'+
+    '<div class="frow4"><div><label>Peso actual (kg)</label><input id="f_w" type="number" step="0.1" value="'+esc(lw?lw.kg:'')+'"></div><div><label>Sexo</label><select id="f_sex"><option value="M"'+(d.profile.sex!=='F'?' selected':'')+'>Hombre</option><option value="F"'+(d.profile.sex==='F'?' selected':'')+'>Mujer</option></select></div><div><label>Edad (años)</label><input id="f_age" type="number" value="'+esc(d.profile.age||'')+'"></div><div><label>% grasa (opcional)</label><input id="f_bf" type="number" step="0.1" value="'+esc(d.profile.bodyFat||'')+'"></div></div>'+bfCampos(d.profile,lw,d.logs.weight)+
     '<p class="tiny" style="margin:-6px 0 12px">'+(lw?('Último peso: <b>'+lw.kg+' kg</b> · '+fmtDateFull(lw.date)+(lw.fromProfile?' (capturado por ti)':' (registrado por el atleta)')+'. Si lo cambias se guarda como el pesaje de hoy.'):'Sin peso registrado. Al capturarlo se usa en el Dietocálculo y en la guía de macros.')+'</p>'+
     '<div class="frow2"><div>'+objCampo('f',objetivoOf(d.profile),d.profile.goal)+'</div><div><label>Modo de asesoría</label><select id="f_service">'+['ambos','entrenamiento','nutricion'].map(k=>'<option value="'+k+'"'+((d.profile.service||'ambos')===k?' selected':'')+'>'+SERVICES[k].lbl+'</option>').join('')+'</select></div></div>'+
     '<div id="f_compw" data-datos="'+(compHayDatos(d.profile)?1:0)+'"'+(compSeVe(d.profile)?'':' hidden')+'>'+(function(){const c=d.profile.comp||{};return'<div class="frow"><label>Competencia (deportes de combate)</label><p class="tiny u-m0">Solo si tiene que dar un peso en una fecha. Márgenes, cálculos y palancas los ves solo tú. Déjalo vacío si no compite.</p>'+pgmCoachCampos(d.profile)+'</div>'+
@@ -10747,11 +10753,17 @@ Object.assign(ACTIONS,{
   },
   'fw-cerrar':el=>{
     const chk=id=>{const e=document.getElementById(id),t=e?e.value.trim():'';if(!t)return null;const v=num(id);return(v>=25&&v<=300)?v:NaN;};
-    const pes=chk('fw_pes'),pel=chk('fw_pel');
+    const pes=chk('fw_pes'),pel=chk('fw_pel'),aid=el.dataset.aid,fecha=el.dataset.fecha;
     if(Number.isNaN(pes)){toast('El peso del pesaje debe estar entre 25 y 300 kg','err','fw_pes');return;}
     if(Number.isNaN(pel)){toast('El peso de la pelea debe estar entre 25 y 300 kg','err','fw_pel');return;}
     const nota=val('fw_nota').trim(),w0=+el.dataset.w0||null,plan=+el.dataset.plan||null;
-    compFwSave(el.dataset.aid,c=>{c.hist=(c.hist||[]).filter(h=>h.fecha!==c.fecha).concat([{fecha:c.fecha,lim:c.lim,tipo:c.tipo,on:Object.assign({},compFwOn(c)),w0,plan,pesaje:pes,pelea:pel,nota}]).slice(-10);});
+    /* lo que contestó el atleta (ppCard) queda junto al corte: qué palancas hizo de verdad y cuánto bajó en el baño */
+    const r=((ppResp(aid,1,fecha)||{}).r)||{};
+    delete _ppEdit[aid];
+    compFwSave(aid,c=>{const x=c.ant&&c.ant.fecha===fecha?c.ant:c;
+      const h={fecha,lim:x.lim,tipo:x.tipo,on:Object.assign({},compFwOn(x)),w0,plan,pesaje:pes,pelea:pel,nota};
+      if(r.lev)h.hizo=Object.assign({},r.lev);if(ppNum(r.kgs)!=null&&+r.ron>0)h.bano={ron:+r.ron,min:ppNum(r.min),kg:+r.kgs};
+      c.hist=(c.hist||[]).filter(y=>y.fecha!==fecha).concat([h]).sort((a,b)=>a.fecha<b.fecha?-1:1).slice(-10);});
     toast('Resultado del corte guardado');
   },
   'profile-save':async el=>{
@@ -10782,9 +10794,10 @@ Object.assign(ACTIONS,{
         compNuevo={lim,fecha:cf||null,tipo:ct,mar:cm?+cm:null};if(cap)compNuevo.aprox=cap;if(ch)compNuevo.hora=ch;if(cr)compNuevo.rmax=+cr;
       }
     /* fw (plan de semana de pelea), hist (cortes cerrados) y mapa/mapaPub (mapa de corte) y proto/protoPub (protocolo) viven en la misma clave: se conservan */
-    const compOld=p.comp||{};
-    if(compNuevo===null){if(compOld.hist&&compOld.hist.length)p.comp={hist:compOld.hist};else delete p.comp;}
+    const compOld=p.comp||{},compAnt=compNuevo===undefined?null:compNuevo&&compNuevo.fecha===compOld.fecha?compOld.ant||null:ppGuardaAnt(compOld,compNuevo);
+    if(compNuevo===null){if((compOld.hist&&compOld.hist.length)||compAnt)p.comp=Object.assign({},compOld.hist&&compOld.hist.length?{hist:compOld.hist}:{});else delete p.comp;}
     else if(compNuevo){p.comp=Object.assign({},compNuevo);if(compOld.fw)p.comp.fw=compOld.fw;if(compOld.hist)p.comp.hist=compOld.hist;if(compOld.mapa)p.comp.mapa=compOld.mapa;if(compOld.mapaPub)p.comp.mapaPub=compOld.mapaPub;if(compOld.proto)p.comp.proto=compOld.proto;if(compOld.protoPub)p.comp.protoPub=compOld.protoPub;if(compOld.lock===false)p.comp.lock=false;if(compOld.urg!=null&&(compNuevo.aprox?compNuevo.aprox===compOld.aprox&&!compOld.fecha:compNuevo.fecha===compOld.fecha||(compOld.aprox&&!compOld.fecha&&String(compNuevo.fecha).slice(0,7)===compOld.aprox)))p.comp.urg=compOld.urg;}
+    if(compAnt){p.comp=p.comp||{};p.comp.ant=compAnt;}
     }
     if(compVer&&document.getElementById('f_pel')){
       const lf=val('f_llf'),lh=val('f_llh'),ll=normUrl(val('f_lll'));
@@ -10792,7 +10805,7 @@ Object.assign(ACTIONS,{
       p.peleador=document.getElementById('f_pel').checked;
       if(lf)p.llamada={f:lf,h:lh||'',link:ll||''};else delete p.llamada;
     }
-    depGuardar(p,val('f_dep'));objGuardar(p,val('f_obj'),val('f_goal'));delete _refDir[aid];p.heightCm=num('f_h');p.sex=val('f_sex')||'M';p.age=num('f_age')||null;p.bodyFat=num('f_bf')||null;p.notes=val('f_notes');p.memStart=val('f_mstart')||p.memStart;p.memEnd=val('f_mend')||null;p.inactive=val('f_mact')==='inactivo';if(document.getElementById('f_service'))p.service=val('f_service')||p.service||'ambos';if(document.getElementById('f_inj')){p.training=p.training||{};p.training.injuries=val('f_inj');p.training.dislikes=val('f_exdis');p.training.likes=val('f_exlike');}
+    depGuardar(p,val('f_dep'));objGuardar(p,val('f_obj'),val('f_goal'));delete _refDir[aid];p.heightCm=num('f_h');p.sex=val('f_sex')||'M';p.age=num('f_age')||null;bfGuardar(p);p.notes=val('f_notes');p.memStart=val('f_mstart')||p.memStart;p.memEnd=val('f_mend')||null;p.inactive=val('f_mact')==='inactivo';if(document.getElementById('f_service'))p.service=val('f_service')||p.service||'ambos';if(document.getElementById('f_inj')){p.training=p.training||{};p.training.injuries=val('f_inj');p.training.dislikes=val('f_exdis');p.training.likes=val('f_exlike');}
     const u=userById(aid);if(u)u.tag=p.goal;
     /* solo se estampa un pesaje nuevo si el número CAMBIÓ: si no, cada «Guardar perfil» metería el peso
        viejo con la fecha de hoy y ensuciaría la gráfica de tendencia con puntos que nadie midió */
@@ -12170,6 +12183,11 @@ function hyTareas(aid){
   const coa=[],w=hyFatigaToca(aid);
   if(w)coa.push({id:'chk',k:'coa',g:'chk',n:'Check-in de fatiga',d:'1 minuto. Con esto tu coach ajusta tus series.',w});
   else if(sv.tr&&fatigueLogs(aid).some(e=>e.date===iso))coa.push({id:'chk',k:'coa',done:true,n:'Check-in de fatiga',res:'Enviado',ir:'data-act="fq-open"'});
+  /* después de la pelea (ppToca): va antes que los demás cuestionarios porque la memoria del corte se borra en días */
+  ppToca(aid).forEach(x=>{
+    const n=x.parte===1?'¿Cómo te fue en la pelea?':'Una semana después de la pelea',re=!!(_hyQ&&_hyQ.re&&_hyQ.id===x.id);
+    if(!x.resp||re)coa.push({id:x.id,k:'coa',g:'cue',n,d:x.parte===1?'4 minutos. Con esto tu coach planea mejor tu próximo corte.':'1 minuto. Tu coach quiere saber cómo te recuperaste.',pp:x});
+    else if(x.resp.date===iso)coa.push({id:x.id,k:'coa',done:true,n,res:'Enviado',ir:'data-act="pp-corregir" data-id="'+esc(x.id)+'"'});});
   const fp=formsPending(aid);
   formsOf(aid).forEach(f=>{
     if(!f||f.active===false)return;
@@ -12227,6 +12245,7 @@ function hyTareas(aid){
    se puede saltar, como en su formulario. */
 const HY_FQ={f:'¿Cómo estuvo tu energía?',s:'¿Cómo dormiste?',d:'Dolor muscular general',st:'Nivel de estrés',a:'Estado de ánimo'};
 function hyPreguntas(t){
+  if(t.pp)return ppPreguntas(t.pp,_hyQ&&_hyQ.id===t.id?_hyQ.r:null);
   if(t.id!=='chk')return (t.f.qs||[]).map(q=>{
     if(q.t==='scale'){const ops=[];for(let v=+q.min;v<=+q.max;v++)ops.push([v,String(v)]);return{id:q.id,q:q.q,ops,num:true,lo:q.lo,hi:q.hi,salta:true};}
     return{id:q.id,q:q.q,ops:q.t==='choice'?(q.opts||[]).map(o=>[o,o]):null,salta:true};});
@@ -12256,7 +12275,12 @@ function hyTarjeta(t,cuerpo,op){
 function hyPreguntaCard(t){
   const P=hyPreguntas(t),i=Math.max(0,Math.min(_hyQ.paso,P.length-1)),p=P[i],v=_hyQ.r[p.id],ult=i===P.length-1;
   const kk='hy_q_'+t.id+'_'+p.id;
-  const inner=p.ops?'<div class="hy-ops'+(p.num?' num':'')+'" role="group" aria-label="'+esc(p.q)+'">'+p.ops.map((o,j)=>'<button type="button" data-act="hy-op" data-j="'+j+'" aria-pressed="'+(v===o[0])+'">'+esc(o[1])+'</button>').join('')+'</div>'+
+  /* tres formas que solo usa «Después de la pelea»: varios números juntos, una lista con Sí / A medias / No, y marcar varias */
+  const ay=p.ayuda?'<p class="hy-det">'+esc(p.ayuda)+'</p>':'';
+  const inner=p.campos?ay+p.campos.map(c=>'<label for="hyc_'+c.id+'">'+esc(c.l)+(c.u?' ('+c.u+')':'')+'</label><input class="hy-in" id="hyc_'+c.id+'" data-hyc="'+c.id+'" type="text" inputmode="decimal" autocomplete="off" data-keep="'+esc(kk+'_'+c.id)+'" value="'+esc(_hyQ.r[c.id]!=null?_hyQ.r[c.id]:'')+'">').join('')
+    :p.filas?ay+'<div class="hy-filas">'+p.filas.map((f,j)=>'<div class="hy-fila" role="group" aria-label="'+esc(f[1])+'"><span>'+esc(f[1])+'</span><div class="hy-ops tres">'+PP_HIZO.map(o=>'<button type="button" data-act="hy-fila" data-f="'+f[0]+'" data-v="'+o[0]+'" aria-pressed="'+!!(v&&v[f[0]]===o[0])+'">'+o[1]+'</button>').join('')+'</div></div>').join('')+'</div>'
+    :p.multi?ay+'<div class="hy-ops dos" role="group" aria-label="'+esc(p.q)+'">'+p.multi.map(o=>'<button type="button" data-act="hy-multi" data-v="'+o[0]+'" aria-pressed="'+!!(v&&v.indexOf(o[0])>=0)+'">'+esc(o[1])+'</button>').join('')+'</div>'
+    :p.ops?'<div class="hy-ops'+(p.num?' num':'')+'" role="group" aria-label="'+esc(p.q)+'">'+p.ops.map((o,j)=>'<button type="button" data-act="hy-op" data-j="'+j+'" aria-pressed="'+(v===o[0])+'">'+esc(o[1])+'</button>').join('')+'</div>'+
       (p.num&&(p.lo||p.hi)?'<div class="hy-ends"><span>'+esc(p.lo||'')+'</span><span>'+esc(p.hi||'')+'</span></div>':'')
     :'<label for="hy_txt">'+esc(p.ayuda||'Escríbelo con tus palabras.'+(p.salta?' Es opcional.':''))+'</label><textarea id="hy_txt" rows="4" data-keep="'+esc(kk)+'">'+esc(v||'')+'</textarea>';
   const bt=ult?'<button type="button" class="hy-b" data-act="hy-sig">Enviar a mi coach</button>':!p.ops?'<button type="button" class="hy-b" data-act="hy-sig">Siguiente</button>':'';
@@ -12422,12 +12446,12 @@ function hyArriba(){let red=false;try{red=window.matchMedia('(prefers-reduced-mo
 function hySiguiente(){
   const q=_hyQ;if(!q)return;const t=hyTareas(q.aid).find(x=>x.id===q.id&&!x.done);if(!t){_hyQ=null;render();return;}
   const P=hyPreguntas(t);
-  if(q.paso<P.length-1){q.paso++;render();return;}
+  if(q.paso<P.length-1){q.paso++;if(t.pp)ppBorrGuarda(q);render();return;}
   let ok;
   if(t.id==='chk'){const g={};FQ_ITEMS.forEach(it=>{g[it[0]]=q.r[it[0]];});
     const f=P.findIndex(p=>p.ops&&q.r[p.id]==null);if(f>=0){q.paso=f;toast('Te falta esta respuesta','err');render();return;}
     ok=fqGuardar(q.aid,q.w,{g,injRaw:q.r.inj,loc:q.r.loc,rpe:q.r.rpe,perf:q.r.perf,hunger:q.r.hunger,comment:(q.r.c||'').trim()});}
-  else ok=fmGuardar(q.aid,t.f,q.r);
+  else ok=t.pp?ppGuardar(q.aid,t.pp,q.r):fmGuardar(q.aid,t.f,q.r);
   if(!ok)return;
   _hyQ=null;_hySel=null;keepClearPrefix('hy_q_');render();
 }
@@ -12443,14 +12467,31 @@ Object.assign(ACTIONS,{
     _dxSacHoy=v==='ok'&&atlSinNumeros(aid)?{sid,d:iso}:null;render();
     if(v)toastUndo(s.name+': '+DX_RESP[v].toLowerCase(),()=>{dxStSet(aid,iso,sid,ant);_dxSacHoy=null;_hySel={id:'m:'+sid};render();});},
   'hy-contestar':el=>{const aid=getSession().userId,t=hyTareas(aid).find(x=>x.id===el.dataset.id&&!x.done);if(!t)return;
-    if(t.id!=='chk'&&!(t.f.qs||[]).length){ACTIONS['form-open']({dataset:{fid:t.f.id}});return;}
-    _hySel={id:t.id};_hyQ={aid,id:t.id,w:t.w,paso:0,r:{}};render();},
+    if(t.id!=='chk'&&!t.pp&&!(t.f.qs||[]).length){ACTIONS['form-open']({dataset:{fid:t.f.id}});return;}
+    _hySel={id:t.id};_hyQ={aid,id:t.id,w:t.w,paso:0,r:{}};
+    const b=t.pp&&ppBorrLee(aid,t.id);if(b&&b.r){_hyQ.r=b.r;_hyQ.paso=+b.paso||0;}
+    render();},
   'hy-op':el=>{const q=_hyQ;if(!q||q.t)return;const t=hyTareas(q.aid).find(x=>x.id===q.id&&!x.done);if(!t)return;
     const P=hyPreguntas(t),p=P[q.paso];q.r[p.id]=p.ops[+el.dataset.j][0];
     el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));
     if(q.paso<P.length-1){q.t=1;setTimeout(()=>{q.t=0;if(_hyQ===q)hySiguiente();},180);}},/* un instante para ver lo que eligió antes de pasar */
   'hy-sig':()=>{const q=_hyQ;if(!q||q.t)return;const x=document.getElementById('hy_txt');
-    if(x){const t=hyTareas(q.aid).find(y=>y.id===q.id&&!y.done);if(t)q.r[hyPreguntas(t)[q.paso].id]=x.value.trim();}hySiguiente();},
+    if(x){const t=hyTareas(q.aid).find(y=>y.id===q.id&&!y.done);if(t)q.r[hyPreguntas(t)[q.paso].id]=x.value.trim();}
+    /* campos de número: texto con teclado decimal, porque type="number" se traga la coma (22,5 → 225) */
+    const cs=[...document.querySelectorAll('.hy-hero.preg:not(.sale) [data-hyc]')];
+    if(cs.length){const t=hyTareas(q.aid).find(y=>y.id===q.id&&!y.done),C=t?hyPreguntas(t)[q.paso].campos||[]:[],n={};
+      for(const c of C){const e=cs.find(z=>z.dataset.hyc===c.id),tx=e?e.value.trim():'';if(!tx){n[c.id]='';continue;}
+        const v=parseFloat(decLimpio(tx));if(!(v>=c.min&&v<=c.max)){toast(c.l+': escribe un número entre '+c.min+' y '+c.max,'err',e.id);return;}n[c.id]=v;}
+      Object.assign(q.r,n);}
+    hySiguiente();},
+  'hy-multi':el=>{const q=_hyQ;if(!q)return;const t=hyTareas(q.aid).find(x=>x.id===q.id&&!x.done);if(!t)return;
+    const p=hyPreguntas(t)[q.paso],v=el.dataset.v;let a=(q.r[p.id]||[]).slice();
+    /* «Nada de esto» no convive con lo demás */
+    if(a.indexOf(v)>=0)a=a.filter(x=>x!==v);else a=v===p.solo?[v]:a.filter(x=>x!==p.solo).concat([v]);
+    q.r[p.id]=a;el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',a.indexOf(b.dataset.v)>=0));},
+  'hy-fila':el=>{const q=_hyQ;if(!q)return;const t=hyTareas(q.aid).find(x=>x.id===q.id&&!x.done);if(!t)return;
+    const p=hyPreguntas(t)[q.paso];q.r[p.id]=Object.assign({},q.r[p.id],{[el.dataset.f]:el.dataset.v});
+    el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===el));},
   'hy-atras':()=>{if(!_hyQ)return;if(_hyQ.paso>0)_hyQ.paso--;else _hyQ=null;render();}
 });
 /* Recordatorio de pesaje: de miércoles a domingo, si la semana lleva menos de 2 pesajes.
@@ -17980,7 +18021,7 @@ function compFwHist(c){
   const h=(c.hist||[]).slice(-1)[0];if(!h)return'';
   const baj=h.w0&&h.pesaje?h.w0-h.pesaje:null,rec=h.pesaje&&h.pelea?h.pelea-h.pesaje:null;
   const lev=Object.keys(COMP_FW_LEV).filter(x=>h.on&&h.on[x]).map(x=>COMP_FW_LEV[x].toLowerCase()).join(', ')||'solo dieta';
-  return '<p class="tiny mt8"><b>Su último corte ('+fmtDate(h.fecha)+'):</b> '+(baj!=null?'bajó '+fx2(baj)+' kg en la semana ('+(baj/h.w0*100).toFixed(1)+' %)':'sin peso del pesaje')+(h.plan!=null?' de '+fx2(h.plan)+' kg planeados':'')+(rec!=null?'; recuperó '+fx2(rec)+' kg para la pelea'+(baj>0?' ('+Math.round(rec/baj*100)+' % de lo que bajó)':''):'')+' · '+esc(lev)+(h.nota?' · '+esc(h.nota):'')+'</p>';
+  return '<p class="tiny mt8"><b>Su último corte ('+fmtDate(h.fecha)+'):</b> '+(baj!=null?'bajó '+fx2(baj)+' kg en la semana ('+(baj/h.w0*100).toFixed(1)+' %)':'sin peso del pesaje')+(h.plan!=null?' de '+fx2(h.plan)+' kg planeados':'')+(rec!=null?'; recuperó '+fx2(rec)+' kg para la pelea'+(baj>0?' ('+Math.round(rec/baj*100)+' % de lo que bajó)':''):'')+' · '+esc(lev)+(h.bano&&h.bano.kg>0?' · en el baño bajó '+(h.bano.kg/h.bano.ron).toFixed(2)+' kg por ronda':'')+(h.nota?' · '+esc(h.nota):'')+'</p>';
 }
 function compFwDosHTML(aid,f){
   const ds=f.ds,wl=f.on.wl?'si':ds.wlDec?'dec':'no',o=(v,cur,t)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+t+'</option>';
@@ -17998,16 +18039,8 @@ function compFwBlock(aid,k){
   const c=k.c,hoy=todayISO();
   if(!COMP_FW_WIN[c.tipo])return'';
   if(k.aprox)return k.dias<0?'':'<div class="cmp-fw"><p class="tiny u-m0"><b>Semana de pelea:</b> se planea con la fecha exacta del pesaje (los días de carbos, fibra y baño cuentan desde ese día). Pon el día en «Perfil y notas del coach» en cuanto lo sepas.</p>'+compFwHist(c)+'</div>';
-  /* después del pesaje: anotar cómo salió, para usar SUS números en la siguiente pelea */
-  if(k.dias<0){
-    if(k.dias<-14||(c.hist||[]).some(h=>h.fecha===c.fecha))return'<div class="cmp-fw">'+compFwHist(c)+'</div>';
-    const f=compFwCalc(aid,k),ofi=(k.w.filter(x=>x.date===c.fecha).slice(-1)[0]||{}).kg;
-    return '<div class="cmp-fw"><h4 class="mg-h">¿Cómo salió el corte? <span class="hint">para planear la siguiente con sus números</span></h4>'+
-      '<div class="frow3"><div><label for="fw_pes">Peso en el pesaje oficial (kg)</label><input id="fw_pes" type="number" step="0.1" value="'+esc(ofi!=null?ofi:'')+'"></div>'+
-      '<div><label for="fw_pel">Peso la mañana de la pelea (kg)</label><input id="fw_pel" type="number" step="0.1"></div>'+
-      '<div><label for="fw_nota">Nota</label><input id="fw_nota" placeholder="Ej. le costó la fibra, sauna 40 min"></div></div>'+
-      '<div class="u-tr"><button class="btn btn-p btn-sm" data-act="fw-cerrar" data-aid="'+aid+'"'+(f?' data-w0="'+f.w0.toFixed(2)+'" data-plan="'+(f.w0-f.lim).toFixed(2)+'"':'')+'>Guardar resultado</button></div>'+compFwHist(c)+'</div>';
-  }
+  /* después del pesaje: cómo salió se anota en «Después de la pelea» (ppCard), con lo que contestó el atleta */
+  if(k.dias<0){const u=compFwHist(c);return u?'<div class="cmp-fw">'+u+'</div>':'';}
   if(k.dias>21&&!_compFwAbierto[aid])return '<div class="cmp-fw"><button class="btn btn-g btn-sm" data-act="fw-abrir" data-aid="'+aid+'">Planear semana de pelea</button><span class="tiny"> Se abre sola 21 días antes del pesaje.</span>'+compFwHist(c)+'</div>';
   const f=compFwCalc(aid,k);if(!f)return'';
   const preKey=f.ds.wlDec?null:Object.keys(COMP_FW_PRE).find(p=>Object.keys(COMP_FW_LEV).every(x=>compLevOn(COMP_FW_PRE[p].on,x)===compLevOn(f.on,x)));
@@ -18045,6 +18078,176 @@ function compFwBlock(aid,k){
     '<b>De la experiencia de los autores, no de ensayos:</b> el tope de sudor por tipo de pesaje y su rango óptimo, y los máximos sobre el límite de 6.7 % a 72 h, 5.7 % a 48 h y 4.4 % a 24 h. Lo que pasa del tope se calcula igual y se marca en rosa. El sodio no baja peso en la cuenta; la guía pide no bajar de 2.3 g/día. Ropa + cardio no lleva cifra. Postura ISSN 2025 sobre corte de peso en combate (Ricci et al.).</p></details>'+
     '</div>';
 }
+/* ===== DESPUÉS DE LA PELEA (2026-12-31, pedido de Luis) =====
+   «Con el cuestionario después de la Fight Week también podemos recabar datos para seguir puliendo las estrategias.»
+   El corte se guardaba solo si el coach lo capturaba, con dos pesos y una nota. Ahora contesta quien peleó, en «Hoy»:
+   · Parte 1, desde el día después de la pelea y hasta 14 días: pesos, qué hizo DE VERDAD con cada palanca, cómo se
+     sintió, cómo se recuperó y cómo salió la pelea.
+   · Parte 2, de 7 a 21 días después: rebote de peso, comida, energía y ganas de entrenar.
+   El coach ve lo planeado contra lo que pasó (ppCard) y confirma los pesos, que son los que quedan en comp.hist.
+   · Va a form_logs (form_id 'pos-pelea-1' / 'pos-pelea-2', periodo = fecha del pesaje), igual que el check-in de
+     nutrición: sale en «Respuestas» y como novedad en el Panel sin tocar nada más. `r` guarda lo contestado tal cual.
+   · El atleta no lee comp: recibe solo profile.pelea [{fecha,tipo}] (ppShared, derivado en splitProfile). Si el coach
+     pone la siguiente pelea antes de que conteste, la anterior queda en comp.ant y no se pierde el cuestionario.
+   · Se pregunta por TODAS las palancas, no solo por las del plan: que alguien haga sauna sin estar en su plan es
+     justo lo que hay que saber. Por eso tampoco se le enseña qué palancas tenía. */
+const PP_FID='pos-pelea-',PP_DIAS={1:[1,14],2:[7,21]};
+const PP_EST=[['peleo','Di el peso y peleé'],['nopeleo','Di el peso, pero no peleé'],['nodio','No di el peso'],['cancel','Se canceló antes del pesaje']];
+const PP_LEV=[['cho','Bajar carbohidratos'],['fib','Bajar la fibra'],['na','Cuidar la sal'],['wl','Carga de agua (tomar mucha días antes)'],['liq','Cortar líquidos el día antes'],['sud','Baño caliente o sauna']];
+const PP_HIZO=[['si','Sí'],['medias','A medias'],['no','No']];
+const PP_SINT=[['mareo','Mareos'],['calambre','Calambres'],['cabeza','Dolor de cabeza'],['sueno','Dormí mal'],['irrit','Irritabilidad'],['palp','Palpitaciones'],['desmayo','Me desmayé o casi'],['nada','Nada de esto']];
+const PP_REC=[['bien','Todo me cayó bien'],['nausea','Náusea'],['inflam','Inflamación'],['diarrea','Diarrea'],['vomito','Vómito'],['sinhambre','No tenía hambre']];
+const PP_ENE=[['bien','Bien de principio a fin'],['vacie','Empecé bien y me vacié'],['falto','Me faltó desde el principio'],['corta','Duró muy poco para saberlo']];
+const PP_RES=[['gane','Gané'],['perdi','Perdí'],['empate','Empate o sin decisión']];
+const PP_COM=[['normal','Normal'],['hambre','Con más hambre que antes'],['antojo','Con antojos fuertes'],['control','Perdí el control al comer']];
+const PP_ENT=[['si','Sí, como siempre'],['poco','Poco a poco'],['no','Todavía no'],['lesion','No puedo: lesión o enfermedad']];
+const ppLbl=(L,v)=>{const o=L.find(x=>x[0]===v);return o?o[1]:'';};
+const ppLbls=(L,a)=>(Array.isArray(a)?a:[]).map(v=>ppLbl(L,v)).filter(Boolean);
+const ppNum=v=>v==null||v===''||isNaN(+v)?null:+v;
+/* Con más de 12 h entre pesaje y pelea se pelea al día siguiente; con menos, el mismo día. */
+function ppDiaPelea(x){return x.tipo==='h24'||x.tipo==='h36'?addDaysISO(x.fecha,1):x.fecha;}
+function ppShared(p){
+  const c=p&&p.comp;if(!c)return null;
+  const L=[c.ant,+c.lim>0?c:null].filter(x=>x&&x.fecha).map(x=>({fecha:x.fecha,tipo:x.tipo||null}));
+  return L.length?L.filter((x,i)=>L.findIndex(y=>y.fecha===x.fecha)===i):null;
+}
+/* Al cambiar o borrar la competencia: si el pesaje ya pasó hace 21 días o menos, se conserva para el cuestionario.
+   Si la fecha nueva también ya pasó es una corrección de la misma pelea, no otra. */
+function ppGuardaAnt(ant,nuevo){
+  const hoy=todayISO();
+  if(!ant||!ant.fecha||!(+ant.lim>0)||ant.fecha>=hoy||daysBetweenISO(ant.fecha,hoy)>PP_DIAS[2][1]+1)return ant&&ant.ant||null;
+  if(nuevo&&nuevo.fecha&&nuevo.fecha<hoy)return ant.ant||null;
+  return{fecha:ant.fecha,tipo:ant.tipo,lim:ant.lim,mar:ant.mar,fw:ant.fw||null};
+}
+function ppPeleas(aid){const p=(athData(aid)||{}).profile||{};return(_currentUserId==='coach'?ppShared(p):p.pelea)||[];}
+function ppResp(aid,parte,fecha){return formLogs(aid).find(r=>r&&r.formId===PP_FID+parte&&r.period===fecha)||null;}
+/* Lo que se le pide hoy, contestado o no. Si se canceló, no hay parte 2. */
+function ppToca(aid){
+  const hoy=todayISO(),out=[];
+  ppPeleas(aid).forEach(x=>{const n=daysBetweenISO(ppDiaPelea(x),hoy),r1=ppResp(aid,1,x.fecha);
+    [1,2].forEach(parte=>{if(n<PP_DIAS[parte][0]||n>PP_DIAS[parte][1])return;
+      if(parte===2&&r1&&r1.r&&r1.r.est==='cancel')return;
+      out.push({id:'pp:'+parte+':'+x.fecha,parte,fecha:x.fecha,tipo:x.tipo,resp:parte===1?r1:ppResp(aid,2,x.fecha)});});});
+  return out;
+}
+/* Las preguntas dependen de lo que va contestando: sin pelea no se pregunta por la pelea, y los detalles del baño
+   solo salen si lo hizo. */
+function ppPreguntas(x,r){
+  r=r||{};
+  if(x.parte===2)return[
+    {id:'peso',q:'¿Cuánto pesas ahora?',ayuda:'En ayunas, al despertar.',campos:[{id:'kg2',l:'Tu peso',u:'kg',min:25,max:300}],salta:true},
+    {id:'com',q:'¿Cómo te ha ido con la comida desde la pelea?',ops:PP_COM,salta:true},
+    {id:'ene2',q:'¿Cómo está tu energía?',ops:[1,2,3,4,5].map(v=>[v,String(v)]),num:true,lo:'Muy baja',hi:'Muy buena',salta:true},
+    {id:'ent',q:'¿Tienes ganas de volver a entrenar?',ops:PP_ENT,salta:true},
+    {id:'nota2',q:'¿Algo más que tu coach deba saber?',ops:null,salta:true}];
+  const P=[{id:'est',q:'¿Qué pasó en tu pelea?',ops:PP_EST}],pesaje=r.est!=='cancel',peleo=!r.est||r.est==='peleo';
+  if(pesaje)P.push({id:'pesos',q:peleo?'¿Cuánto pesaste?':'¿Cuánto marcaste en el pesaje?',ayuda:'Déjalo vacío si no lo sabes.',salta:true,campos:[{id:'pes',l:'En el pesaje oficial',u:'kg',min:25,max:300}].concat(peleo?[{id:'pel',l:ppDiaPelea(x)===x.fecha?'Justo antes de pelear':'La mañana de la pelea',u:'kg',min:25,max:300}]:[])});
+  P.push({id:'lev',q:'¿Qué hiciste de verdad para dar el peso?',ayuda:'No hay respuesta mala: con esto tu coach afina la próxima.',filas:PP_LEV,salta:true});
+  if(r.lev&&(r.lev.sud==='si'||r.lev.sud==='medias'))P.push({id:'bano',q:'Tu baño caliente o sauna',ayuda:'Aproximado está bien.',salta:true,campos:[{id:'ron',l:'Rondas',min:1,max:10},{id:'min',l:'Minutos por ronda',u:'min',min:1,max:120},{id:'kgs',l:'Peso que bajaste en total',u:'kg',min:0,max:12}]});
+  P.push({id:'sint',q:'¿Qué sentiste durante el corte?',ayuda:'Marca todo lo que te pasó.',multi:PP_SINT,solo:'nada',salta:true},
+    {id:'dif',q:'¿Qué tan difícil fue el corte?',ops:[1,2,3,4,5].map(v=>[v,String(v)]),num:true,lo:'Fácil',hi:'Durísimo',salta:true});
+  if(pesaje)P.push({id:'recq',q:'¿Qué comiste y bebiste después del pesaje?',ayuda:'Lo principal y cuánto, más o menos.',ops:null,salta:true},
+    {id:'rec',q:'¿Cómo te cayó?',ayuda:'Marca todo lo que te pasó.',multi:PP_REC,solo:'bien',salta:true});
+  if(peleo)P.push({id:'ene',q:'¿Cómo estuvo tu energía en la pelea?',ops:PP_ENE,salta:true});
+  if(peleo&&r.ene==='vacie')P.push({id:'rnd',q:'¿En qué round se te acabó?',ops:[1,2,3,4,5].map(v=>[v,v===5?'5 o más':String(v)]),num:true,salta:true});
+  if(peleo)P.push({id:'res',q:'¿Cómo terminó?',ops:PP_RES,salta:true});
+  P.push({id:'rep',q:'¿Qué repetirías y qué cambiarías?',ops:null,salta:true});
+  return P;
+}
+/* Borrador en el teléfono: son varias preguntas y a media respuesta suele entrar una llamada o cerrarse la app. */
+const ppBorrK=(aid,id)=>'lrc_pp_'+aid+'_'+id;
+function ppBorrLee(aid,id){try{return JSON.parse(localStorage.getItem(ppBorrK(aid,id))||'null');}catch(e){return null;}}
+function ppBorrGuarda(q){try{localStorage.setItem(ppBorrK(q.aid,q.id),JSON.stringify({paso:q.paso,r:q.r}));}catch(e){}}
+function ppBorrQuita(aid,id){try{localStorage.removeItem(ppBorrK(aid,id));}catch(e){}}
+function ppTxt(p,r){
+  if(p.campos)return p.campos.filter(c=>ppNum(r[c.id])!=null).map(c=>(p.campos.length>1?c.l+': ':'')+r[c.id]+(c.u?' '+c.u:'')).join(' · ');
+  if(p.filas)return p.filas.filter(f=>r[p.id]&&r[p.id][f[0]]).map(f=>f[1]+': '+ppLbl(PP_HIZO,r[p.id][f[0]]).toLowerCase()).join(' · ');
+  if(p.multi)return ppLbls(p.multi,r[p.id]).join(', ');
+  const v=r[p.id];if(v==null||v==='')return'';
+  return p.ops?(p.num&&p.id!=='rnd'?v+' de 5':ppLbl(p.ops,v)):String(v);
+}
+function ppGuardar(aid,x,r0){
+  const P=ppPreguntas(x,r0),r={};
+  /* solo lo que se le preguntó: si corrige «peleé» por «se canceló», los pesos de antes no deben quedarse */
+  P.forEach(p=>{(p.campos?p.campos.map(c=>c.id):[p.id]).forEach(id=>{const v=r0[id];if(v!=null&&v!==''&&!(Array.isArray(v)&&!v.length))r[id]=v;});});
+  if(!Object.keys(r).length){toast('Responde al menos una pregunta','err');return false;}
+  const fid=PP_FID+x.parte,k=fid+'|'+x.fecha,logs=formLogs(aid),i=logs.findIndex(q=>q.k===k),hoy=todayISO();
+  const e={k,formId:fid,period:x.fecha,date:i>=0?logs[i].date:hoy,title:x.parte===1?'Después de la pelea':'Una semana después de la pelea',r,
+    items:P.map(p=>({id:p.id,t:'text',q:p.q,v:ppTxt(p,r)})),at:Date.now()};
+  if(i>=0)logs[i]=e;else logs.push(e);logs.sort((a,b)=>a.date<b.date?-1:1);
+  const auid=_athleteUidByAppId[aid];
+  if(auid&&_supabaseUser)outboxAdd('form','form_logs',k,'athlete_uid,form_id,period',{athlete_uid:auid,coach_uid:_coachUid,form_id:fid,period:x.fecha,date:e.date,data:e,updated_at:new Date().toISOString()},e);
+  ppBorrQuita(aid,x.id);saveStateCola();toast('Respuestas enviadas a tu coach');return true;
+}
+/* ---- coach: lo planeado contra lo que pasó ---- */
+const _ppEdit={};
+/* La pelea que toca revisar: la más reciente que ya pasó, hasta 30 días después. */
+function ppPeleaCoach(aid){
+  const c=(athData(aid).profile||{}).comp,hoy=todayISO();if(!c)return null;
+  return[+c.lim>0?c:null,c.ant].filter(x=>x&&x.fecha&&x.fecha<hoy&&daysBetweenISO(x.fecha,hoy)<=30).sort((a,b)=>a.fecha<b.fecha?1:-1)[0]||null;
+}
+/* El plan se vuelve a calcular con sus pesajes HASTA el D-7: con los de hoy, el rebote de después de pelear se leería
+   como su ritmo de dieta y el peso esperado saldría absurdo. */
+function ppPlan(aid,c){
+  const w=(athData(aid).logs.weight||[]).filter(x=>x&&x.kg!=null&&x.date<=c.fecha).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const d7=addDaysISO(c.fecha,-7);if(!COMP_FW_WIN[c.tipo]||!w.length||w[w.length-1].date<addDaysISO(d7,-7))return null;
+  const cur=compFwTend(w,d7);if(cur==null)return null;
+  const r7=compRate7(w,d7,cur)||{pct:0};
+  return compFwCalc(aid,{c,lim:+c.lim,mar:compMargen(c),w,ult:w[w.length-1],cur,urg:true,r7});
+}
+function ppFilas(c,R){
+  const on=compFwOn(c),ds=compFwDos(c),r=R||{},lev=r.lev||{};
+  const dos={cho:(ds.choG!=null?Math.round(ds.choG)+' g/día':'2-3 g/kg')+' desde el '+fmtDate(ds.choD),fib:'menos de '+ds.fibG+' g desde el '+fmtDate(ds.fibD),na:'2.3 g',wl:'100 ml/kg por 3 días',liq:'15 ml/kg',sud:plural(ds.rondas,'ronda','rondas')};
+  return PP_LEV.map(l=>{
+    const k=l[0],pl=compLevOn(on,k),h=lev[k]||'';if(!pl&&(!h||h==='no'))return null;
+    const st=!h?['','Sin respuesta']:pl?(h==='si'&&k==='sud'&&ppNum(r.ron)!=null&&+r.ron!==ds.rondas?['orange',(+r.ron>ds.rondas?'Más':'Menos')+' rondas que el plan']:h==='si'?['green','Como se planeó']:h==='medias'?['orange','A medias']:['orange','No lo hizo']):['orange','No estaba en el plan'];
+    const bano=k==='sud'&&(h==='si'||h==='medias')?[ppNum(r.ron)!=null?plural(+r.ron,'ronda','rondas'):'',ppNum(r.min)!=null?r.min+' min cada una':'',ppNum(r.kgs)!=null?'bajó '+fx2(+r.kgs)+' kg':''].filter(Boolean).join(', '):'';
+    return{lbl:COMP_FW_LEV[k],plan:pl?dos[k]:'No',hizo:h?ppLbl(PP_HIZO,h)+(bano?': '+bano:''):'—',st};}).filter(Boolean);
+}
+function ppCard(aid){
+  const c=ppPeleaCoach(aid);if(!c)return'';
+  const a1=ppResp(aid,1,c.fecha),a2=ppResp(aid,2,c.fecha),r=(a1&&a1.r)||{},r2=(a2&&a2.r)||{},h=(((athData(aid).profile.comp||{}).hist)||[]).find(x=>x.fecha===c.fecha)||null;
+  if(r.est==='cancel')return'<div class="card mb16 pp"><h3>Después de la pelea <span class="hint">pesaje del '+fmtDate(c.fecha)+'</span></h3><p class="tiny">Respondió que se canceló antes del pesaje.'+(r.rep?' «'+esc(r.rep)+'»':'')+'</p></div>';
+  const f=ppPlan(aid,c),dia=iso=>(athData(aid).logs.weight||[]).filter(x=>x.date===iso).slice(-1)[0];
+  const ofi=dia(c.fecha),pes=h?h.pesaje:ppNum(r.pes)!=null?+r.pes:ofi?+ofi.kg:null,pel=h?h.pelea:ppNum(r.pel);
+  const w0=h&&h.w0!=null?h.w0:f?f.w0:null,baj=w0!=null&&pes!=null?w0-pes:null,rec=pes!=null&&pel!=null?pel-pes:null;
+  const kgr=ppNum(r.kgs)!=null&&+r.kgs>0&&+r.ron>0?+r.kgs/+r.ron:null;
+  const kv=[
+    f?['Esperado en el pesaje',Math.abs(f.pesHi-f.pesLo)<0.05?fx2(f.pesLo)+' kg':fx2(f.pesLo)+'-'+fx2(f.pesHi)+' kg']:null,
+    pes!=null?['Marcó',fx2(pes)+' kg','límite '+fx2(+c.lim)+' kg'+(pes>+c.lim+0.001?': no lo dio':'')]:null,
+    baj!=null?['Bajó en la semana',fx2(baj)+' kg',(baj/w0*100).toFixed(1)+' % de su peso']:null,
+    rec!=null?['Recuperó para pelear',(rec<0?'−':'')+fx2(Math.abs(rec))+' kg',baj>0&&rec>0?Math.round(rec/baj*100)+' % de lo que bajó':'']:null,
+    kgr?['Cada ronda de baño',kgr.toFixed(2)+' kg',w0?'el plan contaba '+COMP_FW_RONDA.map(v=>(v*w0/100).toFixed(2)).join('-')+' kg':'']:null,
+    ppNum(r2.kg2)!=null?['Una semana después',fx2(+r2.kg2)+' kg',pes!=null?fx2(Math.abs(+r2.kg2-pes))+' kg '+(+r2.kg2>=pes?'sobre':'bajo')+' el pesaje':'']:null].filter(Boolean);
+  const F=ppFilas(c,a1?r:null);
+  const tabla=F.length?'<div class="tblwrap mt8"><table class="tbl pp-t"><thead><tr><th>Estrategia</th>'+(a1?'<th>Cómo quedó</th>':'')+'<th>Plan</th><th>Lo que hizo</th></tr></thead><tbody>'+F.map(x=>'<tr><td class="exname">'+esc(x.lbl)+'</td>'+(a1?'<td><span class="badge '+x.st[0]+'">'+x.st[1]+'</span></td>':'')+'<td>'+esc(x.plan)+'</td><td>'+esc(x.hizo)+'</td></tr>').join('')+'</tbody></table></div>':'';
+  /* señales de salud: la app avisa, no diagnostica */
+  const al=[];
+  const grave=['desmayo','palp'].filter(k=>(r.sint||[]).indexOf(k)>=0);
+  if(grave.length)al.push('Reportó '+(grave.length===2?'desmayo o casi desmayo y palpitaciones':grave[0]==='desmayo'?'que se desmayó o casi':'palpitaciones')+' durante el corte. Habla con esta persona y considera que la vea un médico antes de repetirlo.');
+  if(r2.com==='control')al.push('Dice que perdió el control al comer después de la pelea. Vale la pena hablarlo pronto.');
+  const li=(t,v)=>v?'<li><b>'+t+':</b> '+esc(v)+'</li>':'';
+  const sint=ppLbls(PP_SINT,r.sint).join(', '),rec1=ppLbls(PP_REC,r.rec).join(', ');
+  const cuerpo=a1?'<ul class="pp-l">'+li('Qué pasó',[ppLbl(PP_EST,r.est),ppLbl(PP_RES,r.res)].filter(Boolean).join('. '))+li('En el corte',[sint,r.dif?'dificultad '+r.dif+' de 5':''].filter(Boolean).join(' · '))+li('Después del pesaje',r.recq)+li('Cómo le cayó',rec1)+
+    li('Energía en la pelea',ppLbl(PP_ENE,r.ene)+(r.rnd?', en el round '+(r.rnd>=5?'5 o más':r.rnd):''))+li('Repetiría y cambiaría',r.rep)+
+    (a2?li('Una semana después',[r2.com?'comida: '+ppLbl(PP_COM,r2.com).toLowerCase():'',r2.ene2?'energía '+r2.ene2+' de 5':'',r2.ent?'ganas de entrenar: '+ppLbl(PP_ENT,r2.ent).toLowerCase():'',r2.nota2].filter(Boolean).join(' · ')):'')+'</ul>':'';
+  const espera=daysBetweenISO(ppDiaPelea(c),todayISO()),p1=espera<PP_DIAS[1][0]?'El cuestionario le aparece en «Hoy» desde el día siguiente a su pelea.':espera<=PP_DIAS[1][1]?'Todavía no contesta. Le aparece en «Hoy» hasta el '+fmtDate(addDaysISO(ppDiaPelea(c),PP_DIAS[1][1]))+'.':'No contestó el cuestionario.';
+  const edita=!h||_ppEdit[aid]===c.fecha,v=x=>x==null?'':esc(String(x));
+  const form=edita?'<h4 class="mg-h mt16">'+(a1?'Confirma sus pesos':'¿Cómo salió el corte?')+'</h4><p class="tiny mb8">Quedan guardados para planear su siguiente corte con sus propios números.</p>'+
+    '<div class="frow3"><div><label for="fw_pes">Peso en el pesaje oficial (kg)</label><input id="fw_pes" type="number" step="0.1" value="'+v(pes)+'"></div>'+
+    '<div><label for="fw_pel">Peso el día de la pelea (kg)</label><input id="fw_pel" type="number" step="0.1" value="'+v(pel)+'"></div>'+
+    '<div><label for="fw_nota">Tu nota</label><input id="fw_nota" placeholder="Ej. la próxima, empezar la fibra antes" value="'+v(h&&h.nota)+'"></div></div>'+
+    '<div class="u-tr"><button class="btn btn-p btn-sm" data-act="fw-cerrar" data-aid="'+aid+'" data-fecha="'+c.fecha+'"'+(f?' data-w0="'+f.w0.toFixed(2)+'" data-plan="'+(f.w0-f.lim).toFixed(2)+'"':'')+'>Guardar resultado</button></div>'
+    :(h.nota?'<p class="tiny mt8"><b>Tu nota:</b> '+esc(h.nota)+'</p>':'')+'<div class="u-tr"><button class="btn btn-g btn-sm" data-act="pp-edita" data-aid="'+aid+'" data-fecha="'+c.fecha+'">Corregir pesos</button></div>';
+  return'<div class="card mb16 pp"><h3>Después de la pelea <span class="hint">pesaje del '+fmtDate(c.fecha)+' · '+(a1?'contestó el '+fmtDate(a1.date):'sin respuesta')+(h?' · guardado':'')+'</span></h3>'+
+    (a1?'':'<p class="tiny">'+p1+'</p>')+al.map(t=>'<div class="notebox u-bl-orange mb8">'+esc(t)+'</div>').join('')+
+    (kv.length?'<div class="cmp-kv">'+kv.map(x=>'<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b>'+(x[2]?'<span>'+esc(x[2])+'</span>':'')+'</div>').join('')+'</div>':'')+tabla+cuerpo+form+'</div>';
+}
+Object.assign(ACTIONS,{
+  'pp-edita':el=>{_ppEdit[el.dataset.aid]=el.dataset.fecha;render();},
+  'pp-corregir':el=>{const aid=getSession().userId,x=ppToca(aid).find(y=>y.id===el.dataset.id);if(!x||!x.resp)return;
+    _hySel={id:x.id};_hyQ={aid,id:x.id,paso:0,re:1,r:JSON.parse(JSON.stringify(x.resp.r||{}))};render();hyArriba();}
+});
 /* ===== Cierre de cambios antes del pesaje (2026-12-08, Luis) =====
    Solo peleadores: atletas con límite y fecha de pesaje en profile.comp. Un cambio de comida que en calorías parece
    igual mueve la fibra, la sal y los carbohidratos, y eso se ve en la báscula; en la semana de pelea, además, el
@@ -18234,6 +18437,25 @@ function pgmCoachCampos(p){
 function pgmLlamadaCampos(p){
   const ll=p.llamada||{};
   return'<div class="frow3"><div><label for="f_llf">Próxima videollamada</label><input id="f_llf" type="date" value="'+esc(ll.f||'')+'"></div><div><label for="f_llh">Hora</label><input id="f_llh" type="time" value="'+esc(ll.h||'')+'"></div><div><label for="f_lll">Link de la llamada (opcional)</label><input id="f_lll" value="'+esc(ll.link||'')+'" placeholder="meet.google.com/…"></div></div>';
+}
+/* Método y fecha del % de grasa (2026-12-31): Luis trabaja en línea y el dato le llega por bioimpedancia, a veces por
+   pliegues o DEXA. Sin saber de dónde salió y cuándo, una masa libre de grasa no se puede comparar ni usar para la
+   disponibilidad energética. El margen solo se dice para bioimpedancia, que es para la que hay cifra (Ramos 2022 y
+   Matias 2023: 3-4.5 kg contra DXA). Vive en profile.bfInfo {m,f}; si cambia el % sin decir método, se borra. */
+const BF_MET=[['bia','Bioimpedancia'],['plg','Pliegues'],['dxa','DEXA'],['est','Estimado a ojo o por medidas']];
+function bfCampos(p,lw,w){
+  /* el peso es el de cuando se midió (±7 días), no el último: después de un corte el último trae agua de menos y
+     la masa libre de grasa saldría baja sin haber cambiado */
+  const b=p.bfInfo||{},cer=b.f?(w||[]).filter(x=>x&&x.kg!=null&&Math.abs(daysBetweenISO(b.f,x.date))<=7).sort((x,y)=>Math.abs(daysBetweenISO(b.f,x.date))-Math.abs(daysBetweenISO(b.f,y.date)))[0]:null;
+  const pw=cer||lw,mlg=p.bodyFat>0&&pw?pw.kg*(1-p.bodyFat/100):null;
+  return'<div class="frow2"><div><label for="f_bfm">Cómo se midió la grasa</label><select id="f_bfm"><option value="">Sin dato</option>'+BF_MET.map(o=>'<option value="'+o[0]+'"'+(b.m===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></div><div><label for="f_bff">Fecha de la medición</label><input id="f_bff" type="date" max="'+todayISO()+'" value="'+esc(b.f||'')+'"></div></div>'+
+    (mlg?'<p class="tiny" style="margin:-6px 0 12px">Masa libre de grasa: <b>'+fx2(mlg)+' kg</b> con su peso del '+fmtDate(pw.date)+(b.m==='bia'?', con un margen de unos 4 kg por ser bioimpedancia':'')+'.'+(b.m&&b.f?'':' Anota cómo y cuándo se midió para poder compararla después.')+'</p>':'');
+}
+function bfGuardar(p){
+  const v=num('f_bf')||null,m=val('f_bfm')||'',f=val('f_bff')||'',b=p.bfInfo||{};
+  const igual=m===(b.m||'')&&f===(b.f||''),cambio=v!==(p.bodyFat||null);p.bodyFat=v;
+  /* cambió el % pero no lo demás: lo anotado era de la medición anterior */
+  if(!v||(!m&&!f)||(cambio&&igual&&(b.m||b.f)))delete p.bfInfo;else p.bfInfo={m,f};
 }
 function compFwSave(aid,fn){const p=athData(aid).profile;if(!p.comp)return;p.comp=Object.assign({},p.comp);fn(p.comp);saveState();render();}
 function compCard(aid){
