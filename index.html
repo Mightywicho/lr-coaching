@@ -4640,13 +4640,18 @@ function suppSyncMeal(aid,s,quitar){
 function suppVigente(s,date){return !s.until||date<=s.until;}
 function suppEnDia(s,dia){return !s.freq||s.freq==='diario'||s.freq===dia;}
 /* Solo lectura (nunca todayNutriEntry al pintar: crearía la entrada de hoy). */
-function suppHoyEntry(aid){return (athData(aid).logs.nutrition||[]).find(x=>x&&x.date===todayISO())||null;}
-function suppDiaHoy(aid){const e=suppHoyEntry(aid);if(e&&e.supps&&e.supps.dia)return e.supps.dia;return athPlanOf(aid).type==='off'?'rest':'train';}
-function suppsHoy(aid){const t=todayISO(),dia=suppDiaHoy(aid);return (nutriOf(aid).supplements||[]).filter(s=>suppVigente(s,t)&&suppEnDia(s,dia));}
-function suppDoneHoy(aid){const e=suppHoyEntry(aid);return (e&&e.supps&&Array.isArray(e.supps.done))?e.supps.done:[];}
-/* Macros de los AISLADOS que el atleta marcó hoy: se suman a lo consumido (consumedToday). */
-function suppTakenMac(aid){const done=suppDoneHoy(aid),t={p:0,c:0,f:0};
-  suppsHoy(aid).forEach(s=>{if(s.where||done.indexOf(s.id)<0)return;const m=suppMac(s);if(m){t.p+=m.p;t.c+=m.c;t.f+=m.f;}});
+/* ⚠ Todas estas llevan fecha desde 2026-12-31; sin ella siguen siendo «hoy», como se llamaban antes.
+   Estaban clavadas en todayISO() aunque `supps.done` se guarda en la entrada de CADA día, así que los
+   aislados solo sumaban kcal el mismo día en que se marcaban: el historial y la revisión semanal veían
+   el día de ayer sin ellos (visto el 2026-12-26 y otra vez el 2026-12-31: ayer 0 kcal, hoy 126 con la
+   misma marca). Al leer un día pasado también manda su `supps.dia`, no el tipo del plan de hoy. */
+function suppHoyEntry(aid,iso){const f=iso||todayISO();return (athData(aid).logs.nutrition||[]).find(x=>x&&x.date===f)||null;}
+function suppDiaHoy(aid,iso){const e=suppHoyEntry(aid,iso);if(e&&e.supps&&e.supps.dia)return e.supps.dia;const p=iso?dxPlanFor(aid,iso):athPlanOf(aid);return p&&p.type==='off'?'rest':'train';}
+function suppsHoy(aid,iso){const t=iso||todayISO(),dia=suppDiaHoy(aid,t);return (nutriOf(aid).supplements||[]).filter(s=>suppVigente(s,t)&&suppEnDia(s,dia));}
+function suppDoneHoy(aid,iso){const e=suppHoyEntry(aid,iso);return (e&&e.supps&&Array.isArray(e.supps.done))?e.supps.done:[];}
+/* Macros de los AISLADOS que el atleta marcó ese día: se suman a lo consumido (consumedFor). */
+function suppTakenMac(aid,iso){const f=iso||todayISO(),done=suppDoneHoy(aid,f),t={p:0,c:0,f:0};
+  suppsHoy(aid,f).forEach(s=>{if(s.where||done.indexOf(s.id)<0)return;const m=suppMac(s);if(m){t.p+=m.p;t.c+=m.c;t.f+=m.f;}});
   t.p=+t.p.toFixed(1);t.c=+t.c.toFixed(1);t.f=+t.f.toFixed(1);t.kcal=Math.round(t.p*4+t.c*4+t.f*9);return t;}
 /* Línea bajo las barras del plan del coach: lo que suman los aislados ese tipo de día. */
 function suppAislLine(aid,plan,tot){
@@ -5935,7 +5940,7 @@ function doneMealsMacrosFor(aid,iso,plan){
     if(mt){t.p+=mt.p;t.c+=mt.c;t.f+=mt.f;}});
   t.p=+t.p.toFixed(1);t.c=+t.c.toFixed(1);t.f=+t.f.toFixed(1);t.kcal=Math.round(t.p*4+t.c*4+t.f*9);return t;}
 /* Suplementos aislados marcados: solo se saben para hoy (suppsHoy depende del día de entreno/descanso elegido hoy). */
-function consumedFor(aid,iso){const a=doneMealsMacrosFor(aid,iso),b=intakeForDate(aid,iso),sp=iso===todayISO()?suppTakenMac(aid):{p:0,c:0,f:0};const t={p:+(a.p+b.p+sp.p).toFixed(1),c:+(a.c+b.c+sp.c).toFixed(1),f:+(a.f+b.f+sp.f).toFixed(1)};t.kcal=Math.round(t.p*4+t.c*4+t.f*9);return t;}
+function consumedFor(aid,iso){const a=doneMealsMacrosFor(aid,iso),b=intakeForDate(aid,iso),sp=suppTakenMac(aid,iso);const t={p:+(a.p+b.p+sp.p).toFixed(1),c:+(a.c+b.c+sp.c).toFixed(1),f:+(a.f+b.f+sp.f).toFixed(1)};t.kcal=Math.round(t.p*4+t.c*4+t.f*9);return t;}
 function consumedToday(aid){return consumedFor(aid,todayISO());}
 /* La adherencia la elige el atleta al «Cerrar el día» (Luis, 2026-11-03). Mientras no la elija, la app la sigue
    calculando con lo marcado, para que el coach no se quede con huecos; una vez elegida (adhManual, columna
@@ -8306,6 +8311,16 @@ function refDirOf(aid){
 function refDep(aid,dir){const g=deporteGrupo(aid);return g?REF_DEP[g][String(dir)]:null;}
 /* en la semana de pelea los carbos bajan a propósito: manda el protocolo y estos mínimos no aplican */
 function refSemPelea(aid){const c=((athData(aid)||{}).profile||{}).comp;if(!c||!c.fecha)return false;const d=daysBetweenISO(todayISO(),c.fecha);return d>=0&&d<=7;}
+/* ⚠ Ventana del corte (2026-12-31): del D-7 al D+7 de cada pesaje, el de ahora y los del historial. Dentro de
+   ella el peso lo mueven el agua del corte y la recuperación de después, no el plan: la revisión semanal
+   comparaba esas semanas como cualquier otra y salía «baja 150 kcal» justo después del pesaje (por el rebote,
+   +5.5 %/sem) y «sube 150 kcal» en la propia semana de pelea (−2.7 %/sem). Quien juzgue una semana por el peso
+   tiene que preguntar antes si cae aquí. */
+const COMP_CORTE_DIAS=7;
+function compCortes(aid){const c=((athData(aid)||{}).profile||{}).comp;if(!c)return[];
+  const f=[c.fecha].concat((c.hist||[]).map(h=>h&&h.fecha),[(c.ant||{}).fecha]);
+  return f.filter(x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x));}
+function compCorteEn(aid,a,b){return compCortes(aid).some(f=>a<=addDaysISO(f,COMP_CORTE_DIAS)&&b>=addDaysISO(f,-COMP_CORTE_DIAS));}
 const refN=x=>String(+(+x).toFixed(2));
 const refRng=(o,u)=>o.hi==null?'mín. '+refN(o.lo)+u:refN(o.lo)+'–'+refN(o.hi)+u;
 /* aviso corto cuando los carbohidratos quedan bajo el mínimo de su deporte; '' si no toca */
@@ -10733,6 +10748,8 @@ Object.assign(ACTIONS,{
     const aid=el.dataset.aid,c=athData(aid).profile.comp;if(!c)return;
     const g=id=>{if(!val(id))return null;const v=num(id);return(v>=0&&v<=800)?v:NaN;};
     const chog=g('fwd_chog'),fibg=g('fwd_fibg'),chod=val('fwd_chod'),fibd=val('fwd_fibd'),wl=val('fwd_wl'),ron=+val('fwd_ron')||2;
+    /* se capturan como día del calendario y se guardan como días antes del pesaje (ver compFwDia) */
+    const dias=d=>d?daysBetweenISO(d,c.fecha):null;
     if(Number.isNaN(chog)){toast('Los carbos van de 0 a 800 g al día','err','fwd_chog');return;}
     if(Number.isNaN(fibg)||fibg>60){toast('La fibra va de 0 a 60 g al día','err','fwd_fibg');return;}
     const malF=d=>d&&(d>=c.fecha||d<addDaysISO(c.fecha,-21));
@@ -10740,7 +10757,7 @@ Object.assign(ACTIONS,{
     if(malF(fibd)){toast('La fibra tiene que empezar antes del pesaje (máximo 21 días antes)','err','fwd_fibd');return;}
     _compFwDosAb[aid]=1;
     compFwSave(aid,c=>{const on=Object.assign({},compFwOn(c)),fw=Object.assign({},c.fw);
-      fw.cho={g:chog,desde:chod||null};fw.fib={g:fibg,desde:fibd||null};fw.sud={rondas:Math.min(3,Math.max(1,ron))};
+      fw.cho={g:chog,d:dias(chod)};fw.fib={g:fibg,d:dias(fibd)};fw.sud={rondas:Math.min(3,Math.max(1,ron))};
       if(wl==='si'){on.wl=1;delete fw.wlDec;}else if(wl==='dec'){delete on.wl;fw.wlDec=1;}else{delete on.wl;delete fw.wlDec;}
       fw.on=on;c.fw=fw;});
     toast('Dosis guardadas');
@@ -13608,7 +13625,7 @@ function nsDatos(aid,wk){
     dias.push({iso,fut:iso>hoy,has,adh:has&&e&&e.adherence!=null?+e.adherence:null,cmt:(e&&e.comment)||''});}
   const dW=new Set((d.logs.weight||[]).filter(w=>w&&w.date>=wk&&w.date<=to).map(w=>w.date)).size;
   const ws=weightWeeksStatus(aid).weeks.find(w=>w.week===wk)||null;
-  return{wk,to,dias,dN,dW,adh:na?+(sa/na).toFixed(1):null,c,ws,ci:nsResp(aid,wk)};}
+  return{wk,to,dias,dN,dW,adh:na?+(sa/na).toFixed(1):null,c,ws,ci:nsResp(aid,wk),corte:compCorteEn(aid,wk,to)};}
 /* Qué hacer con la semana. Primero si los datos alcanzan (Carbon: con registro parcial no se ajusta); luego el
    peso de esa semana contra la anterior con el objetivo que tenía entonces (weightWeeksStatus) y la adherencia. */
 function nsSugerencia(D){
@@ -13620,6 +13637,8 @@ function nsSugerencia(D){
   if(falta.length)return{k:'falta',txt:'Sin sugerencia de ajuste: '+falta.join(', ')+'. Con datos parciales el peso no dice si el plan funciona.'};
   const w=D.ws;
   if(!w||w.st==='none'||w.st==='start'||w.pct==null)return{k:'falta',txt:'Sin sugerencia de ajuste: falta la semana anterior con pesajes para comparar.'};
+  /* el corte y el rebote de después no son el plan: ver compCorteEn */
+  if(D.corte)return{k:'falta',txt:'Sin sugerencia de ajuste: esa semana cae en el corte de peso ('+rtPct(w.pct)+' %/sem contra la anterior). Entre el D-7 y la semana de después del pesaje el peso lo mueven el agua y la recuperación, no las calorías del plan.'};
   if(w.st==='ok')return{k:'ok',txt:'Va en ritmo ('+rtPct(w.pct)+' %/sem contra la semana anterior): mantener el plan.'};
   if(D.adh!=null&&D.adh<3.5&&ci!=='nada_ok')return{k:'cumpl',txt:'El peso no va en ritmo ('+rtPct(w.pct)+' %/sem), pero la adherencia fue baja ('+D.adh+'/5): primero el cumplimiento, antes de tocar calorías.'};
   const tg=w.tgt||{},sube=tg.dir<0?w.st==='fast':tg.dir>0?w.st!=='fast':w.pct<0;
@@ -16917,10 +16936,11 @@ const RATE_TARGET={
 function _mean(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null;}
 function weightStats(aid,days){
   days=days||28;
-  const w=athData(aid).logs.weight.slice().sort((a,b)=>a.date<b.date?-1:1);
+  const w=(athData(aid).logs.weight||[]).filter(x=>x&&x.date&&x.kg!=null).slice().sort((a,b)=>a.date<b.date?-1:1);
   if(w.length<2)return null;
   const cutoff=daysAgoISO(days);
-  let pts=w.filter(x=>x.date>=cutoff);
+  /* sin kg no hay punto: un null se colaba en la regresión y dejaba kgWk en NaN, que luego se imprimía tal cual */
+  let pts=w.filter(x=>x&&x.date>=cutoff&&x.kg!=null);
   if(pts.length<2)pts=w.slice(-2);
   const t0=Date.parse(pts[0].date);
   const xs=pts.map(p=>(Date.parse(p.date)-t0)/86400000), ys=pts.map(p=>p.kg);
@@ -17113,7 +17133,9 @@ function weightWeeksStatus(aid){
   });
   const nut=(athData(aid).logs.nutrition||[]).filter(x=>x&&x.date&&x.adherence!=null);
   const adhIn=(a,b)=>{const l=nut.filter(x=>x.date>=a&&x.date<=b);return l.length?l.reduce((q,x)=>q+(+x.adherence),0)/l.length:null;};
-  weeks.forEach(w=>{w.adh=adhIn(w.week,addDaysISO(w.week,6));});
+  /* una semana de corte (o la de después) no es una semana del plan: se marca para que ni el estancamiento ni
+     el semáforo la lean como si lo fuera (ver compCorteEn, 2026-12-31) */
+  weeks.forEach(w=>{w.adh=adhIn(w.week,addDaysISO(w.week,6));w.corte=compCorteEn(aid,w.week,addDaysISO(w.week,6));});
   const all=(athData(aid).logs.weight||[]).filter(x=>x&&x.date&&x.kg!=null);
   /* %/sem de la recta de los pesajes entre a y b (incluidos); null si hay pocos o no cubren el tramo */
   /* desde 2026-12-07 devuelve también el margen al 90 % (ver weightVerdict) */
@@ -17122,7 +17144,7 @@ function weightWeeksStatus(aid){
     if(Math.max(...xs)-Math.min(...xs)<(daysBetweenISO(a,b)*0.6))return null;
     const o=wvOls(xs,ys);if(!o)return null;const k7=7/o.my*100;return{pct:o.b*k7,hw:wvT90(o.n-2)*o.se*k7};};
   /* ventana de 3 semanas que termina en cada semana: lenta si avanza < 0,2 %/sem hacia el objetivo */
-  const win=weeks.map(w=>{if(w.st==='none'||w.st==='start')return false;const tgt=w.tgt;if(!tgt||tgt.dir===0)return false;
+  const win=weeks.map(w=>{if(w.st==='none'||w.st==='start'||w.corte)return false;const tgt=w.tgt;if(!tgt||tgt.dir===0)return false;
     /* estancada solo si TODO el margen queda por debajo del umbral (avanza menos con 90 % de seguridad) */
     const sp=slopePct(addDaysISO(w.week,-14),addDaysISO(w.week,6),6);return !!sp&&Math.max(tgt.dir*(sp.pct-sp.hw),tgt.dir*(sp.pct+sp.hw))<stallThr(tgt);});
   const stalls=[];
@@ -17417,6 +17439,8 @@ const COMP_PESAJE={
   h36:{lbl:'De 24 a 36 h',ej:'boxeo, muay thai y MMA profesional',rng:'4-6 %',sudor:6}
 };
 const COMP_RITMO={ok:0.7,max:1.0};
+/* días desde el último pesaje a partir de los cuales la tarjeta avisa de que habla con datos viejos (ver compCalc) */
+const COMP_PESO_VIEJO=10;
 function compMargen(c){
   if(c&&c.mar!=null&&c.mar!==''&&!isNaN(+c.mar))return +c.mar;
   const t=COMP_PESAJE[c&&c.tipo];return t?t.sudor:0;
@@ -17442,11 +17466,27 @@ function compCalc(aid){
   /* con fecha tentativa todo el cálculo usa la fecha efectiva; el texto sale de compFechaTxt */
   const c=compAprox(c0)?Object.assign({},c0,{fecha:compFechaEf(c0)}):c0;
   const lim=+c.lim,mar=compMargen(c),meta=lim*(1+mar/100),hoy=todayISO();
-  const dias=daysBetweenISO(hoy,c.fecha),r=weightRecords(aid);
-  const base={c,c0,aprox:compAprox(c0),lim,mar,meta,dias,tp:COMP_PESAJE[c.tipo]||null};
-  if(!r)return Object.assign(base,{sinPeso:true});
+  const dias=daysBetweenISO(hoy,c.fecha);
   /* «tendencia» = media de los pesajes de la última semana, la misma que muestra la gráfica de evolución */
-  const w=d.logs.weight.slice().sort((a,b)=>a.date<b.date?-1:1),ult=w[w.length-1];
+  let r=weightRecords(aid),w=(d.logs.weight||[]).filter(x=>x&&x.date&&x.kg!=null).slice().sort((a,b)=>a.date<b.date?-1:1),soloFicha=false;
+  if(!r){
+    /* ⚠ Peso de la ficha sin filas en weight_logs (2026-12-31): setCoachWeight lo escribe en las dos partes, pero
+       mientras el atleta no tenga cuenta la fila no se sube (y stateForCloud vacía logs), así que al recargar queda
+       solo profile.weightKg. La tarjeta decía «Sin pesajes» con el peso capturado a la vista en el perfil, mientras
+       la franja del atleta (lastWeight) sí calculaba lo que le falta. Aquí vale como un pesaje, uno solo: sin dos
+       puntos no hay tendencia ni proyección, y así se dice. */
+    const lw=lastWeight(aid);
+    if(lw&&+lw.kg>0){soloFicha=true;const pt={date:lw.date||hoy,kg:+lw.kg};w=[pt];r={first:pt,min:pt,max:pt,start:pt.kg,now:pt.kg,n:1,month:null};}
+  }
+  const base={c,c0,aprox:compAprox(c0),lim,mar,meta,dias,tp:COMP_PESAJE[c.tipo]||null};
+  if(!r||!w.length)return Object.assign(base,{sinPeso:true});
+  const ult=w[w.length-1];
+  /* ⚠ Qué tan viejo es el peso con el que se habla (2026-12-31). Todo lo de esta tarjeta —la distancia a la
+     categoría, «Necesita», «Lleva» y la proyección— sale del último pesaje y de la media de los 7 días ANTERIORES
+     A ÉL, no de hoy: si el atleta deja de pesarse, los números se congelan y nada lo decía (es lo que Luis veía
+     como «la distancia y la tasa no se actualizan»). Pasados COMP_PESO_VIEJO días se dice en pantalla y se deja de
+     proyectar: una recta de hace tres semanas no sabe lo que pasó después. */
+  const diasPeso=daysBetweenISO(ult.date,hoy),pesoViejo=diasPeso>COMP_PESO_VIEJO;
   const cur=r.now,over=cur-lim,overPct=over/lim*100,wks=Math.max(dias,1)/7;
   const need=Math.max(cur-meta,0)/wks,needPct=need/cur*100;
   const st=weightStats(aid,28),okR=!!(st&&st.ok);
@@ -17456,7 +17496,7 @@ function compCalc(aid){
      de los últimos 7 días, que se recalcula sola con cada pesaje (si se frena, la proyección también) */
   const r7=compRate7(w,ult.date,cur),urg=c.urg===true&&!!r7;
   const prov=!urg&&okR&&daysBetweenISO(w[0].date,ult.date)<14;
-  const proj=dias>0?(urg?(compFwTend(w,ult.date)||cur)-r7.kgDia*Math.max(0,daysBetweenISO(ult.date,c.fecha)):(okR&&!prov?cur+st.kgWk*wks:null)):null;
+  const proj=dias>0&&!pesoViejo?(urg?(compFwTend(w,ult.date)||cur)-r7.kgDia*Math.max(0,daysBetweenISO(ult.date,c.fecha)):(okR&&!prov?cur+st.kgWk*wks:null)):null;
   let est;
   /* ritmo máximo por atleta (2026-12-11, fase B): c.rmax, 1 %/sem por defecto; verde hasta el 70 % de ese tope,
      la misma proporción que 0.7/1 de la guía. El mapa de corte usa el mismo tope (compMapaGen). */
@@ -17471,6 +17511,8 @@ function compCalc(aid){
     else est.why+=' A su ritmo actual no llega: se quedaría '+(proj-meta).toFixed(1)+' kg por encima de lo que puede bajar con agua.';
   }
   if(prov)est.why+=' Su ritmo sale de menos de 2 semanas de pesajes y todavía incluye agua del arranque, por eso aún no se proyecta.';
+  if(soloFicha)est.why+=' Es el peso que capturaste en su ficha, un solo dato: con un segundo pesaje sale el ritmo y la proyección.';
+  else if(pesoViejo&&dias>=0)est.why+=' Ojo: su último pesaje es de hace '+plural(diasPeso,'día','días')+', así que estos números son de entonces y no se proyecta hasta que vuelva a pesarse.';
   if(overPct>15&&dias>56)est.why+=' Está más de 15 % arriba: la guía sugiere no pasar de 12-15 % sobre la categoría fuera del campamento.';
   if(urg&&dias>=0&&cur>meta){
     const ok=proj!=null&&proj<=meta;
@@ -17478,7 +17520,7 @@ function compCalc(aid){
   }
   /* sugerir urgencia (Luis confirma): pocas semanas y un ritmo, necesario o real, por encima de lo que pide la guía */
   const sugUrg=c.urg==null&&!!r7&&dias>=0&&dias<=28&&cur>meta&&(needPct>COMP_RITMO.max||r7.pct>COMP_RITMO.max);
-  return Object.assign(base,{cur,over,overPct,wks,need,needPct,st,okR,prov,proj,est,w,ult,r7,urg,sugUrg,urgSinDatos:c.urg===true&&!r7});
+  return Object.assign(base,{cur,over,overPct,wks,need,needPct,st,okR,prov,proj,est,w,ult,r7,urg,sugUrg,urgSinDatos:c.urg===true&&!r7,diasPeso,pesoViejo,soloFicha});
 }
 /* ritmo de los últimos 7 días: recta de 3+ pesajes que abarquen 3+ días; kgDia>0 = bajando */
 function compRate7(w,iso,cur){
@@ -17683,6 +17725,9 @@ function protoDia(pr,f,fecha,tipo,hora){
 }
 function protoRango(pr,fecha,tipo,hora){const fs=(pr.pasos||[]).map(p=>protoFecha(p,fecha,tipo,hora).f).sort();return fs.length?{ini:fs[0],fin:fs[fs.length-1]}:null;}
 function protoIgual(a,b){if(!a||!b)return false;const s=x=>JSON.stringify((x.pasos||[]).map(p=>[p.id,p.c,p.h||'',+p.m||0,p.t,p.x]));return s(a)===s(b);}
+/* publicado para OTRA pelea: los pasos van por día antes del pesaje, así que con otra fecha no valen. Lo
+   publicado antes de 2026-12-31 no lleva `fecha` y se da por vigente (ningún atleta tenía uno publicado). */
+function protoViejo(c){return!!(c&&c.protoPub&&c.protoPub.fecha&&c.protoPub.fecha!==c.fecha);}
 function protoNuevoPaso(p){return{id:uid(),c:p.c||'d1',h:p.h||'',m:p.c==='pos'?(+p.m||0):0,t:p.t||'',x:p.x||''};}
 /* BORRADOR desde la calculadora de la semana de pelea: las mismas dosis y días que la tabla del coach (compFwCal) */
 function protoDesdeCalc(aid,k){
@@ -17725,23 +17770,27 @@ function compProtoHTML(aid,k){
   if(!pr||!(pr.pasos||[]).length)return'<details class="rt-how cmp-proto" data-aid="'+aid+'"'+ab+'>'+sum(pub?'borrador vacío':'sin crear')+
     '<p class="tiny">Lo que el atleta sigue cada día, del D-7 a la pelea: agua por fase, comida, baño, pesaje y pospesaje. «Copiar desde la calculadora» lo llena con las dosis de la semana de pelea de arriba; luego lo editas y lo publicas. El atleta solo ve lo publicado y marca cada paso como hecho.</p>'+
     '<div class="u-dflex u-gap8 u-wrap">'+calc+'<button class="btn btn-g btn-sm" data-act="proto-add" data-aid="'+aid+'">Añadir paso</button></div>'+tplUI+'</details>';
-  const igual=protoIgual(pr,pub),h=!pub?'sin publicar':!igual?'cambios sin publicar':'publicado el '+fmtDate(pub.pubAt);
+  /* `viejo`: lo publicado es de OTRA pelea, así que el atleta ya no lo ve (ver protoViejo en pgmShared, 2026-12-31).
+     Desde aquí se trata como «sin publicar»: ni cuenta pasos hechos ni dice que el atleta lo está siguiendo. */
+  const viejo=protoViejo(c),pubVig=viejo?null:pub;
+  const igual=protoIgual(pr,pub),h=!pub?'sin publicar':viejo?'publicado para otra pelea':!igual?'cambios sin publicar':'publicado el '+fmtDate(pub.pubAt);
   const opt=(cur)=>PROTO_C.map(x=>'<option value="'+x+'"'+(x===cur?' selected':'')+'>'+(PROTO_CLBL[x]||'D-'+x.slice(1))+' · '+fmtDate(protoFecha({c:x},fecha,c.tipo,'').f)+'</option>').join('');
   /* marcados: solo de lo publicado y hasta hoy */
   const hoy=todayISO();let nMar=0,nTot=0;
-  const pasos=pr.pasos.map((p,i)=>{const fh=protoFecha(p,fecha,c.tipo,c.hora),hecho=protoHechos(aid,fh.f).indexOf(p.id)>=0;if(pub&&fh.f<=hoy&&(pub.pasos||[]).some(q=>q.id===p.id)){nTot++;if(hecho)nMar++;}
+  const pasos=pr.pasos.map((p,i)=>{const fh=protoFecha(p,fecha,c.tipo,c.hora),hecho=protoHechos(aid,fh.f).indexOf(p.id)>=0;if(pubVig&&fh.f<=hoy&&(pubVig.pasos||[]).some(q=>q.id===p.id)){nTot++;if(hecho)nMar++;}
     return'<div class="proto-ed'+(hecho?' hecho':'')+'"><div class="proto-ed-c"><select aria-label="Cuándo" data-change="proto-f" data-k="c" data-aid="'+aid+'" data-i="'+i+'">'+opt(p.c)+'</select>'+
       (p.c==='pos'?'<label class="tiny">min después<input type="number" min="0" step="15" data-change="proto-f" data-k="m" data-aid="'+aid+'" data-i="'+i+'" value="'+(+p.m||0)+'"></label>'+(c.hora?'<span class="tiny">'+fh.h+'</span>':''):'<input type="time" aria-label="Hora (opcional)" data-change="proto-f" data-k="h" data-aid="'+aid+'" data-i="'+i+'" value="'+esc(p.h||'')+'">')+
       (hecho?'<span class="tiny u-c-green">✓ hecho</span>':'')+'<button class="exlink" data-act="proto-del" data-aid="'+aid+'" data-i="'+i+'">Quitar</button></div>'+
       '<input aria-label="Título" data-change="proto-f" data-k="t" data-aid="'+aid+'" data-i="'+i+'" value="'+esc(p.t||'')+'">'+
       '<textarea rows="2" aria-label="Qué hacer" data-change="proto-f" data-k="x" data-aid="'+aid+'" data-i="'+i+'">'+esc(p.x||'')+'</textarea></div>';}).join('');
   return'<details class="rt-how cmp-proto" data-aid="'+aid+'"'+ab+'>'+sum(h)+
+    (viejo?'<p class="pg-note">Lo publicado es del pesaje del '+fmtDate(pub.fecha)+', así que el atleta ya no lo ve. Revisa el borrador y vuelve a publicarlo para este pesaje.</p>':'')+
     (c.hora?'':'<p class="pg-note">Sin hora del pesaje, el pospesaje sale sin horas. Ponla en «Perfil y notas del coach».</p>')+
-    (pub&&nTot?'<p class="tiny">Lleva '+nMar+' de '+nTot+' hechos hasta hoy.</p>':'')+
+    (pubVig&&nTot?'<p class="tiny">Lleva '+nMar+' de '+nTot+' hechos hasta hoy.</p>':'')+
     '<div class="proto-eds">'+pasos+'</div>'+
     '<div class="u-dflex u-gap8 u-wrap u-mt8"><button class="btn btn-p btn-sm" data-act="proto-pub" data-aid="'+aid+'">'+(pub?'Publicar cambios':'Publicar al atleta')+'</button>'+
     '<button class="btn btn-g btn-sm" data-act="proto-add" data-aid="'+aid+'">Añadir paso</button>'+calc.replace('btn-p','btn-g')+'</div>'+
-    '<p class="tiny u-mt8">«Copiar desde la calculadora» reemplaza el borrador; lo publicado no cambia hasta que publiques.'+(pub?' '+(igual?'El atleta lo ve desde el '+fmtDate(pub.pubAt)+'.':'El atleta sigue viendo lo publicado el '+fmtDate(pub.pubAt)+'.'):'')+'</p>'+
+    '<p class="tiny u-mt8">«Copiar desde la calculadora» reemplaza el borrador; lo publicado no cambia hasta que publiques.'+(pubVig?' '+(igual?'El atleta lo ve desde el '+fmtDate(pub.pubAt)+'.':'El atleta sigue viendo lo publicado el '+fmtDate(pub.pubAt)+'.'):'')+'</p>'+
     tplUI+'<div class="u-dflex u-gap8 u-wrap u-mt8"><input id="proto_nom_'+aid+'" placeholder="Nombre de la plantilla" aria-label="Nombre de la plantilla"><button class="btn btn-g btn-sm" data-act="proto-guardar-tpl" data-aid="'+aid+'">Guardar como plantilla</button></div>'+
     '</details>';
 }
@@ -17766,7 +17815,7 @@ Object.assign(ACTIONS,{
     S.protoTpls=(S.protoTpls||[]).concat([{id:uid(),nombre:nm,pasos:c.proto.pasos.map(p=>({c:p.c,h:p.h||'',m:+p.m||0,t:p.t,x:p.x}))}]);
     _protoAb[aid]=true;saveState();render();toast('Plantilla guardada');},
   'proto-pub':el=>{const aid=el.dataset.aid,c=athData(aid).profile.comp;if(!c||!c.proto||!c.proto.pasos.length)return;
-    protoSet(aid,(pr,cc)=>{cc.protoPub={pasos:JSON.parse(JSON.stringify(pr.pasos)),pubAt:todayISO()};});toast('Protocolo publicado: lo ve en «Mi programa»');},
+    protoSet(aid,(pr,cc)=>{cc.protoPub={pasos:JSON.parse(JSON.stringify(pr.pasos)),pubAt:todayISO(),fecha:cc.fecha||null};});toast('Protocolo publicado: lo ve en «Mi programa»');},
   'proto-hecho':el=>{
     const aid=getSession().userId,f=el.dataset.f,id=el.dataset.id,pr=pgmProto(aid);if(!pr||!f||!id)return;
     const logs=formLogs(aid),k='proto|'+f,old=logs.find(r=>r.k===k)||{},h=(old.hechos||[]).slice(),j=h.indexOf(id);
@@ -17798,7 +17847,10 @@ function protoPasoHTML(x,hechos,puede,cerrado){
 }
 VIEWS['ath-proto']=function(u){
   const aid=u.id,pr=esPeleador(aid)?pgmProto(aid):null;if(!pr)return VIEWS['ath-programa'](u);
-  const D=pgmDatos(aid),pp=D.p.programa||{},hoy=todayISO(),man=addDaysISO(hoy,1),rg=protoRango(pr,D.fecha,pp.tipo,pp.hora);
+  const D=pgmDatos(aid),pp=D.p.programa||{},hoy=todayISO(),man=addDaysISO(hoy,1);
+  /* sin día exacto los pasos no tienen contra qué contarse: cualquier fecha saldría NaN (ver pzShared, 2026-12-31) */
+  if(!D.fecha||D.aprox)return VIEWS['ath-programa'](u);
+  const rg=protoRango(pr,D.fecha,pp.tipo,pp.hora);
   const ahora=new Date(),hm=String(ahora.getHours()).padStart(2,'0')+':'+String(ahora.getMinutes()).padStart(2,'0');
   const dia=(f,lbl)=>{const xs=protoDia(pr,f,D.fecha,pp.tipo,pp.hora);if(!xs.length)return'';const hechos=protoHechos(aid,f);
     return'<section class="card mb16 proto-dia" data-f="'+f+'"><h3>'+lbl+' <span class="hint">'+esc(fmtDateFull(f))+'</span></h3>'+
@@ -17880,9 +17932,24 @@ function compFwOn(c){const f=c.fw&&c.fw.on;return f?f:COMP_FW_PRE.suave.on;}
 /* «Líquidos el día antes» cuenta salvo que se apague (los planes guardados antes de dic-03 ya lo daban por hecho) */
 function compLevOn(on,x){return x==='liq'?on.liq!==0:!!on[x];}
 /* dosis exactas (2026-12-03): sin dato, las de siempre: carbos 2-3 g/kg desde el D-5, fibra <10 g desde el D-4, 2 rondas */
+/* ⚠ Las dosis se guardan como DÍAS ANTES del pesaje (`d`), nunca como fecha fija (2026-12-31, visto en datos
+   reales de dos peleadores). Con `desde` absoluto, al capturar la fecha de la pelea siguiente seguían puestas
+   las de la anterior: L. R. tenía los carbos «desde el 14-dic» con el pesaje el 26-feb, así que la app daba la
+   restricción por corrida desde antes del D-7, ya descontaba el peso del glucógeno en el «esperado» de toda la
+   semana y marcaba atrasado cada pesaje real. Las entradas viejas (`desde`) se convierten al leerlas: si caen
+   dentro de los 21 días antes del pesaje valen como días; si no, son de otra pelea y vuelven al valor por
+   defecto (carbos D-5, fibra D-4). Así, al mover la fecha del pesaje, las dosis se mueven con ella. */
+const COMP_FW_DIA_DEF={cho:5,fib:4};
+function compFwDia(o,def,fecha){
+  const d=o&&o.d!=null&&o.d!==''&&!isNaN(+o.d)?Math.round(+o.d):null;
+  if(d!=null&&d>=1&&d<=21)return d;
+  if(o&&o.desde&&fecha){const k=daysBetweenISO(o.desde,fecha);if(k>=1&&k<=21)return k;}
+  return def;
+}
 function compFwDos(c){
   const f=c.fw||{},cho=f.cho||{},fib=f.fib||{},has=v=>v!=null&&v!==''&&!isNaN(+v);
-  return{choG:has(cho.g)?+cho.g:null,choD:cho.desde||addDaysISO(c.fecha,-5),fibG:has(fib.g)?+fib.g:10,fibD:fib.desde||addDaysISO(c.fecha,-4),
+  const choDia=compFwDia(cho,COMP_FW_DIA_DEF.cho,c.fecha),fibDia=compFwDia(fib,COMP_FW_DIA_DEF.fib,c.fecha);
+  return{choG:has(cho.g)?+cho.g:null,choDia,choD:addDaysISO(c.fecha,-choDia),fibG:has(fib.g)?+fib.g:10,fibDia,fibD:addDaysISO(c.fecha,-fibDia),
     wlDec:!!f.wlDec,rondas:Math.min(3,Math.max(1,+((f.sud||{}).rondas)||2))};
 }
 /* media de los pesajes de los 7 días que terminan en iso (la misma «tendencia» que usa compCalc) */
@@ -17986,9 +18053,9 @@ function compFwDosHTML(aid,f){
   const ds=f.ds,wl=f.on.wl?'si':ds.wlDec?'dec':'no',o=(v,cur,t)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+t+'</option>';
   return '<details class="rt-how fw-dos"'+(_compFwDosAb[aid]?' open':'')+'><summary>Ajustar dosis</summary>'+
     '<div class="frow4 mt8"><div><label for="fwd_chog">Carbos (g/día)</label><input id="fwd_chog" type="number" step="5" min="0" placeholder="2-3 g/kg" value="'+(ds.choG!=null?ds.choG:'')+'"></div>'+
-    '<div><label for="fwd_chod">Carbos desde</label><input id="fwd_chod" type="date" value="'+esc(ds.choD)+'"></div>'+
+    '<div><label for="fwd_chod">Carbos desde <span class="tiny">D-'+ds.choDia+'</span></label><input id="fwd_chod" type="date" value="'+esc(ds.choD)+'"></div>'+
     '<div><label for="fwd_fibg">Fibra (menos de g/día)</label><input id="fwd_fibg" type="number" step="1" min="0" value="'+ds.fibG+'"></div>'+
-    '<div><label for="fwd_fibd">Fibra desde</label><input id="fwd_fibd" type="date" value="'+esc(ds.fibD)+'"></div></div>'+
+    '<div><label for="fwd_fibd">Fibra desde <span class="tiny">D-'+ds.fibDia+'</span></label><input id="fwd_fibd" type="date" value="'+esc(ds.fibD)+'"></div></div>'+
     '<div class="frow2"><div><label for="fwd_wl">Water loading</label><select id="fwd_wl">'+o('no',wl,'No')+o('si',wl,'Sí')+o('dec',wl,'Lo decido según el pesaje')+'</select></div>'+
     '<div><label for="fwd_ron">Baño + momia el día antes</label><select id="fwd_ron">'+[1,2,3].map(n=>o(String(n),String(ds.rondas),n+(n===1?' ronda':' rondas'))).join('')+'</select></div></div>'+
     '<p class="tiny">Cada dosis cuenta solo con su palanca prendida arriba. Una ronda: 20 min en agua a 37.8-39.5 °C y 40 min envuelto en un cuarto tibio.</p>'+
@@ -18059,10 +18126,16 @@ function compFwBlock(aid,k){
    comp es privado (splitProfile): el atleta recibe solo profile.pesaje {fecha} o {aprox}, derivado de comp al
    guardar; el límite y los cálculos siguen siendo del coach. comp.lock===false lo apaga para ese atleta. */
 /* PZ_AVISO, PZ_CIERRE y PZ_PREF viven junto a todayISO, arriba: el Panel los lee al pintar y no deben caer en zona muerta */
-function pzShared(c){if(!c||c.lock===false||!(+c.lim>0))return null;if(c.fecha)return{fecha:c.fecha};if(compAprox(c))return{aprox:c.aprox};return null;}
+/* ⚠ `lock:false` apaga el AVISO y el CIERRE de cambios, no la fecha (2026-12-31). Antes pzShared devolvía null
+   con lock apagado, así que el atleta se quedaba sin `profile.pesaje` entero: «Mi programa» decía «Fecha del
+   pesaje por confirmar» y, como pgmShared sí le seguía publicando el protocolo, sus pasos se calculaban contra
+   una fecha vacía y la pantalla imprimía «Tu protocolo empieza el NaN undefined». Ahora la fecha viaja siempre
+   y el lock viaja con ella, para que lo lea solo quien tiene que leerlo: pzZona. */
+function pzShared(c){if(!c||!(+c.lim>0))return null;const o=c.fecha?{fecha:c.fecha}:compAprox(c)?{aprox:c.aprox}:null;if(o&&c.lock===false)o.lock=false;return o;}
 function pzZona(aid){
   const d=athData(aid),p=(d&&d.profile)||{},s=_currentUserId==='coach'?pzShared(p.comp):p.pesaje;
-  if(!s||!(s.fecha||/^\d{4}-\d\d$/.test(s.aprox||'')))return null;
+  if(!s||s.lock===false)return null;
+  if(!(s.fecha||/^\d{4}-\d\d$/.test(s.aprox||'')))return null;
   const aprox=!s.fecha,fecha=aprox?compFechaEf({aprox:s.aprox}):s.fecha,dias=daysBetweenISO(todayISO(),fecha);
   if(!(dias>=0&&dias<=PZ_AVISO))return null;
   return{dias,fecha,aprox,mes:aprox?s.aprox:null,cerrado:!aprox&&dias<=PZ_CIERRE};
@@ -18127,9 +18200,12 @@ function esPeleador(aid){const d=athData(aid);return!!(d&&d.profile&&d.profile.p
 /* fase B: + hora del pesaje y el mapa PUBLICADO (mapaPub). El borrador (mapa) nunca sale de la fila privada. */
 function pgmShared(p){const c=p&&p.comp;if(!p||p.peleador!==true||!c||!(+c.lim>0))return null;
   const o={lim:+c.lim,tipo:c.tipo||null};if(c.hora)o.hora=c.hora;
-  if(c.mapaPub&&c.mapaPub.sem){const m=c.mapaPub;o.mapa={ini:m.ini,sem:m.sem,fin:m.fin,meta:m.meta,lim:m.lim,fecha:m.fecha,tol:m.tol,pubAt:m.pubAt};}
+  /* ⚠ Solo se publica lo que es de ESTE pesaje (2026-12-31): al capturar la fecha de la pelea siguiente, el
+     atleta seguía viendo el mapa y el protocolo de la anterior (sus pasos van por día antes del pesaje, así que
+     salían en días que ya no significan nada). El coach sí ve su borrador y el aviso de «recalcula». */
+  if(c.mapaPub&&c.mapaPub.sem&&c.mapaPub.fecha===c.fecha&&+c.mapaPub.lim===+c.lim){const m=c.mapaPub;o.mapa={ini:m.ini,sem:m.sem,fin:m.fin,meta:m.meta,lim:m.lim,fecha:m.fecha,tol:m.tol,pubAt:m.pubAt};}
   /* fase C: el protocolo PUBLICADO (protoPub); el borrador (proto) se queda en la fila privada */
-  if(c.protoPub&&(c.protoPub.pasos||[]).length)o.proto={pasos:c.protoPub.pasos.map(x=>({id:x.id,c:x.c,h:x.h||'',m:+x.m||0,t:x.t,x:x.x})),pubAt:c.protoPub.pubAt};
+  if(c.protoPub&&(c.protoPub.pasos||[]).length&&!protoViejo(c))o.proto={pasos:c.protoPub.pasos.map(x=>({id:x.id,c:x.c,h:x.h||'',m:+x.m||0,t:x.t,x:x.x})),pubAt:c.protoPub.pubAt};
   return o;}
 function pgmVentana(){return 7;} /* días antes del pesaje en que se abre la semana de pelea; editable en la fase C */
 function pgmDatos(aid){
@@ -18158,7 +18234,10 @@ function pgmCuentaOk(D){return!!(D.fecha&&!D.aprox&&D.dias>0);}
 function pgmFranja(aid){
   if(!esPeleador(aid))return'';
   const D=pgmDatos(aid),pw=pgmPeso(aid,D),kg=pw&&D.lim?pw.kg-D.lim:null;
-  const k=kg==null?(pw?'pesas '+fx2(pw.kg)+' kg':''):kg>0.05?'te faltan '+fx2(kg)+' kg':'ya estás en tu categoría';
+  /* ⚠ Pasado el pesaje no se dice lo que «falta» (2026-12-31): la franja quedaba en «Tu pesaje ya pasó · te
+     faltan 2.7 kg», pidiendo bajar un peso que ya no hay que dar. Ahí solo se dice cuánto pesa. */
+  const pas=D.fecha&&!D.aprox&&D.dias<0;
+  const k=pas?(pw?'pesas '+fx2(pw.kg)+' kg':''):kg==null?(pw?'pesas '+fx2(pw.kg)+' kg':''):kg>0.05?'te faltan '+fx2(kg)+' kg':'ya estás en tu categoría';
   /* en la semana de pelea la franja dice cuántos pasos del protocolo tocan hoy (fase C) */
   const ps=pgmProtoEstado(aid,D),hoyP=ps&&ps.activa&&ps.n?' · semana de pelea: '+plural(ps.n,'paso','pasos')+' hoy':'';
   const cd=pgmCuentaOk(D)?'<span class="pgm-cd"><b>'+D.dias+'</b><small>'+(D.dias===1?'día':'días')+'</small></span>':'';
@@ -18241,20 +18320,23 @@ function compCard(aid){
   const t=v=>Math.abs(v).toFixed(1),sg=v=>(v>0.04?'+':v<-0.04?'−':'')+t(v);
   const head='<h3>Distancia a la categoría <span class="hint">solo tú lo ves · pesaje '+(k.aprox?'en ':'')+compFechaTxt(k.c0,1)+'</span></h3>';
   const aproxTxt=k.aprox&&k.dias>=0?'<p class="tiny mt8">Fecha tentativa: se calcula con el '+fmtDate(k.c.fecha)+', lo más pronto que podría caer, para que llegue a tiempo si la ponen temprano. Cuando sepas el día, cámbialo en «Perfil y notas del coach».</p>':'';
-  if(k.sinPeso)return'<div class="card mb16 cmp">'+head+'<div class="empty"><b>Sin pesajes</b>Con su primer pesaje sale cuánto le falta para dar '+fx2(k.lim)+' kg.</div></div>';
+  if(k.sinPeso)return'<div class="card mb16 cmp">'+head+'<div class="empty"><b>Sin pesajes</b>Con su primer pesaje sale cuánto le falta para dar '+fx2(k.lim)+' kg. Si ya lo pesaste, captúralo en «Perfil y notas del coach».</div></div>';
   const pill={green:['✓',WCOL.green],orange:['≈',WCOL.orange],red:['!',WCOL.red],mut:['·',WCOL.tx3]}[k.est.cls];
-  const lleva=k.urg?'−'+k.r7.kgWk.toFixed(2)+' kg/sem (−'+k.r7.pct.toFixed(1)+' %) · 7 días':k.okR?sg(k.st.kgWk)+' kg/sem ('+sg(k.st.pctWk)+' %)'+(k.prov?' · provisional':''):'aún sin tendencia (faltan '+rateFalta(k.st||{nPts:k.w.length,spanDays:0})+')';
+  /* el ritmo se dice SIEMPRE con la edad del dato detrás: sin eso una recta de hace tres semanas se lee como de hoy */
+  const lleva=k.urg?'−'+k.r7.kgWk.toFixed(2)+' kg/sem (−'+k.r7.pct.toFixed(1)+' %) · 7 días':k.okR?sg(k.st.kgWk)+' kg/sem ('+sg(k.st.pctWk)+' %)'+(k.prov?' · provisional':'')+(k.pesoViejo?' · de hace '+k.diasPeso+' d':''):k.soloFicha?'un solo dato, aún sin tendencia':k.pesoViejo?'sin pesajes de los últimos '+COMP_PESO_VIEJO+' días':'aún sin tendencia (faltan '+rateFalta(k.st||{nPts:k.w.length,spanDays:0})+')';
+  const pesoTxt=k.soloFicha?'Peso de su ficha '+fx2(k.cur)+' kg <span class="u-c-orange">(capturado el '+fmtDate(k.ult.date)+', sin pesajes en la app)</span>'
+    :'Tendencia '+fx2(k.cur)+' kg <span'+(k.pesoViejo?' class="u-c-orange"':'')+'>('+(k.diasPeso===0?'pesaje de hoy':k.diasPeso===1?'último pesaje ayer':'último pesaje hace '+k.diasPeso+' días')+')</span>';
   const kv=[
     ['Faltan',k.dias<0?'—':(k.dias<14?k.dias+' día'+(k.dias===1?'':'s'):(k.dias/7).toFixed(1)+' semanas')],
     ['Meta con dieta',fx2(k.meta)+' kg'],
     ['Necesita',k.cur<=k.meta?'nada más':'−'+k.need.toFixed(2)+' kg/sem ('+k.needPct.toFixed(2)+' %)'],
     ['Lleva',lleva],
-    ['Proyección al pesaje',k.proj!=null?fx2(k.proj)+' kg':k.prov?'cuando lleve 2 semanas':'sin dato']
+    ['Proyección al pesaje',k.proj!=null?fx2(k.proj)+' kg':k.pesoViejo?'esperando un pesaje nuevo':k.prov?'cuando lleve 2 semanas':'sin dato']
   ];
   const tp=k.tp?k.tp.lbl.toLowerCase()+' entre pesaje y pelea ('+k.tp.ej+')':'tipo de pesaje sin elegir';
   return '<div class="card mb16 cmp">'+head+
     '<div class="cmp-top"><div><p class="cmp-big">'+sg(k.over)+' kg <span>'+(k.over>=0?'sobre':'bajo')+' el límite de '+fx2(k.lim)+' kg ('+t(k.overPct)+' %)</span></p>'+
-    '<p class="tiny">Tendencia '+fx2(k.cur)+' kg · '+esc(tp)+'</p></div>'+
+    '<p class="tiny">'+pesoTxt+' · '+esc(tp)+'</p></div>'+
     '<span class="rt-pill" style="--c:'+pill[1]+'"><i>'+pill[0]+'</i>'+k.est.txt+'</span></div>'+
     '<div class="cmp-kv">'+kv.map(x=>'<div><span>'+x[0]+'</span><b>'+esc(x[1])+'</b></div>').join('')+'</div>'+
     '<p class="pg-sub">'+esc(k.est.why)+'</p>'+aproxTxt+pzCoachHTML(aid,k)+compUrgHTML(aid,k)+
