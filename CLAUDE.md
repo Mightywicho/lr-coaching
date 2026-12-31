@@ -146,6 +146,10 @@ se atasca: se le añade una línea y se sube.
   plan contra realidad en `ppCard`. Va a `form_logs` (`pos-pelea-1`/`-2`, periodo = fecha del pesaje). El atleta solo recibe
   `profile.pelea` [{fecha,tipo}], derivado de `comp` en `splitProfile`; nunca las palancas. Al poner la siguiente pelea, la que
   acaba de pasar queda en `comp.ant` (`ppGuardaAnt`). El plan se recalcula con los pesajes hasta el D-7 (`ppPlan`), no con los de hoy.
+- **Combate** (2026-12-31): todo vive en su pestaña (`coachTabCombate`, se ve con `compSeVe`); en Resumen solo `compCard(aid,'mini')`.
+  Las dosis de `comp.fw` se guardan como DÍAS antes del pesaje (`{g,d}`), nunca como fecha. La proyección (`compProy`) no guarda nada:
+  usa el mapa vigente del coach o lo reparte desde hoy. Los kg por estrategia salen solo de `compFwCalc`; no escribas porcentajes en otro sitio.
+  Quien juzgue una semana por el peso pregunta antes si es de corte (`compCorteEn`). Los campos se leen solo con `compAplicarCampos`.
 - **% de grasa**: `profile.bodyFat` va con `profile.bfInfo` {m,f} (método y fecha); se escribe solo con `bfGuardar`.
 - **Arranque al instante** (2026-12-27): `arranquePrevio` pinta la copia de `localStorage` (`LS_KEY` + su marca de dueño
   `LS_VISTA`) y el servidor la confirma por detrás. Mientras `_previa` es true se navega pero **no se escribe** (los toques

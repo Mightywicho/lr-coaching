@@ -591,7 +591,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .fw-bar{display:flex;height:40px;border-radius:var(--r-s);overflow:hidden;background:var(--bg2);margin-top:12px}
 .fw-bar>div{display:flex;align-items:center;justify-content:center;font-size:var(--fs-2);font-weight:500;color:var(--card);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;min-width:0}
 .fw-leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:4px 16px;margin-top:8px;font-size:var(--fs-2);color:var(--tx2)}
-.fw-leg span{display:flex;gap:8px;align-items:center;min-width:0}
+.fw-leg span{display:flex;gap:8px;align-items:center;min-width:0;flex-wrap:wrap}
 .fw-leg i{width:10px;height:10px;border-radius:2px;flex:none}
 .fw-leg b{font-weight:500;color:var(--tx);font-variant-numeric:tabular-nums;white-space:nowrap}
 .fw-gauge{position:relative;height:12px;border-radius:6px;background:var(--bg2);margin:32px 0 24px}
@@ -639,6 +639,8 @@ table.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-3);min-width:56
 .rt-pill{--c:var(--green);display:inline-flex;align-items:center;gap:6px;flex:none;font-size:var(--fs-2);font-weight:600;padding:3px 10px 3px 4px;border-radius:var(--r-pill);border:1px solid var(--c);color:var(--tx)}
 .rt-pill i{font-style:normal;width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;background:var(--c);color:#0c0c0d;font-size:10px;font-weight:600}
 .rt-how{margin-top:12px}
+.card>.cmp-fw:first-child{margin-top:0;padding-top:0;border-top:0}
+.card>.rt-how:first-child{margin-top:0}
 .rt-how summary{cursor:pointer;color:var(--tx3);font-size:var(--fs-2);width:max-content}
 .rt-how p{margin-top:6px}
 .wch-tip{display:none;position:absolute;top:-6px;pointer-events:none;background:var(--card2);border:1px solid var(--line2);border-radius:var(--r-s);padding:7px 10px;font-size:var(--fs-2);line-height:1.45;box-shadow:var(--shadow);white-space:nowrap;z-index:3}
@@ -8699,16 +8701,14 @@ function coachTabCombate(aid){
   if(!k)return'<div class="card mb16"><h3>Combate</h3><div class="empty"><b>Falta el peso de la categoría o la fecha</b>'+
     'Con el límite y la fecha del pesaje salen la distancia a la categoría, el mapa de corte semana a semana y la semana de pelea. Captúralos aquí abajo.</div></div>'+campos;
   const sec=(t,h,hint)=>h?'<div class="sect-h"><h2>'+t+'</h2>'+(hint?'<span class="tiny">'+hint+'</span>':'')+'</div><div class="card mb16">'+h+'</div>':'';
-  /* ppCard: el cuestionario «¿Cómo salió el corte?» vive en otra rama (hilo del post-pelea). Mientras no esté,
-     esto no pinta nada; cuando entre, sale aquí y no en Resumen. */
-  const pp=typeof ppCard==='function'?ppCard(aid):'';
   /* el mapa y el protocolo solo valen antes del pesaje; la semana de pelea se pinta siempre, porque pasado el
      pesaje compFwBlock devuelve el historial del último corte (y vacío cuando no hay) */
   return compCard(aid,'tab')+compOffCard(aid,k)+
-    (k.dias<0?'':sec('Mapa de corte',compMapaHTML(aid,k),'el camino semana a semana hasta la meta con dieta'))+
+    sec('Proyección semana a semana',compProyHTML(aid,k),'sale sola con su peso y la fecha · solo tú la ves')+
+    (k.dias<0?'':sec('Mapa de corte',compMapaHTML(aid,k),'la versión que ajustas y le publicas al atleta'))+
     sec('Semana de pelea',compFwBlock(aid,k),'qué baja cada palanca, en kg')+
     (k.dias<0?'':sec('Protocolo del atleta',compProtoHTML(aid,k),'lo que ve y marca él, día por día'))+
-    pp+campos;
+    ppCard(aid)+campos;
 }
 function coachTabEntrenamiento(aid){
   return coachTabVolumen(aid)+coachTabRutina(aid);
@@ -17552,7 +17552,11 @@ function compCalc(aid){
   else est={cls:'red',txt:'Ritmo arriesgado',why:'Tendría que bajar más de '+rkTxt+' % por semana, más rápido de lo que '+(rk===COMP_RITMO.max?'recomienda la guía':'le pusiste como máximo')+': empieza a costar músculo y rendimiento. Ajusta el plan o habla de subir de categoría.'};
   if(dias>=0&&proj!=null&&cur>meta){
     if(proj<=meta)est.why+=' A su ritmo actual sí llega.';
-    else est.why+=' A su ritmo actual no llega: se quedaría '+(proj-meta).toFixed(1)+' kg por encima de lo que puede bajar con agua.';
+    else{est.why+=' A su ritmo actual no llega: se quedaría '+(proj-meta).toFixed(1)+' kg por encima de lo que puede bajar con agua.';
+      /* ⚠ La pastilla mide lo que NECESITA y la proyección lo que LLEVA: salía «Llega con margen» en verde junto a «a su
+         ritmo no llega» (2026-12-31). Ya en campamento manda lo que lleva. Antes no: fuera de campamento es normal no bajar
+         todavía, y avisarlo llenaría el Panel de falsas alarmas. */
+      if(est.cls==='green'&&dias<=COMP_OFF_CAMP){est.cls='orange';est.txt='Hay tiempo, pero no va a ritmo';}}
   }
   if(prov)est.why+=' Su ritmo sale de menos de 2 semanas de pesajes y todavía incluye agua del arranque, por eso aún no se proyecta.';
   if(soloFicha)est.why+=' Es el peso que capturaste en su ficha, un solo dato: con un segundo pesaje sale el ritmo y la proyección.';
@@ -18122,11 +18126,13 @@ function compFwRate(aid,k){
 }
 /* Cada palanca da un rango [cifra baja, cifra alta] en % del peso del D-7; el pesaje esperado sale como rango.
    El baño se detiene al llegar al límite. Lo que pasa del tope de la guía se calcula igual y se marca. */
-function compFwCalc(aid,k){
+/* `esc` {w0,pct,on} (2026-12-31): la misma cuenta con otro punto de partida —el peso al D-7, el ritmo de dieta de esa
+   última semana o qué palancas van prendidas—. La usa la proyección desde el inicio (compProy); sin él, como siempre. */
+function compFwCalc(aid,k,esc){
   const c=k.c,win=COMP_FW_WIN[c.tipo];if(!win||k.sinPeso)return null;
-  const on=compFwOn(c),ds=compFwDos(c),d7=addDaysISO(c.fecha,-7),hoy=todayISO();
-  const rate=compFwRate(aid,k),base=compFwTend(k.w,k.ult.date)||k.cur;
-  let w0=hoy>=d7?compFwTend(k.w,d7):null,est=false;
+  const on=(esc&&esc.on)||compFwOn(c),ds=compFwDos(c),d7=addDaysISO(c.fecha,-7),hoy=todayISO();
+  const rate=esc&&esc.pct!=null?{pct:esc.pct,src:'esc'}:compFwRate(aid,k),base=compFwTend(k.w,k.ult.date)||k.cur;
+  let w0=esc&&esc.w0>0?esc.w0:hoy>=d7?compFwTend(k.w,d7):null,est=false;
   if(w0==null){est=true;const dd=Math.max(0,daysBetweenISO(k.ult.date,d7));w0=base*(1-rate.pct/100*dd/7);}
   const pct=v=>v*w0/100,lim=k.lim,over=Math.max(0,(w0-lim)/w0*100);
   const diet=Math.min(rate.pct,1);
@@ -18209,13 +18215,73 @@ function compFwDosHTML(aid,f){
     '<p class="tiny">Cada dosis cuenta solo con su palanca prendida arriba. Una ronda: 20 min en agua a 37.8-39.5 °C y 40 min envuelto en un cuarto tibio.</p>'+
     '<div class="u-tr"><button class="btn btn-p btn-sm" data-act="fw-dosis" data-aid="'+aid+'">Guardar dosis</button></div></details>';
 }
+/* ===== PROYECCIÓN DESDE EL INICIO (2026-12-31, pedido de Luis) =====
+   «Me gustaría también desde un inicio, ya que tenemos los datos base, tener las estimaciones: cuánto tendría que estar
+   perdiendo dependiendo de las semanas.» El mapa de corte ya lo calculaba, pero había que crearlo a mano, y lo que baja
+   cada estrategia solo se veía con la semana de pelea abierta (21 días antes). Esto sale solo con límite, fecha y un peso.
+   · No guarda nada: se recalcula al pintar. Si el coach ya tiene un mapa vigente, la línea es la SUYA; si no, la reparte
+     compMapaGen desde hoy. Así no hay dos caminos distintos para el mismo atleta.
+   · «A su ritmo» es la misma cuenta que k.proj, y como ella se calla con pesajes viejos o con menos de 2 semanas.
+   · Con «Solo el mes» se usa la fecha más temprana posible (k.c.fecha) y se dice que es tentativa. */
+function compProy(aid,k){
+  if(!k||k.sinPeso||!(k.dias>0))return null;
+  const c=k.c,hoy=todayISO(),suyo=!k.aprox&&k.c0.mapa&&k.c0.mapa.sem&&!compMapaViejo(k.c0);
+  const m=suyo?k.c0.mapa:compMapaGen(aid,Object.assign({},k,{aprox:false,c0:c}),null);if(!m)return null;
+  const hay=!k.pesoViejo&&(k.urg||(k.okR&&!k.prov)),kgWk=!hay?null:k.urg?-k.r7.kgWk:k.st.kgWk;
+  const b0=k.urg?compFwTend(k.w,k.ult.date)||k.cur:k.cur,f0=k.urg?k.ult.date:hoy;
+  const linea=f=>compMapaEn(m,f),ritmo=f=>hay?b0+kgWk*daysBetweenISO(f0,f)/7:null;
+  const filas=[];for(let f=addDaysISO(hoy,7);f<c.fecha;f=addDaysISO(f,7))filas.push({f,plan:linea(f),va:ritmo(f)});
+  filas.push({f:c.fecha,plan:linea(c.fecha),va:ritmo(c.fecha),pesaje:true});
+  /* los dos escenarios del día del pesaje, con las palancas que el coach tenga prendidas */
+  const d7=addDaysISO(c.fecha,-7),esc=g=>{if(k.dias<=7)return null;const w0=g(d7);return compFwCalc(aid,k,{w0,pct:Math.max(0,(w0-g(c.fecha))/w0*100)});};
+  return{m,suyo:!!suyo,filas,kgWk,hay,d7,hoyPlan:linea(hoy),est:compMapaEstado(m,compRmax(k.c0)),fPlan:esc(linea),fVa:hay?esc(ritmo):null};
+}
+function compProyHTML(aid,k){
+  /* en la última semana manda el día a día de la semana de pelea */
+  if(!k||k.dias<=7)return'';
+  const P=compProy(aid,k);if(!P)return'';
+  /* sin pastilla a propósito: el estado lo da «Distancia a la categoría», y dos semáforos seguidos se contradecían
+     (uno mide lo que lleva y otro lo que pide la línea). Aquí solo se avisa si la línea misma no alcanza la meta. */
+  const n=P.filas.length,sig=P.filas[0],fin=P.filas[n-1].plan,corto=fin-k.meta;
+  const falta=k.cur-P.filas[n-1].plan,sg=v=>(v>0.04?'+':v<-0.04?'−':'')+Math.abs(v).toFixed(1);
+  const fila=x=>{const d=x.va==null?null:x.va-x.plan;
+    return'<tr'+(x.pesaje?' class="hl"':'')+'><td class="exname">'+fmtDate(x.f)+(x.pesaje?' · pesaje, solo con dieta':'')+'</td><td class="num"><b>'+fx2(x.plan)+'</b></td>'+
+      (P.hay?'<td class="num">'+fx2(x.va)+'</td><td class="num"'+(d>(+P.m.tol||0.5)?' style="color:var(--orange)"':'')+'>'+sg(d)+'</td>':'')+'</tr>';};
+  const tabla=xs=>'<div class="tblwrap mt8"><table class="tbl"><thead><tr><th>Fecha</th><th>Debería pesar (kg)</th>'+(P.hay?'<th>A su ritmo (kg)</th><th>Diferencia</th>':'')+'</tr></thead><tbody>'+xs.map(fila).join('')+'</tbody></table></div>';
+  const corta=n>7,rg=f=>Math.abs(f.pesHi-f.pesLo)<0.05?fx2(f.pesLo):fx2(f.pesLo)+'-'+fx2(f.pesHi);
+  const sin=P.hay?'':'<p class="tiny mt8">'+(k.pesoViejo?'«A su ritmo» vuelve a salir con un pesaje nuevo: el último es de hace '+k.diasPeso+' días.':k.soloFicha?'Con más pesajes sale también a dónde llegaría a su ritmo; por ahora solo está el peso de su ficha.':k.prov?'«A su ritmo» sale cuando lleve 2 semanas de pesajes: los primeros días traen agua del arranque.':'Con más pesajes sale también a dónde llegaría a su ritmo.')+'</p>';
+  const caja=(t,f)=>f?'<div><span>'+t+'</span><b>'+rg(f)+' kg</b><span>'+(f.pesHi<=f.lim+0.05?'da el peso':f.pesLo<=f.lim+0.05?'justo: puede quedar '+fx2(f.pesHi-f.lim)+' kg arriba':'quedaría '+fx2(f.pesLo-f.lim)+'-'+fx2(f.pesHi-f.lim)+' kg arriba')+'</span></div>':'';
+  const pes=P.fPlan?'<h4 class="mg-h u-mt16">Peso esperado el día del pesaje <span class="hint">· límite '+fx2(k.lim)+' kg, con las estrategias que tienes activadas</span></h4><div class="cmp-kv">'+
+      caja('Si sigue la línea',P.fPlan)+caja('Si sigue a su ritmo',P.fVa)+'</div>'
+    :'<p class="tiny mt8">Elige en «Competencia» cuánto tiempo hay entre pesaje y pelea para estimar también el peso del pesaje.</p>';
+  return'<div class="cmp-top"><div><p class="cmp-big">'+fx2(sig.plan)+' kg <span>debería pesar el '+fmtDate(sig.f)+'</span></p>'+
+    '<p class="tiny">'+(falta>0.05?'Le tocan '+fx2(falta)+' kg con dieta en '+(k.dias/7).toFixed(1)+' semanas ('+(falta/(k.dias/7)).toFixed(2)+' kg por semana en promedio).':'Ya cabe en la meta con dieta: toca mantener.')+
+    (P.suyo?' Sigue tu mapa de corte'+(Math.abs(k.cur-P.hoyPlan)>0.05?': hoy va '+fx2(Math.abs(k.cur-P.hoyPlan))+' kg '+(k.cur>P.hoyPlan?'arriba':'abajo')+' de la línea.':' y hoy va en la línea.'):' Repartido desde hoy; se recalcula con cada pesaje.')+(k.aprox?' Fecha tentativa.':'')+'</p></div></div>'+
+    (corto>0.05?'<p class="pg-note">Ni al ritmo máximo ('+String(+compRmax(k.c0).toFixed(1))+' %/sem) alcanza la meta con dieta: la línea termina '+fx2(corto)+' kg arriba.</p>':'')+
+    tabla(corta?P.filas.slice(0,4).concat(P.filas[n-1]):P.filas)+
+    (corta?'<details class="rt-how"><summary>Ver las '+n+' semanas</summary>'+tabla(P.filas)+'</details>':'')+sin+pes+
+    '<p class="tiny">Es una estimación en línea recta: el peso real sube y baja de un día a otro. '+(k.mar>0&&fin>k.lim+0.05?'De los '+fx2(fin)+' kg al límite se baja en la semana de pelea.':'')+'</p>';
+}
+/* Lo que baja cada estrategia, en kg, antes de que se abra la semana de pelea. Mismas cifras que compFwCalc (se le pide la
+   cuenta con todo prendido): aquí no vive ningún porcentaje propio. Se ven también las que están apagadas, para comparar. */
+function compEstrHTML(aid,k){
+  const P=compProy(aid,k);if(!P||!P.fPlan)return'';
+  const f=P.fPlan,on=f.on,ds=f.ds,T=compFwCalc(aid,k,{w0:f.w0,pct:f.rate.pct,on:{fib:1,cho:1,na:1,liq:1,wl:1,sud:1}}),S=compFwCalc(aid,k,{w0:f.w0,pct:f.rate.pct,on:{fib:1,cho:1,na:1,liq:1,sud:1}});
+  const wl=[T.orina[0]-S.orina[0],T.orina[1]-S.orina[1]],g=r=>r[1]>0.001?compFwRng(f,r):'sin efecto con esa dosis';
+  const L=[['fib','Fibra baja','menos de '+ds.fibG+' g/día',T.fib],['cho','Carbos bajos',ds.choG!=null?ds.choG+' g/día':'2-3 g/kg al día',T.cho],['liq','Líquidos el día antes','',S.orina],
+    ['wl','Water loading','adicional a los líquidos',wl],['sud','Baño + momia',plural(ds.rondas,'ronda','rondas')+', como máximo',T.sudCap]];
+  return'<p class="tiny u-m0">Estimado con '+fx2(f.w0)+' kg el '+fmtDate(P.d7)+', si sigue la línea.'+(k.aprox?' Fecha tentativa.':'')+'</p>'+
+    '<div class="tblwrap mt8"><table class="tbl"><thead><tr><th>Estrategia</th><th>Baja en la báscula</th><th>En su plan</th></tr></thead><tbody>'+
+    L.map(x=>{const v=compLevOn(on,x[0]);return'<tr><td class="exname">'+x[1]+(x[2]?' <span class="tiny">'+esc(x[2])+'</span>':'')+'</td><td class="num"><b>'+g(x[3])+'</b></td><td>'+(v?'<span class="badge green">activada</span>':'<span class="tiny">apagada</span>')+'</td></tr>';}).join('')+
+    '</tbody></table></div><p class="tiny mt8">Es agua, glucógeno y contenido intestinal, no grasa: vuelve al comer y beber. El sodio no cuenta como kg.'+(f.fuera?' <b class="u-c-orange">Con lo activado, el agua a perder puede llegar a '+f.aguaMax.toFixed(1)+' % y pasa el tope de '+f.cap+' % de la guía.</b>':'')+'</p>';
+}
 function compFwBlock(aid,k){
   const c=k.c,hoy=todayISO();
   if(!COMP_FW_WIN[c.tipo])return'';
-  if(k.aprox)return k.dias<0?'':'<div class="cmp-fw"><p class="tiny u-m0"><b>Semana de pelea:</b> se planea con la fecha exacta del pesaje (los días de carbos, fibra y baño cuentan desde ese día). Pon el día en «Perfil y notas del coach» en cuanto lo sepas.</p>'+compFwHist(c)+'</div>';
+  if(k.aprox)return k.dias<0?'':'<div class="cmp-fw"><p class="tiny u-m0"><b>Semana de pelea:</b> se planea con la fecha exacta del pesaje (los días de carbos, fibra y baño cuentan desde ese día). Pon el día en «Perfil y notas del coach» en cuanto lo sepas.</p><div class="u-mt8">'+compEstrHTML(aid,k)+'</div>'+compFwHist(c)+'</div>';
   /* después del pesaje: cómo salió se anota en «Después de la pelea» (ppCard), con lo que contestó el atleta */
   if(k.dias<0){const u=compFwHist(c);return u?'<div class="cmp-fw">'+u+'</div>':'';}
-  if(k.dias>21&&!_compFwAbierto[aid])return '<div class="cmp-fw"><button class="btn btn-g btn-sm" data-act="fw-abrir" data-aid="'+aid+'">Planear semana de pelea</button><span class="tiny"> Se abre sola 21 días antes del pesaje.</span>'+compFwHist(c)+'</div>';
+  if(k.dias>21&&!_compFwAbierto[aid])return '<div class="cmp-fw">'+compEstrHTML(aid,k)+'<button class="btn btn-g btn-sm u-mt8" data-act="fw-abrir" data-aid="'+aid+'">Planear semana de pelea</button><span class="tiny"> El día a día se abre solo 21 días antes del pesaje.</span>'+compFwHist(c)+'</div>';
   const f=compFwCalc(aid,k);if(!f)return'';
   const preKey=f.ds.wlDec?null:Object.keys(COMP_FW_PRE).find(p=>Object.keys(COMP_FW_LEV).every(x=>compLevOn(COMP_FW_PRE[p].on,x)===compLevOn(f.on,x)));
   const col={green:WCOL.green,orange:WCOL.orange,red:WCOL.red}[f.cls];
